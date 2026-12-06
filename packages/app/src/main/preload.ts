@@ -60,6 +60,7 @@ const bridge = {
 		recentVaults: () => call('app:recent'),
 		chooseVault: (create?: boolean, layout?: 'legal' | 'generic' | { panels: string; folders?: string[] }) => call('app:chooseVault', !!create, layout ?? 'legal'),
 		openVault: (p: string) => call('app:openVault', p),
+		refreshVault: (p?: string) => call('app:refreshVault', p),
 		forgetVault: (p: string) => call('app:forgetVault', p),
 		openExample: () => call<string>('app:openExample'),
 		showItemInFolder: (p: string) => call('app:showItemInFolder', p),

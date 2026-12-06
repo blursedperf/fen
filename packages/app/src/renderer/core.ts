@@ -480,7 +480,7 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: `Plugins run inside Obiterism with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this homebase, then reopen this page.`,
+			text: `Built-in plugins start off in new homebases so you only turn on what you use. Plugins run inside Obiterism with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this homebase, then reopen this page.`,
 		});
 		const pm = this.app.plugins;
 		const ids = Object.keys(pm.manifests).sort((a, b) => pm.manifests[a]!.name.localeCompare(pm.manifests[b]!.name));

@@ -299,13 +299,13 @@ export class PluginManager {
 	source(id: string): 'builtin' | 'vault' | null { return this.info[id]?.source ?? null; }
 	loadError(id: string): string | null { return this.errors[id] ?? null; }
 
-	/** Load the plugins enabled in this vault. New vaults start with the built-in plugins on. */
+	/** Load the plugins enabled in this vault. New vaults start with built-in plugins off (opt-in) unless a manifest sets defaultEnabled: true. */
 	async initialize(): Promise<void> {
 		await this.loadManifests();
 		const { adapter } = this.app.vault;
 		let enabled: string[];
 		const defaultBuiltins = Object.values(this.info)
-			.filter((p) => p.source === 'builtin' && p.manifest.defaultEnabled !== false)
+			.filter((p) => p.source === 'builtin' && p.manifest.defaultEnabled === true)
 			.map((p) => p.manifest.id);
 		if (await adapter.exists(this.configPath())) {
 			try {
@@ -317,18 +317,6 @@ export class PluginManager {
 			enabled = [...defaultBuiltins];
 			await adapter.write(this.configPath(), JSON.stringify(enabled, null, '\t'));
 		}
-		// A built-in plugin new in this version is turned on once, in homebases made before it (turned off
-		// later, it stays off). .quire/builtin-plugins.json lists the built-ins a homebase has been offered.
-		const seenPath = this.configPath().replace(/plugins\.json$/, 'builtin-plugins.json');
-		const builtins = Object.values(this.info).filter((p) => p.source === 'builtin').map((p) => p.manifest.id);
-		let seen: string[];
-		try { seen = (await adapter.exists(seenPath)) ? JSON.parse(await adapter.read(seenPath)) as string[] : ['aglc-citations']; } catch { seen = builtins; }
-		const fresh = defaultBuiltins.filter((id) => !seen.includes(id) && !enabled.includes(id));
-		if (fresh.length) {
-			enabled = [...enabled, ...fresh];
-			await adapter.write(this.configPath(), JSON.stringify(enabled, null, '\t'));
-		}
-		if (builtins.some((id) => !seen.includes(id))) await adapter.write(seenPath, JSON.stringify([...new Set([...seen, ...builtins])], null, '\t'));
 		for (const id of enabled) {
 			if (this.manifests[id]) await this.enablePlugin(id);
 		}

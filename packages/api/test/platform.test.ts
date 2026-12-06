@@ -41,6 +41,50 @@ describe('desktop-only plugins', () => {
 	});
 });
 
+describe('opt-in built-in plugins', () => {
+	const makeManager = async (initialPluginsJson?: string) => {
+		const { PluginManager } = await import('../src/app');
+		const files = new Map<string, string>();
+		if (initialPluginsJson !== undefined) files.set('.obiterism/plugins.json', initialPluginsJson);
+		const app = {
+			host: {
+				plugins: {
+					list: async () => [
+						{ manifest: { id: 'aglc-citations', name: 'AGLC4', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
+						{ manifest: { id: 'task-docket', name: 'Task Docket', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
+						{ manifest: { id: 'always-on', name: 'Always On', version: '1.0.0', defaultEnabled: true }, source: 'builtin' as const, hasStyles: false },
+					],
+				},
+			},
+			vault: {
+				configDir: '.obiterism',
+				adapter: {
+					exists: async (p: string) => files.has(p),
+					read: async (p: string) => files.get(p) ?? '',
+					write: async (p: string, data: string) => { files.set(p, data); },
+				},
+			},
+		};
+		const pm = new PluginManager(app as never);
+		const enabled: string[] = [];
+		pm.enablePlugin = async (id: string) => { enabled.push(id); pm.enabledPlugins.add(id); return true; };
+		return { pm, enabled, files };
+	};
+
+	it('leaves built-in plugins off in a new homebase unless defaultEnabled is explicitly true', async () => {
+		const { pm, enabled, files } = await makeManager();
+		await pm.initialize();
+		expect(enabled).toEqual(['always-on']);
+		expect(JSON.parse(files.get('.obiterism/plugins.json')!)).toEqual(['always-on']);
+	});
+
+	it('keeps an existing homebase\'s chosen plugins without auto-enabling other built-ins', async () => {
+		const { pm, enabled } = await makeManager(JSON.stringify(['aglc-citations']));
+		await pm.initialize();
+		expect(enabled).toEqual(['aglc-citations']);
+	});
+});
+
 describe('pointerMoved', () => {
 	const at = (x: number, y: number) => ({ screenX: x, screenY: y }) as MouseEvent;
 	it('is false for a mousemove at the spot the mouse already was (a list scrolling under it)', () => {

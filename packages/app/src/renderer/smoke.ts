@@ -109,6 +109,14 @@ function tinyPdf(pages: string[], firstLabel: number): ArrayBuffer {
 	return new TextEncoder().encode(out).buffer as ArrayBuffer;
 }
 
+/** Built-in plugins exercised by the smoke and screenshot suites (new homebases start with them off). */
+const SUITE_PLUGINS = ['aglc-citations', 'task-docket', 'whole-tree-search', 'pomodoro-flashcards'] as const;
+
+async function enableSuitePlugins(app: App): Promise<void> {
+	for (const id of SUITE_PLUGINS) await app.plugins.enablePlugin(id);
+	app.workspace.updateOptions();
+}
+
 export async function runSmoke(app: App): Promise<void> {
 	const checks: Check[] = [];
 	const notices: string[] = [];
@@ -130,6 +138,13 @@ export async function runSmoke(app: App): Promise<void> {
 	const { vault, workspace, metadataCache, commands } = app;
 
 	await check('vault indexed', () => vault.getMarkdownFiles().length === 3 || `found ${vault.getMarkdownFiles().map((f) => f.path).join(', ')}`);
+	await check('plugins: built-in plugins are opt-in by default in a new homebase', async () => {
+		const initial = [...app.plugins.enabledPlugins];
+		if (initial.length !== 0) return `expected no plugins enabled at start, got: ${initial.join(', ')}`;
+		await enableSuitePlugins(app);
+		const missing = SUITE_PLUGINS.filter((id) => !app.plugins.enabledPlugins.has(id));
+		return missing.length === 0 || `failed to enable suite plugins: ${missing.join(', ')}`;
+	});
 	await check('frontmatter parsed', () => {
 		const f = vault.getFileByPath('Second note.md');
 		return JSON.stringify(metadataCache.getFileCache(f)?.frontmatter) === '{"tags":["test"]}' || JSON.stringify(metadataCache.getFileCache(f));
@@ -445,10 +460,19 @@ export async function runSmoke(app: App): Promise<void> {
 		bar.click();
 		const text = () => document.querySelector('.docket')?.textContent ?? '';
 		const shown = await until(() => app.docketOpen && text().includes('Open the example homebase'), 3000);
-		const want = ['Switch homebase', 'This homebase', 'Open a folder as a homebase', 'Create a new homebase', 'Open the example homebase'];
+		const want = ['Switch homebase', 'This homebase', 'Open a folder as a homebase', 'Create a new homebase', 'Open the example homebase', 'Refresh this homebase'];
 		const missing = want.filter((w) => !text().includes(w));
 		(app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
 		return (shown && missing.length === 0) || `missing: ${missing.join(', ')}`;
+	});
+	await check('refresh homebase: soft nudge and rescan check files and refuse unknown paths', async () => {
+		const res = await app.host.app.refreshVault?.();
+		if (!res || !res.ok || res.filesChecked < 3 || res.failed !== 0) return `unexpected refreshVault result: ${JSON.stringify(res)}`;
+		const bad = await app.host.app.refreshVault?.('/nonexistent-obiterism-path-check');
+		if (!bad || bad.ok) return `unknown path was not refused: ${JSON.stringify(bad)}`;
+		const diff = await vault.rescan();
+		if (diff.added !== 0 || diff.modified !== 0 || diff.removed !== 0) return `rescan saw unexpected diff: ${JSON.stringify(diff)}`;
+		return true;
 	});
 	await check("homebase templates: this homebase's panels saved by name, offered when creating one, with the folders they show", async () => {
 		const problems: string[] = [];
@@ -2169,6 +2193,7 @@ export async function runShots(app: App): Promise<void> {
 	if (Platform.isPhone) { await runPhoneShots(app); return; }
 	const shot = async (name: string) => { await sleep(350); await app.host.app.capture?.(name); };
 	const { workspace, commands } = app;
+	await enableSuitePlugins(app);
 	// The dictionary loads in the background; wait for it, so spelling marks are in every screenshot.
 	await until(() => app.spellchecker.ready, 15000);
 	commands.executeCommandById('aglc-citations:create-example-essay');
@@ -2296,7 +2321,7 @@ export async function runShots(app: App): Promise<void> {
 	for (const n of document.querySelectorAll(".notice")) n.remove(); // the "pinned" notices
 	docket.open({ query: 'native title' });
 	await sleep(50);
-	(docket as unknown as { showAll(type: string): void }).showAll('In notes');
+	(docket as unknown as { showAll(type: string): void }).showAll('Notes');
 	await shot('28-docket-full-text');
 	docket.close(true);
 	// Whole-Tree Search (~): outlines with their heading, parents and children; a long line cut around the word found.
@@ -2621,7 +2646,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const inNotes = async (q: string) => {
 			ui()?.open({ query: q });
 			await sleep(200);
-			return [...document.querySelectorAll<HTMLElement>('.docket-group[aria-label="In notes"] .docket-option-title')].map((e) => e.textContent ?? '').filter((t) => t.startsWith('Outline smoke')).sort();
+			return [...document.querySelectorAll<HTMLElement>('.docket-group[aria-label="Notes"] .docket-option-title')].map((e) => e.textContent ?? '').filter((t) => t.startsWith('Outline smoke')).sort();
 		};
 		const plain = await inNotes('smoke duty');
 		const without = await inNotes('smoke duty -negotiate');
@@ -2977,9 +3002,9 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		pressDocketKey();
 		await type('footnote');
 		const groups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
-		const marked = [...document.querySelectorAll('.docket-group[aria-label="In notes"] mark')].some((m) => m.textContent?.toLowerCase() === 'footnote');
+		const marked = [...document.querySelectorAll('.docket-group[aria-label="Notes"] mark')].some((m) => m.textContent?.toLowerCase() === 'footnote');
 		press('Escape'); press('Escape');
-		return (groups.includes('In notes') && marked) || `groups=${groups.join('|')} marked=${marked}`;
+		return (groups.includes('Notes') && !groups.includes('In notes') && marked) || `groups=${groups.join('|')} marked=${marked}`;
 	});
 
 	await check('search: the index follows edits, and leaves out nothing it should not', async () => {
@@ -4188,8 +4213,10 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const folderRow = [...document.querySelectorAll('.docket-group[aria-label="Folders"] .docket-option')].find((o) => o.textContent?.includes('Contracts'));
 		const counted = /1 note/.test(folderRow?.textContent ?? '');
 		await type('offer and');
-		const inNotesDup = [...document.querySelectorAll('.docket-group[aria-label="In notes"] .docket-option-title')].some((e) => e.textContent === 'Offer and acceptance');
-		const named = [...document.querySelectorAll('.docket-group[aria-label="Notes"] .docket-option-title')].some((e) => e.textContent === 'Offer and acceptance');
+		const offerGroups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
+		const noteHits = [...document.querySelectorAll('.docket-group[aria-label="Notes"] .docket-option-title')].filter((e) => e.textContent === 'Offer and acceptance').length;
+		const inNotesDup = offerGroups.includes('In notes') || offerGroups.includes('Headings') || noteHits !== 1;
+		const named = noteHits === 1;
 		await type('>');
 		const groups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
 		press('Escape'); press('Escape');
@@ -5136,6 +5163,7 @@ async function titleChecks(app: App, check: CheckFn): Promise<void> {
 async function runPhoneShots(app: App): Promise<void> {
 	const shot = async (name: string) => { await sleep(400); await app.host.app.capture?.(name); };
 	const { workspace, commands } = app;
+	await enableSuitePlugins(app);
 	const docket = (app as unknown as { docketUI: { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).docketUI;
 	await until(() => app.spellchecker.ready, 15000);
 	// Light mode, as the desktop screens.
@@ -5198,6 +5226,7 @@ async function runStoreShots(app: App): Promise<void> {
 	const shot = async (name: string) => { await sleep(500); await app.host.app.capture?.(name); };
 	const blur = () => (document.activeElement as HTMLElement | null)?.blur();
 	const { workspace, vault, commands } = app;
+	await enableSuitePlugins(app);
 	const docket = (app as unknown as { docketUI: { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void } }).docketUI;
 	await until(() => app.spellchecker.ready, 15000);
 	await app.setConfig('theme', 'light');

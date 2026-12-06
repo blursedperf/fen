@@ -12,6 +12,7 @@ import { serveVaultFile, vaultType } from './homebase-files';
 import { type Bookmarks, IN_SANDBOX, forgetBookmark, regainAccess, rememberBookmark } from './sandbox';
 import { installExample } from './example';
 import { cloudHomebases, cloudHomebasesFolder } from './icloud';
+import { nudgeHomebase } from './sync-nudge';
 import { CONFIG_NAME, LEGACY_APP_NAMES, migrateUserData } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
 import { applyHomebaseLayout } from './homebase-layout';
@@ -353,6 +354,21 @@ function registerIpc() {
 		if (!regainAccess(config.bookmarks ??= {}, path.resolve(p)) || !(await statOf(p))) return false;
 		await openVaultAndReload(p);
 		return true;
+	});
+	// Nudge cloud sync and hydrate text/config files in the open homebase or a known recent/cloud homebase.
+	handle('app:refreshVault', async (target?: unknown) => {
+		let dir: string | null = null;
+		if (target === undefined || target === null || target === '') {
+			dir = vaultRoot;
+		} else if (typeof target === 'string' && !target.includes('\0')) {
+			const resolved = path.resolve(target);
+			const known = (vaultRoot && resolved === vaultRoot)
+				|| config.recent.some((r) => path.resolve(r.path) === resolved)
+				|| (!IN_SANDBOX && cloudHomebases(cloudHomebasesFolder()).some((h) => path.resolve(h.path) === resolved));
+			if (known && regainAccess(config.bookmarks ??= {}, resolved)) dir = resolved;
+		}
+		if (!dir) return { ok: false, nudged: false, filesChecked: 0, failed: 0 };
+		return nudgeHomebase(dir);
 	});
 	handle('app:showItemInFolder', async (rel: string) => { shell.showItemInFolder(await resolvePath(rel)); });
 	handle('clipboard:writeText', (text: string) => { clipboard.writeText(String(text)); });

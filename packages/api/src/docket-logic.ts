@@ -3,6 +3,7 @@
  * off the input, choosing the panel to open from where the cursor is, and grouping results.
  */
 import type { SearchResult } from './docket-registry';
+import type { HeadingHit, IndexedHeading, NameHit, TextHit } from './search-index';
 
 export const DOCKET_PREFIXES = ['>', '@', '#', '/', '?', '+'] as const;
 
@@ -89,4 +90,41 @@ export function mergeResults(lists: (SearchResult[] | { results: SearchResult[];
 		for (const [k, v] of Object.entries(l.totals ?? {})) totals[k] = (totals[k] ?? 0) + v;
 	}
 	return { results, totals };
+}
+
+/** One deduplicated note match in the Docket's unified Notes group (best match for that note wins). */
+export type ConsolidatedNoteHit =
+	| { kind: 'name'; path: string; score: number }
+	| { kind: 'heading'; path: string; score: number; heading: IndexedHeading }
+	| { kind: 'text'; path: string; score: number; line: number; snippet: string; ranges: [number, number][] };
+
+export interface ConsolidateNoteInput {
+	names?: { hits: NameHit[]; total: number };
+	headings?: { hits: HeadingHit[]; total: number };
+	text?: { hits: TextHit[]; total: number };
+}
+
+/**
+ * Consolidate title, heading and full-text matches into one list with at most one row per note.
+ * Tiers keep direct title matches first, then heading matches, then full-text matches, then weak fuzzy title matches.
+ */
+export function consolidateNoteHits(input: ConsolidateNoteInput): { hits: ConsolidatedNoteHit[]; total: number } {
+	const byPath = new Map<string, ConsolidatedNoteHit>();
+	const put = (hit: ConsolidatedNoteHit) => {
+		const prev = byPath.get(hit.path);
+		if (!prev || hit.score > prev.score) byPath.set(hit.path, hit);
+	};
+	for (const h of input.names?.hits ?? []) {
+		const score = h.score >= 500 ? 30_000 + h.score : h.score;
+		put({ kind: 'name', path: h.path, score });
+	}
+	for (const h of input.headings?.hits ?? []) {
+		put({ kind: 'heading', path: h.path, score: 20_000 + h.score, heading: h.heading });
+	}
+	for (const h of input.text?.hits ?? []) {
+		put({ kind: 'text', path: h.path, score: 10_000 + h.score, line: h.line, snippet: h.snippet, ranges: h.ranges });
+	}
+	const hits = [...byPath.values()].sort((a, b) => b.score - a.score);
+	const total = Math.max(byPath.size, input.names?.total ?? 0, input.text?.total ?? 0);
+	return { hits, total };
 }

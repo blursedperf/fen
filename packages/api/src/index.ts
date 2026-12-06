@@ -38,7 +38,7 @@ export {
 } from './ui';
 export { Plugin, type Command, type CommandContext, type Hotkey, type Modifier, type PluginManifest } from './plugin';
 export { type KeyContext, hotkeyString, eventString, parseHotkey, physicalKey, reservedFor, defaultDocketKey, defaultDocketModeKey } from './keymap';
-export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPanel, groupResults, mergeResults, clampHeight, DOCKET_PREFIXES } from './docket-logic';
+export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPanel, groupResults, mergeResults, consolidateNoteHits, clampHeight, DOCKET_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './docket-logic';
 export { SearchIndex, tokenize, parseTextQuery, type TextQuery, type TextHit, type NameHit, type HeadingHit, type RankContext, type IndexedHeading } from './search-index';
 export { SearchService } from './search-service';
 export { findAuthorities, nextOccurrence, normaliseName, JURISDICTIONS, type Authority, type AuthorityKind, type AuthorityDecisions, type Jurisdiction, type Occurrence } from './authorities';
@@ -50,7 +50,7 @@ export { DocketRegistry, arrangePanels, canonicalPanelId, type PanelArrangement,
 export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';
-export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type NewHomebaseLayout, type HostPluginInfo, type PluginManifestData } from './host';
+export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewHomebaseLayout, type HostPluginInfo, type PluginManifestData } from './host';
 export { baseExtensions, obiterismHighlight, quireHighlight, linkAt } from './cm-setup';
 export { addProperty, editFrontmatter } from './properties-editor';
 export { InputSuggest } from './input-suggest';

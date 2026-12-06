@@ -93,13 +93,24 @@ export interface PluginManifestData {
 	author?: string;
 	authorUrl?: string;
 	isDesktopOnly?: boolean;
-	/** Built-in plugins default to enabled on first run unless this is explicitly false. */
+	/** Built-in plugins are opt-in by default unless this is explicitly true. */
 	defaultEnabled?: boolean;
 	[key: string]: unknown;
 }
 
 /** What the app runs on: desktop (left out), an iPad, or an iPhone. The layout follows the window's width, not this. */
 export type FormFactor = 'desktop' | 'tablet' | 'phone';
+
+/** Result of nudging cloud sync and hydrating text/config files for a homebase (HostBridge.app.refreshVault). */
+export interface HostRefreshResult {
+	ok: boolean;
+	/** True when a Windows sync-nudge marker was written to wake iCloud Drive / Cloud Files. */
+	nudged: boolean;
+	/** Number of text and config files checked/hydrated. */
+	filesChecked: number;
+	/** Number of files that could not be read (for example, offline placeholders). */
+	failed: number;
+}
 
 /** How a new homebase's Docket starts (see HostBridge.app.chooseVault). */
 export type NewHomebaseLayout = 'legal' | 'generic' | { panels: string; folders?: string[] };
@@ -129,6 +140,11 @@ export interface HostBridge {
 		 */
 		chooseVault(create?: boolean, layout?: NewHomebaseLayout): Promise<boolean>;
 		openVault(path: string): Promise<boolean>;
+		/**
+		 * Nudge cloud sync (on Windows, writes a hidden marker in `.obiterism/`) and touch-read text/config files
+		 * to hydrate placeholders in the open homebase, or in a known homebase at `path`. Desktop only.
+		 */
+		refreshVault?(path?: string): Promise<HostRefreshResult>;
 		showItemInFolder(path: string): Promise<void>;
 		/** Offer a homebase file to other apps: the share sheet (iPhone, iPad). Desktop leaves it out. */
 		shareFile?(path: string): Promise<void>;

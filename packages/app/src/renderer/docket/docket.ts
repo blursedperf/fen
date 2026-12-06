@@ -734,6 +734,7 @@ export class Docket {
 			if (g.total > shown) head.createSpan({ cls: 'docket-group-more', text: `${shown} of ${g.total}` });
 			for (const r of g.items) {
 				const el = this.renderOption(group, i++, r.title, r.tree ? undefined : r.detail, r.icon, r.hint, r.detailRanges);
+				if (r.detailRanges?.length && !r.tree) el.addClass('mod-two-line');
 				if (r.tree) this.renderTree(el, r.tree);
 				if (r.id.startsWith('docket:more:')) el.addClass('is-more');
 				if (r.reorder) this.reorderable(el, r);

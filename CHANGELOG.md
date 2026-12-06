@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **Built-in plugins are now opt-in by default.** New homebases start lean with no built-in plugins loaded (zero
+  extra Docket tabs, plugin commands or background scanners); turn on AGLC4 Citations, Bluebook Citations, Task
+  Docket, Pomodoro Flashcards or Whole-Tree Search per homebase in **Settings → Plugins**. Existing homebases keep
+  the plugins you already enabled, and new built-in plugins are no longer turned on automatically.
+- **Consolidated Docket note results.** Unprefixed searches now combine note title matches, heading matches and
+  full-text matches into a single **Notes** group with at most one row per note (ordered direct title matches,
+  then heading matches jumping straight to the heading, then full-text snippets, then weak fuzzy title matches),
+  eliminating duplicate rows across separate *Notes*, *Headings* and *In notes* groups. Typing `/` still searches
+  headings in the open note.
+- **Refresh and nudge sync for a homebase.** New **Refresh this homebase** and **Refresh a homebase…** commands
+  (also in the homebase switcher, and in the Homebase panel on Windows) let you refresh the open homebase or any
+  chosen homebase without switching to it. On Windows, refreshing writes a small Windows-only marker inside
+  `.obiterism/` to wake iCloud Drive's sync engine, touch-reads notes and config files to hydrate cloud placeholders,
+  and rescans the open homebase for changes the file watcher missed (with one quiet follow-up rescan a few seconds
+  later).
+
 ## v0.30.1
 
 - **Windows: the arrow keys keep their place in the Docket.** With the mouse resting over the Docket, moving down

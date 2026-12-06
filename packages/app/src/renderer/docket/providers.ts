@@ -4,7 +4,7 @@
  */
 import {
 	type App, type Command, type OpenWhere, type SearchResult, MarkdownView, Platform, TFile,
-	formatHotkey, fuzzyScore, getAllTags, isPluginPrefix, wordMatch, FileView, type WorkspaceLeaf,
+	consolidateNoteHits, formatHotkey, fuzzyScore, getAllTags, isPluginPrefix, wordMatch, FileView, type WorkspaceLeaf,
 } from '@obiterism/api';
 import type { Docket } from './docket';
 import { countNotes, revealInSubjects } from './panels/subjects';
@@ -67,7 +67,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 	const hint = (c: Command) => { const k = commands.hotkeysFor(c)[0]; return k ? formatHotkey(k) : undefined; };
 	const activePath = () => workspace.getActiveFile()?.path ?? '';
 	const fileAt = (path: string) => vault.getFileByPath(path);
-	const many = (only: string | undefined, type: string) => (only === type ? 200 : 8);
+	const many = (only: string | undefined, type: string) => (only === type ? 200 : 12);
 
 	const commandResult = (c: Command, score: number): SearchResult => ({
 		id: c.id, type: 'Commands', title: c.name, detail: c.section, icon: c.icon ?? 'terminal', score, hint: hint(c),
@@ -156,22 +156,56 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				const ctx = search.rankContext();
 				const results: SearchResult[] = [];
 				const totals: Record<string, number> = {};
-				// Names (fuzzy). Until the index is built, straight from the file list.
+				const hasSearchOps = /"|(?:^|\s)-\S/.test(text);
+				// Unified Notes group: title, heading and full-text hits consolidated to one row per note (best match wins).
 				if (!only || only === 'Notes') {
-					if (search.isReady) {
-						const r = search.index.searchNames(text, many(only, 'Notes'), ctx);
-						totals.Notes = r.total;
-						for (const h of r.hits) { const f = fileAt(h.path); if (f) results.push(noteResult(f, h.score)); }
-					} else {
-						for (const f of vault.getMarkdownFiles()) {
-							if (app.isLocked(f)) continue;
-							const s = best(text, [f.basename, f.path]);
-							if (s !== null) results.push(noteResult(f, s + (ctx.usage?.(f.path) ?? 0)));
+					const limit = many(only, 'Notes');
+					let names: { hits: { path: string; score: number }[]; total: number } | undefined;
+					if (!hasSearchOps) {
+						if (search.isReady) {
+							names = search.index.searchNames(text, limit, ctx);
+						} else {
+							const hits: { path: string; score: number }[] = [];
+							for (const f of vault.getMarkdownFiles()) {
+								if (app.isLocked(f)) continue;
+								const s = best(text, [f.basename, f.path]);
+								if (s !== null) hits.push({ path: f.path, score: s + (ctx.usage?.(f.path) ?? 0) });
+							}
+							hits.sort((a, b) => b.score - a.score);
+							names = { hits: hits.slice(0, limit), total: hits.length };
 						}
+					}
+					const headings = search.isReady && !hasSearchOps && text.length >= 2 ? search.index.searchHeadings(text, limit, ctx) : undefined;
+					const textHits = search.isReady && text.length >= 3 ? search.index.searchText(text, limit, ctx) : undefined;
+					const consolidated = consolidateNoteHits({ names, headings, text: textHits });
+					totals.Notes = consolidated.total;
+					for (const h of consolidated.hits) {
+						const f = fileAt(h.path);
+						if (!f) continue;
+						if (h.kind === 'name') {
+							results.push(noteResult(f, h.score));
+						} else if (h.kind === 'heading') {
+							const heading = plainHeading(h.heading.text);
+							results.push({
+								id: `${h.path}#${h.heading.line}`, type: 'Notes', title: f.basename, detail: `# ${heading}`,
+								icon: 'hash', file: f, score: h.score,
+								open: (where) => openFileIn(app, f, where, `#${h.heading.text}`),
+								insert: () => `[[${metadataCache.fileToLinktext(f, activePath())}#${h.heading.text}]]`,
+							});
+						} else {
+							results.push({
+								id: `${h.path}:${h.line}`, type: 'Notes', title: f.basename, detail: h.snippet.trim() || undefined, detailRanges: h.snippet.trim() ? h.ranges : undefined,
+								icon: 'text-search', file: f, score: h.score,
+								open: (where) => openFileAtLine(app, f, h.line, where),
+								insert: () => `[[${metadataCache.fileToLinktext(f, activePath())}]]`,
+							});
+						}
+					}
+					if (!search.isReady && text.length >= 3) {
+						results.push({ id: 'docket:indexing', type: 'Notes', title: 'Building search index…', detail: 'Full-text results will appear in a moment', icon: 'search', score: -1e5 });
 					}
 				}
 				// No note by exactly that name: offer to create it (unless the query uses search operators like "phrase" or -exclude).
-				const hasSearchOps = /"|(?:^|\s)-\S/.test(text);
 				if ((!only || only === 'Notes') && !hasSearchOps && !/[\\/:]/.test(text) && !vault.getMarkdownFiles().some((f) => f.basename.toLowerCase() === text.toLowerCase())) {
 					const parent = app.fileManager.getNewFileParent(activePath());
 					results.push({
@@ -204,43 +238,6 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 					}
 					totals.Folders = folders.length;
 					results.push(...folders);
-				}
-				// Full text: every word, as a prefix, anywhere in a note.
-				// From three characters: two match nearly every note, and cost a keystroke's budget for nothing.
-				if (!search.isReady && text.length >= 3 && (!only || only === 'In notes')) {
-					results.push({ id: 'docket:indexing', type: 'In notes', title: 'Building search index…', detail: 'Full-text results will appear in a moment', icon: 'search', score: -1e5 });
-				}
-				if (search.isReady && text.length >= 3 && (!only || only === 'In notes')) {
-					const r = search.index.searchText(text, many(only, 'In notes'), ctx);
-					// A note already listed by its name is not listed again for its text.
-					const named = new Set(results.filter((x) => x.type === 'Notes').map((x) => x.id));
-					totals['In notes'] = Math.max(0, r.total - named.size);
-					for (const h of r.hits) {
-						const f = fileAt(h.path);
-						if (!f || named.has(h.path)) continue;
-						results.push({
-							id: `${h.path}:${h.line}`, type: 'In notes', title: f.basename, detail: h.snippet.trim() || undefined, detailRanges: h.snippet.trim() ? h.ranges : undefined,
-							icon: 'text-search', file: f, score: h.score,
-							open: (where) => openFileAtLine(app, f, h.line, where),
-							insert: () => `[[${metadataCache.fileToLinktext(f, activePath())}]]`,
-						});
-					}
-				}
-				// Headings in every note.
-				if (search.isReady && text.length >= 2 && (!only || only === 'Headings')) {
-					const r = search.index.searchHeadings(text, many(only, 'Headings'), ctx);
-					totals.Headings = r.total;
-					for (const h of r.hits) {
-						const f = fileAt(h.path);
-						if (!f) continue;
-						const title = plainHeading(h.heading.text);
-						results.push({
-							id: `${h.path}#${h.heading.line}`, type: 'Headings', title, detail: `in ${f.basename}`,
-							icon: 'hash', file: f, score: h.score,
-							open: (where) => openFileIn(app, f, where, `#${h.heading.text}`),
-							insert: () => `[[${metadataCache.fileToLinktext(f, activePath())}#${h.heading.text}]]`,
-						});
-					}
 				}
 				return { results, totals };
 			},

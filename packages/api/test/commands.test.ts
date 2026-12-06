@@ -152,7 +152,7 @@ describe('plugins', () => {
 	});
 });
 
-import { caseNameAt, clampHeight, contextPanel, groupResults, inFootnote, parsePrefix } from '../src/docket-logic';
+import { caseNameAt, clampHeight, consolidateNoteHits, contextPanel, groupResults, inFootnote, parsePrefix } from '../src/docket-logic';
 
 describe('docket logic', () => {
 	it('reads prefixes', () => {
@@ -226,6 +226,50 @@ describe('"New note" goes last', () => {
 			{ id: 'p', type: 'Plugin things', title: 'P' },
 		]);
 		expect(g.map((x) => x.type)).toEqual(['Headings', 'Plugin things', 'New note']);
+	});
+});
+
+describe('consolidating note hits', () => {
+	it('keeps one row per note, ordered direct title > heading > full text > weak fuzzy title', () => {
+		const h = (text: string, line: number) => ({ text, lower: text.toLowerCase(), level: 2, line });
+		const res = consolidateNoteHits({
+			names: {
+				total: 3,
+				hits: [
+					{ path: 'Negligence.md', score: 1000 },
+					{ path: 'Weak match.md', score: 12 },
+					{ path: 'Fuzzy with text.md', score: 15 },
+				],
+			},
+			headings: {
+				total: 3,
+				hits: [
+					{ path: 'Negligence.md', heading: h('Negligence', 0), score: 20 },
+					{ path: 'Torts.md', heading: h('Negligence elements', 4), score: 18 },
+					{ path: 'Torts.md', heading: h('Negligence defences', 12), score: 14 },
+				],
+			},
+			text: {
+				total: 4,
+				hits: [
+					{ path: 'Negligence.md', score: 30, line: 2, snippet: 'Negligence is…', ranges: [[0, 10]] },
+					{ path: 'Torts.md', score: 25, line: 4, snippet: '## Negligence elements', ranges: [[3, 13]] },
+					{ path: 'Fuzzy with text.md', score: 16, line: 8, snippet: 'Mention of negligence', ranges: [[11, 21]] },
+					{ path: 'Body only.md', score: 22, line: 1, snippet: 'See negligence below', ranges: [[4, 14]] },
+				],
+			},
+		});
+		expect(res.hits.map((x) => [x.path, x.kind])).toEqual([
+			['Negligence.md', 'name'],
+			['Torts.md', 'heading'],
+			['Body only.md', 'text'],
+			['Fuzzy with text.md', 'text'],
+			['Weak match.md', 'name'],
+		]);
+		// Best heading kept for Torts.md, not both.
+		const torts = res.hits[1]!;
+		expect(torts.kind === 'heading' && torts.heading.text).toBe('Negligence elements');
+		expect(res.total).toBe(5);
 	});
 });
 

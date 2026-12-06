@@ -32,6 +32,84 @@ export async function openHomebase(app: App, r: Pick<Recent, 'path' | 'name'>): 
 	await app.host.app.forgetVault?.(r.path);
 }
 
+let followUpRescan: ReturnType<typeof setTimeout> | null = null;
+
+function formatRescanChanges(diff: { added: number; modified: number; removed: number }): string {
+	const parts: string[] = [];
+	if (diff.added) parts.push(`${diff.added} added`);
+	if (diff.modified) parts.push(`${diff.modified} updated`);
+	if (diff.removed) parts.push(`${diff.removed} removed`);
+	return parts.join(', ');
+}
+
+/**
+ * Soft-nudge cloud sync (writing a Windows-only hidden marker on win32) and hydrate text/config files for the
+ * current homebase or a chosen one. For the current homebase, also rescans disk for changes the watcher missed.
+ */
+export async function refreshHomebase(app: App, target?: Pick<Recent, 'path' | 'name'>): Promise<void> {
+	if (!app.host.app.refreshVault) return;
+	const current = app.host.vault;
+	const isCurrent = !target || (!!current && target.path === current.path);
+	const name = isCurrent ? (current?.name ?? 'this homebase') : target.name;
+	const res = await app.host.app.refreshVault(isCurrent ? undefined : target.path);
+	if (!res.ok) {
+		new Notice(`Could not refresh “${name}”: its folder could not be reached.`);
+		return;
+	}
+	const count = `${res.filesChecked} file${res.filesChecked === 1 ? '' : 's'}`;
+	const failed = res.failed ? ` (${res.failed} could not be read)` : '';
+	if (isCurrent) {
+		const diff = await app.vault.rescan();
+		const changes = formatRescanChanges(diff);
+		if (changes) {
+			new Notice(`${res.nudged ? 'Nudged sync and refreshed' : 'Refreshed'} “${name}” (${changes}).${failed}`);
+		} else if (res.nudged) {
+			new Notice(`Nudged sync for “${name}” (${count} checked). Changes from iCloud may take a few seconds to arrive.${failed}`);
+		} else {
+			new Notice(`“${name}” is up to date (${count} checked).${failed}`);
+		}
+		// After a Windows nudge, iCloud Drive can take a few seconds to pull remote edits; rescan once more quietly.
+		if (res.nudged) {
+			if (followUpRescan) clearTimeout(followUpRescan);
+			followUpRescan = setTimeout(() => { followUpRescan = null; void app.vault.rescan(); }, 3000);
+		}
+		return;
+	}
+	if (res.nudged) {
+		new Notice(`Nudged sync for “${name}” (${count} checked).${failed}`);
+	} else {
+		new Notice(`Checked “${name}” (${count}).${failed}`);
+	}
+}
+
+/** Pick any homebase (current or recent/cloud) to nudge and refresh without switching to it. */
+export async function showRefreshPicker(app: App): Promise<void> {
+	if (!app.host.app.refreshVault) return;
+	const docket = docketOf(app);
+	if (!docket) { void refreshHomebase(app); return; }
+	const recents = await app.host.app.recentVaults();
+	const current = app.host.vault;
+	const home = homeOf(recents, current?.path ?? null);
+	const items: SearchResult[] = [];
+	if (current) {
+		items.push({
+			id: 'refresh:current', type: 'Homebases', icon: 'refresh-cw', title: current.name,
+			detail: `This homebase · ${shortPath(current.path, home)}`,
+			open: () => { void refreshHomebase(app); },
+		});
+	}
+	for (const r of recents) {
+		if (r.missing || r.path === current?.path) continue;
+		items.push({
+			id: `refresh:${r.path}`, type: 'Homebases', icon: 'refresh-cw', title: r.name,
+			detail: shortPath(r.path, home),
+			open: () => { void refreshHomebase(app, r); },
+		});
+	}
+	if (!items.length) { new Notice('There are no homebases to refresh.'); return; }
+	docket.showList('Refresh a homebase', items);
+}
+
 /** The items of the switcher: recent homebases (this one first), then the other ways to open one. */
 export async function switcherItems(app: App): Promise<SearchResult[]> {
 	const recents = await app.host.app.recentVaults();
@@ -56,6 +134,20 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	items.push(action('homebase:open-folder', 'Open a folder as a homebase…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
 	items.push(action('homebase:create', 'Create a new homebase…', 'folder-plus', 'Legal or generic panels, then a folder', () => createHomebase(app)));
 	if (app.host.app.openExample) items.push(action('homebase:example', 'Open the example homebase', 'graduation-cap', 'Sample law notes in “Obiterism example” in your Documents', () => openExample(app)));
+	if (app.host.app.refreshVault && current) {
+		items.push(action(
+			'homebase:refresh', 'Refresh this homebase', 'refresh-cw',
+			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync and rescan files on disk' : 'Check cloud files and rescan this homebase from disk',
+			() => refreshHomebase(app),
+		));
+	}
+	if (app.host.app.refreshVault && others.some((r) => !r.missing)) {
+		items.push(action(
+			'homebase:refresh-other', 'Refresh another homebase…', 'refresh-cw',
+			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync for a chosen homebase without switching to it' : 'Check a chosen homebase without switching to it',
+			() => showRefreshPicker(app),
+		));
+	}
 	if (others.length) items.push(action('homebase:forget', 'Remove a homebase from this list…', 'list-x', 'The folder and its notes stay where they are', () => showForget(app)));
 	return items;
 }
@@ -181,6 +273,18 @@ export function registerHomebases(app: App): void {
 	add({
 		id: 'app:switch-homebase', name: 'Switch homebase…', icon: 'house', hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'o' }],
 		aliases: ['Recent homebases', 'Open vault', 'Change homebase'], run: () => { void showSwitcher(app); },
+	});
+	add({
+		id: 'app:refresh-homebase', name: 'Refresh this homebase', icon: 'refresh-cw',
+		aliases: ['Sync homebase', 'Nudge sync', 'Nudge iCloud', 'Rescan homebase', 'Update homebase'],
+		when: () => !!app.host.app.refreshVault && !!app.host.vault,
+		run: () => { void refreshHomebase(app); },
+	});
+	add({
+		id: 'app:refresh-other-homebase', name: 'Refresh a homebase…', icon: 'refresh-cw',
+		aliases: ['Sync another homebase', 'Nudge sync for homebase', 'Nudge iCloud for homebase', 'Update selected homebase'],
+		when: () => !!app.host.app.refreshVault,
+		run: () => { void showRefreshPicker(app); },
 	});
 	add({ id: 'app:create-homebase', name: 'Create a new homebase…', icon: 'folder-plus', aliases: ['New homebase', 'New vault', 'Generic homebase', 'Legal homebase'], run: () => createHomebase(app) });
 	add({ id: 'app:open-example-homebase', name: 'Open the example homebase', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });

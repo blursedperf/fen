@@ -343,6 +343,57 @@ export class Vault extends Events {
 		void old;
 	}
 
+	/** Re-read the folder tree from disk and apply any additions, edits or deletions the watcher missed. */
+	async rescan(): Promise<{ added: number; modified: number; removed: number }> {
+		const entries = await this.host.fs.tree('');
+		const disk = new Map<string, HostEntry>();
+		for (const e of entries) {
+			const p = normalizePath(e.path);
+			if (p === '/' || isHidden(p)) continue;
+			disk.set(p, { ...e, path: p });
+		}
+		let added = 0;
+		let modified = 0;
+		let removed = 0;
+
+		// Remove entries no longer on disk (or whose type flipped between file and folder), deepest first.
+		const gone = [...this.files.values()]
+			.filter((f) => {
+				if (f.path === '/') return false;
+				const next = disk.get(f.path);
+				return !next || (f instanceof TFile) !== (next.type === 'file');
+			})
+			.sort((a, b) => b.path.split('/').length - a.path.split('/').length);
+		for (const f of gone) {
+			if (!this.files.has(f.path)) continue;
+			if (f instanceof TFile) removed++;
+			this.removeEntry(f);
+		}
+
+		// Add new entries shallowest first, and mark files whose mtime, size or pending state changed.
+		const sorted = [...disk.values()].sort((a, b) => a.path.split('/').length - b.path.split('/').length);
+		for (const e of sorted) {
+			const known = this.files.get(e.path);
+			if (!known) {
+				this.addEntry(e, true);
+				if (e.type === 'file') added++;
+				continue;
+			}
+			if (known instanceof TFile && e.type === 'file') {
+				const arrived = !!known.pending && !e.pending;
+				if (e.pending) known.pending = true;
+				else delete known.pending;
+				const sameSize = known.stat.size === e.size;
+				if (!arrived && sameSize && (this.written.get(e.path) === e.mtime || known.stat.mtime === e.mtime)) continue;
+				known.stat = { ctime: e.ctime, mtime: e.mtime, size: e.size };
+				this.cache.delete(e.path);
+				this.trigger('modify', known);
+				modified++;
+			}
+		}
+		return { added, modified, removed };
+	}
+
 	/** Changes made outside the app (or echoes of ours, which are ignored). */
 	private async onExternal(events: HostFsEvent[]) {
 		for (const ev of events) {
@@ -367,7 +418,8 @@ export class Vault extends Events {
 				const arrived = !!known.pending && !ev.stat.pending;
 				if (ev.stat.pending) known.pending = true;
 				else delete known.pending;
-				if (!arrived && (this.written.get(path) === ev.stat.mtime || known.stat.mtime === ev.stat.mtime)) continue;
+				const sameSize = known.stat.size === ev.stat.size;
+				if (!arrived && sameSize && (this.written.get(path) === ev.stat.mtime || known.stat.mtime === ev.stat.mtime)) continue;
 				known.stat = { ctime: ev.stat.ctime, mtime: ev.stat.mtime, size: ev.stat.size };
 				this.cache.delete(path);
 				this.trigger('modify', known);

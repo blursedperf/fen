@@ -290,6 +290,7 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 			cmd('app:show-in-folder', 'Show this note in the file manager');
 			row(tools, docket, 'Open the homebase folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
 			cmd('app:switch-homebase', 'Switch homebase…', 'Recent homebases, another folder, or the example');
+			if (app.host.platform === 'win32') cmd('app:refresh-homebase', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
 			cmd('app:arrange-panels', 'Arrange and customise the Docket\'s panels…', 'Hide, reorder, or build your own from commands, file trees and note lists');
 			cmd('app:open-settings', 'Settings');
 		},

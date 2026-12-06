@@ -1432,9 +1432,9 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 .docket-option-text { flex-direction: row; align-items: baseline; gap: var(--space-2); }
 .docket-option-title { flex: 0 1 auto; min-width: 0; }
 .docket-option-detail { flex: 1 1 0; min-width: 0; }
-.docket-group.mod-two-line .docket-option:not(.is-more) { height: calc(var(--docket-row) * 1.6); }
-.docket-group.mod-two-line .docket-option-text { flex-direction: column; align-items: stretch; gap: 0; }
-.docket-group.mod-two-line .docket-option-detail { flex: none; }
+.docket-group.mod-two-line .docket-option:not(.is-more), .docket-option.mod-two-line { height: calc(var(--docket-row) * 1.6); }
+.docket-group.mod-two-line .docket-option-text, .docket-option.mod-two-line .docket-option-text { flex-direction: column; align-items: stretch; gap: 0; }
+.docket-group.mod-two-line .docket-option-detail, .docket-option.mod-two-line .docket-option-detail { flex: none; }
 /* A result with its outline around it (SearchResult.tree, Whole-Tree Search's ~): the one kind of row that is not one
    height. It grows to fit its lines, which wrap rather than being cut short: the line found in full (a long one cut
    around the words found, so they have text either side), the lines around it up to three lines each. */
