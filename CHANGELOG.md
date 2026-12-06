@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.31.0
 
 - **Built-in plugins are now opt-in by default.** New homebases start lean with no built-in plugins loaded (zero
   extra Docket tabs, plugin commands or background scanners); turn on AGLC4 Citations, Bluebook Citations, Task
