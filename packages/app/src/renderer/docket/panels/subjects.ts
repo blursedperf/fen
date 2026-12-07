@@ -101,6 +101,7 @@ export function subjectsPanel(app: App, docket: Docket): DocketPanel {
 		}, { icon: app.isEncrypted(f) ? (app.isLocked(f) ? 'lock' : 'lock-open') : 'file-text', level, detail, actions: () => (app.isLocked(f) ? [] : noteActions(app, docket, f)) });
 		if (app.isLocked(f)) { r.addClass('is-locked'); r.setAttribute('aria-description', 'Locked: Enter asks for the passphrase'); }
 		r.dataset.path = f.path;
+		if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
 		draggablePath(r, f.path);
 		keys(r, f.parent ?? app.vault.getRoot());
 		return r;

@@ -197,6 +197,7 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 				actions: () => (f.extension === 'md' ? (locked ? [] : noteActions(app, docket, f)) : common(f)),
 			});
 			r.dataset.path = f.path;
+			if (app.workspace.getActiveFile()?.path === f.path) r.addClass('is-focus');
 			draggablePath(r, f.path);
 			keys(r, folder);
 		}
