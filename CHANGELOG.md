@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.31.1
 
 - **Refreshed default themes (Crisp Light and Crisp Dark).** Cleaner, brighter surfaces with higher text, comment,
   border and accent contrast: Crisp Light pairs pure white and airy near-white chrome with deeper ink text (19:1),
