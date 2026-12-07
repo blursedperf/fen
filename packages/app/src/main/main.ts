@@ -571,7 +571,7 @@ function createWindow() {
 			titleBarStyle: 'hidden' as const,
 			...(process.platform === 'darwin'
 				? { trafficLightPosition: { x: 12, y: 9 } }
-				: { titleBarOverlay: { color: '#121418', symbolColor: '#c9d0d9', height: TITLE_BAR_HEIGHT - 1 } }),
+				: { titleBarOverlay: { color: '#0e1116', symbolColor: '#d4dce7', height: TITLE_BAR_HEIGHT - 1 } }),
 		} : {}),
 		width: 1280,
 		height: 860,

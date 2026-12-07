@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Refreshed default themes (Crisp Light and Crisp Dark).** Cleaner, brighter surfaces with higher text, comment,
+  border and accent contrast: Crisp Light pairs pure white and airy near-white chrome with deeper ink text (19:1),
+  brighter vermilion accents and a clean sunlit highlight; Crisp Dark lifts its murky charcoal chrome into crisp
+  slate with brighter text (16.4:1), clearer comments (6.4:1+) and more vivid headings and accents.
+
 ## v0.31.0
 
 - **Built-in plugins are now opt-in by default.** New homebases start lean with no built-in plugins loaded (zero

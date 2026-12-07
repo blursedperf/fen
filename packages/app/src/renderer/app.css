@@ -110,20 +110,20 @@ body.table-density-spacious {
    chosen palettes (which come later in the document and win). */
 body.theme-dark {
 	color-scheme: dark;
-	--ob-bg: #121418; --ob-bg-alt: #0c0e11; --ob-base0: #090b0e; --ob-base1: #1a1d23; --ob-base2: #23272e;
-	--ob-base3: #2f343c; --ob-base4: #464d57; --ob-base5: #6c7481; --ob-fg: #e6e9ee;
-	--ob-red: #ff6b6b; --ob-orange: #ff9f43; --ob-green: #4ade80; --ob-teal: #2dd4bf; --ob-yellow: #f5c84c;
-	--ob-blue: #ff6a3d; --ob-magenta: #f472b6; --ob-violet: #a78bfa; --ob-cyan: #22d3ee;
-	--ob-blue-rgb: 255, 106, 61; --ob-red-rgb: 255, 107, 107; --ob-orange-rgb: 255, 159, 67; --ob-yellow-rgb: 245, 200, 76;
-	--ob-green-rgb: 74, 222, 128; --ob-cyan-rgb: 34, 211, 238; --ob-violet-rgb: 167, 139, 250; --ob-magenta-rgb: 244, 114, 182;
-	--ob-blue-text: #ff6a3d; --ob-magenta-text: #f472b6; --ob-violet-text: #a78bfa; --ob-orange-text: #ff9f43;
-	--ob-green-text: #4ade80; --ob-teal-text: #2dd4bf; --ob-red-text: #ff6b6b; --ob-yellow-text: #f5c84c; --ob-cyan-text: #22d3ee;
-	--ob-blue-fill: #ff6a3d;
-	--ob-modeline-bg: #0c0e11; --ob-modeline-fg: #e6e9ee; --ob-modeline-bar: #ff6a3d; --ob-modeline-badge-bg: #ff6a3d; --ob-modeline-badge-fg: #090b0e;
-	--ob-text-muted: #c9d0d9; --ob-text-faint: #777f8b; --ob-hairline: #23272e; --ob-border-subtle: #2f343c;
-	--ob-border-strong: #6c7481; --ob-comment: #7e8691; --ob-on-accent: #090b0e; --ob-highlight-bg: #4d4326;
-	--ob-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 14px 36px -6px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.42);
-	--ob-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 4px 14px -2px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.32);
+	--ob-bg: #15181e; --ob-bg-alt: #111419; --ob-base0: #0e1116; --ob-base1: #1c2028; --ob-base2: #252b35;
+	--ob-base3: #333b48; --ob-base4: #4c5666; --ob-base5: #7a8596; --ob-fg: #f3f6fa;
+	--ob-red: #ff7070; --ob-orange: #ffaa4c; --ob-green: #4ee88a; --ob-teal: #34e5d0; --ob-yellow: #ffd452;
+	--ob-blue: #ff7347; --ob-magenta: #ff7ec3; --ob-violet: #b69cff; --ob-cyan: #38e0ff;
+	--ob-blue-rgb: 255, 115, 71; --ob-red-rgb: 255, 112, 112; --ob-orange-rgb: 255, 170, 76; --ob-yellow-rgb: 255, 212, 82;
+	--ob-green-rgb: 78, 232, 138; --ob-cyan-rgb: 56, 224, 255; --ob-violet-rgb: 182, 156, 255; --ob-magenta-rgb: 255, 126, 195;
+	--ob-blue-text: #ff7347; --ob-magenta-text: #ff7ec3; --ob-violet-text: #b69cff; --ob-orange-text: #ffaa4c;
+	--ob-green-text: #4ee88a; --ob-teal-text: #34e5d0; --ob-red-text: #ff7070; --ob-yellow-text: #ffd452; --ob-cyan-text: #38e0ff;
+	--ob-blue-fill: #ff7347;
+	--ob-modeline-bg: #111419; --ob-modeline-fg: #f3f6fa; --ob-modeline-bar: #ff7347; --ob-modeline-badge-bg: #ff7347; --ob-modeline-badge-fg: #0c0f14;
+	--ob-text-muted: #d4dce7; --ob-text-faint: #8e99aa; --ob-hairline: #252b35; --ob-border-subtle: #333b48;
+	--ob-border-strong: #7a8596; --ob-comment: #94a0b2; --ob-on-accent: #0c0f14; --ob-highlight-bg: #594a1c;
+	--ob-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 36px -6px rgba(0, 0, 0, 0.60), 0 4px 12px -2px rgba(0, 0, 0, 0.38);
+	--ob-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 4px 14px -2px rgba(0, 0, 0, 0.44), 0 1px 3px rgba(0, 0, 0, 0.28);
 	--ob-scrim: rgba(0, 0, 0, 0.48);
 	--ob-stack-shadow: -2px 0 8px rgba(0, 0, 0, 0.32);
 }
@@ -131,22 +131,22 @@ body.theme-light {
 	color-scheme: light;
 	/* Accent tints read stronger on white: tables ease them so text stays crisp. */
 	--table-hover-mix: 5%; --table-selection-mix: 14%;
-	--ob-bg: #ffffff; --ob-bg-alt: #f5f7fa; --ob-base0: #f9fafb; --ob-base1: #eef1f5; --ob-base2: #e3e7ed;
-	--ob-base3: #cbd2db; --ob-base4: #9aa4b1; --ob-base5: #5d6875; --ob-fg: #111827;
-	--ob-red: #c81e1e; --ob-orange: #b4470a; --ob-green: #127a36; --ob-teal: #0d7469; --ob-yellow: #8a5d00;
-	--ob-blue: #c93c14; --ob-magenta: #a3199f; --ob-violet: #6a2ad4; --ob-cyan: #0b6f8c;
-	--ob-blue-rgb: 201, 60, 20; --ob-red-rgb: 200, 30, 30; --ob-orange-rgb: 180, 71, 10; --ob-yellow-rgb: 138, 93, 0;
-	--ob-green-rgb: 18, 122, 54; --ob-cyan-rgb: 11, 111, 140; --ob-violet-rgb: 106, 42, 212; --ob-magenta-rgb: 163, 25, 159;
-	--ob-blue-text: #c93c14; --ob-magenta-text: #a3199f; --ob-violet-text: #6a2ad4; --ob-orange-text: #b4470a;
-	--ob-green-text: #127a36; --ob-teal-text: #0d7469; --ob-red-text: #c81e1e; --ob-yellow-text: #825801; --ob-cyan-text: #0b6f8c;
-	--ob-blue-fill: #c93c14;
-	--ob-modeline-bg: #eef1f5; --ob-modeline-fg: #111827; --ob-modeline-bar: #c93c14; --ob-modeline-badge-bg: #c93c14; --ob-modeline-badge-fg: #ffffff;
-	--ob-text-muted: #3c4653; --ob-text-faint: #5d6875; --ob-hairline: #dfe3e9; --ob-border-subtle: #c7ced7;
-	--ob-border-strong: #5d6875; --ob-comment: #5d6875; --ob-on-accent: #ffffff; --ob-highlight-bg: #e1d5bd;
-	--ob-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 14px 36px -6px rgba(0, 0, 0, 0.14), 0 4px 10px -2px rgba(0, 0, 0, 0.07);
-	--ob-shadow-sm: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 12px -2px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
-	--ob-scrim: rgba(15, 23, 42, 0.28);
-	--ob-stack-shadow: -2px 0 8px rgba(0, 0, 0, 0.10);
+	--ob-bg: #ffffff; --ob-bg-alt: #f7f9fc; --ob-base0: #fbfcfd; --ob-base1: #f0f4f8; --ob-base2: #e4eaf1;
+	--ob-base3: #cdd5df; --ob-base4: #9aa6b5; --ob-base5: #4b5565; --ob-fg: #0b101b;
+	--ob-red: #c81e1e; --ob-orange: #b53f06; --ob-green: #117535; --ob-teal: #0b6e65; --ob-yellow: #7c5200;
+	--ob-blue: #d4380d; --ob-magenta: #a81363; --ob-violet: #6424d1; --ob-cyan: #066694;
+	--ob-blue-rgb: 212, 56, 13; --ob-red-rgb: 200, 30, 30; --ob-orange-rgb: 181, 63, 6; --ob-yellow-rgb: 124, 82, 0;
+	--ob-green-rgb: 17, 117, 53; --ob-cyan-rgb: 6, 102, 148; --ob-violet-rgb: 100, 36, 209; --ob-magenta-rgb: 168, 19, 99;
+	--ob-blue-text: #c4320a; --ob-magenta-text: #a81363; --ob-violet-text: #6424d1; --ob-orange-text: #b53f06;
+	--ob-green-text: #117535; --ob-teal-text: #0b6e65; --ob-red-text: #c81e1e; --ob-yellow-text: #7c5200; --ob-cyan-text: #066694;
+	--ob-blue-fill: #d4380d;
+	--ob-modeline-bg: #f4f7fb; --ob-modeline-fg: #0b101b; --ob-modeline-bar: #d4380d; --ob-modeline-badge-bg: #d4380d; --ob-modeline-badge-fg: #ffffff;
+	--ob-text-muted: #2d3748; --ob-text-faint: #4b5565; --ob-hairline: #e2e7ee; --ob-border-subtle: #cdd5df;
+	--ob-border-strong: #4b5565; --ob-comment: #4b5565; --ob-on-accent: #ffffff; --ob-highlight-bg: #fef08a;
+	--ob-shadow: 0 0 0 1px rgba(11, 16, 27, 0.06), 0 14px 36px -6px rgba(11, 16, 27, 0.12), 0 4px 10px -2px rgba(11, 16, 27, 0.06);
+	--ob-shadow-sm: 0 0 0 1px rgba(11, 16, 27, 0.05), 0 4px 12px -2px rgba(11, 16, 27, 0.08), 0 1px 3px rgba(11, 16, 27, 0.05);
+	--ob-scrim: rgba(15, 23, 42, 0.24);
+	--ob-stack-shadow: -2px 0 8px rgba(11, 16, 27, 0.09);
 }
 
 /* --------------------------------------------- shared variables, derived from the palette */

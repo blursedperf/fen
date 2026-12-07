@@ -157,8 +157,10 @@ describe('contrast', () => {
 		}
 	});
 	it('leaves palettes that already pass untouched', () => {
-		const crisp = BUILTIN_PALETTES.find((p) => p.id === 'crisp-dark')!;
-		expect(contrastFixes(crisp.vars)).toEqual({});
+		const dark = BUILTIN_PALETTES.find((p) => p.id === 'crisp-dark')!;
+		const light = BUILTIN_PALETTES.find((p) => p.id === 'crisp-light')!;
+		expect(contrastFixes(dark.vars)).toEqual({});
+		expect(contrastFixes(light.vars)).toEqual({});
 	});
 	it('fixes a custom accent that is too light for its text', () => {
 		const crisp = BUILTIN_PALETTES.find((p) => p.id === 'crisp-light')!;

@@ -124,8 +124,8 @@ function frameless(host: ReturnType<typeof getHost>, app?: App): void {
 	document.body.addClass('is-frameless');
 	const color = () => {
 		const s = getComputedStyle(document.body);
-		const bg = s.getPropertyValue('--ob-base0').trim() || '#121418';
-		const fg = s.getPropertyValue('--ob-text-muted').trim() || '#c9d0d9';
+		const bg = s.getPropertyValue('--ob-base0').trim() || '#0e1116';
+		const fg = s.getPropertyValue('--ob-text-muted').trim() || '#d4dce7';
 		void host.app.setTitleBarColors?.(bg, fg);
 	};
 	color();

@@ -161,7 +161,7 @@ class AppearanceTab extends SettingTab {
 		}
 		const accent = new Setting(el).setName('Accent colour')
 			.setDesc(c.accentColor ? `Custom: ${c.accentColor}. Links, the active tab, selections and buttons use it.` : 'The palette\'s own. Pick a colour to use your own everywhere the accent shows.')
-			.addColorPicker((p) => p.setValue(c.accentColor || (css.getPalette(String(css.isDark() ? c.darkPalette : c.lightPalette))?.vars['ob-blue'] ?? '#ff6a3d'))
+			.addColorPicker((p) => p.setValue(c.accentColor || (css.getPalette(String(css.isDark() ? c.darkPalette : c.lightPalette))?.vars['ob-blue'] ?? '#ff7347'))
 				.onChange((v) => set('accentColor', v)));
 		if (c.accentColor) accent.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip('Use the palette\'s accent').onClick(() => set('accentColor', '', true)));
 		new Setting(el).setName('Coloured headings')
