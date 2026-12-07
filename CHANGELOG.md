@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.32.0
 
 - **Renamed to Fen, with a new app icon.** Obiterism is now **Fen**, with a glowing aqua-teal reeds icon across macOS,
   Windows, Linux, iOS, and the website. Upgrading carries your existing settings and homebases across automatically
