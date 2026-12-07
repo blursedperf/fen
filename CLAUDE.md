@@ -84,7 +84,7 @@ node scripts/shots-diff.mjs <dir> --platform linux   # compare with test/visual/
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **0.32.1** (fix Appearance palette swatches, updated blursedperf/fen URLs and screenshots). Ask the owner before pushing tags or releasing.
+Latest release: **0.32.2** (refreshed item highlight pills and Docket-matched modal surfaces). Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 

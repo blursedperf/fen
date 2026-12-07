@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.32.2
+
+- **Refreshed item highlights and Docket-matched modals.** Replaced the old left-border highlight stripes across Docket
+  rows, sidebars, suggestions, context menus, Settings navigation, and Open Tabs with smooth rounded luminous-teal pill
+  highlights (keeping text weight steady so rows never shift), highlighted the active note in the Homebase and Subjects
+  panels, and unified all modals (Settings, Command Palette, Prompts, Unlock, Homebase Switcher, and more) with the
+  Docket's dark slate-teal surface in light mode.
+
 ## v0.32.1
 
 - **Appearance palette swatches and accent colour picker fix.** Fixed the colour chips under **Settings → Appearance**
