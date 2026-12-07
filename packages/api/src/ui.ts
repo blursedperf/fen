@@ -68,7 +68,7 @@ export class Modal {
 
 	constructor(app: App) {
 		this.app = app;
-		const titleId = `ob-modal-title-${++uiId}`;
+		const titleId = `fen-modal-title-${++uiId}`;
 		this.containerEl = createDiv({ cls: 'modal-container' });
 		this._bgEl = this.containerEl.createDiv({ cls: 'modal-bg' });
 		this.modalEl = this.containerEl.createDiv({ cls: 'modal', attr: { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId, tabindex: '-1' } });
@@ -173,7 +173,7 @@ export abstract class SuggestModal<T> extends Modal {
 
 	constructor(app: App) {
 		super(app);
-		this._listId = `ob-suggest-list-${++uiId}`;
+		this._listId = `fen-suggest-list-${++uiId}`;
 		this.modalEl.addClass('prompt');
 		this.modalEl.removeAttribute('aria-labelledby');
 		this.modalEl.setAttr('aria-label', 'Search');

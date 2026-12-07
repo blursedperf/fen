@@ -133,7 +133,7 @@ jobs:
           fi
           cat >> notes.md <<'NOTES'
 
-          **Fen is in beta**: stable enough for daily use, with new features and fixes arriving often. Keep a
+          **Fen is in beta**, with new features and fixes arriving often. Keep a
           backup of your notes, as with any app, and please report problems in Issues.
 
           ## Downloads

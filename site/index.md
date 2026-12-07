@@ -6,7 +6,7 @@ titleTemplate: Offline notes for law students
 hero:
   name: Fen
   text: Quiet, offline law notes that stay on your computer
-  tagline: Plain Markdown files, AGLC4 citations that check themselves, case briefs that turn into flashcards, and the Docket — a keyboard-first tray and dockable sidebar that reaches everything without leaving your work. Nothing goes online. In beta, and stable enough for daily use.
+  tagline: Plain Markdown files, AGLC4 citations that check themselves, case briefs that turn into flashcards, and the Docket — a keyboard-first tray and dockable sidebar that reaches everything without leaving your work. Nothing goes online. Currently in beta.
   image:
     src: /logo.png
     alt: The Fen icon

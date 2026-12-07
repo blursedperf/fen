@@ -6,7 +6,7 @@
 [Privacy](https://blursedperf.github.io/fen/privacy) ·
 [Support](https://blursedperf.github.io/fen/support)
 
-> **Beta**: stable enough for daily use, with new features and fixes arriving often. Keep a backup of your notes, as
+> **Beta**: Fen is in active development, with new features and fixes arriving often. Keep a backup of your notes, as
 > with any app, and please [report problems](../../issues).
 
 > [!IMPORTANT]
