@@ -2,9 +2,9 @@
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *homebase*), a
 CodeMirror 6 editor with live preview, the **Docket** (a keyboard-first tray of search and panels), tiling panes,
-and a plugin API shaped like Obsidian's. GitHub: **blursedperf/obiterism** (renamed from blursedperf/quire, then
-blursedperf/Docketeer and blursedperf/caselore; GitHub redirects the old URLs, but not the website's, which is
-at **blursedperf.github.io/obiterism**). Default branch: **`master`**. History is kept linear.
+and a plugin API shaped like Obsidian's. GitHub: **blursedperf/fen** (renamed from blursedperf/quire, then
+blursedperf/Docketeer, blursedperf/caselore, and blursedperf/obiterism; GitHub redirects the old URLs, but not the website's, which is
+at **blursedperf.github.io/fen**). Default branch: **`master`**. History is kept linear.
 
 Read `PLAN.md` for the design and its *Offline guarantees*; read **`docs/mobile/PLAN.md`** before any iOS work.
 
@@ -128,7 +128,7 @@ Setting up on a Mac:
 
 ```bash
 xcode-select --install            # if `xcodebuild -version` fails; also open Xcode once to install components
-gh repo clone blursedperf/obiterism && cd obiterism
+gh repo clone blursedperf/fen && cd fen
 npm ci && npm test
 claude                            # Claude Code, started in the repo folder
 ```

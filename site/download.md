@@ -6,7 +6,7 @@ same on a plane, in an exam room or at home.
 ::: info Fen is in beta
 It is stable enough to use every day, and new features and fixes arrive often. Your notes are ordinary files in your
 own folder, so nothing is locked in, but keep a backup of them, as you would with any app. If something goes wrong,
-please [report it on GitHub](https://github.com/blursedperf/obiterism/issues).
+please [report it on GitHub](https://github.com/blursedperf/fen/issues).
 :::
 
 ::: warning Using iCloud Drive for your homebase?
@@ -81,4 +81,4 @@ Get-FileHash .\Fen-*-win-x64.exe   # compare the Hash with the line for that fil
 
 Download the new version and install it over the old one. Your notes are in your own folder and your settings are
 kept: nothing is lost. Fen does not check for updates by itself (that would mean going online), so watch the
-[releases page](https://github.com/blursedperf/obiterism/releases) or this site for new versions.
+[releases page](https://github.com/blursedperf/fen/releases) or this site for new versions.

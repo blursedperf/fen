@@ -110,4 +110,4 @@ position (top tray or left/right sidebar) and the icon set.
 - For law school: [AGLC4 citations](./aglc4), [flashcards](./study), [searching outlines](./outlines) and
   [tasks](./tasks).
 - [Keyboard shortcuts](./shortcuts), all on one page.
-- Questions or ideas: [open an issue on GitHub](https://github.com/blursedperf/obiterism/issues).
+- Questions or ideas: [open an issue on GitHub](https://github.com/blursedperf/fen/issues).

@@ -1,10 +1,10 @@
 # Fen
 
-**[Website and guide](https://blursedperf.github.io/obiterism/)** ·
-**[Download](https://blursedperf.github.io/obiterism/download)** ·
-[Getting started](https://blursedperf.github.io/obiterism/guide/getting-started) ·
-[Privacy](https://blursedperf.github.io/obiterism/privacy) ·
-[Support](https://blursedperf.github.io/obiterism/support)
+**[Website and guide](https://blursedperf.github.io/fen/)** ·
+**[Download](https://blursedperf.github.io/fen/download)** ·
+[Getting started](https://blursedperf.github.io/fen/guide/getting-started) ·
+[Privacy](https://blursedperf.github.io/fen/privacy) ·
+[Support](https://blursedperf.github.io/fen/support)
 
 > **Beta**: stable enough for daily use, with new features and fixes arriving often. Keep a backup of your notes, as
 > with any app, and please [report problems](../../issues).
@@ -15,7 +15,7 @@
 > - **macOS (Finder):** right-click your homebase folder → **Keep Downloaded**
 > - **iPhone & iPad (Files app):** long-press your homebase folder → **Keep Downloaded**
 >
-> See the [iCloud Drive guide](https://blursedperf.github.io/obiterism/guide/homebases#your-notes-on-your-mac-and-iphone-icloud-drive) for details.
+> See the [iCloud Drive guide](https://blursedperf.github.io/fen/guide/homebases#your-notes-on-your-mac-and-iphone-icloud-drive) for details.
 
 Fen is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/lawfair) or
 support it on [Patreon](https://patreon.com/Blursedperf).
@@ -36,11 +36,11 @@ lists and sections. Notes tile into panes from the keyboard.
 ## What is in it
 
 - **The Docket**: search, commands and panels in one tray, with prefixes (`>` commands, `+` new note, `@`
-  authorities, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/obiterism/guide/docket)
+  authorities, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/fen/guide/docket)
 - **Writing**: live preview, a `/` menu with case brief and IRAC scaffolds, properties, templates, offline spelling
   with legal terms, PDFs with page quotes, lecture recordings with timestamps, export to PDF.
 - **Locking**: lock a note or a whole subject and it is encrypted on disk.
-  [Guide](https://blursedperf.github.io/obiterism/guide/locking)
+  [Guide](https://blursedperf.github.io/fen/guide/locking)
 - **Homebases**: a *Legal* or *Generic* starting layout, or a template saved from one of your own.
 
 Five plugins ship built in:
@@ -57,13 +57,13 @@ To look around first, choose *Try the example homebase* on the welcome screen (o
 example homebase*): sample law notes with a case brief, a lecture recording and a reading, copied into "Fen
 example" in your Documents. Its source is in [packages/app/example](packages/app/example).
 
-The [website](https://blursedperf.github.io/obiterism/) has the full user guide. For the design: [PLAN.md](PLAN.md)
+The [website](https://blursedperf.github.io/fen/) has the full user guide. For the design: [PLAN.md](PLAN.md)
 (the architecture, the plugin API and the roadmap) and [docs/docket](docs/docket) (the Docket's design, its panels
 and every shortcut).
 
 ## Install
 
-[Download](https://blursedperf.github.io/obiterism/download) from the website, or from the [releases](../../releases):
+[Download](https://blursedperf.github.io/fen/download) from the website, or from the [releases](../../releases):
 a `.dmg` for macOS (Apple Silicon or Intel), an installer (`.exe`) for Windows 10 and 11 (x64 or ARM), an AppImage for any Linux, a `.pacman` package for Arch/Omarchy or a
 `.deb` for Debian/Ubuntu. The macOS app is signed and notarised by Apple
 (from 0.26.4), so it opens without a warning. The Windows installer isn't code-signed yet: if SmartScreen
@@ -144,7 +144,7 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 
 Settings → Appearance has 16 palettes (from DoomEsque), an accent colour, fonts, density and the icon
 set (Phosphor by default). Themes and CSS snippets are files in `<homebase>/.fen/`; see
-[docs/theming.md](docs/theming.md) and the [Appearance guide](https://blursedperf.github.io/obiterism/guide/appearance). Design notes: [icon sets](docs/design/icons.md),
+[docs/theming.md](docs/theming.md) and the [Appearance guide](https://blursedperf.github.io/fen/guide/appearance). Design notes: [icon sets](docs/design/icons.md),
 [polish plan](docs/design/polish-plan.md).
 
 ## Writing a plugin
@@ -167,4 +167,4 @@ Bundle with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `
 the app supplies its own instances at run time through an import map. `plugins/aglc4/esbuild.config.mjs`
 is a working example. Fen calls the folder of notes a *homebase*; in the API it is `app.vault`, with
 `app.homebase` as an alias. More on the
-website: [Writing plugins](https://blursedperf.github.io/obiterism/plugins).
+website: [Writing plugins](https://blursedperf.github.io/fen/plugins).
