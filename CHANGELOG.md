@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.32.1
+
+- **Appearance palette swatches and accent colour picker fix.** Fixed the colour chips under **Settings → Appearance**
+  for Dark and Light palettes and the default Accent colour picker swatch so they read the new `--fen-*` palette tokens
+  (with backwards-compatible `--ob-*` and `--doom-*` fallbacks for third-party palettes).
+- **Updated repository links and screenshots.** Updated GitHub repository and Pages URLs to `blursedperf/fen` and
+  refreshed all reference screenshots for the new Fen look.
+
 ## v0.32.0
 
 - **Renamed to Fen, with a new app icon.** Obiterism is now **Fen**, with a glowing aqua-teal reeds icon across macOS,
