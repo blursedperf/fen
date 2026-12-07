@@ -10,6 +10,7 @@ Docket always lists the current ones: type `?` in it.
 |---|---|
 | **⌘D** | Open or close the Docket |
 | **⌘⇧D** | Peek or pinned |
+| **⌘⇧/** | Show shortcuts available right here (context-aware tooltip) |
 | **⌘1** … **⌘9** | Show a panel |
 | **⌘⌥↓ / ↑** | Taller / shorter |
 | **↑ ↓** | Move through results and rows |

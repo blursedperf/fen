@@ -4,8 +4,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
 	resolve: {
 		alias: {
-			"@obiterism/api": fileURLToPath(new URL("./test/obiterism-stub.ts", import.meta.url)),
-			"@quire/api": fileURLToPath(new URL("./test/obiterism-stub.ts", import.meta.url)),
+			"@fen/api": fileURLToPath(new URL("./test/fen-stub.ts", import.meta.url)),
+			"@obiterism/api": fileURLToPath(new URL("./test/fen-stub.ts", import.meta.url)),
+			"@quire/api": fileURLToPath(new URL("./test/fen-stub.ts", import.meta.url)),
 		},
 	},
 	test: {

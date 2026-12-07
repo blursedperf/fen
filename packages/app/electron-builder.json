@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.blursedperf.obiterism",
-  "productName": "Obiterism",
+  "appId": "io.github.blursedperf.fen",
+  "productName": "Fen",
   "electronVersion": "45.4.1",
   "directories": {
     "output": "release",
@@ -21,13 +21,13 @@
       "deb"
     ],
     "category": "Office",
-    "executableName": "obiterism",
+    "executableName": "fen",
     "icon": "packaging/icon.png",
     "synopsis": "Offline Markdown notes with plugins",
     "maintainer": "blursedperf",
     "desktop": {
       "entry": {
-        "StartupWMClass": "Obiterism",
+        "StartupWMClass": "Fen",
         "Keywords": "notes;markdown;citations;aglc;"
       }
     }
@@ -67,7 +67,7 @@
       }
     ],
     "icon": "packaging/icon-win.png",
-    "executableName": "Obiterism"
+    "executableName": "Fen"
   },
   "nsis": {
     "oneClick": true,
@@ -75,7 +75,7 @@
     "perMachine": false,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "Obiterism",
+    "shortcutName": "Fen",
     "deleteAppDataOnUninstall": false
   },
   "mas": {
@@ -90,7 +90,7 @@
     "hardenedRuntime": false
   },
   "dmg": {
-    "title": "Obiterism ${version}"
+    "title": "Fen ${version}"
   },
   "publish": null,
   "pacman": {
@@ -103,7 +103,7 @@
       "libnotify",
       "xdg-utils"
     ],
-    "packageName": "obiterism",
+    "packageName": "fen",
     "fpm": [
       "--replaces",
       "quire",
@@ -116,7 +116,11 @@
       "--replaces",
       "caselore",
       "--conflicts",
-      "caselore"
+      "caselore",
+      "--replaces",
+      "obiterism",
+      "--conflicts",
+      "obiterism"
     ]
   },
   "deb": {
@@ -129,7 +133,7 @@
       "libnotify4",
       "xdg-utils"
     ],
-    "packageName": "obiterism",
+    "packageName": "fen",
     "fpm": [
       "--replaces",
       "quire",
@@ -142,7 +146,11 @@
       "--replaces",
       "caselore",
       "--conflicts",
-      "caselore"
+      "caselore",
+      "--replaces",
+      "obiterism",
+      "--conflicts",
+      "obiterism"
     ]
   }
 }

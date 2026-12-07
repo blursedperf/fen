@@ -1,7 +1,7 @@
 /**
  * Builds the app into dist/:
  *   main.cjs, preload.cjs        Electron main process and preload bridge
- *   renderer/renderer.js         the UI (ES module) with the single copy of @obiterism/api and CodeMirror
+ *   renderer/renderer.js         the UI (ES module) with the single copy of @fen/api and CodeMirror
  *   renderer/modules/*.js        shims plugins import through the import map; they re-export the renderer's instances
  *   renderer/index.html          with the import map inline, and csp.txt with its hash
  *   renderer/pdf/engine.js       pdf.js (loaded when a PDF is first opened) and its JavaScript image decoders
@@ -25,7 +25,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 /** Modules shared with plugins. Plugins mark these external; the import map points them at shims. */
 export const SHARED = [
-	'@obiterism/api',
+	'@fen/api',
 	'@codemirror/state',
 	'@codemirror/view',
 	'@codemirror/language',
@@ -110,7 +110,7 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 			esbuild.build({ ...common, entryPoints: [join(here, 'src/main/preload.ts')], outfile: join(dist, 'preload.cjs'), platform: 'node', format: 'cjs', target: 'node22', external: ['electron'] }),
 		);
 	}
-	// The host's boot script (iOS): installs window.obiterism, then loads the renderer.
+	// The host's boot script (iOS): installs window.fen, then loads the renderer.
 	if (boot) builds.push(esbuild.build({ ...common, entryPoints: [boot], outfile: join(rendererOut, 'boot.js'), platform: 'browser', format: 'esm', target }));
 
 	// Shims: the export names of each shared module, read from esbuild's metafile in parallel.
@@ -123,7 +123,7 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 		const file = `${mod.replace(/^@/, '').replace(/[/]/g, '-')}.js`;
 		const src = [
 			`// Re-exports the app's own ${mod}, so plugins share its instances.`,
-			`const m = globalThis.__obiterismModules && globalThis.__obiterismModules[${JSON.stringify(mod)}];`,
+			`const m = globalThis.__fenModules && globalThis.__fenModules[${JSON.stringify(mod)}];`,
 			`if (!m) throw new Error(${JSON.stringify(`${mod} is not available`)});`,
 			`export const { ${names.join(', ')} } = m;`,
 			'',
@@ -132,8 +132,9 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 		return [mod, `/modules/${file}`];
 	}));
 	const imports = Object.fromEntries(shimEntries);
-	// Backwards-compatible alias so plugins built against @quire/api keep working.
-	imports['@quire/api'] = imports['@obiterism/api'];
+	// Backwards-compatible aliases so plugins built against @obiterism/api or @quire/api keep working.
+	imports['@obiterism/api'] = imports['@fen/api'];
+	imports['@quire/api'] = imports['@fen/api'];
 
 	await Promise.all(builds);
 
@@ -150,11 +151,11 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 	const hash = createHash('sha256').update(importMap).digest('base64');
 	const csp = [
 		"default-src 'none'",
-		`script-src 'self' obiterism://app 'sha256-${hash}'`,
-		"style-src 'self' obiterism://app 'unsafe-inline'",
-		"img-src 'self' obiterism://app data: blob:",
-		"font-src 'self' obiterism://app data:",
-		"media-src 'self' obiterism://app blob:",
+		`script-src 'self' fen://app 'sha256-${hash}'`,
+		"style-src 'self' fen://app 'unsafe-inline'",
+		"img-src 'self' fen://app data: blob:",
+		"font-src 'self' fen://app data:",
+		"media-src 'self' fen://app blob:",
 		"connect-src 'none'",
 		"object-src 'none'",
 		"frame-src 'none'",
@@ -172,7 +173,7 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="${viewport}">
-<title>Obiterism</title>
+<title>Fen</title>
 <script type="importmap">${importMap}</script>
 <link rel="stylesheet" href="/app.css">
 <script type="module" src="/${boot ? 'boot' : 'renderer'}.js"></script>
@@ -180,15 +181,15 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 <body></body>
 </html>
 `);
-	// Fonts shipped with Obiterism (SIL OFL 1.1): Latin and Latin Extended, upright and italic, variable weight. They are
+	// Fonts shipped with Fen (SIL OFL 1.1): Latin and Latin Extended, upright and italic, variable weight. They are
 	// the defaults (Inter for the interface, JetBrains Mono for code and the chrome) and an option (Source Serif 4), so
-	// Obiterism looks the same on every computer. Their @font-face rules go ahead of the stylesheet.
+	// Fen looks the same on every computer. Their @font-face rules go ahead of the stylesheet.
 	const FONTS = [['inter', 'Inter', '100 900'], ['jetbrains-mono', 'JetBrains Mono', '100 800'], ['source-serif-4', 'Source Serif 4', '200 900']];
 	const RANGES = {
 		latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
 		'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
 	};
-	let fontFaces = '/* Fonts shipped with Obiterism (generated by build.mjs). */\n';
+	let fontFaces = '/* Fonts shipped with Fen (generated by build.mjs). */\n';
 	await mkdir(join(rendererOut, 'fonts'), { recursive: true });
 	for (const [id, family, weights] of FONTS) {
 		for (const subset of ['latin-ext', 'latin']) {
@@ -220,7 +221,7 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 		'dictionary-en-au', 'dictionary-en-gb', 'dictionary-en', 'docx', 'fflate', 'jszip', 'pdfjs-dist',
 		'@fontsource-variable/inter', '@fontsource-variable/jetbrains-mono', '@fontsource-variable/source-serif-4',
 	];
-	let notices = 'Obiterism includes the following software and data. Their licences follow.\n';
+	let notices = 'Fen includes the following software and data. Their licences follow.\n';
 	const root = join(here, '..', '..', 'node_modules');
 	for (const name of NOTICE_PACKAGES) {
 		if (name === 'electron' && !electron) continue;
@@ -262,6 +263,6 @@ export async function buildApp({ dist = join(here, 'dist'), target = 'chrome130'
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const dist = await buildApp();
-	console.log(`Built Obiterism into ${dist}`);
+	console.log(`Built Fen into ${dist}`);
 	if (process.argv.includes('--watch')) console.log('(--watch is not supported yet; re-run the build)');
 }

@@ -1,19 +1,19 @@
 # Appearance
 
-Open Settings with the **gear** at the bottom left, beside the homebase's name. Everything about how Obiterism looks
+Open Settings with the **gear** at the bottom left, beside the homebase's name. Everything about how Fen looks
 is under **Appearance**.
 
 ![Settings, Appearance](/screenshots/10-settings-appearance.png){.shot}
 
 ## Palettes
 
-Sixteen colour palettes, one chosen for dark mode and one for light, and **Mode** picks light, dark, or whatever your
+Eighteen colour palettes, one chosen for dark mode and one for light, and **Mode** picks light, dark, or whatever your
 computer uses.
 
-- **Dark**: Crisp Dark (the default), Doom One, Doom Vibrant, Dracula, Tokyo Night, Gruvbox, Cyberpunk, Retro Terminal,
-  Suit and Tie.
-- **Light**: Crisp Light (the default), Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day,
-  Suit and Tie Light.
+- **Dark**: Crisp Dark (the default: luminous aqua-teal on deep slate), Doom One, Doom Vibrant, Dracula, Tokyo Night,
+  Gruvbox, Cyberpunk, Retro Terminal, Suit and Tie, Chambers Dark.
+- **Light**: Crisp Light (the default: pure white editor beside a deep slate-teal sidebar and vivid teal accents),
+  Doom One Light, Nord Light, Gruvbox Light, Solarized Light, Tomorrow Day, Suit and Tie Light, Chambers Light.
 
 <div class="shots">
 
@@ -22,14 +22,14 @@ computer uses.
 
 </div>
 
-**Accent colour** replaces the palette's accent (links, the active tab, buttons). Whatever you choose, Obiterism
+**Accent colour** replaces the palette's accent (links, the active tab, buttons). Whatever you choose, Fen
 checks every pairing of text and background against the WCAG AA contrast standard and nudges any that fall short, so
 text stays readable.
 
 ## Fonts and size
 
 Choose the interface, text and monospace fonts from those installed on your computer, and the note text size.
-Obiterism comes with its own fonts, so it looks right without any.
+Fen comes with its own fonts, so it looks right without any.
 
 ## Density
 
@@ -52,14 +52,14 @@ A touch screen has a density of its own (Spacious unless you choose).
 Themes and CSS snippets are files in your homebase:
 
 ```
-<homebase>/.obiterism/themes/<name>/theme.css
-<homebase>/.obiterism/snippets/<name>.css
+<homebase>/.fen/themes/<name>/theme.css
+<homebase>/.fen/snippets/<name>.css
 ```
 
 **Create theme** writes a starter `theme.css` with every colour explained, and selects it; after editing, press
 **Reload themes and snippets**. Snippets are small stylesheets you switch on and off one by one.
 
-Like the rest of Obiterism, themes stay offline: a theme or snippet that tries to load anything from outside the app
+Like the rest of Fen, themes stay offline: a theme or snippet that tries to load anything from outside the app
 (a web font, `@import`, a remote picture) is refused, with the reason shown in Settings.
 
 The full list of colours and sizes a theme can change is in the

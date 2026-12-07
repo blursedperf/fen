@@ -5,7 +5,7 @@
  * Esc goes back to the list of kinds. The AGLC4 plugin's tools (problems, bibliography, page preview)
  * are listed too.
  */
-import { type App, CITATION_STYLES, type CitationStyle, type DocketPanel, Notice, type Source, type SourceKind, footnoteChanges, planCitation } from '@obiterism/api';
+import { type App, CITATION_STYLES, type CitationStyle, type DocketPanel, Notice, type Source, type SourceKind, footnoteChanges, planCitation } from '@fen/api';
 import type { Docket } from '../docket';
 import { currentNote, empty, row, section } from './common';
 
@@ -68,7 +68,7 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 			const def = st.kinds.find((k) => k.id === kind)!;
 			if (!note?.cm) empty(el, 'Open a note in editing view to insert a citation.');
 			const form = el.createEl('form', { cls: 'docket-form', attr: { 'data-docket-form': '', 'aria-label': `${def.label} citation` } });
-			form.createDiv({ cls: 'docket-section-title', text: `${def.label} · Enter inserts · Esc goes back` });
+			form.createDiv({ cls: 'docket-section-title', text: def.label });
 			const grid = form.createDiv({ cls: 'docket-form-grid' });
 			const preview = form.createDiv({ cls: 'docket-preview', attr: { 'aria-live': 'polite' } });
 			const source = (): Source => ({ kind: kind!, fields: values });

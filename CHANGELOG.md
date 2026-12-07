@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+- **Renamed to Fen, with a new app icon.** Obiterism is now **Fen**, with a glowing aqua-teal reeds icon across macOS,
+  Windows, Linux, iOS, and the website. Upgrading carries your existing settings and homebases across automatically
+  (`.obiterism/` and `.quire/` migrate to `.fen/`, `obiterism.json` and `quire.json` migrate to `fen.json`, and
+  existing locked notes in v1/v2 formats continue opening seamlessly while new locks seal in v3). Existing plugins built
+  against `@obiterism/api` or `@quire/api` and themes using `--ob-*` or `--doom-*` tokens continue working via
+  compatibility shims.
+- **Visual refresh: striking teal accent, dark light-mode sidebars and smooth tabs.** Refreshed **Crisp Light** and
+  **Crisp Dark** with a vivid ocean / luminous aqua teal accent while keeping ultra-high-contrast editor prose (18.7:1
+  light, 16.7:1 dark), gave light mode a rich deep slate-teal Docket and sidebar beside the pure-white editor, revamped
+  editor and sidebar tabs into smooth floating pills in Inter, and softened chrome radii, dividers and status bar styling.
+- **Cleaner chrome with a context-aware shortcuts tooltip.** Removed inline shortcut hint bars, tab number badges,
+  handle keycaps and first-run banners from the chrome, and added **Show shortcuts for here** (`⌘⇧/` / `Ctrl+Shift+/`)
+  to display a floating tooltip of available shortcuts tailored to what is open and where the caret or mouse sits.
+- **Collapsible Docket sidebar and drag-to-pin panel sidebars.** Dock the Docket itself as a collapsible, resizable
+  left or right sidebar (from the position button in the Docket header, **Settings → Appearance → Docket → Position**,
+  or the *Docket: dock as left/right sidebar* commands), collapsing down to a slim edge rail when tucked away, with
+  drag-and-drop panel tab reordering. While the Docket is docked at the top, you can also drag any Docket panel tab
+  (such as Outline, Subjects, Authorities or Cite) to the left or right edge of the window—or right-click its tab—to pin
+  it as an independent, collapsible, resizable sidebar beside your notes.
+- **Refreshed website.** Updated the GitHub Pages site to match Fen's Crisp Light and Crisp Dark teal look, dark
+  slate-teal docs sidebar, new icon, and updated guides.
+
 ## v0.31.1
 
 - **Refreshed default themes (Crisp Light and Crisp Dark).** Cleaner, brighter surfaces with higher text, comment,

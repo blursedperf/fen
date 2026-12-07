@@ -1,8 +1,8 @@
 # The Docket
 
-The Docket is the heart of Obiterism: one tray, dropped from the top of the window, that holds search, commands and
-every panel. There are no sidebars to manage. Press **⌘D**, do what you came for, press **Esc**, and you are back in
-your note with the cursor where you left it.
+The Docket is the heart of Fen: one tray, dropped from the top of the window (or docked as a collapsible, resizable
+left or right sidebar), that holds search, commands and every panel. Press **⌘D**, do what you came for, press **Esc**,
+and you are back in your note with the cursor where you left it.
 
 ![The Docket open over an essay](/screenshots/23-docket-search.png){.shot}
 
@@ -21,7 +21,13 @@ the Cite panel, and otherwise on the panel you used last. Its mode, height and l
 Pinned, **Esc** gives the keyboard back to your note but leaves the Docket in view, so a panel (the outline, say)
 can stay beside your writing. **⌘D** takes the keyboard again.
 
-You can change the Docket key under **Settings → Hotkeys**.
+Pinnable sidebars and position: click the layout chooser in the Docket bar (or **Settings → Appearance → Docket**)
+to move the Docket between the **top tray**, **left sidebar**, or **right sidebar** (drag the sidebar edge to resize,
+and drag panel tabs to reorder them). When the Docket is at the top, drag any panel tab to the left or right edge of
+the window to pin that panel as its own collapsible sidebar beside your notes.
+
+You can change the Docket key under **Settings → Hotkeys**, and press **⌘⇧/** anywhere to pop up a tooltip of the
+shortcuts available for whatever is currently focused or under your cursor.
 
 ## Searching
 

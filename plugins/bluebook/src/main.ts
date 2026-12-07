@@ -1,5 +1,5 @@
 /**
- * Bluebook Citations (21st ed.) built-in plugin for Obiterism.
+ * Bluebook Citations (21st ed.) built-in plugin for Fen.
  * Supports both Whitepages (law review / academic) and Bluepages (practitioner briefs & memos),
  * live citation checking & auto-fixing, next-element suggestions, Table of Authorities,
  * US Letter / A4 paginated preview, Word (.docx) / HTML / PDF export, and Word (.docx) import.
@@ -8,7 +8,7 @@ import type { EditorView } from '@codemirror/view';
 import {
 	type App, type Editor, MarkdownView, Modal, Notice, Plugin, SuggestModal, TFile,
 	type WorkspaceLeaf, exportedNotice, normalizePath,
-} from '@obiterism/api';
+} from '@fen/api';
 import { withTableOfAuthorities } from './bluebook/authorities';
 import { suggestNext } from './bluebook/citation';
 import { analyseDocument, fixAll } from './bluebook/document';
@@ -59,9 +59,9 @@ class OverwriteModal extends Modal {
 	}
 
 	override onOpen(): void {
-		this.setTitle('Word file was edited outside Obiterism');
+		this.setTitle('Word file was edited outside Fen');
 		this.contentEl.createEl('p', {
-			text: `“${this.fileName}” has changed since Obiterism last exported it. Save as a new file to keep those edits, or replace it?`,
+			text: `“${this.fileName}” has changed since Fen last exported it. Save as a new file to keep those edits, or replace it?`,
 		});
 		const row = this.contentEl.createDiv({ cls: 'modal-button-container' });
 		const saveNew = row.createEl('button', { cls: 'mod-cta', text: 'Save as new file' });

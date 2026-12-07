@@ -1,42 +1,42 @@
-# Obiterism for iPhone and iPad: decisions
+# Fen for iPhone and iPad: decisions
 
 Decisions made while working through [PLAN.md](PLAN.md), with the reason for each.
 
 ## 1. The rename: what users see first (Phase 0), then the internal names (0.27.0)
 
-Everything a user sees says Obiterism: the window title, the welcome screen, settings, notices, the docs, the
-installers (`Obiterism-<version>-…`, the `obiterism` package and executable, app id
-`io.github.blursedperf.obiterism`) and the example homebase ("Obiterism example").
+Everything a user sees says Fen: the window title, the welcome screen, settings, notices, the docs, the
+installers (`Fen-<version>-…`, the `fen` package and executable, app id
+`io.github.blursedperf.fen`) and the example homebase ("Fen example").
 
 **Phase 0 kept the internal names.** At first these kept the old name, because changing them without a migration
 would have broken what already existed: the `.quire/` folder in every homebase, `@quire/api`, the `quire://`
 scheme and `window.quire`, the locked-note format, `quire.json` and the `QUIRE_SMOKE_OUT` variable.
 
-**0.27.0 renamed them, with a migration.** That decision is replaced: the internal names are now Obiterism's, and
+**0.27.0 renamed them, with a migration.** That decision is replaced: the internal names are now Fen's, and
 the old ones keep working.
 
 | Now | Before | How the old name keeps working |
 |---|---|---|
-| `.obiterism/` in every homebase | `.quire/` | Moved to `.obiterism/` when a homebase opens and has no `.obiterism/` (`packages/api/src/vault.ts`) |
-| `.obiterism/subjects.json` | `units.json` | Moved to `subjects.json` the same way; the `core:units` panel id still means `core:subjects` |
-| `@obiterism/api` | `@quire/api` | The import map keeps `@quire/api` as an alias, so plugins built against it still load |
-| `obiterism://app/`, `window.obiterism` | `quire://app/`, `window.quire` | `window.quire` is kept as an alias of `window.obiterism` |
-| `obiterism.json` | `quire.json` | Copied across on launch when `obiterism.json` is missing (`packages/app/src/main/user-data.ts`) |
-| Locked notes in v2 (`obiterism-locked: 1`, `obiterism-encrypted v2`, `obiterism-note-v2`) | v1 (`quire-locked: 1`, `quire-encrypted v1`, `quire-note-v1`) | v1 notes are still read and unlocked, for good; notes are sealed as v2 when locked again |
-| `--ob-*` CSS tokens | `--doom-*` | The old tokens stay as fallbacks, so themes and snippets that use them still work |
-| `OBITERISM_SMOKE_OUT` | `QUIRE_SMOKE_OUT` | Both are read; the new one wins |
+| `.fen/` in every homebase | `.quire/` | Moved to `.fen/` when a homebase opens and has no `.fen/` (`packages/api/src/vault.ts`) |
+| `.fen/subjects.json` | `units.json` | Moved to `subjects.json` the same way; the `core:units` panel id still means `core:subjects` |
+| `@fen/api` | `@quire/api` | The import map keeps `@quire/api` as an alias, so plugins built against it still load |
+| `fen://app/`, `window.fen` | `quire://app/`, `window.quire` | `window.quire` is kept as an alias of `window.fen` |
+| `fen.json` | `quire.json` | Copied across on launch when `fen.json` is missing (`packages/app/src/main/user-data.ts`) |
+| Locked notes in v3 (`fen-locked: 1`, `fen-encrypted v3`, `fen-note-v3`) | v2 (`obiterism-locked: 1`, `obiterism-encrypted v2`, `obiterism-note-v2`) and v1 (`quire-locked: 1`, `quire-encrypted v1`, `quire-note-v1`) | v2 and v1 notes are still read and unlocked, for good; notes are sealed as v3 when locked again |
+| `--fen-*` CSS tokens | `--doom-*` | The old tokens stay as fallbacks, so themes and snippets that use them still work |
+| `FEN_SMOKE_OUT` | `QUIRE_SMOKE_OUT` | Both are read; the new one wins |
 
 Never remove these aliases and migrations: homebases, plugins, themes and locked notes made before 0.27.0 depend
 on them. The AGLC4 plugin also keeps its manifest id, `aglc-citations`.
 
 **Moving across from the old names.** Electron names the user-data folder after the app, so it is now
-`Obiterism` (`~/.config/Obiterism`, `~/Library/Application Support/Obiterism`). On launch, when it has no
-`obiterism.json`, the settings are copied in from its own `quire.json` or, failing that, from an old `Caselore`,
+`Fen` (`~/.config/Fen`, `~/Library/Application Support/Fen`). On launch, when it has no
+`fen.json`, the settings are copied in from its own `quire.json` or, failing that, from an old `Caselore`,
 `Docketeer` or `Quire` folder, the newest name's first (`src/main/user-data.ts`). The old folders are left alone. Test runs skip this, so they never write the user's
 settings. A "Caselore example", "Docketeer example" or "Quire example" folder already in Documents keeps being opened as the
 example.
 
-**Packages.** The Arch and Debian packages are now `obiterism`, and declare that they replace and conflict with
+**Packages.** The Arch and Debian packages are now `fen`, and declare that they replace and conflict with
 `quire`, `docketeer` and `caselore`, so installing one removes the others. On macOS each name has had its own
 bundle id, so an older app (Quire.app, Docketeer.app) stays until it is deleted.
 
@@ -117,9 +117,9 @@ and there is no third-party code for the offline audit to check.
 What else Phase 0 settled:
 
 - **The Xcode project uses synchronised folders** (Xcode 16 and later): `App/`, `Bridge/`, `Homebase/`,
-  `Lockdown/`, `Scheme/` and `ObiterismTests/` are included whole, so a new Swift file needs no change to
+  `Lockdown/`, `Scheme/` and `FenTests/` are included whole, so a new Swift file needs no change to
   `project.pbxproj`. No project generator is needed.
-- **Bundle id `io.github.blursedperf.obiterism`**, the same as the desktop app id, until the owner chooses the
+- **Bundle id `io.github.blursedperf.fen`**, the same as the desktop app id, until the owner chooses the
   App Store one (PLAN §6). **iOS 17** is the minimum, as assumed in PLAN §6.
 - **The offline audit covers Swift** now: network APIs, web addresses, opening URLs, ATS exceptions, Swift
   packages and dependency managers. Its fixtures come with the rest of the Phase 1 audit task.
@@ -127,7 +127,7 @@ What else Phase 0 settled:
   from the command line. Release builds leave it out.
 - **First runs, on the iOS 27.2 simulators (iPhone 17, iPad Pro 11-inch):** the app boots into the example
   homebase on both, with no console errors and no refused navigations. WebKit logs that it could not read
-  WebPrivacy's fingerprinting list; that is a list the system keeps, not a request from Obiterism.
+  WebPrivacy's fingerprinting list; that is a list the system keeps, not a request from Fen.
 - **Phone layout:** the iPhone shows the desktop layout squeezed (two panes, the first-run hint running off the
   side). That is expected until the compact layout in Phase 3 (now Phase 2, §8).
 
@@ -165,7 +165,7 @@ Drive (PLAN §6).
 ### Reading and writing
 
 - Every read and write goes through `NSFileCoordinator`, so iCloud is not halfway through changing a file
-  while Obiterism reads or replaces it.
+  while Fen reads or replaces it.
 - **Writes are atomic.** The new contents go to a temporary file beside the old one
   (`.<name>.<uuid>.quire-tmp`, hidden, so `tree()` and watching skip it), which then replaces the old file.
   Missing parent folders are created. If anything fails, the temporary file is removed.
@@ -209,7 +209,7 @@ root, Range answers, conflict detection, a bookmark round trip.
 
 **What the folder picker work settled (Phase 1):**
 
-- **`vault.path` is where the folder is, in words** ("iCloud Drive/Law/Torts", "On My iPad/Obiterism/Obiterism
+- **`vault.path` is where the folder is, in words** ("iCloud Drive/Law/Torts", "On My iPad/Fen/Fen
   example"), because the start screen and the switcher show it. It is also the key of the folder's bookmark, so
   the page still never sees a real path.
 - **A new Generic homebase's panels come from the page.** `genericPanels()` lives in the renderer, so the iOS
@@ -316,7 +316,7 @@ would then run without AGLC4 or Tasks until it was restarted.
 
 - **The same checks, on the iOS host.** `SmokeTests` (XCTest) opens a `PageViewController` in smoke mode in an
   iPad-sized window (1194 × 834, told it is a tablet) on a throwaway copy of the desktop smoke test's homebase
-  ("Obiterism demo") with throwaway settings (`SmokeRun`), so a run never touches the person's homebases, recent
+  ("Fen demo") with throwaway settings (`SmokeRun`), so a run never touches the person's homebases, recent
   list or settings. It requires every check to pass, no console errors, no refused navigations, and no note text
   in any log.
 - **The split is by what a check needs.** A check that tests a host feature returns `{ skip: reason }` when the host
@@ -413,18 +413,18 @@ Australian company with an app of that name), Folio and Marginalia (notes apps).
   address).
 - **Releases up to 0.25.4 are called Docketeer**; the first one called Caselore is the next.
 
-## 13. Caselore becomes Obiterism (2026-11-29)
+## 13. Caselore becomes Fen (2026-11-29)
 
-The name Caselore is already used by a phone case shop, so the owner chose **Obiterism**: an *obiter* remark
+The name Caselore is already used by a phone case shop, so the owner chose **Fen**: an *obiter* remark
 (something said in passing), as in "witticism". Names looked at and turned down: Dictum (a medical notes app and
 a legal-tech start-up), Headnote (notes software for lawyers), Proviso, Writ and Seriatim (apps of those names),
 Orbiters (space apps), Obiterist (sounds like "obituarist"), Docketism, Decidendi and Obiteresque. Obiter itself
 was turned down earlier (§12).
 
-- **Everything a user sees says Obiterism**, as in §1: the window, the installers (`Obiterism-<version>-…`, the
-  `obiterism` package and executable), app id and bundle id `io.github.blursedperf.obiterism`, the example
-  homebase ("Obiterism example"), the iOS project (`packages/ios/Obiterism/`, `Obiterism.xcodeproj`,
-  `ObiterismTests/`) and the docs.
+- **Everything a user sees says Fen**, as in §1: the window, the installers (`Fen-<version>-…`, the
+  `fen` package and executable), app id and bundle id `io.github.blursedperf.fen`, the example
+  homebase ("Fen example"), the iOS project (`packages/ios/Fen/`, `Fen.xcodeproj`,
+  `FenTests/`) and the docs.
 - **The internal names in §1 still say quire.**
 - **Settings and the example come across** from Caselore (then Docketeer, then Quire), as described under §1.
   No release was ever called Caselore, so this only matters for builds made from source.
@@ -432,11 +432,11 @@ was turned down earlier (§12).
 - **The GitHub repository is `blursedperf/obiterism`** (renamed by the owner on 2026-11-29) and the website is at
   `blursedperf.github.io/obiterism/`. GitHub redirects the old repository addresses, but not the old website's, so
   every link to the website uses the new address.
-- **Releases up to 0.25.4 are called Docketeer**; the first one called Obiterism is the next.
+- **Releases up to 0.25.4 are called Docketeer**; the first one called Fen is the next.
 
 ## Export compliance (encryption), 2026-11-29
 
-The owner declared in App Store Connect that Obiterism uses **standard encryption algorithms, in addition to Apple's
+The owner declared in App Store Connect that Fen uses **standard encryption algorithms, in addition to Apple's
 operating system's**: locked notes use AES-256-GCM and PBKDF2 through Web Crypto (WebKit, Apple's), and the bundled
 pdf.js has its own standard RC4 and AES code, used only to open encrypted PDFs. Nothing is proprietary.
 
@@ -448,9 +448,9 @@ build and the owner answers it there (as for build 1). If a code is issued, add 
 
 ## The build number changes with every version, 2026-12-01
 
-The iCloud folder (*iCloud Drive › Obiterism*) stayed hidden: in Files and Finder the homebases were only reachable
-under `~/Library/Mobile Documents/iCloud~io~github~blursedperf~obiterism`. iCloud reads an app's
-`NSUbiquitousContainers` settings (the folder is public, named Obiterism, shown with the app's icon) only when its
+The iCloud folder (*iCloud Drive › Fen*) stayed hidden: in Files and Finder the homebases were only reachable
+under `~/Library/Mobile Documents/iCloud~io~github~blursedperf~fen`. iCloud reads an app's
+`NSUbiquitousContainers` settings (the folder is public, named Fen, shown with the app's icon) only when its
 build number (`CFBundleVersion`) changes, and the project's had been 1 since Phase 0, before those settings were added.
 `scripts/set-version.mjs` now sets `CURRENT_PROJECT_VERSION` for every version, always higher: major × 1,000,000 +
 minor × 10,000 + patch × 100, plus 99 for a release or the beta's number for a beta (0.26.9 → 260999,

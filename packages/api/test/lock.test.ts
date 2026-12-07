@@ -41,7 +41,7 @@ describe('locking: sealed notes', () => {
 		const a = await seal(key, '# Client: Jane Example\n\nPrivileged.');
 		const b = await seal(key, '# Client: Jane Example\n\nPrivileged.');
 		expect(isSealed(a)).toBe(true);
-		expect(a).toContain('This note is encrypted by Obiterism');
+		expect(a).toContain('This note is encrypted by Fen');
 		expect(a).not.toContain('Jane');
 		expect(a).not.toBe(b);
 		expect(isSealed('# Plain note')).toBe(false);
@@ -51,24 +51,29 @@ describe('locking: sealed notes', () => {
 		const two = await createLock('p', IT);
 		const sealed = await seal(one.key, 'text');
 		await expect(open(two.key, sealed)).rejects.toBeInstanceOf(SealError);
-		const i = sealed.indexOf('v2\n') + 3;
+		const i = sealed.indexOf('v3\n') + 3;
 		const tampered = sealed.slice(0, i) + (sealed[i] === 'A' ? 'B' : 'A') + sealed.slice(i + 1);
 		await expect(open(one.key, tampered)).rejects.toBeInstanceOf(SealError);
 	});
-	it('still opens legacy v1 (quire-locked) sealed notes', async () => {
+	it('still opens legacy v2 (obiterism-locked) and v1 (quire-locked) sealed notes', async () => {
 		const { key } = await createLock('p', IT);
-		const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
 		const enc = new TextEncoder();
-		const data = new Uint8Array(await globalThis.crypto.subtle.encrypt(
-			{ name: 'AES-GCM', iv, additionalData: enc.encode('quire-note-v1') },
-			key,
-			enc.encode('Legacy secret'),
-		));
-		const both = new Uint8Array(iv.length + data.length);
-		both.set(iv);
-		both.set(data, iv.length);
-		const legacy = `---\nquire-locked: 1\n---\nThis note is encrypted by Obiterism. Open it in Obiterism to read it.\n\n<!-- quire-encrypted v1\n${toBase64(both)}\n-->\n`;
-		expect(isSealed(legacy)).toBe(true);
-		expect(await open(key, legacy)).toBe('Legacy secret');
+		for (const [label, front, marker, aad] of [
+			['v2', 'obiterism-locked', 'obiterism-encrypted v2', 'obiterism-note-v2'],
+			['v1', 'quire-locked', 'quire-encrypted v1', 'quire-note-v1'],
+		] as const) {
+			const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+			const data = new Uint8Array(await globalThis.crypto.subtle.encrypt(
+				{ name: 'AES-GCM', iv, additionalData: enc.encode(aad) },
+				key,
+				enc.encode(`Legacy secret ${label}`),
+			));
+			const both = new Uint8Array(iv.length + data.length);
+			both.set(iv);
+			both.set(data, iv.length);
+			const legacy = `---\n${front}: 1\n---\nThis note is encrypted.\n\n<!-- ${marker}\n${toBase64(both)}\n-->\n`;
+			expect(isSealed(legacy)).toBe(true);
+			expect(await open(key, legacy)).toBe(`Legacy secret ${label}`);
+		}
 	});
 });

@@ -1,9 +1,9 @@
 /**
- * The homebase's subject/topic tags (see subjects-model.ts), loaded once from `.obiterism/subjects.json`
+ * The homebase's subject/topic tags (see subjects-model.ts), loaded once from `.fen/subjects.json`
  * (migrating legacy `units.json` if present), saved on every change, and kept right when folders are renamed,
  * moved or deleted. Changes fire `subjects-changed` (and legacy `units-changed`) on the workspace.
  */
-import { type App, TFolder } from '@obiterism/api';
+import { type App, TFolder } from '@fen/api';
 import { type UnitKind, type UnitTagMap, deleteUnitTags, parseUnitTags, renameUnitTags } from './subjects-model';
 
 export class SubjectsStore {

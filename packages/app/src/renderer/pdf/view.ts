@@ -5,14 +5,14 @@
  *
  * pdf.js lives in its own module (engine.ts), loaded the first time a PDF opens.
  */
-import { type App, FileView, MarkdownView, Menu, Notice, Platform, type TFile, type ViewStateResult, type WorkspaceLeaf, setIcon } from '@obiterism/api';
+import { type App, FileView, MarkdownView, Menu, Notice, Platform, type TFile, type ViewStateResult, type WorkspaceLeaf, setIcon } from '@fen/api';
 import type * as Engine from './engine';
 import { cleanSelection, pageFromSubpath, paragraphFromSelection } from './text';
 
 type EngineModule = typeof Engine;
 let engine: Promise<EngineModule> | null = null;
 
-/** The engine module, loaded once (retried on failure). Served from obiterism://app, like the renderer. */
+/** The engine module, loaded once (retried on failure). Served from fen://app, like the renderer. */
 function loadEngine(): Promise<EngineModule> {
 	const url = '/pdf/engine.js';
 	engine ??= (import(url) as Promise<EngineModule>).catch((err) => { engine = null; throw err; });
@@ -141,7 +141,7 @@ export class PdfView extends FileView {
 			if (token !== this.loadToken) return;
 			this.bodyEl.replaceChildren();
 			const password = (e as { name?: unknown } | null)?.name === 'PdfPasswordError';
-			this.bodyEl.createDiv({ cls: 'pdf-message', text: password ? 'This PDF is protected by a password. Obiterism cannot open protected PDFs yet.' : 'Obiterism could not read this PDF.' });
+			this.bodyEl.createDiv({ cls: 'pdf-message', text: password ? 'This PDF is protected by a password. Fen cannot open protected PDFs yet.' : 'Fen could not read this PDF.' });
 		}
 	}
 

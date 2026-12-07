@@ -1,15 +1,15 @@
 {
-  "name": "@obiterism/ios",
+  "name": "@fen/ios",
   "version": "0.31.1",
   "private": true,
   "type": "module",
-  "description": "Obiterism for iPhone and iPad: the web side of the native shell (docs/mobile/PLAN.md).",
+  "description": "Fen for iPhone and iPad: the web side of the native shell (docs/mobile/PLAN.md).",
   "scripts": {
     "build": "node build.mjs",
     "test": "vitest run && node build.mjs",
     "build:xcode": "node scripts/build-xcode.mjs",
     "test:xcode": "node scripts/build-xcode.mjs --test",
-    "shots:ios": "node scripts/build-xcode.mjs --shots && node ../../scripts/shots-diff.mjs Obiterism/build/shots --platform ios",
-    "shots:store": "node scripts/build-xcode.mjs --store-shots && swift scripts/store-canvas.swift Obiterism/build/store-shots/phone-large Obiterism/build/store-shots/phone-medium Obiterism/build/store-shots/tablet"
+    "shots:ios": "node scripts/build-xcode.mjs --shots && node ../../scripts/shots-diff.mjs Fen/build/shots --platform ios",
+    "shots:store": "node scripts/build-xcode.mjs --store-shots && swift scripts/store-canvas.swift Fen/build/store-shots/phone-large Fen/build/store-shots/phone-medium Fen/build/store-shots/tablet"
   }
 }

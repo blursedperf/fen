@@ -48,7 +48,7 @@ describe('parseRange', () => {
 });
 
 describe('serveVaultFile', () => {
-	const dir = mkdtempSync(join(tmpdir(), 'obiterism-homebase-files-'));
+	const dir = mkdtempSync(join(tmpdir(), 'fen-homebase-files-'));
 	afterAll(() => rmSync(dir, { recursive: true, force: true }));
 	const bytes = Buffer.from(Array.from({ length: 256 }, (_, i) => i));
 	const video = join(dir, 'Week 3.mp4');

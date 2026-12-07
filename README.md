@@ -1,4 +1,4 @@
-# Obiterism
+# Fen
 
 **[Website and guide](https://blursedperf.github.io/obiterism/)** ·
 **[Download](https://blursedperf.github.io/obiterism/download)** ·
@@ -17,14 +17,14 @@
 >
 > See the [iCloud Drive guide](https://blursedperf.github.io/obiterism/guide/homebases#your-notes-on-your-mac-and-iphone-icloud-drive) for details.
 
-Obiterism is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/lawfair) or
+Fen is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/lawfair) or
 support it on [Patreon](https://patreon.com/Blursedperf).
 
 A Markdown notes app for law students that runs **entirely offline**: notes are plain
 `.md` files in a folder of your own (a **homebase**), and the app cannot reach the network. Every request is blocked
 by the app itself, whatever a plugin tries. Free for macOS, Windows and Linux.
 
-![Obiterism: an essay with AGLC4 footnotes, and its printed pages beside it](test/visual/linux/01-main-crisp-light.png)
+![Fen: an essay with AGLC4 footnotes, and its printed pages beside it](test/visual/linux/01-main-crisp-light.png)
 
 I'm always on my laptop, where sidebars take up too much room, and I wanted a keyboard-first notes app
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
@@ -54,7 +54,7 @@ Five plugins ship built in:
 | **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes and case briefs, studied with spaced repetition beside a focus timer, with a Study panel in the Docket |
 
 To look around first, choose *Try the example homebase* on the welcome screen (or *Switch homebase* → *Open the
-example homebase*): sample law notes with a case brief, a lecture recording and a reading, copied into "Obiterism
+example homebase*): sample law notes with a case brief, a lecture recording and a reading, copied into "Fen
 example" in your Documents. Its source is in [packages/app/example](packages/app/example).
 
 The [website](https://blursedperf.github.io/obiterism/) has the full user guide. For the design: [PLAN.md](PLAN.md)
@@ -75,9 +75,9 @@ The iPhone app is in testing on **TestFlight**, which only invited testers can i
 Store. It needs iOS 17 or later. The iPhone and iPad run the same app as the Mac, so a homebase opens the same way on
 each.
 
-- **Your homebase:** *Create a new homebase* on the welcome screen makes it in **iCloud Drive › Obiterism**. Every
+- **Your homebase:** *Create a new homebase* on the welcome screen makes it in **iCloud Drive › Fen**. Every
   iPhone, iPad and Mac signed in to the same iCloud lists it there. *Choose Another Folder…* opens any folder in
-  Files instead. iCloud does the syncing; Obiterism itself still never goes online. Set the homebase folder to
+  Files instead. iCloud does the syncing; Fen itself still never goes online. Set the homebase folder to
   **Keep Downloaded** (above) on every device.
 - **Made for touch:** the Docket rises from the bottom of the screen; a row of buttons sits above the keyboard; touch
   and hold opens the menus a right-click opens on a computer; exports (Word, HTML, PDF, Markdown) can be passed on
@@ -89,14 +89,14 @@ each.
   later.
 
 The app is a Swift shell around the same page as the desktop app, in [packages/ios](packages/ios). Building it needs
-macOS with Xcode; `npm run test:xcode -w @obiterism/ios` runs its checks in the simulator. The plan and its state are
+macOS with Xcode; `npm run test:xcode -w @fen/ios` runs its checks in the simulator. The plan and its state are
 in [docs/mobile/PLAN.md](docs/mobile/PLAN.md).
 
 ## Run from source
 
 ```bash
 npm install
-npm start            # build and open Obiterism (choose a folder as a homebase)
+npm start            # build and open Fen (choose a folder as a homebase)
 ```
 
 Pass `--homebase=/path/to/folder` after `npm start --` to open a folder directly.
@@ -122,14 +122,14 @@ build attestations.
 
 `npm run smoke` prints a JSON report of its end-to-end checks (editing, links, the Docket and its panels, tiling,
 locking, every built-in plugin, export, settings, and that requests from both the page and the main process are
-refused) and saves a screenshot. Set `OBITERISM_SMOKE_OUT` to choose where.
+refused) and saves a screenshot. Set `FEN_SMOKE_OUT` to choose where.
 
 The website is in `site/` (VitePress, with its own `package.json`): `cd site && npm install && npm run dev`. The Site
 workflow publishes it to GitHub Pages on every release tag, so its download links and screenshots match the release.
 
 | Path | What |
 |---|---|
-| `packages/api` | `@obiterism/api`: the plugin API (vault, metadata, workspace, editor, UI) — the app's renderer runtime |
+| `packages/api` | `@fen/api`: the plugin API (vault, metadata, workspace, editor, UI) — the app's renderer runtime |
 | `packages/app` | Electron shell: `src/main` (main process, preload), `src/renderer` (core UI, theme, smoke test) |
 | `plugins/aglc4` | AGLC4 Citations |
 | `plugins/bluebook` | Bluebook Citations |
@@ -143,17 +143,17 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 ## Themes
 
 Settings → Appearance has 16 palettes (from DoomEsque), an accent colour, fonts, density and the icon
-set (Phosphor by default). Themes and CSS snippets are files in `<homebase>/.obiterism/`; see
+set (Phosphor by default). Themes and CSS snippets are files in `<homebase>/.fen/`; see
 [docs/theming.md](docs/theming.md) and the [Appearance guide](https://blursedperf.github.io/obiterism/guide/appearance). Design notes: [icon sets](docs/design/icons.md),
 [polish plan](docs/design/polish-plan.md).
 
 ## Writing a plugin
 
-A plugin is a folder in `<homebase>/.obiterism/plugins/<id>/` with `manifest.json`, `main.js` and optionally
+A plugin is a folder in `<homebase>/.fen/plugins/<id>/` with `manifest.json`, `main.js` and optionally
 `styles.css`. `main.js` is an **ES module** whose default export extends `Plugin`:
 
 ```ts
-import { Notice, Plugin } from '@obiterism/api';
+import { Notice, Plugin } from '@fen/api';
 
 export default class Hello extends Plugin {
 	async onload() {
@@ -162,9 +162,9 @@ export default class Hello extends Plugin {
 }
 ```
 
-Bundle with esbuild (`format: 'esm'`), marking `@obiterism/api`, `@codemirror/*` and `@lezer/*` external
+Bundle with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` external
 (plugins built against the old name, `@quire/api`, still load):
 the app supplies its own instances at run time through an import map. `plugins/aglc4/esbuild.config.mjs`
-is a working example. Obiterism calls the folder of notes a *homebase*; in the API it is `app.vault`, with
+is a working example. Fen calls the folder of notes a *homebase*; in the API it is `app.vault`, with
 `app.homebase` as an alias. More on the
 website: [Writing plugins](https://blursedperf.github.io/obiterism/plugins).

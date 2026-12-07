@@ -5,7 +5,7 @@
  * them again. The Docket is a sheet that rises from a button at the bottom, within thumb's reach and away from
  * the iPhone's Dynamic Island (decisions.md §9), and stays above the keyboard.
  */
-import { type App, ItemView, Modal, type WorkspaceLeaf, setIcon } from '@obiterism/api';
+import { type App, ItemView, Modal, type WorkspaceLeaf, setIcon } from '@fen/api';
 
 /** True while the window has the compact layout. */
 export function isCompact(): boolean {
@@ -18,7 +18,7 @@ export function isCompact(): boolean {
  */
 export const COMPACT_HIDDEN = new RegExp([
 	/^app:(split-|focus-pane-|move-tab-|pane-|equalise-panes|zoom-pane|next-pane|previous-pane|rotate-split|close-pane|close-other-panes|merge-panes|layout-|save-layout|apply-layout|saved-layout-|toggle-stacked-tabs)/.source,
-	/^app:(arrange-panels|new-panel)$/.source,
+	/^app:(?:arrange-panels|new-panel|docket-dock-(?:top|left|right)|docket-pin-panel-(?:left|right)|docket-toggle-(?:left|right)-sidebar)$/.source,
 	/^aglc-citations:(page-preview|ribbon-open-aglc4-page-preview)$/.source,
 	/^bluebook-citations:(page-preview|ribbon-open-bluebook-page-preview)$/.source,
 ].join('|'));

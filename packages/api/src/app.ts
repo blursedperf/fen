@@ -332,11 +332,11 @@ export class PluginManager {
 		const notHere = cannotRunHere(manifest);
 		if (notHere) { this.errors[id] = notHere; return false; }
 		try {
-			const url = `obiterism://app/plugins/${encodeURIComponent(id)}/main.js`;
+			const url = `fen://app/plugins/${encodeURIComponent(id)}/main.js`;
 			const mod = (await import(/* webpackIgnore: true */ url)) as { default?: new (app: App, m: PluginManifest) => Plugin };
 			if (typeof mod.default !== 'function') throw new Error('main.js has no default export');
 			if (this.info[id]?.hasStyles) {
-				const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `obiterism://app/plugins/${encodeURIComponent(id)}/styles.css` } });
+				const link = document.head.createEl('link', { attr: { rel: 'stylesheet', href: `fen://app/plugins/${encodeURIComponent(id)}/styles.css` } });
 				this.styleEls.set(id, link);
 			}
 			const plugin = new mod.default(this.app, manifest);
@@ -455,7 +455,18 @@ export interface AppConfig {
 	docket: boolean;
 	/** Peek overlays the editor; pinned docks above it. */
 	docketMode: 'peek' | 'pinned';
-	/** The title bar: 'hidden' (window buttons in Obiterism's top bar) or 'native' (the system's). Applies on restart. */
+	/** Where the Docket docks: top tray (default) or collapsible left/right sidebar. */
+	docketDock: 'top' | 'left' | 'right';
+	/** Width of the Docket when docked as a left or right sidebar (px). */
+	docketSidebarWidth: number;
+	/** Whether the Docket sidebar is expanded (only used when docketDock is left or right). */
+	docketSidebarOpen: boolean;
+	/** Panels dragged out and pinned as collapsible left/right sidebars. */
+	docketSidebars: {
+		left: { panels: string[]; active: string | null; collapsed: boolean; width: number };
+		right: { panels: string[]; active: string | null; collapsed: boolean; width: number };
+	};
+	/** The title bar: 'hidden' (window buttons in Fen's top bar) or 'native' (the system's). Applies on restart. */
 	windowFrame: 'hidden' | 'native';
 	/** Height as a fraction of the window (0.2–0.6). */
 	docketHeight: number;
@@ -514,6 +525,13 @@ export const DEFAULT_CONFIG: AppConfig = {
 	enabledSnippets: [],
 	docket: true,
 	docketMode: 'peek',
+	docketDock: 'top',
+	docketSidebarWidth: 320,
+	docketSidebarOpen: true,
+	docketSidebars: {
+		left: { panels: [], active: null, collapsed: false, width: 280 },
+		right: { panels: [], active: null, collapsed: false, width: 280 },
+	},
 	docketHeight: 0.35,
 	docketPanel: 'core:outline',
 	docketHintSeen: false,
@@ -633,7 +651,7 @@ export class App extends Events {
 	/** Locking: setting up, unlocking, locking notes and folders (lock/service.ts). */
 	lock: LockService;
 
-	/** The homebase: the folder of notes Obiterism has open. (The API calls it `vault`, as plugins expect.) */
+	/** The homebase: the folder of notes Fen has open. (The API calls it `vault`, as plugins expect.) */
 	get homebase(): Vault { return this.vault; }
 
 	// ---------------------------------------------------------------------------------------------
@@ -745,8 +763,8 @@ export class App extends Events {
 
 	/** Load the vault, index it, load plugins, then restore the layout. */
 	async start(): Promise<void> {
-		// Each step's end, as a performance mark (obiterism:<step>), so test runs can report where start-up goes.
-		const done = (step: string) => performance.mark(`obiterism:${step}`);
+		// Each step's end, as a performance mark (fen:<step>), so test runs can report where start-up goes.
+		const done = (step: string) => performance.mark(`fen:${step}`);
 		await this.loadConfig();
 		await this.commands.loadHotkeys();
 		done('settings');

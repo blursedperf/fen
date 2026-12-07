@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isConflict } from '@obiterism/api';
+import { isConflict } from '@fen/api';
 import { createHost, fromBase64, hostError, NativeEvents, nativeFs, toBase64, type HostInfo } from '../src/host';
 import { genericPanels, parsePanelsConfig } from '../../app/src/renderer/docket/panels-model';
 
@@ -116,13 +116,13 @@ describe('createHost', () => {
 	it('asks native for recent homebases, and to open, forget and choose them', async () => {
 		const recent = [{ path: 'iCloud Drive/Law', name: 'Law', time: 1, current: true }];
 		const { native, calls } = fakeNative({
-			'app:recent': recent, 'app:openVault': true, 'app:forgetVault': undefined, 'app:openExample': 'On My iPad/Obiterism/Obiterism example', 'app:chooseVault': true,
+			'app:recent': recent, 'app:openVault': true, 'app:forgetVault': undefined, 'app:openExample': 'On My iPad/Fen/Fen example', 'app:chooseVault': true,
 		});
 		const host = createHost(native, info, new NativeEvents());
 		expect(await host.app.recentVaults()).toEqual(recent);
 		expect(await host.app.openVault('iCloud Drive/Law')).toBe(true);
 		await host.app.forgetVault!('iCloud Drive/Old');
-		expect(await host.app.openExample!()).toBe('On My iPad/Obiterism/Obiterism example');
+		expect(await host.app.openExample!()).toBe('On My iPad/Fen/Fen example');
 		await host.app.chooseVault(false);
 		await host.app.chooseVault(true, 'legal');
 		await host.app.chooseVault(true, 'generic');
@@ -132,7 +132,7 @@ describe('createHost', () => {
 			['app:openVault', ['iCloud Drive/Law']], ['app:forgetVault', ['iCloud Drive/Old']], ['app:openExample', []],
 			['app:chooseVault', [false, 'legal', null]], ['app:chooseVault', [true, 'legal', null]],
 			['app:chooseVault', [true, 'generic', JSON.stringify(genericPanels(), null, '\t')]],
-			// A template: its panels read again (only what Obiterism understands), and only safe folders.
+			// A template: its panels read again (only what Fen understands), and only safe folders.
 			['app:chooseVault', [true, 'template', JSON.stringify(parsePanelsConfig(JSON.stringify(panels)), null, '\t'), ['Torts']]],
 		]);
 		expect(await host.app.fonts!()).toEqual([]);

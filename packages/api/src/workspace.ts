@@ -187,7 +187,7 @@ export class WorkspaceSplit extends WorkspaceItem {
 }
 
 /**
- * What plugins written for sidebars find at `workspace.leftSplit` / `rightSplit`. Obiterism has no sidebars
+ * What plugins written for sidebars find at `workspace.leftSplit` / `rightSplit`. Fen has no sidebars
  * (the Docket replaces them): always collapsed, and expanding does nothing. Views such plugins open in a
  * sidebar open as tabs instead (`getRightLeaf`).
  */
@@ -480,7 +480,7 @@ export class WorkspaceLeaf extends Events {
 		this.tabHeaderEl.addEventListener('dragstart', (e) => {
 			if (!e.dataTransfer) return;
 			e.dataTransfer.effectAllowed = 'move';
-			e.dataTransfer.setData('application/x-obiterism-tab', this.getDisplayText());
+			e.dataTransfer.setData('application/x-fen-tab', this.getDisplayText());
 			this.workspace.startTabDrag(this);
 		});
 		this.tabHeaderEl.addEventListener('dragend', () => this.workspace.endTabDrag());
@@ -1650,7 +1650,7 @@ export class Workspace extends Events {
 				if (!this.viewCreators.has(st.type) || st.type === 'empty') continue;
 				const file = typeof st.state?.file === 'string' ? st.state.file : null;
 				if (file !== null && !this.app.vault.getAbstractFileByPath(file)) continue;
-				// Locked notes stay closed at start (Obiterism starts locked; no passphrase prompt on launch).
+				// Locked notes stay closed at start (Fen starts locked; no passphrase prompt on launch).
 				const f = file !== null ? this.app.vault.getFileByPath(file) : null;
 				if (f && this.app.isLocked(f)) continue;
 				const leaf = this.createLeafInTabs(tabs, tabs.children.length);

@@ -10,7 +10,7 @@ import {
 	TFolder,
 	WorkspaceLeaf,
 	debounce,
-} from "@obiterism/api";
+} from "@fen/api";
 import {
 	DEFAULT_SETTINGS,
 	DEFAULT_STATS,
@@ -549,7 +549,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 			parts.push({ icon: "layers", text: `${this.dueCache.count} due` });
 		}
 
-		// Icons, as the rest of Obiterism's status bar has, rather than emoji.
+		// Icons, as the rest of Fen's status bar has, rather than emoji.
 		this.statusBarEl.empty();
 		for (const p of parts) {
 			const part = this.statusBarEl.createSpan({ cls: "status-bar-part" });

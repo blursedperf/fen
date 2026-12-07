@@ -12,16 +12,16 @@ type `?` in it.
 ## 1. Choose a homebase
 
 A **homebase** is the folder your notes live in: plain Markdown (`.md`) files you can open in any other app, back up
-or sync however you like. The first time Obiterism opens, it asks for one:
+or sync however you like. The first time Fen opens, it asks for one:
 
 - **Open a folder as a homebase**: use a folder of Markdown notes you already have.
 - **Create a new homebase**: make an empty folder, starting with the panels you choose:
   - **Legal**: Subjects, Authorities, Outline, Cite, Homebase and Layout, for law notes with AGLC4 citations.
   - **Generic**: Files and Folders, Homebase and Layout; the others can be shown later.
 - **Try the example homebase**: sample law notes (an essay on native title, a case brief, a lecture recording and
-  a reading), copied into *Obiterism example* in your Documents. The best way to look around.
+  a reading), copied into *Fen example* in your Documents. The best way to look around.
 
-![The hint shown when Obiterism first opens a homebase: Super+D for everything](/screenshots/00-first-run-hint.png){.shot}
+![The hint shown when Fen first opens a homebase: Super+D for everything](/screenshots/00-first-run-hint.png){.shot}
 
 You can have as many homebases as you like, one per subject or one for everything. **⌘⇧O** switches between
 them, as does the homebase's name at the bottom left.
@@ -36,7 +36,7 @@ your notes and settings to the cloud so everything stays fast, indexed, and avai
 ## 2. Open the Docket
 
 Press **⌘D**. The **Docket** drops from the top of the window with the cursor in its search box. Press **Esc** and
-it goes, leaving your cursor where it was. Almost everything in Obiterism is in here.
+it goes, leaving your cursor where it was. Almost everything in Fen is in here.
 
 ![The Docket open over a note, searching for Mabo](/screenshots/23-docket-search.png){.shot}
 
@@ -98,9 +98,9 @@ between panes, and **⌘⇧Enter** zooms one pane to fill the window. The **Layo
 
 ## 5. Make it look right
 
-The **gear** at the bottom left, beside the homebase's name, opens Settings. Under **Appearance**: sixteen colour
-palettes in light and dark, an accent colour, fonts, the **density** (Compact, Comfortable or Spacious) and the icon
-set.
+The **gear** at the bottom left, beside the homebase's name, opens Settings. Under **Appearance**: eighteen colour
+palettes in light and dark, an accent colour, fonts, the **density** (Compact, Comfortable or Spacious), Docket
+position (top tray or left/right sidebar) and the icon set.
 
 ![Settings, Appearance](/screenshots/10-settings-appearance.png){.shot}
 

@@ -1,7 +1,7 @@
 /**
- * The iPhone and iPad app's own iCloud folder ("iCloud Drive › Obiterism"), as it syncs to a Mac: homebases made on
+ * The iPhone and iPad app's own iCloud folder ("iCloud Drive › Fen"), as it syncs to a Mac: homebases made on
  * the iPhone or iPad are found there and listed with the recent ones, and a new homebase is offered there first.
- * macOS keeps the folder in sync; Obiterism only reads and writes files in it. Not on other systems, nor in the Mac
+ * macOS keeps the folder in sync; Fen only reads and writes files in it. Not on other systems, nor in the Mac
  * App Store build (its sandbox reaches only the folders the user chooses).
  */
 import { readdirSync, statSync, existsSync } from 'node:fs';
@@ -11,8 +11,10 @@ import * as path from 'node:path';
 /** The folder the iOS app's container syncs to on a Mac (its Documents), or null when there is none. */
 export function cloudHomebasesFolder(platform = process.platform, home = os.homedir()): string | null {
 	if (platform !== 'darwin') return null;
-	const folder = path.join(home, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~obiterism', 'Documents');
-	return existsSync(folder) ? folder : null;
+	const folder = path.join(home, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~fen', 'Documents');
+	if (existsSync(folder)) return folder;
+	const legacy = path.join(home, 'Library', 'Mobile Documents', 'iCloud~io~github~blursedperf~obiterism', 'Documents');
+	return existsSync(legacy) ? legacy : null;
 }
 
 /** The homebases in that folder: its folders, not hidden ones, by name. */

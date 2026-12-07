@@ -1,12 +1,12 @@
 /**
- * Whole-Tree Search for Obiterism: type ~ in the Docket to search outlines. Each match is shown with the heading
+ * Whole-Tree Search for Fen: type ~ in the Docket to search outlines. Each match is shown with the heading
  * above it, its parent items and what is nested under it (tree.ts). Ported from the Obsidian plugin of the same
  * name: parser.ts is its outline logic as it was; the Docket replaces its search window.
  *
  * Only notes the app's search index says contain every word are read, so a search touches a handful of notes
  * rather than the whole homebase. Locked notes are never read (and the Docket drops any result in one).
  */
-import { type OpenWhere, Plugin, type SearchResult, type TFile } from "@obiterism/api";
+import { type OpenWhere, Plugin, type SearchResult, type TFile } from "@fen/api";
 import { DEFAULT_SETTINGS, type WholeTreeSearchSettings, WholeTreeSearchSettingTab, excludedFolders, isPathExcluded, readSettings } from "./settings";
 import { queryWords, searchTree } from "./tree";
 

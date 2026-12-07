@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { buildExample, lectureWav, readingPdf } from '../example/build.mjs';
 import { EXAMPLE_MARKER, EXAMPLE_NAME, LEGACY_EXAMPLE_NAMES, installExample } from '../src/main/example';
 
-const tmp = mkdtempSync(join(tmpdir(), 'obiterism-example-'));
+const tmp = mkdtempSync(join(tmpdir(), 'fen-example-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 function files(dir: string, root = dir, out: string[] = []): string[] {
@@ -26,7 +26,7 @@ describe('the example homebase', async () => {
 
 	it('has its notes, its sample recording and reading, and the files that mark and lay it out', () => {
 		for (const f of ['Start here.md', 'Torts/Negligence/Donoghue v Stevenson.md', 'Torts/Negligence/Week 3 lecture.wav',
-			'Torts/Readings/The neighbour principle (sample reading).pdf', '.obiterism/example.json', '.obiterism/workspace.json']) {
+			'Torts/Readings/The neighbour principle (sample reading).pdf', '.fen/example.json', '.fen/workspace.json']) {
 			expect(all, f).toContain(f);
 		}
 	});
@@ -45,7 +45,7 @@ describe('the example homebase', async () => {
 	});
 
 	it('opens on notes that exist', () => {
-		const layout = readFileSync(join(out, '.obiterism/workspace.json'), 'utf8');
+		const layout = readFileSync(join(out, '.fen/workspace.json'), 'utf8');
 		for (const m of layout.matchAll(/"file": "([^"]+)"/g)) expect(all, m[1]).toContain(m[1]);
 	});
 
@@ -64,7 +64,7 @@ describe('the example homebase', async () => {
 
 describe('installExample', () => {
 	const source = join(tmp, 'source');
-	mkdirSync(join(source, '.obiterism'), { recursive: true });
+	mkdirSync(join(source, '.fen'), { recursive: true });
 	writeFileSync(join(source, EXAMPLE_MARKER), '{}');
 	writeFileSync(join(source, 'Start here.md'), 'Hello');
 
@@ -88,11 +88,11 @@ describe('installExample', () => {
 		expect(existsSync(join(dest, 'Start here.md'))).toBe(true);
 	});
 
-	it('opens a "Caselore example", "Docketeer example" or "Quire example" made before a rename, as it is', async () => {
+	it('opens an "Obiterism example", "Caselore example", "Docketeer example" or "Quire example" made before a rename, as it is', async () => {
 		for (const [i, name] of LEGACY_EXAMPLE_NAMES.entries()) {
 			const docs = join(tmp, `docs4-${i}`);
 			const legacy = join(docs, name);
-			mkdirSync(join(legacy, '.obiterism'), { recursive: true });
+			mkdirSync(join(legacy, '.fen'), { recursive: true });
 			writeFileSync(join(legacy, EXAMPLE_MARKER), '{}');
 			writeFileSync(join(legacy, 'Start here.md'), 'Changed by the user');
 			expect(await installExample(source, docs)).toBe(legacy);
@@ -104,10 +104,10 @@ describe('installExample', () => {
 	it('opens the newest of the old examples when there are both', async () => {
 		const docs = join(tmp, 'docs5');
 		for (const name of LEGACY_EXAMPLE_NAMES) {
-			mkdirSync(join(docs, name, '.obiterism'), { recursive: true });
+			mkdirSync(join(docs, name, '.fen'), { recursive: true });
 			writeFileSync(join(docs, name, EXAMPLE_MARKER), '{}');
 		}
-		expect(await installExample(source, docs)).toBe(join(docs, 'Caselore example'));
+		expect(await installExample(source, docs)).toBe(join(docs, 'Obiterism example'));
 	});
 
 	it('refuses a source that is not the example', async () => {

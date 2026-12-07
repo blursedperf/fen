@@ -4,7 +4,7 @@
  * are built and arranged in the Docket itself, from the keyboard: "Arrange the Docket's panels" lists every panel
  * (show or hide, move, edit yours, make a new one); "Customise this panel…" at the end of yours edits its contents.
  */
-import { type App, type DocketPanel, Notice, type SearchResult, TFile, TFolder, formatHotkey, getAllTags } from '@obiterism/api';
+import { type App, type DocketPanel, Notice, type SearchResult, TFile, TFolder, formatHotkey, getAllTags } from '@fen/api';
 import type { Docket } from './docket';
 import { noteActions } from './actions';
 import { openFileIn } from './providers';

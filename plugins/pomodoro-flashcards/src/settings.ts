@@ -6,7 +6,7 @@ import {
 	SettingDefinition,
 	SettingDefinitionGroup,
 	SettingDefinitionItem,
-} from "@obiterism/api";
+} from "@fen/api";
 import PomodoroFlashcardsPlugin from "./main";
 import { PluginSettings } from "./types";
 

@@ -134,7 +134,7 @@ export interface DocketPanel {
 	source?: string;
 }
 
-/** How the user arranged the Docket's tabs (saved by the app in .obiterism/panels.json). */
+/** How the user arranged the Docket's tabs (saved by the app in .fen/panels.json). */
 export interface PanelArrangement { order: string[]; hidden: string[] }
 
 const PANEL_ID_ALIASES: Record<string, string> = { 'core:units': 'core:subjects' };

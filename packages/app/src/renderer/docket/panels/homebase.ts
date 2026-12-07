@@ -2,7 +2,7 @@
  * Homebase (Mod+5): the homebase itself: what is in it, its lock status (locking comes in its own phase),
  * exporting a note with a confirmation step and redaction, and the homebase-wide tools.
  */
-import { type App, type DocketPanel, MarkdownRenderer, Component, Modal, Notice, Platform, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@obiterism/api';
+import { type App, type DocketPanel, MarkdownRenderer, Component, Modal, Notice, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@fen/api';
 import type { ActionItem, Docket } from '../docket';
 import { archiveRoot, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
@@ -201,12 +201,7 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 			keys(r, folder);
 		}
 	};
-	const help = showKeys ? parent.createDiv({ cls: 'docket-help' }) : createDiv();
-	for (const [k, t] of [['Enter', 'open'], ['N', 'new note here'], ['F', 'new folder here'], ['F2', 'rename'], [Platform.isMacOS ? '⌘⌫' : 'Del', 'delete'], ['→', 'more']] as const) {
-		const s = help.createSpan({ cls: 'docket-help-key' });
-		s.createEl('kbd', { text: k });
-		s.appendText(` ${t}`);
-	}
+	void showKeys;
 	draw(root, 0);
 	addRows(root, 0);
 }

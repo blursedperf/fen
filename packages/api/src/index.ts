@@ -1,5 +1,5 @@
 /**
- * @obiterism/api — the plugin API of Obiterism.
+ * @fen/api — the plugin API of Fen.
  *
  * Plugins import from here; at run time the import resolves to the app's own instance, so classes,
  * `instanceof` checks and CodeMirror state fields are shared with the app.
@@ -51,7 +51,7 @@ export { canShare, shareFile, exportedNotice } from './share';
 export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppConfig } from './app';
 export { SettingsModal } from './settings-modal';
 export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewHomebaseLayout, type HostPluginInfo, type PluginManifestData } from './host';
-export { baseExtensions, obiterismHighlight, quireHighlight, linkAt } from './cm-setup';
+export { baseExtensions, fenHighlight, obiterismHighlight, quireHighlight, linkAt } from './cm-setup';
 export { addProperty, editFrontmatter } from './properties-editor';
 export { InputSuggest } from './input-suggest';
 export { HoverPreview, type HoverMode } from './hover-preview';

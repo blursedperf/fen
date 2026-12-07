@@ -1,5 +1,5 @@
 /**
- * The Mac App Store build runs in Apple's sandbox, where Obiterism may only use folders the user chose in an Open
+ * The Mac App Store build runs in Apple's sandbox, where Fen may only use folders the user chose in an Open
  * dialog, and keeps that access across launches only through a security-scoped bookmark of the folder. This keeps
  * one bookmark per homebase (in the app's settings, beside the recent list) and starts using a homebase's bookmark
  * before it is opened. Everywhere else (the notarised download, Linux, the smoke runs) nothing here does anything:
@@ -12,7 +12,7 @@ import * as path from 'node:path';
 /** The Mac App Store build (Electron's mas build sets process.mas). */
 export const IN_SANDBOX = (process as NodeJS.Process & { mas?: boolean }).mas === true;
 
-/** Bookmarks by homebase folder, kept in the app's settings (quire.json) as `bookmarks`. */
+/** Bookmarks by homebase folder, kept in the app's settings (fen.json) as `bookmarks`. */
 export type Bookmarks = Record<string, string>;
 
 /** Stops using the homebase open now, so the sandbox can let go of it when another is opened. */

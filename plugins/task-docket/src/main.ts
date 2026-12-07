@@ -1,4 +1,4 @@
-import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath } from "@obiterism/api";
+import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath } from "@fen/api";
 import { TaskIndex } from "./index";
 import { type PanelState, tasksPanel } from "./panel";
 import { DEFAULT_SETTINGS, TaskDocketSettingTab, TaskDocketSettings } from "./settings";
@@ -11,7 +11,7 @@ export default class TaskDocketPlugin extends Plugin {
 	settings: TaskDocketSettings = { ...DEFAULT_SETTINGS };
 	index!: TaskIndex;
 	private statusEl: HTMLElement | null = null;
-	/** What the Tasks panel shows (kept while Obiterism runs; it starts from the settings' defaults). */
+	/** What the Tasks panel shows (kept while Fen runs; it starts from the settings' defaults). */
 	panelState!: PanelState;
 
 	requestRebuild = debounce(() => void this.index.rebuild(), 600, true);

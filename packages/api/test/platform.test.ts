@@ -45,7 +45,7 @@ describe('opt-in built-in plugins', () => {
 	const makeManager = async (initialPluginsJson?: string) => {
 		const { PluginManager } = await import('../src/app');
 		const files = new Map<string, string>();
-		if (initialPluginsJson !== undefined) files.set('.obiterism/plugins.json', initialPluginsJson);
+		if (initialPluginsJson !== undefined) files.set('.fen/plugins.json', initialPluginsJson);
 		const app = {
 			host: {
 				plugins: {
@@ -57,7 +57,7 @@ describe('opt-in built-in plugins', () => {
 				},
 			},
 			vault: {
-				configDir: '.obiterism',
+				configDir: '.fen',
 				adapter: {
 					exists: async (p: string) => files.has(p),
 					read: async (p: string) => files.get(p) ?? '',
@@ -75,7 +75,7 @@ describe('opt-in built-in plugins', () => {
 		const { pm, enabled, files } = await makeManager();
 		await pm.initialize();
 		expect(enabled).toEqual(['always-on']);
-		expect(JSON.parse(files.get('.obiterism/plugins.json')!)).toEqual(['always-on']);
+		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['always-on']);
 	});
 
 	it('keeps an existing homebase\'s chosen plugins without auto-enabling other built-ins', async () => {

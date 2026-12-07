@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
- * Offline audit for Obiterism: fails if anything that ships could make a network request, run generated
+ * Offline audit for Fen: fails if anything that ships could make a network request, run generated
  * code, or inject raw HTML. Same rules as the AGLC4 plugin's audit, applied to:
  *   - the app's source (packages/api/src, packages/app/src, packages/ios/src),
- *   - the iOS shell (Swift in packages/ios/Obiterism and ObiterismTests, its Info.plist and Xcode project),
+ *   - the iOS shell (Swift in packages/ios/Fen and FenTests, its Info.plist and Xcode project),
  *   - the built app (packages/app/dist: main, preload, renderer bundle, shims, CSS),
  *   - every plugin, through its own audit (plugins/<name>/scripts/offline-audit.mjs) or these rules.
  *
@@ -63,34 +63,34 @@ const SWIFT_RULES = [
 const CSS_RULES = [
 	[/@import\b/i, '@import'],
 	// Allowed: inline data: URIs, #fragments, and the fonts shipped with the app (a relative path under fonts/, which
-	// loads from obiterism://app).
+	// loads from fen://app).
 	[/url\(\s*(?!["']?(?:data:|#|fonts\/[\w.-]+\.woff2["']?\s*\)))/i, 'url() that is not an inline data: URI or a shipped font'],
 	[/https?:\/\//i, 'remote URL'],
 ];
 
 /** Deliberate uses: [file (relative), label, reason]. */
 const ALLOWED = [
-	['packages/api/src/app.ts', 'dynamic import()', 'loads a plugin\'s main.js from obiterism://app/plugins/ (local files only; the CSP allows scripts only from obiterism:)'],
-	['packages/ios/Obiterism/App/PageViewController.swift', 'URLRequest', 'iOS: the WebView opens the app\'s own page, obiterism://app/index.html (served from the bundle by ObiterismSchemeHandler)'],
-	['packages/ios/Obiterism/App/PageViewController.swift', 'opening a URL in another app', 'iOS: "Show in folder" opens the Files app at a folder on the device (shareddocuments://, checked before it opens); never a web address'],
-	['packages/ios/ObiterismTests/AppFilesTests.swift', 'URLRequest', 'iOS test: builds obiterism://app/ requests for a stand-in WebKit task, to test the scheme handler; nothing is sent'],
-	['packages/ios/ObiterismTests/AppFilesTests.swift', 'a web address', 'iOS test: checks that the scheme handler refuses an https: address'],
-	['packages/ios/src/boot.ts', 'dynamic import()', 'iOS: loads the app\'s own renderer from obiterism://app/renderer.js once window.obiterism is in place (the CSP allows scripts only from obiterism:)'],
-	['packages/app/src/renderer/main.ts', 'dynamic import()', 'lazy-loads the smoke/shots/bench harness only in test runs (local chunk from obiterism://app)'],
+	['packages/api/src/app.ts', 'dynamic import()', 'loads a plugin\'s main.js from fen://app/plugins/ (local files only; the CSP allows scripts only from fen:)'],
+	['packages/ios/Fen/App/PageViewController.swift', 'URLRequest', 'iOS: the WebView opens the app\'s own page, fen://app/index.html (served from the bundle by FenSchemeHandler)'],
+	['packages/ios/Fen/App/PageViewController.swift', 'opening a URL in another app', 'iOS: "Show in folder" opens the Files app at a folder on the device (shareddocuments://, checked before it opens); never a web address'],
+	['packages/ios/FenTests/AppFilesTests.swift', 'URLRequest', 'iOS test: builds fen://app/ requests for a stand-in WebKit task, to test the scheme handler; nothing is sent'],
+	['packages/ios/FenTests/AppFilesTests.swift', 'a web address', 'iOS test: checks that the scheme handler refuses an https: address'],
+	['packages/ios/src/boot.ts', 'dynamic import()', 'iOS: loads the app\'s own renderer from fen://app/renderer.js once window.fen is in place (the CSP allows scripts only from fen:)'],
+	['packages/app/src/renderer/main.ts', 'dynamic import()', 'lazy-loads the smoke/shots/bench harness only in test runs (local chunk from fen://app)'],
 	['packages/app/src/renderer/smoke.ts', 'fetch()', 'smoke test: checks that a request from the page is refused'],
 	['packages/app/src/main/main.ts', 'fetch()', 'smoke test: checks that a request from the main process is refused'],
 	['packages/app/dist/main.cjs', 'fetch()', 'built from main.ts (see above)'],
 	['packages/app/dist/renderer/smoke.js', 'fetch()', 'built from smoke.ts (see above)'],
 	['packages/app/dist/renderer/renderer.js', 'dynamic import()', 'built from main.ts (lazy-loads smoke.js in test runs)'],
-	['packages/app/dist/renderer/chunk.js', 'dynamic import()', 'built from app.ts and pdf/view.ts (loads local plugins and PDF engine from obiterism://app)'],
+	['packages/app/dist/renderer/chunk.js', 'dynamic import()', 'built from app.ts and pdf/view.ts (loads local plugins and PDF engine from fen://app)'],
 	// The PDF viewer (pdf.js), in a module of its own. The document is handed over as bytes and fonts and
 	// character maps come through pdf:asset (an IPC that reads only files shipped with the app), so pdf.js's
 	// URL loaders are never called; if they were, connect-src 'none' and the main process's block stop them.
 	['packages/app/src/renderer/pdf/engine.ts', 'fetch()', 'the asset factory pdf.js calls is a method named fetch: it reads app files through pdf:asset'],
-	['packages/app/src/renderer/pdf/view.ts', 'dynamic import()', 'loads the app\'s own PDF engine from obiterism://app/pdf/engine.js (the CSP allows scripts only from obiterism:)'],
+	['packages/app/src/renderer/pdf/view.ts', 'dynamic import()', 'loads the app\'s own PDF engine from fen://app/pdf/engine.js (the CSP allows scripts only from fen:)'],
 	['packages/app/dist/renderer/pdf/engine.js', 'fetch()', 'pdf.js: URL loaders it is never given a URL for, and xref.fetch (an object lookup inside the PDF)'],
 	['packages/app/dist/renderer/pdf/engine.js', 'XMLHttpRequest', 'pdf.js: URL loaders it is never given a URL for (see above)'],
-	['packages/app/dist/renderer/pdf/engine.js', 'dynamic import()', 'pdf.js: imports its JPEG 2000 and JBIG2 decoders from obiterism://app/pdf/wasm/; its worker loaders are unused (it runs without a worker)'],
+	['packages/app/dist/renderer/pdf/engine.js', 'dynamic import()', 'pdf.js: imports its JPEG 2000 and JBIG2 decoders from fen://app/pdf/wasm/; its worker loaders are unused (it runs without a worker)'],
 ];
 
 function stripComments(code) {
@@ -157,10 +157,10 @@ for (const f of walk(join(ROOT, 'packages/app/src'), ['.css'])) check(f, readFil
 /** Swift packages the shell may use. Empty: none so far. */
 const SWIFT_PACKAGES = [];
 
-/** Audit an iOS shell: `pkg` holds the app folder `Obiterism/` and `ObiterismTests/`. Returns the Swift files seen. */
+/** Audit an iOS shell: `pkg` holds the app folder `Fen/` and `FenTests/`. Returns the Swift files seen. */
 function auditIos(pkg, sink = problems, allow = true) {
-	const appDir = join(pkg, 'Obiterism');
-	const swiftFiles = [...walk(appDir, ['.swift'], [], ['Resources', 'build']), ...walk(join(pkg, 'ObiterismTests'), ['.swift'])];
+	const appDir = join(pkg, 'Fen');
+	const swiftFiles = [...walk(appDir, ['.swift'], [], ['Resources', 'build']), ...walk(join(pkg, 'FenTests'), ['.swift'])];
 	for (const f of swiftFiles) check(f, stripComments(readFileSync(f, 'utf8')), SWIFT_RULES, sink, allow);
 	for (const f of walk(appDir, ['.plist'], [], ['Resources', 'build'])) {
 		if (/NSAppTransportSecurity|NSAllows\w*Loads|NSExceptionDomains/.test(readFileSync(f, 'utf8'))) sink.push(`${rel(f)}: App Transport Security exceptions are not allowed`);

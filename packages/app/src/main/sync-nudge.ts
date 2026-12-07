@@ -1,10 +1,10 @@
 /**
  * Soft nudge for cloud-synced homebases (especially iCloud for Windows):
  *
- * 1. On Windows, writes a timestamp to `.obiterism/windows-sync-nudge.txt` in the homebase. A real local
+ * 1. On Windows, writes a timestamp to `.fen/windows-sync-nudge.txt` in the homebase. A real local
  *    write wakes Windows' Cloud Filter driver (`cldflt.sys`), which often prompts `iCloudDrive.exe` to run
  *    a CloudKit sync round-trip for that folder. Because only Windows writes this file, macOS and iOS never
- *    edit it (no conflict copies), and `.obiterism/` is hidden from the note tree and search.
+ *    edit it (no conflict copies), and `.fen/` is hidden from the note tree and search.
  * 2. Walks the homebase and touch-reads the first byte of text/config files (`.md`, `.json`, etc., never
  *    gigabyte media recordings) so Windows' Cloud Filter driver hydrates any cloud-only placeholders and
  *    populates unexpanded subfolders.
@@ -14,11 +14,11 @@
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 
-/** File name of the Windows sync-nudge marker inside `.obiterism/`. */
+/** File name of the Windows sync-nudge marker inside `.fen/`. */
 export const WINDOWS_NUDGE_NAME = 'windows-sync-nudge.txt';
 
 /** Hidden file written only on Windows to nudge iCloud Drive's Cloud Filter sync engine. */
-export const WINDOWS_NUDGE_FILE = path.join('.obiterism', WINDOWS_NUDGE_NAME);
+export const WINDOWS_NUDGE_FILE = path.join('.fen', WINDOWS_NUDGE_NAME);
 
 /** Extensions touch-read during a refresh to hydrate cloud placeholders without downloading large media. */
 const HYDRATE_EXTS = new Set(['.md', '.markdown', '.txt', '.json', '.css', '.canvas', '.csv']);
@@ -45,7 +45,7 @@ function shouldHydrate(name: string): boolean {
 	return HYDRATE_EXTS.has(path.extname(name).toLowerCase());
 }
 
-/** Collect every text/config file to touch-read under `dir` (recursing into `.obiterism`, skipping other dotfiles and symlinks). */
+/** Collect every text/config file to touch-read under `dir` (recursing into `.fen`, skipping other dotfiles and symlinks). */
 async function collectHydrateTargets(root: string, dir: string, out: string[]): Promise<void> {
 	let entries;
 	try {
@@ -55,7 +55,7 @@ async function collectHydrateTargets(root: string, dir: string, out: string[]): 
 	}
 	for (const e of entries) {
 		if (e.isSymbolicLink()) continue;
-		const isConfigDir = dir === root && (e.name === '.obiterism' || e.name === '.quire');
+		const isConfigDir = dir === root && (e.name === '.fen' || e.name === '.obiterism' || e.name === '.quire');
 		if (e.name.startsWith('.') && !isConfigDir) continue;
 		if (e.name === WINDOWS_NUDGE_NAME) continue;
 		const abs = path.join(dir, e.name);

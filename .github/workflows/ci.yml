@@ -57,13 +57,13 @@ jobs:
         run: npx electron-builder --config electron-builder.json --publish never --win nsis --x64 --arm64
       - uses: actions/upload-artifact@v4
         with:
-          name: obiterism-windows
+          name: fen-windows
           path: packages/app/release/*.exe
           if-no-files-found: error
       - name: Start-up of the packaged app (app.asar, as installed)
         continue-on-error: true
         env:
-          OBITERISM_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Obiterism.exe
+          FEN_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Fen.exe
         run: node scripts/bench.mjs 1000
 
   screenshots:
@@ -78,7 +78,7 @@ jobs:
       - run: npm ci
       - name: Take screenshots
         env:
-          OBITERISM_SMOKE_OUT: ${{ runner.temp }}/shots
+          FEN_SMOKE_OUT: ${{ runner.temp }}/shots
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           sudo apt-get update && sudo apt-get install -y xvfb

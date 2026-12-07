@@ -6,7 +6,7 @@
  * Templates: "Save this homebase's panels as a template…" keeps its Docket panels (`.quire/panels.json`) by name in the
  * app's settings; creating a homebase then offers them after Legal and Generic.
  */
-import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@obiterism/api';
+import { type App, type HostBridge, Notice, type SearchResult, formatHotkey, setIcon } from '@fen/api';
 import type { Docket } from './docket/docket';
 import { ConfirmModal, NameModal } from './dialogs';
 import { type HomebaseTemplate, MAX_TEMPLATES, describeTemplate, parsePanelsConfig, parseTemplates, templateFolders, withTemplate } from './docket/panels-model';
@@ -133,7 +133,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	const action = (id: string, title: string, icon: string, detail: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, detail, open: () => { void run(); } });
 	items.push(action('homebase:open-folder', 'Open a folder as a homebase…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
 	items.push(action('homebase:create', 'Create a new homebase…', 'folder-plus', 'Legal or generic panels, then a folder', () => createHomebase(app)));
-	if (app.host.app.openExample) items.push(action('homebase:example', 'Open the example homebase', 'graduation-cap', 'Sample law notes in “Obiterism example” in your Documents', () => openExample(app)));
+	if (app.host.app.openExample) items.push(action('homebase:example', 'Open the example homebase', 'graduation-cap', 'Sample law notes in “Fen example” in your Documents', () => openExample(app)));
 	if (app.host.app.refreshVault && current) {
 		items.push(action(
 			'homebase:refresh', 'Refresh this homebase', 'refresh-cw',
@@ -154,7 +154,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 
 /** The two layouts a new homebase can start with, in words. */
 export const LAYOUTS = [
-	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Subjects, Authorities, Outline, Cite, Homebase and Layout panels: law notes with AGLC4 citations (as Obiterism comes)' },
+	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Subjects, Authorities, Outline, Cite, Homebase and Layout panels: law notes with AGLC4 citations (as Fen comes)' },
 	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Three panels: Files and Folders, Homebase and Layout; the others can be shown later' },
 ];
 

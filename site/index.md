@@ -1,15 +1,15 @@
 ---
 layout: home
-title: Obiterism
+title: Fen
 titleTemplate: Offline notes for law students
 
 hero:
-  name: Obiterism
-  text: Law notes that stay on your computer
-  tagline: Plain Markdown files, AGLC4 citations that check themselves, case briefs that turn into flashcards, and the Docket, a keyboard-first tray that reaches everything without the mouse. Nothing goes online. In beta, and stable enough for daily use.
+  name: Fen
+  text: Quiet, offline law notes that stay on your computer
+  tagline: Plain Markdown files, AGLC4 citations that check themselves, case briefs that turn into flashcards, and the Docket — a keyboard-first tray and dockable sidebar that reaches everything without leaving your work. Nothing goes online. In beta, and stable enough for daily use.
   image:
     src: /logo.png
-    alt: The Obiterism icon
+    alt: The Fen icon
   actions:
     - theme: brand
       text: Download
@@ -30,7 +30,7 @@ features:
     details: Notes are ordinary Markdown files in a folder you choose. Open them in any editor, sync them however you like, keep them forever.
   - icon: 🔒
     title: Offline, absolutely
-    details: Obiterism cannot reach the internet. Every request is refused by the app itself, whatever a plugin tries. No account, no tracking, no cloud.
+    details: Fen cannot reach the internet. Every request is refused by the app itself, whatever a plugin tries. No account, no tracking, no cloud.
 ---
 
 <script setup>
@@ -52,9 +52,9 @@ offline. See [iCloud Drive setup](/guide/homebases#your-notes-on-your-mac-and-ip
 
 ## Everything is one keystroke away
 
-The Docket is a tray that drops from the top of the window. Type to search every note, heading and authority at
+The Docket drops from the top of the window — or docks cleanly as a collapsible left or right sidebar — and individual panels can be dragged to either window edge. Type to search every note, heading and authority at
 once; type `>` for commands, `/` for headings, `~` to search inside your outlines. Enter opens a result, ⌘Enter opens
-it beside the note you are in, Shift+Enter links to it.
+it beside the note you are in, Shift+Enter links to it, and ⌘⇧/ shows the shortcuts available right where you are.
 
 </div>
 <img :src="shot('23-docket-search')" alt="The Docket open over an essay, searching for Mabo: headings and authorities are listed">
@@ -103,11 +103,11 @@ points and everything nested under it: the whole branch, not a line out of conte
 
 ## Make it yours
 
-Sixteen colour palettes, light and dark, your own fonts, three densities, two icon sets, tiling panes and saved
+Eighteen colour palettes, light and dark — led by Crisp Light (vivid teal with a deep slate-teal sidebar beside a pure white page) and Crisp Dark — plus your own fonts, three densities, two icon sets, tiling panes and saved
 layouts for briefs, revision and exams. Plugins can add their own commands, panels and searches.
 
 </div>
-<img :src="shot('02-palette-tokyo-night')" alt="Obiterism in the Tokyo Night palette">
+<img :src="shot('02-palette-tokyo-night')" alt="Fen in the Tokyo Night palette">
 </div>
 
 <div class="showcase-cta">
@@ -116,7 +116,7 @@ layouts for briefs, revision and exams. Plugins can add their own commands, pane
 
 <DownloadButtons />
 
-Obiterism is free and open source. If it helps you, you can [support it](/support).
+Fen is free and open source. If it helps you, you can [support it](/support).
 
 </div>
 

@@ -2,7 +2,7 @@
  * Icon sets bundled with the app. Phosphor (MIT, phosphoricons.com) is the default; its SVGs are read
  * at build time (see build.mjs) into one path per icon and weight.
  */
-import { registerIconPack } from '@obiterism/api';
+import { registerIconPack } from '@fen/api';
 import phosphor from 'virtual:phosphor-icons';
 
 /** Lucide names (what plugins ask for) to Phosphor names, where they differ. */
@@ -13,10 +13,10 @@ export const LUCIDE_TO_PHOSPHOR: Record<string, string> = {
 	'book-open-text': 'book-open-text', bookmark: 'bookmark-simple', bot: 'robot', 'box': 'package', 'calendar': 'calendar-blank',
 	'calendar-days': 'calendar', check: 'check', 'check-circle': 'check-circle', 'check-circle-2': 'check-circle',
 	'check-square': 'check-square', 'chevron-down': 'caret-down', 'chevron-left': 'caret-left', 'chevron-right': 'caret-right',
-	'chevron-up': 'caret-up', 'chevrons-down-up': 'arrows-in-line-vertical', 'chevrons-up-down': 'arrows-out-line-vertical',
-	'chevrons-left': 'caret-double-left', 'chevrons-right': 'caret-double-right', circle: 'circle', 'circle-help': 'question',
+	'chevron-up': 'caret-up', 'chevrons-down': 'caret-double-down', 'chevrons-down-up': 'arrows-in-line-vertical', 'chevrons-up-down': 'arrows-out-line-vertical',
+	'chevrons-left': 'caret-double-left', 'chevrons-right': 'caret-double-right', circle: 'circle', 'circle-check': 'check-circle', 'circle-help': 'question',
 	'help-circle': 'question', 'circle-dot': 'radio-button', clipboard: 'clipboard', 'clipboard-copy': 'clipboard-text',
-	'clipboard-list': 'clipboard-text', clock: 'clock', code: 'code', 'code-2': 'code-simple', cog: 'gear', columns: 'columns',
+	'clipboard-list': 'clipboard-text', clock: 'clock', code: 'code', 'code-2': 'code-simple', cog: 'gear', columns: 'columns', 'columns-3': 'columns',
 	command: 'command', copy: 'copy', 'corner-down-left': 'arrow-elbow-down-left', crown: 'crown', download: 'download-simple',
 	edit: 'note-pencil', 'edit-2': 'pencil-simple', 'edit-3': 'pencil-simple-line', 'external-link': 'arrow-square-out',
 	eye: 'eye', 'eye-off': 'eye-slash', file: 'file', 'file-check': 'file-text', 'file-code': 'file-code',
@@ -26,23 +26,23 @@ export const LUCIDE_TO_PHOSPHOR: Record<string, string> = {
 	'folder-plus': 'folder-plus', 'folder-tree': 'tree-structure', 'git-branch': 'git-branch', globe: 'globe', 'grip-vertical': 'dots-six-vertical',
 	hash: 'hash', heading: 'text-h', 'heading-1': 'text-h-one', 'heading-2': 'text-h-two', 'heading-3': 'text-h-three',
 	heart: 'heart', highlighter: 'highlighter', history: 'clock-counter-clockwise', home: 'house', 'house': 'house', image: 'image',
-	inbox: 'tray', info: 'info', italic: 'text-italic', key: 'key', 'layout-dashboard': 'squares-four', 'layout-grid': 'grid-four',
-	'layout-list': 'list-dashes', library: 'books', lightbulb: 'lightbulb', link: 'link', 'link-2': 'link-simple', list: 'list',
+	inbox: 'tray', info: 'info', italic: 'text-italic', key: 'key', 'key-round': 'key', 'layout-dashboard': 'squares-four', 'layout-grid': 'grid-four',
+	'layout-list': 'list-dashes', 'layout-panel-left': 'layout', 'layout-template': 'layout', library: 'books', lightbulb: 'lightbulb', link: 'link', 'link-2': 'link-simple', list: 'list',
 	'list-checks': 'list-checks', 'list-ordered': 'list-numbers', 'list-tree': 'tree-view', lock: 'lock', 'log-out': 'sign-out',
 	mail: 'envelope', map: 'map-trifold', maximize: 'arrows-out', 'maximize-2': 'arrows-out-simple', menu: 'list',
 	'message-square': 'chat-centered', mic: 'microphone', minimize: 'arrows-in', 'minimize-2': 'arrows-in-simple', minus: 'minus',
-	monitor: 'monitor', moon: 'moon', 'more-horizontal': 'dots-three', 'more-vertical': 'dots-three-vertical',
-	'notebook-pen': 'notebook', 'notebook': 'notebook', package: 'package', 'panel-left': 'sidebar-simple', 'panel-left-close': 'sidebar-simple',
-	'panel-right': 'sidebar', 'panel-right-close': 'sidebar', paperclip: 'paperclip', pause: 'pause', pen: 'pen', 'pen-tool': 'pen-nib',
-	pencil: 'pencil-simple', pin: 'push-pin', play: 'play', plus: 'plus', 'plus-circle': 'plus-circle', printer: 'printer',
+	monitor: 'monitor', moon: 'moon', 'more-horizontal': 'dots-three', 'more-vertical': 'dots-three-vertical', move: 'arrows-out-cardinal',
+	'notebook-pen': 'notebook', 'notebook': 'notebook', package: 'package', 'panel-top': 'browser', 'panel-left': 'sidebar-simple', 'panel-left-close': 'caret-line-left',
+	'panel-right': 'sidebar-simple', 'panel-right-close': 'caret-line-right', paperclip: 'paperclip', pause: 'pause', pen: 'pen', 'pen-tool': 'pen-nib',
+	pencil: 'pencil-simple', 'picture-in-picture': 'picture-in-picture', pin: 'push-pin', 'pin-off': 'push-pin-slash', play: 'play', plus: 'plus', 'plus-circle': 'plus-circle', printer: 'printer',
 	quote: 'quotes', 'redo': 'arrow-clockwise', 'redo-2': 'arrow-u-up-right', 'refresh-ccw': 'arrow-counter-clockwise',
 	'refresh-cw': 'arrow-clockwise', 'rotate-ccw': 'arrow-counter-clockwise', 'rotate-cw': 'arrow-clockwise', save: 'floppy-disk',
 	'fast-forward': 'fast-forward', 'music': 'music-note', 'rewind': 'rewind', 'video': 'video-camera',
-	scale: 'scales', scissors: 'scissors', search: 'magnifying-glass', send: 'paper-plane-tilt', 'separator-horizontal': 'rows',
+	scale: 'scales', scissors: 'scissors', 'scroll-text': 'scroll', search: 'magnifying-glass', send: 'paper-plane-tilt', 'separator-horizontal': 'rows',
 	'separator-vertical': 'columns', settings: 'gear-six', 'settings-2': 'sliders-horizontal', share: 'share-network',
 	'share-2': 'share-network', shield: 'shield', 'shield-check': 'shield-check', sidebar: 'sidebar-simple', sliders: 'sliders',
 	sparkles: 'sparkle', 'square-pen': 'note-pencil', 'square': 'square', star: 'star', 'sticky-note': 'note', strikethrough: 'text-strikethrough',
-	sun: 'sun', table: 'table', tag: 'tag', tags: 'tag', target: 'target', terminal: 'terminal-window', 'text-cursor': 'cursor-text',
+	sun: 'sun', table: 'table', tag: 'tag', tags: 'tag', target: 'target', terminal: 'terminal-window', 'text-cursor': 'cursor-text', 'text-search': 'magnifying-glass',
 	layers: 'stack', 'party-popper': 'confetti', 'plus-with-circle': 'plus-circle',
 	timer: 'timer', 'toggle-left': 'toggle-left', 'toggle-right': 'toggle-right', 'trash': 'trash', 'trash-2': 'trash', type: 'text-t',
 	underline: 'text-underline', undo: 'arrow-counter-clockwise', 'undo-2': 'arrow-u-up-left', upload: 'upload-simple', user: 'user',

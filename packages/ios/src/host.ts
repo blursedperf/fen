@@ -1,12 +1,12 @@
 /**
- * The iOS host bridge: window.obiterism over the native shell's message handler. Channel names are the desktop's IPC
+ * The iOS host bridge: window.fen over the native shell's message handler. Channel names are the desktop's IPC
  * channels (packages/app/src/main/preload.ts is the reference for each call). JavaScript asks native with
- * `webkit.messageHandlers.obiterism.postMessage({ channel, args })`, which answers with a promise; native tells
- * JavaScript of events by calling `window.__obiterismNative.emit(name, payload)`.
+ * `webkit.messageHandlers.fen.postMessage({ channel, args })`, which answers with a promise; native tells
+ * JavaScript of events by calling `window.__fenNative.emit(name, payload)`.
  *
- * Bytes cross the bridge as base64. Large media never does: the page loads it from obiterism://app/vault/.
+ * Bytes cross the bridge as base64. Large media never does: the page loads it from fen://app/vault/.
  */
-import type { HostBridge, HostConflict, HostFs, HostFsEvent, HostPluginInfo, HostStat } from '@obiterism/api';
+import type { HostBridge, HostConflict, HostFs, HostFsEvent, HostPluginInfo, HostStat } from '@fen/api';
 import { genericPanels, parsePanelsConfig, safeFolders } from '../../app/src/renderer/docket/panels-model';
 
 /** Ask the native shell: resolves with its answer, rejects with its error. */
@@ -28,8 +28,8 @@ interface WebkitHandler { postMessage(message: unknown): Promise<unknown> }
 
 /** The native side, through WKScriptMessageHandlerWithReply. */
 export function webkitNative(): Native {
-	const handlers = (globalThis as { webkit?: { messageHandlers?: { obiterism?: WebkitHandler; quire?: WebkitHandler } } }).webkit?.messageHandlers;
-	const handler = handlers?.obiterism ?? handlers?.quire;
+	const handlers = (globalThis as { webkit?: { messageHandlers?: { fen?: WebkitHandler; obiterism?: WebkitHandler; quire?: WebkitHandler } } }).webkit?.messageHandlers;
+	const handler = handlers?.fen ?? handlers?.obiterism ?? handlers?.quire;
 	if (!handler) throw new Error('The native bridge is not available');
 	return (channel, ...args) => handler.postMessage({ channel, args });
 }
@@ -68,8 +68,8 @@ export function fromBase64(b64: string): Uint8Array {
 const toBuffer = (u8: Uint8Array): ArrayBuffer => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) as ArrayBuffer;
 
 /**
- * Native's errors arrive as text. One it codes (`conflict: …`, a file that changed on disk since Obiterism read it)
- * becomes an Error with that `code`, as the renderer expects (isConflict in @quire/api).
+ * Native's errors arrive as text. One it codes (`conflict: …`, a file that changed on disk since Fen read it)
+ * becomes an Error with that `code`, as the renderer expects (isConflict in @fen/api).
  */
 export function hostError(e: unknown): unknown {
 	const message = e instanceof Error ? e.message : typeof e === 'string' ? e : null;
@@ -106,7 +106,7 @@ export function nativeFs(native: Native): HostFs {
 }
 
 /**
- * window.quire for iOS. The homebase is a folder native opened (from the folder picker, the recent list or the
+ * window.fen for iOS. The homebase is a folder native opened (from the folder picker, the recent list or the
  * example), and every fs call goes to native, which checks the path. `vault.path` is where the folder is, in
  * words ("iCloud Drive/Law"): native keeps the folder's bookmark under it.
  */
@@ -152,7 +152,7 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 			forgetVault: (path) => call('app:forgetVault', path),
 			openExample: () => call('app:openExample'),
 			// Native shows the folder picker; a new Generic homebase gets its panels, written by native as on desktop. A
-			// template sends its panels (read again, so only what Obiterism understands) and the folders to make.
+			// template sends its panels (read again, so only what Fen understands) and the folders to make.
 			chooseVault: (create, layout) => {
 				if (create && layout && typeof layout === 'object') {
 					return call('app:chooseVault', true, 'template', JSON.stringify(parsePanelsConfig(layout.panels), null, '\t'), safeFolders(layout.folders));

@@ -26,7 +26,7 @@ export class Notice {
 		this.setMessage(message);
 		this.noticeEl.addEventListener('click', () => this.hide());
 		if (duration > 0) this._timer = window.setTimeout(() => this.hide(), duration);
-		(globalThis as { __obiterismNotices?: string[] }).__obiterismNotices?.push(typeof message === 'string' ? message : message.textContent ?? '');
+		(globalThis as { __fenNotices?: string[] }).__fenNotices?.push(typeof message === 'string' ? message : message.textContent ?? '');
 	}
 
 	setMessage(message: string | DocumentFragment): this {
@@ -726,7 +726,7 @@ export abstract class PluginSettingTab extends SettingTab {
 
 /**
  * A settings page described as data (the declarative form, as Obsidian 1.13 has it): groups of settings, each with
- * a control bound to a settings key. Obiterism does not draw these itself: plugins also define `display()`, which is
+ * a control bound to a settings key. Fen does not draw these itself: plugins also define `display()`, which is
  * used, and the settings search finds what `display()` draws.
  */
 /** A setting's control, bound to the settings key it reads and writes; `validate` answers a problem, or nothing. */

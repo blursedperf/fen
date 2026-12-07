@@ -5,7 +5,7 @@
  */
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { Vim, getCM } from '@replit/codemirror-vim';
-import { type App, type HostBridge, type HostConflict, type HostFs, MarkdownView, Menu, Platform, canShare, defaultDocketKey, formatHotkey, paneRects, type TFile, type WorkspaceLeaf, saveAttachment, topModal } from '@obiterism/api';
+import { type App, type HostBridge, type HostConflict, type HostFs, MarkdownView, Menu, Platform, canShare, defaultDocketKey, formatHotkey, paneRects, type TFile, type WorkspaceLeaf, saveAttachment, topModal } from '@fen/api';
 import { docketKeyProblem, setDocketKey } from './core';
 import { subjectsStore } from './subjects-store';
 import { conflictsStore } from './conflicts';
@@ -47,6 +47,7 @@ const WIDE_ONLY: [string, string][] = [
 	['tiling', 'one pane at a time'],
 	['settings controls share one column', 'on a phone a control goes below its words, full width'],
 	['tab menus:', 'the tab bar is hidden, and its pane items with it'],
+	['docket sidebars:', 'sidebars belong on a wider window'],
 ];
 
 const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
@@ -120,7 +121,7 @@ async function enableSuitePlugins(app: App): Promise<void> {
 export async function runSmoke(app: App): Promise<void> {
 	const checks: Check[] = [];
 	const notices: string[] = [];
-	(globalThis as { __obiterismNotices?: string[] }).__obiterismNotices = notices;
+	(globalThis as { __fenNotices?: string[] }).__fenNotices = notices;
 	const check = async (name: string, fn: () => Promise<CheckResult> | CheckResult) => {
 		// On a narrow window (an iPhone) what needs a wide one is not offered: those checks say so and are skipped.
 		const wide = document.body.classList.contains('is-compact') ? WIDE_ONLY.find(([prefix]) => name.startsWith(prefix)) : undefined;
@@ -150,14 +151,54 @@ export async function runSmoke(app: App): Promise<void> {
 		return JSON.stringify(metadataCache.getFileCache(f)?.frontmatter) === '{"tags":["test"]}' || JSON.stringify(metadataCache.getFileCache(f));
 	});
 	await check('links resolved', () => metadataCache.resolvedLinks['Welcome.md']?.['Second note.md'] === 1 || JSON.stringify(metadataCache.resolvedLinks));
-	await check('first run: the Docket hint shows once, and goes when the Docket opens', async () => {
-		const shown = !!document.querySelector('.docket-hint');
+	await check('first run: no inline shortcut hint banners clutter the chrome', async () => {
+		const noHint = !document.querySelector('.docket-hint');
+		const noHandleKey = !document.querySelector('.docket-handle-key');
 		const ui = (app as unknown as { docketUI?: { open(): number; close(hide?: boolean): void } }).docketUI;
 		ui?.open();
+		const noFoot = !document.querySelector('.docket-foot');
+		const noTabKeys = !document.querySelector('.docket-tab-key');
 		ui?.close(true);
 		await sleep(50);
-		const gone = !document.querySelector('.docket-hint') && app.config.docketHintSeen === true;
-		return (shown && gone) || `shown=${shown} gone=${gone}`;
+		return (noHint && noHandleKey && noFoot && noTabKeys) || `noHint=${noHint} noHandleKey=${noHandleKey} noFoot=${noFoot} noTabKeys=${noTabKeys}`;
+	});
+	await check('context shortcuts tooltip: adapts to editor, citation, Docket panel and tab bar', async () => {
+		const tip = () => document.querySelector<HTMLElement>('.shortcuts-tooltip');
+		// 1. Editor caret on plain text
+		const f = vault.getFileByPath('Welcome.md')!;
+		await workspace.getLeaf(false).openFile(f);
+		await sleep(50);
+		commands.executeCommandById('app:context-shortcuts');
+		await sleep(30);
+		const editorOk = tip()?.dataset.region === 'editor' && !!tip()?.querySelector('.shortcuts-tooltip-key');
+		// Toggle closes it
+		commands.executeCommandById('app:context-shortcuts');
+		const closedOnToggle = !tip();
+		// 2. Docket open on Outline shows Docket · Outline
+		const ui = (app as unknown as { docketUI?: { open(o?: { panel?: string }): number; close(hide?: boolean): void } }).docketUI;
+		ui?.open({ panel: 'core:outline' });
+		await sleep(40);
+		commands.executeCommandById('app:context-shortcuts');
+		await sleep(30);
+		const docketOk = tip()?.dataset.region === 'docket-panel' && !!tip()?.textContent?.includes('Outline');
+		// Escape closes tooltip without error
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+		await sleep(20);
+		const closedOnEsc = !tip();
+		ui?.close(true);
+		await sleep(30);
+		// 3. Hovering tab bar shows Tabs shortcuts
+		const tabBar = document.querySelector<HTMLElement>('.workspace-tab-header-container');
+		if (tabBar) {
+			const r = tabBar.getBoundingClientRect();
+			tabBar.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: r.left + 20, clientY: r.top + 10 }));
+		}
+		commands.executeCommandById('app:context-shortcuts');
+		await sleep(30);
+		const tabBarOk = !tabBar || tip()?.dataset.region === 'tab-bar';
+		commands.executeCommandById('app:context-shortcuts');
+		return (editorOk && closedOnToggle && docketOk && closedOnEsc && tabBarOk)
+			|| `editorOk=${editorOk} closedOnToggle=${closedOnToggle} docketOk=${docketOk} closedOnEsc=${closedOnEsc} tabBarOk=${tabBarOk}`;
 	});
 	await check('no sidebars or ribbon: the Docket is the way in', () => {
 		const hidden = !document.querySelector('.workspace-ribbon, .mod-sidedock, .workspace-sidedock-resize-handle');
@@ -276,7 +317,7 @@ export async function runSmoke(app: App): Promise<void> {
 		a.load();
 		// A note never loads as media. The answer itself (403) is checked natively (AppFilesTests on iOS); WebKit
 		// does not always pass that failure to an audio element in time, so not loading at all counts as refused.
-		const note = await media(`obiterism://app/vault/${encodeURIComponent('Welcome.md')}`);
+		const note = await media(`fen://app/vault/${encodeURIComponent('Welcome.md')}`);
 		const refused = typeof note === 'string';
 		await vault.delete(file);
 		return (duration === seconds && seekable === seconds && seeked && at === 25 && refused)
@@ -413,13 +454,13 @@ export async function runSmoke(app: App): Promise<void> {
 		await vault.delete(pdf);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('the Docket key can be changed for every homebase; the handle says the new one', async () => {
+	await check('the Docket key can be changed for every homebase; the handle tooltip says the new one', async () => {
 		const problems: string[] = [];
 		const ui = (app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI;
 		const press = (key: string, code: string, shift: boolean) => window.dispatchEvent(new KeyboardEvent('keydown', {
 			key, code, shiftKey: shift, ctrlKey: !Platform.isMacOS, metaKey: Platform.isMacOS, bubbles: true, cancelable: true,
 		}));
-		const handleKey = () => document.querySelector('.docket-handle [data-docket-key="handle"]')?.textContent ?? '';
+		const handleKey = () => document.querySelector<HTMLElement>('.docket-handle [data-docket-key="handle"]')?.dataset.shortcut ?? '';
 		const modP = formatHotkey(defaultDocketKey(Platform));
 		const next = { modifiers: ['Mod' as const, 'Shift' as const], key: 'k' };
 		if (docketKeyProblem(app, next)) problems.push(`refused ${formatHotkey(next)}: ${docketKeyProblem(app, next)}`);
@@ -468,7 +509,7 @@ export async function runSmoke(app: App): Promise<void> {
 	await check('refresh homebase: soft nudge and rescan check files and refuse unknown paths', async () => {
 		const res = await app.host.app.refreshVault?.();
 		if (!res || !res.ok || res.filesChecked < 3 || res.failed !== 0) return `unexpected refreshVault result: ${JSON.stringify(res)}`;
-		const bad = await app.host.app.refreshVault?.('/nonexistent-obiterism-path-check');
+		const bad = await app.host.app.refreshVault?.('/nonexistent-fen-path-check');
 		if (!bad || bad.ok) return `unknown path was not refused: ${JSON.stringify(bad)}`;
 		const diff = await vault.rescan();
 		if (diff.added !== 0 || diff.modified !== 0 || diff.removed !== 0) return `rescan saw unexpected diff: ${JSON.stringify(diff)}`;
@@ -476,7 +517,7 @@ export async function runSmoke(app: App): Promise<void> {
 	});
 	await check("homebase templates: this homebase's panels saved by name, offered when creating one, with the folders they show", async () => {
 		const problems: string[] = [];
-		const file = '.obiterism/panels.json';
+		const file = '.fen/panels.json';
 		const before = (await vault.adapter.exists(file)) ? await vault.adapter.read(file) : null;
 		const settingBefore = (await app.host.app.getConfig()).homebaseTemplates;
 		try {
@@ -783,7 +824,7 @@ export async function runSmoke(app: App): Promise<void> {
 		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.startsWith('Add "mispelled"'))?.click();
 		await sleep(150);
 		const gone = ![...document.querySelectorAll('.cm-misspelled')].some((e) => e.textContent === 'mispelled');
-		const saved = (await vault.adapter.read('.obiterism/dictionary.txt').catch(() => '')).includes('mispelled');
+		const saved = (await vault.adapter.read('.fen/dictionary.txt').catch(() => '')).includes('mispelled');
 		const notices = await app.host.app.notices();
 		const licences = notices.includes('SCOWL') && notices.includes('nspell');
 		return (fixed && gone && saved && licences) || `menu=${items.map((i) => i.textContent).join('|')} fixed=${fixed} gone=${gone} saved=${saved} licences=${licences}`;
@@ -1171,7 +1212,7 @@ export async function runSmoke(app: App): Promise<void> {
 		const toggled = app.config.livePreview !== before;
 		if (toggled) await app.setConfig('livePreview', before);
 		const clash = cmds.conflicts(defaultDocketKey(Platform)).map((c) => c.id).includes('app:docket');
-		const saved = (await vault.adapter.read('.obiterism/hotkeys.json')).includes('app:toggle-live-preview');
+		const saved = (await vault.adapter.read('.fen/hotkeys.json')).includes('app:toggle-live-preview');
 		await cmds.setHotkeys('app:toggle-live-preview', null);
 		const reset = !cmds.isCustomised('app:toggle-live-preview');
 		app.setting.openTabById('hotkeys');
@@ -1622,7 +1663,7 @@ export async function runSmoke(app: App): Promise<void> {
 		app.setting.close();
 		return (widths.length > 5 && widths.every((w) => w === widths[0])) || widths.join(',');
 	});
-	await check('the fonts shipped with Obiterism load, and are the defaults', async () => {
+	await check('the fonts shipped with Fen load, and are the defaults', async () => {
 		const families = ['Inter', 'JetBrains Mono', 'Source Serif 4'];
 		for (const f of families) { await document.fonts.load(`16px "${f}"`, 'Mabo ā'); await document.fonts.load(`italic 16px "${f}"`, 'Mabo'); }
 		const loaded = families.map((f) => [...document.fonts].filter((x) => x.family.replace(/"/g, '') === f && x.status === 'loaded').length);
@@ -1631,7 +1672,7 @@ export async function runSmoke(app: App): Promise<void> {
 		return (loaded.every((n) => n >= 3) && /^\s*"Inter"/.test(ui) && /^\s*"JetBrains Mono"/.test(mono)) || `loaded=${loaded.join(',')} ui=${ui} mono=${mono}`;
 	});
 	await check('fonts are chosen from the installed fonts, with a sample', async () => {
-		if (Platform.isMobileApp) return { skip: 'iPhone and iPad offer only the fonts Obiterism ships' };
+		if (Platform.isMobileApp) return { skip: 'iPhone and iPad offer only the fonts Fen ships' };
 		const fonts = ((await app.host.app.fonts?.()) ?? []).filter((f) => !['Inter', 'JetBrains Mono', 'Source Serif 4'].includes(f.family));
 		app.setting.openTabById('appearance');
 		await sleep(100);
@@ -1707,7 +1748,7 @@ export async function runSmoke(app: App): Promise<void> {
 		if (app.customCss.getPalettes().length !== 18) return `${app.customCss.getPalettes().length} palettes`;
 		await app.setConfig('theme', 'dark');
 		await app.setConfig('darkPalette', 'dracula');
-		const bg = cssVar('--ob-bg');
+		const bg = cssVar('--fen-bg');
 		const primary = cssVar('--background-primary');
 		await app.setConfig('darkPalette', 'crisp-dark');
 		return (bg === '#282a36' && primary === '#282a36') || `${bg} ${primary}`;
@@ -1715,16 +1756,16 @@ export async function runSmoke(app: App): Promise<void> {
 	await check('light mode uses the light palette', async () => {
 		await app.setConfig('theme', 'light');
 		await app.setConfig('lightPalette', 'solarized-light');
-		const ok = document.body.hasClass('theme-light') && cssVar('--ob-bg') === '#fdf6e3' && cssVar('--doom-bg') === '#fdf6e3';
+		const ok = document.body.hasClass('theme-light') && cssVar('--fen-bg') === '#fdf6e3' && cssVar('--ob-bg') === '#fdf6e3' && cssVar('--doom-bg') === '#fdf6e3';
 		await app.setConfig('lightPalette', 'crisp-light');
 		await app.setConfig('theme', 'dark');
-		return ok || cssVar('--ob-bg');
+		return ok || cssVar('--fen-bg');
 	});
 	await check('accent colour override', async () => {
 		await app.setConfig('accentColor', '#ff8800');
-		const ok = cssVar('--ob-blue') === '#ff8800' && cssVar('--doom-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
+		const ok = cssVar('--fen-blue') === '#ff8800' && cssVar('--ob-blue') === '#ff8800' && cssVar('--doom-blue') === '#ff8800' && cssVar('--interactive-accent') === '#ff8800';
 		await app.setConfig('accentColor', '');
-		return ok || `${cssVar('--ob-blue')} ${cssVar('--interactive-accent')}`;
+		return ok || `${cssVar('--fen-blue')} ${cssVar('--interactive-accent')}`;
 	});
 	await check('CSS snippet applies; one that loads from the web is refused', async () => {
 		const css = app.customCss;
@@ -1746,14 +1787,14 @@ export async function runSmoke(app: App): Promise<void> {
 		await vault.adapter.write(`${css.themesFolder}/${name}/theme.css`, 'body.theme-dark { --doom-bg: #010203; }');
 		await css.load();
 		await css.setTheme(name);
-		const ok = cssVar('--ob-bg') === '#010203' && cssVar('--doom-bg') === '#010203';
+		const ok = cssVar('--fen-bg') === '#010203' && cssVar('--ob-bg') === '#010203' && cssVar('--doom-bg') === '#010203';
 		await css.setTheme('');
-		return ok || cssVar('--ob-bg');
+		return ok || cssVar('--fen-bg');
 	});
 	await check('headings: the default palettes colour each level; Coloured headings off puts them in the text colour', async () => {
 		const was = app.config.colouredHeadings;
 		const h = (n: number) => cssVar(`--h${n}-color`);
-		const fg = cssVar('--ob-fg');
+		const fg = cssVar('--fen-fg');
 		const problems: string[] = [];
 		await app.setConfig('colouredHeadings', true);
 		const on = [1, 2, 3, 4, 5, 6].map(h);
@@ -2180,8 +2221,8 @@ export async function runSmoke(app: App): Promise<void> {
 
 /** When each start-up step ended, in ms after the page began to load (the marks App.start makes). */
 function startupTimes(): Record<string, number> {
-	const marks = performance.getEntriesByType('mark').filter((m) => m.name.startsWith('obiterism:'));
-	return Object.fromEntries(marks.map((m) => [m.name.slice('obiterism:'.length), Math.round(m.startTime)]));
+	const marks = performance.getEntriesByType('mark').filter((m) => m.name.startsWith('fen:'));
+	return Object.fromEntries(marks.map((m) => [m.name.slice('fen:'.length), Math.round(m.startTime)]));
 }
 
 /**
@@ -2463,7 +2504,7 @@ export async function runShots(app: App): Promise<void> {
 		await sleep(300);
 		await shot('44-docket-tasks');
 		docket.close(true);
-		// The note exported to PDF, opened in Obiterism's PDF viewer.
+		// The note exported to PDF, opened in Fen's PDF viewer.
 		app.commands.executeCommandById('app:export-pdf', { file: note });
 		if (await until(() => !!app.vault.getFileByPath('Properties and links.pdf'), 15000)) {
 			const pdfLeaf = workspace.getLeaf('tab');
@@ -2980,6 +3021,120 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (pinned && taller && docked && refocused && app.config.docketMode === 'peek') || `pinned=${pinned} taller=${taller} docked=${docked} refocused=${refocused} mode=${app.config.docketMode}`;
 	});
 
+	await check('docket sidebars: collapsible Docket sidebar and drag-to-pin panel sidebars', async () => {
+		type DockUI = { setDock(d: 'top' | 'left' | 'right', o?: { announce?: boolean }): void; resize(d: number): void; close(hide?: boolean): void; open(o?: { panel?: string }): void; isOpen: boolean; el: HTMLElement };
+		type SidebarsUI = { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void; toggle(side: 'left' | 'right'): boolean };
+		const d = (app as unknown as { docketUI?: DockUI }).docketUI!;
+		const sb = (app as unknown as { docketSidebars?: SidebarsUI }).docketSidebars!;
+		// 1. Dock the Docket itself as a collapsible left sidebar.
+		d.setDock('left', { announce: false });
+		await sleep(50);
+		const dockedLeft = d.el.classList.contains('is-sidebar-left') && app.workspace.containerEl.contains(d.el) && d.isOpen;
+		const dockIconOk = d.el.querySelector<HTMLElement>('.docket-dock')?.dataset.icon === 'picture-in-picture';
+		// Verify header & subheader band alignment against the editor pane.
+		const tabBarBottom = document.querySelector<HTMLElement>('.workspace-tab-header-container')?.getBoundingClientRect().bottom ?? -1;
+		const docketHeadBottom = d.el.querySelector<HTMLElement>('.docket-head')?.getBoundingClientRect().bottom ?? -2;
+		const viewHeadBottom = document.querySelector<HTMLElement>('.view-header')?.getBoundingClientRect().bottom ?? -1;
+		const docketTabsBottom = d.el.querySelector<HTMLElement>('.docket-tabs')?.getBoundingClientRect().bottom ?? -2;
+		const sidebarBandsAligned = Math.abs(tabBarBottom - docketHeadBottom) < 0.5 && Math.abs(viewHeadBottom - docketTabsBottom) < 0.5;
+		// Verify the left sidebar's resize handle sits on its inner (right) edge and responds to pointer drag.
+		const sidebarRect = d.el.getBoundingClientRect();
+		const handleEl = d.el.querySelector<HTMLElement>('.docket-resize')!;
+		const handleRect = handleEl.getBoundingClientRect();
+		const handleOnInnerEdge = Math.abs((handleRect.left + handleRect.width / 2) - sidebarRect.right) < 2;
+		const w0 = sidebarRect.width;
+		handleEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: sidebarRect.right }));
+		window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: sidebarRect.right + 48 }));
+		window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: sidebarRect.right + 48 }));
+		await sleep(30);
+		const draggedWider = d.el.getBoundingClientRect().width >= w0 + 40;
+		// While docked as a sidebar, pinning panels to sides is disabled AND dragging a tab reorders tabs.
+		sb.pin('core:outline', 'right');
+		await sleep(30);
+		const noPinInSidebar = !!document.querySelector<HTMLElement>('.docket-pinned-sidebar.mod-right')?.hasAttribute('hidden');
+		const tabIds = () => [...d.el.querySelectorAll<HTMLElement>('.docket-tab')].map((t) => t.dataset.panel);
+		const orderBefore = tabIds();
+		const dragFrom = d.el.querySelector<HTMLElement>('.docket-tab[data-panel="core:outline"]')!;
+		const dragTo = d.el.querySelector<HTMLElement>('.docket-tab[data-panel="core:subjects"]')!;
+		const reorderDt = new DataTransfer();
+		dragFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: reorderDt }));
+		const noDropzoneInSidebar = !!document.querySelector<HTMLElement>('.docket-sidebar-dropzone.mod-right')?.hasAttribute('hidden');
+		dragTo.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: reorderDt }));
+		dragTo.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: reorderDt }));
+		dragFrom.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
+		await sleep(40);
+		const orderAfter = tabIds();
+		const sidebarReordered = orderAfter.indexOf('core:outline') === orderBefore.indexOf('core:subjects');
+		// Restore original tab order.
+		const restoreFrom = d.el.querySelector<HTMLElement>('.docket-tab[data-panel="core:outline"]')!;
+		const restoreTo = d.el.querySelector<HTMLElement>(`.docket-tab[data-panel="${orderBefore[orderBefore.indexOf('core:outline') + 1]}"]`);
+		if (restoreFrom && restoreTo) {
+			const backDt = new DataTransfer();
+			restoreFrom.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: backDt }));
+			restoreTo.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: backDt }));
+			restoreTo.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: backDt }));
+			restoreFrom.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
+			await sleep(40);
+		}
+		// Collapse to the edge rail, then expand from the rail button.
+		d.close(true);
+		await sleep(30);
+		const rail = document.querySelector<HTMLElement>('.docket-sidebar-rail.mod-left');
+		const collapsedToRail = !d.isOpen && !!rail && !rail.hasAttribute('hidden');
+		rail?.querySelector<HTMLElement>('.docket-sidebar-rail-btn')?.click();
+		await sleep(40);
+		const expandedFromRail = d.isOpen && !!rail?.hasAttribute('hidden');
+		d.setDock('top', { announce: false });
+		d.close(true);
+		await sleep(30);
+
+		// 2. With Docket at the top, drag a Docket panel tab onto the right edge dropzone to pin it as a sidebar.
+		d.open({ panel: 'core:outline' });
+		await sleep(40);
+		const tab = document.querySelector<HTMLElement>('.docket-tab[data-panel="core:outline"]');
+		const dt = new DataTransfer();
+		tab?.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+		const rightZone = document.querySelector<HTMLElement>('.docket-sidebar-dropzone.mod-right');
+		const dropzoneShown = !!rightZone && !rightZone.hasAttribute('hidden');
+		rightZone?.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+		rightZone?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+		tab?.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
+		await sleep(60);
+		const rightSidebar = document.querySelector<HTMLElement>('.docket-pinned-sidebar.mod-right');
+		const pinnedRight = !!rightSidebar && !rightSidebar.hasAttribute('hidden') && !!rightSidebar.querySelector('.docket-pinned-tab[data-panel="core:outline"]');
+		// Verify pinned sidebar header band aligns with editor tab bar and rapid pinning does not duplicate body content.
+		sb.pin('core:subjects', 'right');
+		sb.pin('core:outline', 'right');
+		await sleep(80);
+		const pinnedHeadBottom = rightSidebar?.querySelector<HTMLElement>('.docket-pinned-head')?.getBoundingClientRect().bottom ?? -3;
+		const pinnedBandAligned = Math.abs(tabBarBottom - pinnedHeadBottom) < 0.5;
+		const headingSections = rightSidebar?.querySelectorAll('.docket-pinned-body .docket-section-title') ?? [];
+		const noDupes = [...headingSections].filter((el) => el.textContent?.includes('Headings in')).length <= 1;
+		// Verify pinned sidebar hides automatically if Docket moves to a sidebar, and returns when Docket returns to top.
+		d.setDock('left', { announce: false });
+		await sleep(40);
+		const hiddenWhenDocketSidebar = !!rightSidebar?.hasAttribute('hidden');
+		d.setDock('top', { announce: false });
+		d.close(true);
+		await sleep(40);
+		const restoredAtTop = !rightSidebar?.hasAttribute('hidden');
+		sb.unpin('core:subjects');
+		await sleep(30);
+		// Collapse and expand the pinned sidebar.
+		rightSidebar?.querySelector<HTMLElement>('.docket-pinned-collapse')?.click();
+		await sleep(30);
+		const pinnedCollapsed = !!rightSidebar?.classList.contains('is-collapsed');
+		rightSidebar?.querySelector<HTMLElement>('.docket-pinned-rail-btn[data-panel="core:outline"]')?.click();
+		await sleep(40);
+		const pinnedExpanded = !rightSidebar?.classList.contains('is-collapsed');
+		// Clean up: unpin so later checks see the default workspace.
+		sb.unpin('core:outline');
+		await sleep(30);
+		const unpinnedClean = !!rightSidebar?.hasAttribute('hidden');
+		return (dockedLeft && dockIconOk && sidebarBandsAligned && handleOnInnerEdge && draggedWider && noPinInSidebar && noDropzoneInSidebar && sidebarReordered && collapsedToRail && expandedFromRail && dropzoneShown && pinnedRight && pinnedBandAligned && noDupes && hiddenWhenDocketSidebar && restoredAtTop && pinnedCollapsed && pinnedExpanded && unpinnedClean)
+			|| `dockedLeft=${dockedLeft} dockIconOk=${dockIconOk} sidebarBandsAligned=${sidebarBandsAligned} handleOnInnerEdge=${handleOnInnerEdge} draggedWider=${draggedWider} noPinInSidebar=${noPinInSidebar} noDropzoneInSidebar=${noDropzoneInSidebar} sidebarReordered=${sidebarReordered} collapsedToRail=${collapsedToRail} expandedFromRail=${expandedFromRail} dropzoneShown=${dropzoneShown} pinnedRight=${pinnedRight} pinnedBandAligned=${pinnedBandAligned} noDupes=${noDupes} hiddenWhenDocketSidebar=${hiddenWhenDocketSidebar} restoredAtTop=${restoredAtTop} pinnedCollapsed=${pinnedCollapsed} pinnedExpanded=${pinnedExpanded} unpinnedClean=${unpinnedClean}`;
+	});
+
 	await check('docket: "?" lists shortcuts; a plugin panel takes the next number', async () => {
 		pressDocketKey();
 		await type('?new note');
@@ -3204,7 +3359,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (store.kind('Folder') !== 'subject') problems.push(`Folder is ${store.kind('Folder')}`);
 		if (store.kind('attachments')) problems.push('the attachments folder was marked');
 		if (!rowsText().includes('Folder')) problems.push('Folder not in Units after marking');
-		const saved = await vault.adapter.read('.obiterism/subjects.json').catch(() => '');
+		const saved = await vault.adapter.read('.fen/subjects.json').catch(() => '');
 		if (!saved.includes('"Folder": "subject"')) problems.push(`units.json: ${saved}`);
 		// Homebase › Files: everything, attachments and other files too; a folder marked there joins Units.
 		press('5', { mod: true });
@@ -3325,7 +3480,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		for (const h of ['Commands', 'Folder', 'Recent notes', 'Outline']) if (!headings.includes(h)) problems.push(`no "${h}" heading: ${headings.join(' | ')}`);
 		if (!rowsText().includes('Inside')) problems.push('the file tree does not show Folder\'s note');
 		if (!rowsText().includes('Customise this panel…')) problems.push('no way to customise it');
-		const saved = await vault.adapter.read('.obiterism/panels.json').catch(() => '');
+		const saved = await vault.adapter.read('.fen/panels.json').catch(() => '');
 		if (!saved.includes('"id": "my-week"') || !saved.includes('"type": "files"') || !saved.includes('"kind": "recent"')) problems.push(`panels.json: ${saved.slice(0, 200)}`);
 		// Hide Cite: it leaves the tabs (and Mod+number), but can still be opened.
 		commands.executeCommandById('app:arrange-panels');
@@ -3378,7 +3533,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			const top = rowEl('New note');
 			const src = createDiv();
 			src.draggable = true;
-			src.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/x-obiterism-path', 'Folder/Drag me.md'));
+			src.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/x-fen-path', 'Folder/Drag me.md'));
 			document.body.appendChild(src);
 			await drag(src, top);
 			src.remove();
@@ -3411,7 +3566,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await drag(optEl('Homebase'), optEl('Subjects'));
 		if (app.docket.allPanels().findIndex((p) => p.id === 'core:homebase') !== unitsAt) problems.push(`arranged: ${app.docket.allPanels().map((p) => p.id).join(',')}`);
 		// A panel's elements: the second dragged onto the first.
-		await vault.adapter.write('.obiterism/panels.json', JSON.stringify({ panels: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
+		await vault.adapter.write('.fen/panels.json', JSON.stringify({ panels: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
 		await app.setConfig('docket', false);
 		await app.setConfig('docket', true);
 		await until(() => app.docket.panels.has('custom:drag-test'), 2000);
@@ -3420,10 +3575,10 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		rowEl('Customise this panel…')?.click();
 		await sleep(250);
 		await drag(optEl('File tree: the whole homebase'), optEl('Commands: 0 commands'));
-		const saved = await vault.adapter.read('.obiterism/panels.json');
+		const saved = await vault.adapter.read('.fen/panels.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
 		// The Generic layout: Files and Folders, Homebase, Layout.
-		await vault.adapter.write('.obiterism/panels.json', JSON.stringify(genericPanels()));
+		await vault.adapter.write('.fen/panels.json', JSON.stringify(genericPanels()));
 		await app.setConfig('docket', false);
 		await app.setConfig('docket', true);
 		await until(() => app.docket.panels.has('custom:files-and-folders'), 2000);
@@ -3435,7 +3590,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(150);
 		if (!rowEl('Folder')) problems.push('Files and Folders shows no tree');
 		// Back as it was.
-		await vault.adapter.remove('.obiterism/panels.json');
+		await vault.adapter.remove('.fen/panels.json');
 		await app.setConfig('docket', false);
 		await app.setConfig('docket', true);
 		await sleep(150);
@@ -4038,7 +4193,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		pressDocketKey();
 		press('3', { mod: true });
 		await sleep(100);
-		const help = !!document.querySelector('.docket-panel .docket-help');
+		const noInlineHelp = !document.querySelector('.docket-panel .docket-help');
 		const rows = rowsText();
 		const order = rows.indexOf('Week 2') >= 0 && rows.indexOf('Week 2') < rows.indexOf('Week 10');
 		const plusRow = rows.includes('New note in Torts');
@@ -4076,8 +4231,8 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const title = document.querySelector('.docket-tab.is-active')?.textContent ?? '';
 		if (app.docketOpen) (app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
 		await sleep(50);
-		return (help && order && plusRow && noLabels && !!topicModal && topic && sel === 'Torts/Negligence' && topicRow && madeTopic && title.includes('Subjects'))
-			|| `help=${help} order=${order} plus=${plusRow} noLabels=${noLabels} topicModal=${!!topicModal} topic=${topic} preselected=${sel} topicRow=${topicRow} madeTopic=${madeTopic} tab=${title}`;
+		return (noInlineHelp && order && plusRow && noLabels && !!topicModal && topic && sel === 'Torts/Negligence' && topicRow && madeTopic && title.includes('Subjects'))
+			|| `noInlineHelp=${noInlineHelp} order=${order} plus=${plusRow} noLabels=${noLabels} topicModal=${!!topicModal} topic=${topic} preselected=${sel} topicRow=${topicRow} madeTopic=${madeTopic} tab=${title}`;
 	});
 
 	await check('docket: ↑/↓ step evenly through results, the selected row in view and its group named above it', async () => {
@@ -4328,8 +4483,8 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('security: a search that is typed is never logged', async () => {
 		pressDocketKey();
-		await type('OBITERISM-QUERY-5521');
-		await type('>OBITERISM-QUERY-5521');
+		await type('FEN-QUERY-5521');
+		await type('>FEN-QUERY-5521');
 		press('Escape'); press('Escape');
 		return true; // the main process checks every console message at the end (logsClean)
 	});
@@ -4740,12 +4895,13 @@ async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		if (domOrder.length !== tabs.children.length || tabs.children.some((l, i) => domOrder[i] !== l.tabHeaderEl)) problems.push('the tab strip is out of order with the tabs');
 		await sleep(500);
 		if (tabs.tabsEl.querySelector('.is-closing')) problems.push('a closed tab\'s copy stayed in the strip');
-		// No rule under the shown tab: its bottom edge is the page's colour, not the hairline's.
+		// The shown tab lifts as a crisp pill matching the page; hidden tabs sit flush on the strip.
 		workspace.setActiveLeaf(a, { focus: false });
 		await sleep(250); // the tabs' colours ease over
-		const shadow = getComputedStyle(a.tabHeaderEl).boxShadow;
-		if (/-1px/.test(shadow)) problems.push(`the shown tab has a rule under it: ${shadow}`);
-		if (!/-1px/.test(getComputedStyle(c.tabHeaderEl).boxShadow)) problems.push('a hidden tab has no rule under it');
+		const activeStyle = getComputedStyle(a.tabHeaderEl);
+		const hiddenStyle = getComputedStyle(c.tabHeaderEl);
+		if (activeStyle.boxShadow === 'none') problems.push('the shown tab is not elevated');
+		if (hiddenStyle.boxShadow !== 'none') problems.push(`a hidden tab is elevated: ${hiddenStyle.boxShadow}`);
 		a.detach();
 		c.detach();
 		await sleep(80);
@@ -4841,7 +4997,7 @@ async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		done?.click();
 		await sleep(60);
-		const lockJson = await raw('.obiterism/lock.json');
+		const lockJson = await raw('.fen/lock.json');
 		return (/^([A-Z2-9]{5}-){7}[A-Z2-9]{5}$/.test(recoveryKey) && disabledFirst && !topModal() && app.lock.isSetUp && app.lock.isUnlocked && !lockJson.includes(PASS) && !lockJson.includes(recoveryKey))
 			|| `key=${recoveryKey} disabledFirst=${disabledFirst} modal=${!!topModal()} setUp=${app.lock.isSetUp}`;
 	});
@@ -4851,7 +5007,7 @@ async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await workspace.getLeaf(false).openFile(note);
 		await sleep(100);
 		commands.executeCommandById('app:lock-note', { file: note });
-		await until(async () => (await raw(note.path)).includes('obiterism-encrypted'), 8000);
+		await until(async () => (await raw(note.path)).includes('fen-encrypted'), 8000);
 		const disk = await raw(note.path);
 		const readable = (await vault.read(note)).includes(SECRET);
 		const view = workspace.getActiveViewOfType(MarkdownView)!;
@@ -4863,8 +5019,8 @@ async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(300);
 		const plugin = app.plugins.getPlugin('aglc-citations') as unknown as { history?: { versions(p: string): Promise<unknown[]> } } | null;
 		const versions = plugin?.history ? (await plugin.history.versions(note.path)).length : -1;
-		return (disk.includes('This note is encrypted by Obiterism') && !disk.includes(SECRET) && readable && after.includes('obiterism-encrypted') && !after.includes('Added while unlocked') && versions === 0)
-			|| `sealed=${disk.includes('obiterism-encrypted')} plainOnDisk=${disk.includes(SECRET)} readable=${readable} afterSealed=${after.includes('obiterism-encrypted')} historyVersions=${versions}`;
+		return (disk.includes('This note is encrypted by Fen') && !disk.includes(SECRET) && readable && after.includes('fen-encrypted') && !after.includes('Added while unlocked') && versions === 0)
+			|| `sealed=${disk.includes('fen-encrypted')} plainOnDisk=${disk.includes(SECRET)} readable=${readable} afterSealed=${after.includes('fen-encrypted')} historyVersions=${versions}`;
 	});
 
 	await check('locking: Lock now closes it and hides it everywhere; opening asks for the passphrase; a wrong one is refused', async () => {

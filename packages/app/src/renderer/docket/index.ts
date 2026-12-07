@@ -3,17 +3,21 @@
  * went (Phase 6): its key (Super+D, ⌘D on macOS, Ctrl+P on Windows) opens it; the old palette, switcher and sidebar commands open it where their
  * feature now lives. The `docket` setting exists only so tests can take it down and build it again.
  */
-import { type App, Platform, defaultDocketKey, defaultDocketModeKey } from '@obiterism/api';
+import { type App, Platform, defaultDocketKey, defaultDocketModeKey } from '@fen/api';
 import { Docket } from './docket';
 import { registerCorePanels } from './panels';
 import { registerCoreProviders } from './providers';
 import { registerNoteCommands, showLinksFrom, showLinksTo, showMentions } from './actions';
 import { revealInSubjects } from './panels/subjects';
 import { registerCustomPanels } from './custom-panels';
+import { DocketSidebars } from './sidebars';
+import { ShortcutsTooltip } from '../shortcuts-tooltip';
 
 
 export function registerDocket(app: App): { start(): void; get(): Docket | null } {
 	let docket: Docket | null = null;
+	let sidebars: DocketSidebars | null = null;
+	let shortcutsTip: ShortcutsTooltip | null = null;
 	let cleanup: (() => void)[] = [];
 	// Always on since Phase 6 (the sidebars are gone); the flag stays for the tests that build and remove it.
 	const on = () => app.config.docket !== false;
@@ -26,6 +30,30 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	add({
 		id: 'app:docket-toggle-mode', name: 'Docket: switch between peek and pinned', icon: 'pin',
 		hotkeys: [defaultDocketModeKey(Platform)], when: on, run: () => { docket?.toggleMode(); if (!docket?.isOpen) docket?.open(); },
+	});
+	add({ id: 'app:docket-dock-top', name: 'Docket: dock at top', icon: 'panel-top', aliases: ['Docket top tray'], when: on, run: () => docket?.setDock('top') });
+	add({ id: 'app:docket-dock-left', name: 'Docket: dock as left sidebar', icon: 'panel-left', aliases: ['Docket sidebar left', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('left') });
+	add({ id: 'app:docket-dock-right', name: 'Docket: dock as right sidebar', icon: 'panel-right', aliases: ['Docket sidebar right', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('right') });
+	const topOnly = () => !!docket && !!sidebars && !docket.isSidebar;
+	add({
+		id: 'app:docket-pin-panel-left', name: 'Docket: pin current panel to left sidebar', icon: 'panel-left',
+		aliases: ['Pin panel left', 'Sidebar panel left'], when: topOnly,
+		run: () => { if (docket) sidebars?.pin(docket.activePanelId, 'left'); },
+	});
+	add({
+		id: 'app:docket-pin-panel-right', name: 'Docket: pin current panel to right sidebar', icon: 'panel-right',
+		aliases: ['Pin panel right', 'Sidebar panel right'], when: topOnly,
+		run: () => { if (docket) sidebars?.pin(docket.activePanelId, 'right'); },
+	});
+	add({
+		id: 'app:docket-toggle-left-sidebar', name: 'Toggle left pinned sidebar', icon: 'panel-left',
+		aliases: ['Collapse left sidebar', 'Expand left sidebar'], when: topOnly,
+		run: () => { sidebars?.toggle('left'); },
+	});
+	add({
+		id: 'app:docket-toggle-right-sidebar', name: 'Toggle right pinned sidebar', icon: 'panel-right',
+		aliases: ['Collapse right sidebar', 'Expand right sidebar'], when: topOnly,
+		run: () => { sidebars?.toggle('right'); },
 	});
 	add({ id: 'app:docket-taller', name: 'Docket: make taller', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowDown' }], when: () => !!docket?.isOpen, run: () => docket?.resize(0.05) });
 	add({ id: 'app:docket-shorter', name: 'Docket: make shorter', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!docket?.isOpen, run: () => docket?.resize(-0.05) });
@@ -72,12 +100,31 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	add({ id: 'app:show-outgoing-links', name: 'Show links from this note', icon: 'arrow-up-right', section: 'View', aliases: ['Outgoing links'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); showLinksFrom(app, docket, f); } } });
 	add({ id: 'app:show-mentions', name: 'Show mentions of this note', icon: 'text-search', section: 'View', aliases: ['Unlinked mentions'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); void showMentions(app, docket, f); } } });
 
+	add({
+		id: 'app:context-shortcuts', name: 'Show shortcuts for here', icon: 'keyboard', section: 'Help',
+		aliases: ['Shortcuts tooltip', 'Context shortcuts', 'Available shortcuts', 'Keybindings here', 'Help shortcuts'],
+		hotkeys: [{ modifiers: ['Mod', 'Shift'], key: '/' }],
+		when: () => !!shortcutsTip,
+		run: () => shortcutsTip?.toggle(),
+	});
+
 	const apply = () => {
 		if (on() && !docket) {
 			docket = new Docket(app);
 			(app as unknown as { docketUI?: Docket }).docketUI = docket;
 			cleanup = [registerCoreProviders(app, docket), registerCorePanels(app, docket), registerCustomPanels(app, docket)];
+			sidebars = new DocketSidebars(app, docket);
+			(app as unknown as { docketSidebars?: DocketSidebars }).docketSidebars = sidebars;
+			shortcutsTip = new ShortcutsTooltip(app, docket);
+			(app as unknown as { shortcutsTooltip?: ShortcutsTooltip }).shortcutsTooltip = shortcutsTip;
+			docket.restoreSidebarIfOpen();
 		} else if (!on() && docket) {
+			shortcutsTip?.destroy();
+			shortcutsTip = null;
+			delete (app as unknown as { shortcutsTooltip?: ShortcutsTooltip }).shortcutsTooltip;
+			sidebars?.destroy();
+			sidebars = null;
+			delete (app as unknown as { docketSidebars?: DocketSidebars }).docketSidebars;
 			docket.destroy();
 			docket = null;
 			delete (app as unknown as { docketUI?: Docket }).docketUI;
@@ -106,6 +153,7 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	app.on('config-changed', (key: string) => {
 		if (key === 'docket') apply();
 		if (key === 'docketMode') docket?.applyModeFromConfig();
+		if (key === 'docketDock') docket?.applyDockFromConfig();
 	});
 	// A layout preset that brings the Docket (Revision: pinned on Authorities).
 	app.on('layout-preset', () => { if (docket && app.config.docketMode === 'pinned') docket.open({ panel: String(app.config.docketPanel) }); });

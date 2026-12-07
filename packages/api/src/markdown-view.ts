@@ -141,9 +141,9 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			this.app.workspace.trigger('vim-mode-change', mode, this);
 		};
 		if (!cm) { report(null); return; }
-		const tagged = cm as unknown as { __obiterismWatched?: boolean };
-		if (!tagged.__obiterismWatched) {
-			tagged.__obiterismWatched = true;
+		const tagged = cm as unknown as { __fenWatched?: boolean };
+		if (!tagged.__fenWatched) {
+			tagged.__fenWatched = true;
 			cm.on('vim-mode-change', (e: { mode: string; subMode?: string }) => report(e.subMode ? `${e.mode} ${e.subMode}` : e.mode));
 		}
 		report(this.vimMode ?? 'normal');
@@ -326,11 +326,11 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		};
 	}
 
-	/** Open a link from the editor: notes in Obiterism; web links are copied, as Obiterism stays offline. */
+	/** Open a link from the editor: notes in Fen; web links are copied, as Fen stays offline. */
 	private followLink(link: { type: 'wiki' | 'url'; target: string }, newLeaf: boolean): void {
 		if (link.type === 'url') {
 			this.app.host.clipboard.writeText(link.target);
-			new Notice('Obiterism is offline and does not open web links. The link was copied to the clipboard.');
+			new Notice('Fen is offline and does not open web links. The link was copied to the clipboard.');
 			return;
 		}
 		void this.app.workspace.openLinkText(link.target, this.file?.path ?? '', newLeaf ? 'tab' : false);
@@ -627,7 +627,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			return;
 		}
 		this.app.host.clipboard.writeText(href);
-		new Notice('Obiterism is offline and does not open web links. The link was copied to the clipboard.');
+		new Notice('Fen is offline and does not open web links. The link was copied to the clipboard.');
 	}
 
 	/**

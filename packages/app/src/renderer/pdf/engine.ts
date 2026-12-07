@@ -1,5 +1,5 @@
 /**
- * The PDF engine: pdf.js, built into its own module (obiterism://app/pdf/engine.js) and loaded the first time
+ * The PDF engine: pdf.js, built into its own module (fen://app/pdf/engine.js) and loaded the first time
  * a PDF is opened, so it costs nothing at start-up.
  *
  * Offline and locked down:
@@ -62,7 +62,7 @@ class AppBinaryData {
 		if (!read) throw new Error('No asset reader');
 		if (kind === 'standardFontDataUrl') return read('standard_fonts', filename);
 		if (kind === 'cMapUrl') return read('cmaps', filename);
-		throw new Error(`Obiterism does not supply ${kind} data`);
+		throw new Error(`Fen does not supply ${kind} data`);
 	}
 }
 
@@ -76,9 +76,9 @@ export async function openPdf(container: HTMLElement, data: Uint8Array, opts: Pd
 		data,
 		BinaryDataFactory: AppBinaryData as never,
 		// Names only: the factory above reads them from the app. The wasm URL is where the JS decoders are.
-		cMapUrl: 'obiterism://app/pdf/cmaps/',
-		standardFontDataUrl: 'obiterism://app/pdf/standard_fonts/',
-		wasmUrl: 'obiterism://app/pdf/wasm/',
+		cMapUrl: 'fen://app/pdf/cmaps/',
+		standardFontDataUrl: 'fen://app/pdf/standard_fonts/',
+		wasmUrl: 'fen://app/pdf/wasm/',
 		useWasm: false,
 		useWorkerFetch: false,
 		enableXfa: false,

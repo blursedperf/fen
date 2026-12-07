@@ -8,10 +8,11 @@ import type { EditorView } from '@codemirror/view';
 import {
 	type App, type DocketPanel, type DocketPanelUI, type OpenWhere, type SearchResult,
 	MarkdownView, Menu, Notice, Platform, TFile, canonicalPanelId, clampHeight, contextPanel, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
-} from '@obiterism/api';
+} from '@fen/api';
 
 import { noteActions } from './actions';
 import { empty, row, section } from './panels/common';
+import { DEFAULT_DOCKET_SIDEBAR_WIDTH, type DocketDock, clampSidebarWidth, parseDocketDock } from './sidebars-model';
 
 type Zone = 'input' | 'results' | 'panel' | 'tabs';
 type Where = OpenWhere | 'insert';
@@ -33,15 +34,30 @@ export interface ActionItem { title: string; icon?: string; run: () => unknown }
 
 export class Docket {
 	readonly el: HTMLElement;
+	private containerEl: HTMLElement;
 	private handleEl: HTMLElement;
+	private handleIconEl: HTMLElement;
+	private railEl: HTMLElement;
+	private railBtn: HTMLElement;
 	private inputEl: HTMLInputElement;
 	private prefixEl: HTMLElement;
+	private dockBtn: HTMLElement;
 	private modeBtn: HTMLElement;
+	private closeBtn: HTMLElement;
 	private tabsEl: HTMLElement;
 	private resultsEl: HTMLElement;
 	private panelEl: HTMLElement;
 	private liveEl: HTMLElement;
 	private resizeEl: HTMLElement;
+
+	/** Optional callbacks used by the pinned-panel sidebars manager (sidebars.ts). */
+	onPanelRefresh: (() => void) | null = null;
+	onPanelDragStart: ((panelId: string) => void) | null = null;
+	onPanelDragEnd: (() => void) | null = null;
+	onTabContextMenu: ((e: MouseEvent, panelId: string) => void) | null = null;
+	onDockChange: ((dock: DocketDock) => void) | null = null;
+
+	private draggingPanelId: string | null = null;
 
 	private opened = false;
 	/** Results in display order, or the actions of one result. */
@@ -68,12 +84,26 @@ export class Docket {
 
 	constructor(readonly app: App) {
 		const container = document.querySelector<HTMLElement>('.app-container')!;
+		this.containerEl = container;
 		this.handleEl = createDiv({ cls: 'docket-handle' });
-		const handleBtn = this.handleEl.createEl('button', { cls: 'docket-handle-button', attr: { type: 'button' } });
-		setIcon(handleBtn.createSpan({ cls: 'docket-handle-icon' }), 'chevron-down');
+		const handleBtn = this.handleEl.createEl('button', { cls: 'docket-handle-button', attr: { type: 'button', 'data-docket-key': 'handle' } });
+		this.handleIconEl = handleBtn.createSpan({ cls: 'docket-handle-icon' });
+		setIcon(this.handleIconEl, 'chevron-down');
 		handleBtn.createSpan({ text: 'Docket' });
-		handleBtn.createEl('kbd', { cls: 'docket-handle-key', text: this.shortcutText(), attr: { 'data-docket-key': 'handle' } });
+		const syncHandleTitle = () => {
+			const k = this.shortcutText();
+			handleBtn.title = k ? `Open or close the Docket (${k})` : 'Open or close the Docket';
+			handleBtn.setAttribute('aria-label', handleBtn.title);
+			handleBtn.dataset.shortcut = k;
+		};
+		syncHandleTitle();
 		handleBtn.addEventListener('click', () => { if (this.opened) this.close(true); else this.open(); });
+
+		this.railEl = createDiv({ cls: 'docket-sidebar-rail', attr: { hidden: '' } });
+		const railTop = this.railEl.createDiv({ cls: 'docket-sidebar-rail-top' });
+		this.railBtn = railTop.createEl('button', { cls: 'clickable-icon docket-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Docket sidebar', title: 'Expand Docket sidebar' } });
+		setIcon(this.railBtn, 'panel-left');
+		this.railBtn.addEventListener('click', () => this.open());
 
 		this.el = createDiv({ cls: 'docket', attr: { role: 'dialog', 'aria-label': 'Docket', hidden: '' } });
 		const head = this.el.createDiv({ cls: 'docket-head' });
@@ -86,11 +116,14 @@ export class Docket {
 				spellcheck: 'false', autocomplete: 'off',
 			},
 		});
-		this.modeBtn = head.createEl('button', { cls: 'clickable-icon docket-mode', attr: { type: 'button' } });
+		const headControls = head.createDiv({ cls: 'docket-head-controls' });
+		this.dockBtn = headControls.createEl('button', { cls: 'clickable-icon docket-dock', attr: { type: 'button', 'aria-haspopup': 'menu' } });
+		this.dockBtn.addEventListener('click', () => this.showDockMenu());
+		this.modeBtn = headControls.createEl('button', { cls: 'clickable-icon docket-mode', attr: { type: 'button' } });
 		this.modeBtn.addEventListener('click', () => this.toggleMode());
-		const closeBtn = head.createEl('button', { cls: 'clickable-icon docket-close', attr: { type: 'button', 'aria-label': 'Close the Docket (Esc)' } });
-		setIcon(closeBtn, 'x');
-		closeBtn.addEventListener('click', () => this.close(true));
+		this.closeBtn = headControls.createEl('button', { cls: 'clickable-icon docket-close', attr: { type: 'button', 'aria-label': 'Close the Docket (Esc)' } });
+		setIcon(this.closeBtn, 'x');
+		this.closeBtn.addEventListener('click', () => this.close(true));
 
 		this.tabsEl = this.el.createDiv({ cls: 'docket-tabs', attr: { role: 'tablist', 'aria-label': 'Panels' } });
 		const body = this.el.createDiv({ cls: 'docket-body' });
@@ -98,22 +131,16 @@ export class Docket {
 		this.panelEl = body.createDiv({ cls: 'docket-panel', attr: { role: 'tabpanel', tabindex: '-1' } });
 		this.resultsEl.addEventListener('scroll', () => this.updateScrollFade(this.resultsEl), { passive: true });
 		this.panelEl.addEventListener('scroll', () => this.updateScrollFade(this.panelEl), { passive: true });
-		const foot = this.el.createDiv({ cls: 'docket-foot', attr: { 'aria-hidden': 'true' } });
-		const mod = Platform.isMacOS ? '⌘' : 'Ctrl+';
-		for (const [k, t] of [['↑↓', 'move'], ['↵', 'open'], [`${mod}↵`, 'right'], [Platform.isMacOS ? '⌥↵' : 'Alt+↵', 'below'], [Platform.isMacOS ? '⇧↵' : 'Shift+↵', 'insert'], ['→', 'actions'], ['← →', 'panels (empty search)'], ['Esc', 'back']] as const) {
-			const s = foot.createSpan({ cls: 'docket-foot-item' });
-			s.createEl('kbd', { text: k });
-			s.appendText(` ${t}`);
-		}
 		this.resizeEl = this.el.createDiv({ cls: 'docket-resize', attr: { role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Docket height', 'aria-valuemin': '20', 'aria-valuemax': '60' } });
 		this.liveEl = this.el.createDiv({ cls: 'sr-only', attr: { 'aria-live': 'polite', role: 'status' } });
 
 		container.prepend(this.handleEl, this.el);
-		if (!app.config.docketHintSeen) this.showHint();
 		container.addClass('has-docket');
 		this.panelId = canonicalPanelId(String(app.config.docketPanel || 'core:outline'));
 		this.applyMode();
+		this.applyDock();
 		this.applyHeight();
+		this.applySidebarWidth();
 
 		this.inputEl.addEventListener('input', () => {
 			if (this.allActions) {
@@ -141,46 +168,33 @@ export class Docket {
 		this.describePrefixes();
 		const ref = app.docket.on('changed', () => { this.describePrefixes(); if (this.opened) this.renderTabs(); });
 		this.detach.push(() => app.docket.offref(ref));
-		// The Docket key can be changed (Settings → Hotkeys): the handle and hint say the new one.
+		// The Docket key can be changed (Settings → Hotkeys): keep the handle tooltip in sync.
 		const keys = app.on('hotkeys-changed', (id: string) => {
 			if (id !== 'app:docket') return;
-			for (const kbd of Array.from(this.handleEl.querySelectorAll<HTMLElement>('[data-docket-key]'))) kbd.setText(this.shortcutText() || (kbd.dataset.docketKey === 'hint' ? 'the Docket key' : ''));
+			syncHandleTitle();
 		});
 		this.detach.push(() => app.offref(keys));
 	}
 
 	get isOpen(): boolean { return this.opened; }
 
-	private hintEl: HTMLElement | null = null;
-
-	/** Once, on first run: where everything is now. Gone for good when dismissed or the Docket is opened. */
-	private showHint(): void {
-		const hint = this.handleEl.createDiv({ cls: 'docket-hint', attr: { role: 'status' } });
-		hint.createSpan({ text: 'Press ' });
-		hint.createEl('kbd', { cls: 'docket-handle-key', text: this.shortcutText() || 'the Docket key', attr: { 'data-docket-key': 'hint' } });
-		hint.createSpan({ text: ' for everything: notes, search, commands and panels. ' });
-		hint.createEl('kbd', { cls: 'docket-handle-key', text: '?' });
-		hint.createSpan({ text: ' in it lists every shortcut.' });
-		const close = hint.createEl('button', { cls: 'clickable-icon docket-hint-close', attr: { type: 'button', 'aria-label': 'Dismiss' } });
-		setIcon(close, 'x');
-		close.addEventListener('click', (e) => { e.stopPropagation(); this.dismissHint(); });
-		this.hintEl = hint;
-	}
-
 	dismissHint(): void {
-		this.hintEl?.remove();
-		this.hintEl = null;
 		if (!this.app.config.docketHintSeen) void this.app.setConfig('docketHintSeen', true);
 	}
 	get mode(): 'peek' | 'pinned' { return this.app.config.docketMode === 'pinned' ? 'pinned' : 'peek'; }
+	get dock(): DocketDock { return parseDocketDock(this.app.config.docketDock); }
+	get isSidebar(): boolean { return this.dock !== 'top'; }
+	/** The panel currently selected in the Docket (for "Pin current panel to sidebar"). */
+	get activePanelId(): string { return this.panelId; }
 
 	destroy(): void {
 		if (this.opened) this.close(true);
 		this.saved = null;
 		for (const d of this.detach) d();
 		this.el.remove();
+		this.railEl.remove();
 		this.handleEl.remove();
-		document.querySelector('.app-container')?.removeClass('has-docket');
+		this.containerEl.removeClass('has-docket');
 		this.app.docketOpen = false;
 	}
 
@@ -193,10 +207,10 @@ export class Docket {
 	// -----------------------------------------------------------------------------------------------
 	// Opening and closing
 
-	/** The Docket key (Super+D unless changed): open (on the panel the cursor suggests), focus it when pinned elsewhere, or close. */
+	/** The Docket key (Super+D unless changed): open (on the panel the cursor suggests), focus it when pinned/sidebar elsewhere, or close/collapse. */
 	toggle(): void {
 		if (!this.opened) this.open();
-		else if (this.mode === 'pinned' && !this.el.contains(document.activeElement)) this.focusZone('input');
+		else if ((this.mode === 'pinned' || this.isSidebar) && !this.el.contains(document.activeElement)) this.focusZone('input');
 		else this.close(true);
 	}
 
@@ -206,7 +220,7 @@ export class Docket {
 	 */
 	open(opts: { panel?: string; query?: string; focus?: boolean } = {}): number {
 		const t0 = performance.now();
-		if (this.hintEl) this.dismissHint();
+		if (!this.app.config.docketHintSeen) this.dismissHint();
 		if (!this.opened) this.saveFocus();
 		let panel = opts.panel;
 		this.panelFocus = undefined;
@@ -228,6 +242,8 @@ export class Docket {
 		this.el.removeAttribute('hidden');
 		this.el.addClass('is-open');
 		this.handleEl.addClass('is-open');
+		this.syncSidebarRail();
+		if (this.isSidebar && this.app.config.docketSidebarOpen !== true) void this.app.setConfig('docketSidebarOpen', true);
 		this.inputEl.value = opts.query ?? '';
 		this.only = null;
 		this.custom = null;
@@ -248,14 +264,16 @@ export class Docket {
 		return performance.now() - t0;
 	}
 
-	/** Close (peek, or `hide`), or in pinned mode give the keyboard back to the editor. */
-	close(hide = this.mode === 'peek'): void {
+	/** Close (peek, or `hide`), or in pinned/sidebar mode give the keyboard back to the editor while staying open. */
+	close(hide = this.mode === 'peek' && !this.isSidebar): void {
 		if (!this.opened) return;
 		if (hide) {
 			this.opened = false;
 			this.shownPanel?.hide?.();
 			this.shownPanel = null;
 			this.hideEl();
+			this.syncSidebarRail();
+			if (this.isSidebar && this.app.config.docketSidebarOpen !== false) void this.app.setConfig('docketSidebarOpen', false);
 		}
 		this.restoreFocus();
 		if (hide) this.saved = null;
@@ -294,7 +312,7 @@ export class Docket {
 			return;
 		}
 		this.app.docketOpen = inside;
-		if (inside || !this.opened || this.mode !== 'peek') return;
+		if (inside || !this.opened || this.mode !== 'peek' || this.isSidebar) return;
 		// Peek keeps the keyboard until dismissed: moving focus elsewhere (into the note, say) dismisses it.
 		// A dialog or menu opened from it (a confirmation) is not leaving.
 		if (topModal() || document.querySelector('.menu')) return;
@@ -335,7 +353,7 @@ export class Docket {
 
 	/** A click outside the Docket dismisses it in peek mode, even on something that cannot take focus. */
 	private onOutsideMouseDown = (e: MouseEvent): void => {
-		if (!this.opened || this.mode !== 'peek') return;
+		if (!this.opened || this.mode !== 'peek' || this.isSidebar) return;
 		const t = e.target as Node | null;
 		if (!t || this.el.contains(t) || this.handleEl.contains(t)) return;
 		// Other ways in (the Docket button at the bottom of a narrow window) open and close it themselves.
@@ -356,17 +374,117 @@ export class Docket {
 	/** Show the mode the settings now say (after a layout preset changed it). */
 	applyModeFromConfig(): void { this.applyMode(); }
 
+	/** Switch where the Docket docks: top tray, left sidebar, or right sidebar. */
+	setDock(dock: DocketDock, opts: { announce?: boolean; open?: boolean } = {}): void {
+		const prev = this.dock;
+		void this.app.setConfig('docketDock', dock);
+		if (dock !== 'top') void this.app.setConfig('docketSidebarOpen', true);
+		this.applyDock(dock);
+		if (opts.open !== false && dock !== 'top' && !this.opened) this.open({ focus: false });
+		if (opts.announce !== false && prev !== dock) {
+			const msg = dock === 'top' ? 'Docket docked at the top.' : `Docket docked as a collapsible ${dock} sidebar.`;
+			new Notice(msg);
+		}
+	}
+
+	/** Show the dock position the settings now say. */
+	applyDockFromConfig(): void {
+		this.applyDock();
+		if (this.isSidebar && this.app.config.docketSidebarOpen !== false && !this.opened) this.open({ focus: false });
+	}
+
+	/** Restore expanded sidebar if saved on launch (called after panels are registered). */
+	restoreSidebarIfOpen(): void {
+		if (this.isSidebar && this.app.config.docketSidebarOpen !== false && !this.opened) this.open({ focus: false });
+	}
+
+	private applyDock(dock = this.dock): void {
+		const sidebar = dock !== 'top';
+		const ws = this.app.workspace.containerEl;
+		this.el.toggleClass('is-sidebar', sidebar);
+		this.el.toggleClass('is-sidebar-left', dock === 'left');
+		this.el.toggleClass('is-sidebar-right', dock === 'right');
+		this.railEl.toggleClass('mod-left', dock === 'left');
+		this.railEl.toggleClass('mod-right', dock === 'right');
+		this.handleEl.toggleClass('is-sidebar-docked', sidebar);
+		if (dock === 'left') {
+			ws.prepend(this.railEl, this.el);
+		} else if (dock === 'right') {
+			ws.append(this.el, this.railEl);
+		} else {
+			this.railEl.remove();
+			this.handleEl.after(this.el);
+		}
+		this.applyMode();
+		setIcon(this.handleIconEl, dock === 'left' ? 'panel-left' : dock === 'right' ? 'panel-right' : 'chevron-down');
+		this.dockBtn.empty();
+		setIcon(this.dockBtn, 'picture-in-picture');
+		const dockLabel = dock === 'top' ? 'Docket position (Top tray)…' : `Docket position (${dock === 'left' ? 'Left' : 'Right'} sidebar)…`;
+		this.dockBtn.setAttribute('aria-label', dockLabel);
+		this.dockBtn.title = dockLabel;
+		this.closeBtn.empty();
+		if (sidebar) {
+			setIcon(this.closeBtn, dock === 'left' ? 'panel-left-close' : 'panel-right-close');
+			this.closeBtn.setAttribute('aria-label', 'Collapse Docket sidebar');
+			this.closeBtn.title = 'Collapse Docket sidebar';
+			this.railBtn.empty();
+			setIcon(this.railBtn, dock === 'left' ? 'panel-left' : 'panel-right');
+			this.resizeEl.setAttribute('aria-orientation', 'vertical');
+			this.resizeEl.setAttribute('aria-label', 'Docket sidebar width');
+			this.resizeEl.setAttribute('aria-valuemin', '200');
+			this.resizeEl.setAttribute('aria-valuemax', '560');
+		} else {
+			setIcon(this.closeBtn, 'x');
+			this.closeBtn.setAttribute('aria-label', 'Close the Docket (Esc)');
+			this.closeBtn.title = 'Close the Docket (Esc)';
+			this.resizeEl.setAttribute('aria-orientation', 'horizontal');
+			this.resizeEl.setAttribute('aria-label', 'Docket height');
+			this.resizeEl.setAttribute('aria-valuemin', '20');
+			this.resizeEl.setAttribute('aria-valuemax', '60');
+		}
+		this.syncSidebarRail();
+		this.applySidebarWidth();
+		this.syncScrollFades();
+		this.onDockChange?.(dock);
+	}
+
+	private syncSidebarRail(): void {
+		const showRail = this.isSidebar && !this.opened;
+		if (showRail) this.railEl.removeAttribute('hidden');
+		else this.railEl.setAttribute('hidden', '');
+	}
+
+	private showDockMenu(): void {
+		const menu = new Menu();
+		const cur = this.dock;
+		const addOpt = (dock: DocketDock, title: string, icon: string) => {
+			menu.addItem((i) => i.setTitle(cur === dock ? `${title} ✓` : title).setIcon(icon).onClick(() => this.setDock(dock)));
+		};
+		addOpt('top', 'Top tray', 'panel-top');
+		addOpt('left', 'Left sidebar', 'panel-left');
+		addOpt('right', 'Right sidebar', 'panel-right');
+		const r = this.dockBtn.getBoundingClientRect();
+		menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
+	}
+
 	private applyMode(mode = this.mode): void {
-		this.el.toggleClass('is-pinned', mode === 'pinned');
-		this.el.toggleClass('is-peek', mode === 'peek');
-		this.el.setAttribute('aria-modal', String(mode === 'peek'));
+		const sidebar = this.isSidebar;
+		this.el.toggleClass('is-pinned', !sidebar && mode === 'pinned');
+		this.el.toggleClass('is-peek', !sidebar && mode === 'peek');
+		this.el.setAttribute('aria-modal', String(!sidebar && mode === 'peek'));
 		this.modeBtn.empty();
 		setIcon(this.modeBtn, mode === 'peek' ? 'pin' : 'pin-off');
 		this.modeBtn.setAttribute('aria-label', mode === 'peek' ? 'Pin the Docket above the editor' : 'Unpin (peek mode)');
 	}
 
-	/** Change the height by `delta` (a fraction of the window), within 20–60 %. */
+	/** Change the height by `delta` (top tray) or width by `delta * 600` px (sidebar). */
 	resize(delta: number): void {
+		if (this.isSidebar) {
+			const w = clampSidebarWidth(Number(this.app.config.docketSidebarWidth || DEFAULT_DOCKET_SIDEBAR_WIDTH) + delta * 600, DEFAULT_DOCKET_SIDEBAR_WIDTH);
+			void this.app.setConfig('docketSidebarWidth', w);
+			this.applySidebarWidth(w);
+			return;
+		}
 		const h = clampHeight(Number(this.app.config.docketHeight || 0.35) + delta);
 		void this.app.setConfig('docketHeight', h);
 		this.applyHeight(h);
@@ -374,7 +492,13 @@ export class Docket {
 
 	private applyHeight(h = clampHeight(Number(this.app.config.docketHeight || 0.35))): void {
 		this.el.style.setProperty('--docket-height', `${Math.round(h * 100)}vh`);
-		this.resizeEl.setAttribute('aria-valuenow', String(Math.round(h * 100)));
+		if (!this.isSidebar) this.resizeEl.setAttribute('aria-valuenow', String(Math.round(h * 100)));
+		this.syncScrollFades();
+	}
+
+	private applySidebarWidth(w = clampSidebarWidth(this.app.config.docketSidebarWidth, DEFAULT_DOCKET_SIDEBAR_WIDTH)): void {
+		this.el.style.setProperty('--docket-sidebar-width', `${w}px`);
+		if (this.isSidebar) this.resizeEl.setAttribute('aria-valuenow', String(w));
 		this.syncScrollFades();
 	}
 
@@ -428,8 +552,35 @@ export class Docket {
 	private startResize(e: PointerEvent): void {
 		if (e.pointerType === 'mouse' && e.button !== 0) return;
 		e.preventDefault();
+		e.stopPropagation();
 		try { this.resizeEl.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
-		const top = this.el.getBoundingClientRect().top;
+		const rect = this.el.getBoundingClientRect();
+		if (this.isSidebar) {
+			const dock = this.dock;
+			let w = clampSidebarWidth(rect.width || this.app.config.docketSidebarWidth, DEFAULT_DOCKET_SIDEBAR_WIDTH);
+			const move = (ev: PointerEvent) => {
+				w = clampSidebarWidth(dock === 'left' ? ev.clientX - rect.left : rect.right - ev.clientX, DEFAULT_DOCKET_SIDEBAR_WIDTH);
+				this.applySidebarWidth(w);
+				this.app.workspace.trigger('resize');
+			};
+			const up = () => {
+				try { this.resizeEl.releasePointerCapture(e.pointerId); } catch { /* synthetic event */ }
+				window.removeEventListener('pointermove', move);
+				window.removeEventListener('pointerup', up);
+				window.removeEventListener('pointercancel', up);
+				this.resizeEl.removeClass('is-dragging');
+				document.body.removeClass('is-resizing');
+				void this.app.setConfig('docketSidebarWidth', w);
+				this.app.workspace.trigger('resize');
+			};
+			this.resizeEl.addClass('is-dragging');
+			document.body.addClass('is-resizing');
+			window.addEventListener('pointermove', move);
+			window.addEventListener('pointerup', up);
+			window.addEventListener('pointercancel', up);
+			return;
+		}
+		const top = rect.top;
 		let h = Number(this.app.config.docketHeight || 0.35);
 		const move = (ev: PointerEvent) => { h = clampHeight((ev.clientY - top) / window.innerHeight); this.applyHeight(h); };
 		const up = () => {
@@ -472,10 +623,12 @@ export class Docket {
 		void this.update();
 	}
 
-	/** The editor the Docket was opened from (for panels that insert or jump), if it is still open. */
+	/** The editor the Docket was opened from (or the active note's editor for pinned sidebars), if connected. */
 	get targetEditor(): EditorView | null {
 		const cm = this.saved?.cm;
-		return cm?.dom.isConnected ? cm : null;
+		if (cm?.dom.isConnected) return cm;
+		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+		return view && view.getMode() === 'source' ? view.editor.cm : null;
 	}
 
 	/** Insert `text` into the target editor (Shift+Enter / Shift+Click) and close the Docket. */
@@ -531,7 +684,7 @@ export class Docket {
 		el.addClass('is-reorderable');
 		el.addEventListener('dragstart', (e) => {
 			this.dragged = r;
-			e.dataTransfer?.setData('text/x-obiterism-reorder', `${ro.group}:${ro.index}`);
+			e.dataTransfer?.setData('text/x-fen-reorder', `${ro.group}:${ro.index}`);
 			if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
 			el.addClass('is-dragging');
 		});
@@ -559,32 +712,53 @@ export class Docket {
 			const active = p.id === this.panelId;
 			const tab = this.tabsEl.createEl('button', {
 				cls: 'docket-tab',
-				attr: { type: 'button', role: 'tab', id: `docket-tab-${i}`, 'aria-selected': String(active), tabindex: active ? '0' : '-1', 'data-panel': p.id },
+				attr: { type: 'button', role: 'tab', id: `docket-tab-${i}`, 'aria-selected': String(active), tabindex: active ? '0' : '-1', 'data-panel': p.id, title: p.title },
 			});
-			if (i < 9) tab.createEl('kbd', { cls: 'docket-tab-key', text: String(i + 1) });
 			if (p.icon) setIcon(tab.createSpan({ cls: 'docket-tab-icon' }), p.icon);
-			tab.createSpan({ text: p.title });
+			tab.createSpan({ cls: 'docket-tab-title', text: p.title });
 			tab.toggleClass('is-active', active);
 			tab.addEventListener('click', () => { this.showPanel(p.id); this.focusZone('tabs'); });
-			// Drag a tab onto another to put it there (saved with the panels' arrangement).
+			// Drag a tab onto another to reorder, or (when docked at top) onto a window edge to pin it as a sidebar.
 			tab.draggable = true;
-			tab.addEventListener('dragstart', (e) => { e.dataTransfer?.setData('text/x-obiterism-panel', p.id); tab.addClass('is-dragging'); });
-			tab.addEventListener('dragend', () => tab.removeClass('is-dragging'));
-			tab.addEventListener('dragover', (e) => {
-				if (!e.dataTransfer?.types.includes('text/x-obiterism-panel')) return;
+			tab.addEventListener('dragstart', (e) => {
+				this.draggingPanelId = p.id;
+				e.dataTransfer?.setData('text/x-fen-panel', p.id);
+				if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+				tab.addClass('is-dragging');
+				if (!this.isSidebar) this.onPanelDragStart?.(p.id);
+			});
+			tab.addEventListener('dragend', () => {
+				this.draggingPanelId = null;
+				tab.removeClass('is-dragging');
+				this.onPanelDragEnd?.();
+			});
+			tab.addEventListener('contextmenu', (e) => { if (!this.isSidebar) this.onTabContextMenu?.(e, p.id); });
+			const isPanelDrag = (e: DragEvent) => !!this.draggingPanelId || !!e.dataTransfer?.types.includes('text/x-fen-panel');
+			tab.addEventListener('dragenter', (e) => {
+				if (!isPanelDrag(e)) return;
 				e.preventDefault();
-				tab.addClass('is-drop-target');
+				if (this.draggingPanelId !== p.id) tab.addClass('is-drop-target');
+			});
+			tab.addEventListener('dragover', (e) => {
+				if (!isPanelDrag(e)) return;
+				e.preventDefault();
+				if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+				if (this.draggingPanelId !== p.id) tab.addClass('is-drop-target');
 			});
 			tab.addEventListener('dragleave', (e) => { if (!tab.contains(e.relatedTarget as Node | null)) tab.removeClass('is-drop-target'); });
 			tab.addEventListener('drop', (e) => {
 				tab.removeClass('is-drop-target');
-				const id = e.dataTransfer?.getData('text/x-obiterism-panel');
+				const id = e.dataTransfer?.getData('text/x-fen-panel') || this.draggingPanelId;
+				this.draggingPanelId = null;
 				if (!id || id === p.id) return;
 				e.preventDefault();
+				e.stopPropagation();
+				this.onPanelDragEnd?.();
 				this.app.workspace.trigger('docket-move-panel', id, p.id);
 			});
 			if (active) this.panelEl.setAttribute('aria-labelledby', tab.id);
 		});
+		if (this.isSidebar) this.tabsEl.querySelector<HTMLElement>('.docket-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	}
 
 	private renderPanel(): Promise<void> {
@@ -620,6 +794,8 @@ export class Docket {
 
 	/** Draw the panel again (after a change it made), keeping the keyboard on the same row. */
 	async refreshPanel(focusIndex?: number): Promise<void> {
+		this.onPanelRefresh?.();
+		if (!this.opened) return;
 		const rows = () => Array.from(this.panelEl.querySelectorAll<HTMLElement>('[data-docket-item]'));
 		const now = rows().indexOf(document.activeElement as HTMLElement);
 		// Focus may have dropped to the page (a confirmation closed, its row deleted): use the last row it was on.

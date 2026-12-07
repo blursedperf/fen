@@ -8,7 +8,7 @@
  *
  * Words for the levels live in UNIT_LABELS so subjects and topics can become clients and matters.
  */
-import { type App, type DocketPanel, Notice, Platform, TFile, TFolder } from '@obiterism/api';
+import { type App, type DocketPanel, Notice, TFile, TFolder } from '@fen/api';
 import type { ActionItem, Docket } from '../docket';
 import { archiveRoot, isArchived, noteActions, pluginFileActions } from '../actions';
 import { NameModal, NewNoteModal, notePlaces, placeName } from '../../dialogs';
@@ -167,16 +167,6 @@ export function subjectsPanel(app: App, docket: Docket): DocketPanel {
 			if (pendingReveal) { const parts = pendingReveal.split('/'); for (let i = 1; i <= parts.length; i++) open.add(parts.slice(0, i).join('/')); pendingReveal = null; }
 
 			const store = subjectsStore(app);
-			const help = el.createDiv({ cls: 'docket-help' });
-			// On a touch screen a folder's menu is a hold away (its keys, below, are for a keyboard).
-			const how = document.body.classList.contains('is-touch') ? 'hold' : '→ on';
-			help.createSpan({ text: `${UNIT_LABELS.plural1} and ${UNIT_LABELS.level2.toLowerCase()}s are folders you mark: ${how} a folder here or in Homebase › Files.` });
-			const del = Platform.isMacOS ? '⌘⌫' : 'Del';
-			for (const [k, t] of [['Enter', 'open'], ['N', 'new note here'], ['T', `new ${UNIT_LABELS.level2.toLowerCase()} here`], ['F2', 'rename'], [del, 'delete'], ['→', 'more']] as const) {
-				const s = help.createSpan({ cls: 'docket-help-key' });
-				s.createEl('kbd', { text: k });
-				s.appendText(` ${t}`);
-			}
 
 			const pinned = (app.config.pinnedNotes ?? []).map((p) => app.vault.getFileByPath(p)).filter((f): f is TFile => !!f && !app.isLocked(f));
 			if (pinned.length) {

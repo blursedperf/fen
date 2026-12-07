@@ -8,15 +8,15 @@ describe('soft nudge for a homebase', () => {
 	const dirs: string[] = [];
 	afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
 	const makeVault = () => {
-		const d = mkdtempSync(path.join(os.tmpdir(), 'obiterism-nudge-'));
+		const d = mkdtempSync(path.join(os.tmpdir(), 'fen-nudge-'));
 		dirs.push(d);
 		mkdirSync(path.join(d, 'Torts'), { recursive: true });
-		mkdirSync(path.join(d, '.obiterism'), { recursive: true });
+		mkdirSync(path.join(d, '.fen'), { recursive: true });
 		mkdirSync(path.join(d, '.hidden'), { recursive: true });
 		writeFileSync(path.join(d, 'Welcome.md'), '# Welcome\n');
 		writeFileSync(path.join(d, 'Torts', 'Duty.md'), 'Duty of care.\n');
 		writeFileSync(path.join(d, 'Empty.md'), '');
-		writeFileSync(path.join(d, '.obiterism', 'subjects.json'), '{}');
+		writeFileSync(path.join(d, '.fen', 'subjects.json'), '{}');
 		writeFileSync(path.join(d, '.hidden', 'ignored.md'), 'skip');
 		writeFileSync(path.join(d, 'Lecture.mp4'), Buffer.from([0, 1, 2, 3]));
 		return d;
@@ -28,7 +28,7 @@ describe('soft nudge for a homebase', () => {
 		const win = await nudgeHomebase(dir, { platform: 'win32', now: stamp });
 		expect(win.ok).toBe(true);
 		expect(win.nudged).toBe(true);
-		// Welcome.md, Torts/Duty.md, Empty.md, .obiterism/subjects.json (not Lecture.mp4, .hidden/ignored.md, or the marker itself)
+		// Welcome.md, Torts/Duty.md, Empty.md, .fen/subjects.json (not Lecture.mp4, .hidden/ignored.md, or the marker itself)
 		expect(win.filesChecked).toBe(4);
 		expect(win.failed).toBe(0);
 		const marker = path.join(dir, WINDOWS_NUDGE_FILE);
@@ -44,7 +44,7 @@ describe('soft nudge for a homebase', () => {
 	});
 
 	it('returns ok: false when the folder does not exist', async () => {
-		const missing = path.join(os.tmpdir(), `obiterism-missing-${Date.now()}`);
+		const missing = path.join(os.tmpdir(), `fen-missing-${Date.now()}`);
 		expect(await nudgeHomebase(missing, { platform: 'win32' })).toEqual({ ok: false, nudged: false, filesChecked: 0, failed: 0 });
 	});
 });

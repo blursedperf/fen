@@ -129,7 +129,7 @@ function sanitizeInto(source: Node, target: Node) {
 			if (!ALLOWED_ATTRS.has(name)) continue;
 			const value = attr.value;
 			if ((name === 'href' || name === 'src') && /^\s*(?:javascript|vbscript|data):/i.test(value)) continue;
-			if (name === 'src' && /^\s*[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith('obiterism:')) continue;
+			if (name === 'src' && /^\s*[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith('fen:')) continue;
 			el.setAttribute(name, value);
 		}
 		sanitizeInto(child, el);
@@ -184,7 +184,7 @@ export class MarkdownRenderer {
 		// ![alt](relative/path.png): pictures from the homebase, by the app's own route; nothing else.
 		for (const img of Array.from(wrap.querySelectorAll<HTMLImageElement>('img'))) {
 			const src = img.getAttribute('src') ?? '';
-			if (src.startsWith('obiterism:')) continue;
+			if (src.startsWith('fen:')) continue;
 			let rel = src;
 			try { rel = decodeURIComponent(src); } catch { /* as written */ }
 			const bare = isMedia(rel) ? rel.replace(/#.*$/, '') : rel;

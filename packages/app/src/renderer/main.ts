@@ -1,9 +1,9 @@
 /**
  * Renderer entry. Publishes the app's single copy of the API and CodeMirror for plugins (their bare
- * imports resolve through the page's import map to shims that read `__obiterismModules`), then starts the app
+ * imports resolve through the page's import map to shims that read `__fenModules`), then starts the app
  * or, with no vault open, the welcome screen.
  */
-import * as api from '@obiterism/api';
+import * as api from '@fen/api';
 import * as cmState from '@codemirror/state';
 import * as cmView from '@codemirror/view';
 import * as cmLanguage from '@codemirror/language';
@@ -14,7 +14,7 @@ import * as cmMarkdown from '@codemirror/lang-markdown';
 import * as lezerCommon from '@lezer/common';
 import * as lezerHighlight from '@lezer/highlight';
 import * as lezerMarkdown from '@lezer/markdown';
-import { App, applyHostPlatform, getHost, setIcon, setIconPack } from '@obiterism/api';
+import { App, applyHostPlatform, getHost, setIcon, setIconPack } from '@fen/api';
 import { watchLayout } from './layout-mode';
 import { registerCore } from './core';
 import { showLaunchNotes } from './whats-new';
@@ -23,6 +23,7 @@ import { LAYOUTS, createFromTemplate, loadTemplates } from './homebases';
 import { describeTemplate } from './docket/panels-model';
 
 const sharedModules = {
+	'@fen/api': api,
 	'@obiterism/api': api,
 	'@quire/api': api,
 	'@codemirror/state': cmState,
@@ -36,6 +37,7 @@ const sharedModules = {
 	'@lezer/highlight': lezerHighlight,
 	'@lezer/markdown': lezerMarkdown,
 };
+(globalThis as Record<string, unknown>).__fenModules = sharedModules;
 (globalThis as Record<string, unknown>).__obiterismModules = sharedModules;
 (globalThis as Record<string, unknown>).__quireModules = sharedModules;
 
@@ -44,14 +46,14 @@ setIconPack('phosphor');
 
 async function welcome() {
 	const host = getHost();
-	document.title = 'Obiterism';
+	document.title = 'Fen';
 	const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 	document.body.addClass(dark ? 'theme-dark' : 'theme-light');
 	const root = document.body.createDiv({ cls: 'welcome' });
 	const box = root.createDiv({ cls: 'welcome-box' });
 	const logo = box.createDiv({ cls: 'welcome-logo' });
 	setIcon(logo, 'notebook-pen');
-	box.createEl('h1', { text: 'Obiterism' });
+	box.createEl('h1', { text: 'Fen' });
 	box.createEl('p', { cls: 'welcome-tagline', text: 'Notes in plain Markdown files, kept on your device. Nothing goes online.' });
 	const actions = box.createDiv({ cls: 'welcome-actions' });
 	const b1 = actions.createEl('button', { cls: 'mod-cta', text: 'Open a folder as a homebase' });
@@ -59,12 +61,12 @@ async function welcome() {
 	const b2 = actions.createEl('button', { text: 'Create a new homebase' });
 	// Where to keep notes to have them on both the Mac and the iPhone: iCloud Drive, synced by the system.
 	const sync = host.platform === 'ios'
-		? 'A new homebase goes in iCloud Drive › Obiterism, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Obiterism itself never goes online.'
+		? 'A new homebase goes in iCloud Drive › Fen, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Fen itself never goes online.'
 		: host.platform === 'darwin'
-			? 'Homebases made on your iPhone or iPad appear here by themselves, from iCloud Drive › Obiterism; make one there to have it on them too. macOS keeps it in sync; Obiterism itself never goes online.'
+			? 'Homebases made on your iPhone or iPad appear here by themselves, from iCloud Drive › Fen; make one there to have it on them too. macOS keeps it in sync; Fen itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
-	// Creating: first which panels it starts with, Legal (as Obiterism comes) or Generic.
+	// Creating: first which panels it starts with, Legal (as Fen comes) or Generic.
 	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Panels for the new homebase' } });
 	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which panels should it start with?' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
@@ -86,7 +88,7 @@ async function welcome() {
 	});
 	if (host.app.openExample) {
 		const b3 = actions.createEl('button', { text: 'Try the example homebase' });
-		b3.setAttr('title', 'Sample law notes, copied into “Obiterism example” in your Documents');
+		b3.setAttr('title', 'Sample law notes, copied into “Fen example” in your Documents');
 		b3.addEventListener('click', () => { void host.app.openExample!().catch((e: unknown) => { status.setText(`Could not open the example homebase: ${e instanceof Error ? e.message : String(e)}`); }); });
 	}
 	const status = box.createEl('p', { cls: 'welcome-status', attr: { role: 'status' } });
@@ -124,8 +126,8 @@ function frameless(host: ReturnType<typeof getHost>, app?: App): void {
 	document.body.addClass('is-frameless');
 	const color = () => {
 		const s = getComputedStyle(document.body);
-		const bg = s.getPropertyValue('--ob-base0').trim() || '#0e1116';
-		const fg = s.getPropertyValue('--ob-text-muted').trim() || '#d4dce7';
+		const bg = s.getPropertyValue('--fen-base0').trim() || '#0e1116';
+		const fg = s.getPropertyValue('--fen-text-muted').trim() || '#d4dce7';
 		void host.app.setTitleBarColors?.(bg, fg);
 	};
 	color();
@@ -144,7 +146,7 @@ async function start() {
 		await welcome();
 		return;
 	}
-	document.title = `${host.vault.name} - Obiterism`;
+	document.title = `${host.vault.name} - Fen`;
 	const app = new App(host, document.body);
 	(globalThis as Record<string, unknown>).app = app;
 	const core = registerCore(app);
@@ -169,9 +171,9 @@ async function start() {
 }
 
 start().catch((e: unknown) => {
-	console.error('Obiterism failed to start', e);
+	console.error('Fen failed to start', e);
 	const el = document.body.createDiv({ cls: 'fatal-error' });
-	el.createEl('h2', { text: 'Obiterism failed to start' });
+	el.createEl('h2', { text: 'Fen failed to start' });
 	el.createEl('pre', { text: e instanceof Error ? `${e.message}\n\n${e.stack ?? ''}` : String(e) });
 	if (getHost().app.isSmoke) getHost().app.smokeReport?.({ ok: false, error: String(e) });
 });

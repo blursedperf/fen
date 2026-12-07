@@ -5,7 +5,7 @@
 import {
 	type App, type Command, type OpenWhere, type SearchResult, MarkdownView, Platform, TFile,
 	consolidateNoteHits, formatHotkey, fuzzyScore, getAllTags, isPluginPrefix, wordMatch, FileView, type WorkspaceLeaf,
-} from '@obiterism/api';
+} from '@fen/api';
 import type { Docket } from './docket';
 import { countNotes, revealInSubjects } from './panels/subjects';
 import { revealInHomebaseFiles } from './panels/homebase';

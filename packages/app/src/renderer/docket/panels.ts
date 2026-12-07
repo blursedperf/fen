@@ -1,7 +1,7 @@
 /**
  * The core Docket panels, Mod+1 to Mod+6, and the "@" search over the open note's authorities.
  */
-import { type App, findAuthorities, nextOccurrence } from '@obiterism/api';
+import { type App, findAuthorities, nextOccurrence } from '@fen/api';
 import type { Docket } from './docket';
 import { AuthorityStore } from './authority-store';
 import { registerMentionAction } from './actions';

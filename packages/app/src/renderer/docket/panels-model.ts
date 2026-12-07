@@ -1,5 +1,5 @@
 /**
- * Your own Docket panels, and how all the panels are arranged: kept in `.obiterism/panels.json`.
+ * Your own Docket panels, and how all the panels are arranged: kept in `.fen/panels.json`.
  *
  *   {
  *     "panels": [

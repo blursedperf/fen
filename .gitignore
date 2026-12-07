@@ -4,8 +4,8 @@ plugins/*/main.js
 *.map
 .DS_Store
 release/
-packages/ios/Obiterism/Resources/app/
-packages/ios/Obiterism/build/
-packages/ios/Obiterism/Obiterism.xcodeproj/xcuserdata/
-packages/ios/Obiterism/Obiterism.xcodeproj/project.xcworkspace/xcuserdata/
+packages/ios/Fen/Resources/app/
+packages/ios/Fen/build/
+packages/ios/Fen/Fen.xcodeproj/xcuserdata/
+packages/ios/Fen/Fen.xcodeproj/project.xcworkspace/xcuserdata/
 packages/app/packaging/embedded.provisionprofile*

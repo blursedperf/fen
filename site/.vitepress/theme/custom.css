@@ -1,68 +1,131 @@
-/* The site in the app's look: its orange-red accent (Crisp Light and Crisp Dark), its warm heading colours, and a
-   faint parchment tint like the envelope in the icon. Darker shades for text on light backgrounds (at least 5:1),
-   lighter ones for text in dark mode. */
+/* The site in Fen's look: Crisp Light (pure white pages, deep slate-teal sidebar, vivid ocean-teal accent) and
+   Crisp Dark (cool slate-charcoal surfaces, luminous aqua-teal accent), echoing the glowing reeds mark. Darker
+   shades for text on light backgrounds (at least 5:1), luminous aqua for dark mode. */
 :root {
-	--vp-c-brand-1: #b83610;
-	--vp-c-brand-2: #d0421a;
-	--vp-c-brand-3: #c93c14;
-	--vp-c-brand-soft: rgba(255, 106, 61, 0.14);
-	--vp-c-bg: #fffdf9;
-	--vp-c-bg-alt: #f8f3ea;
-	--vp-c-bg-soft: #f6efe4;
-	--vp-c-divider: #eadfce;
-	--vp-c-gutter: #eadfce;
+	--vp-c-brand-1: #00747b;
+	--vp-c-brand-2: #008289;
+	--vp-c-brand-3: #008289;
+	--vp-c-brand-soft: rgba(0, 151, 160, 0.12);
+	--vp-c-bg: #ffffff;
+	--vp-c-bg-alt: #f2f6f6;
+	--vp-c-bg-soft: #eaf1f1;
+	--vp-c-divider: #dde7e7;
+	--vp-c-gutter: #dde7e7;
 	--vp-home-hero-name-color: transparent;
-	--vp-home-hero-name-background: linear-gradient(120deg, #ff6a3d 20%, #f59e0b);
-	--vp-home-hero-image-background-image: radial-gradient(circle, rgba(255, 106, 61, 0.22) 30%, rgba(245, 158, 11, 0.12) 60%, transparent 72%);
+	--vp-home-hero-name-background: linear-gradient(120deg, #00747b 14%, #0097a0 56%, #14b8a6);
+	--vp-home-hero-image-background-image: radial-gradient(circle, rgba(45, 212, 191, 0.34) 24%, rgba(0, 151, 160, 0.16) 58%, transparent 72%);
 	--vp-home-hero-image-filter: blur(48px);
-	/* The app's heading colours (Crisp Light). */
-	--site-h1: #c93c14;
-	--site-h2: #975400;
-	--site-h3: #b3204f;
-}
-.dark {
-	--vp-c-brand-1: #ff6a3d;
-	--vp-c-brand-2: #ff7f57;
-	--vp-c-brand-3: #c93c14;
-	--vp-c-brand-soft: rgba(255, 106, 61, 0.16);
-	--vp-c-bg: #151312;
-	--vp-c-bg-alt: #100e0d;
-	--vp-c-bg-soft: #1d1a18;
-	--vp-c-divider: #2e2926;
-	--vp-c-gutter: #0c0a09;
-	/* Crisp Dark's. */
-	--site-h1: #ff6a3d;
-	--site-h2: #f5ad3b;
-	--site-h3: #ff8aa6;
+	/* Fen's Crisp Light heading colours. */
+	--site-h1: #00747b;
+	--site-h2: #1d4ed8;
+	--site-h3: #6d28d9;
 }
 
-/* Headings in the guide, coloured by level as the app colours a note's. */
+.dark {
+	--vp-c-brand-1: #2dd4bf;
+	--vp-c-brand-2: #5eead4;
+	--vp-c-brand-3: #008289;
+	--vp-c-brand-soft: rgba(45, 212, 191, 0.15);
+	--vp-c-bg: #11161b;
+	--vp-c-bg-alt: #0d1216;
+	--vp-c-bg-soft: #141a20;
+	--vp-c-divider: #222c36;
+	--vp-c-gutter: #0a0f13;
+	--vp-home-hero-name-background: linear-gradient(120deg, #eef7f8 10%, #5eead4 54%, #2dd4bf);
+	--vp-home-hero-image-background-image: radial-gradient(circle, rgba(45, 212, 191, 0.28) 24%, rgba(0, 151, 160, 0.14) 58%, transparent 72%);
+	/* Fen's Crisp Dark heading colours. */
+	--site-h1: #2dd4bf;
+	--site-h2: #60a5fa;
+	--site-h3: #c084fc;
+}
+
+/* Crisp Light's signature deep slate-teal sidebar beside the crisp white reading surface. */
+:root:not(.dark) .VPSidebar {
+	--vp-sidebar-bg-color: #13252c;
+	--vp-c-bg-alt: #13252c;
+	--vp-c-divider: #24404a;
+	--vp-c-text-1: #eef7f8;
+	--vp-c-text-2: #c3d8dc;
+	--vp-c-text-3: #8fb3bb;
+	--vp-c-brand-1: #2dd4bf;
+	background-color: #13252c;
+	border-right: 1px solid #0d1c22;
+}
+:root:not(.dark) .VPSidebar .curtain {
+	background-color: #13252c;
+}
+:root:not(.dark) .VPSidebar .VPSidebarItem.is-active > .item > .link > .text {
+	color: #2dd4bf;
+	font-weight: 600;
+}
+:root:not(.dark) .VPSidebar .VPSidebarItem .link:hover .text {
+	color: #5eead4;
+}
+:root:not(.dark) .VPNavBar.has-sidebar .title {
+	background-color: #13252c;
+	color: #eef7f8;
+}
+:root:not(.dark) .VPNavBar.has-sidebar .title .VPNavBarTitle .title {
+	color: #eef7f8;
+}
+:root:not(.dark) .VPNavBar.has-sidebar .divider {
+	padding-left: var(--vp-sidebar-width);
+}
+@media (max-width: 959px) {
+	:root:not(.dark) .VPNavBar.has-sidebar .title {
+		background-color: transparent;
+		color: inherit;
+	}
+	:root:not(.dark) .VPNavBar.has-sidebar .title .VPNavBarTitle .title {
+		color: inherit;
+	}
+}
+
+/* Headings in the guide, coloured by level as Fen colours a note's. */
 .vp-doc h1 { color: var(--site-h1); }
 .vp-doc h2 { color: var(--site-h2); }
 .vp-doc h3 { color: var(--site-h3); }
-::selection { background: rgba(255, 106, 61, 0.28); }
+::selection { background: rgba(0, 151, 160, 0.22); }
+.dark ::selection { background: rgba(45, 212, 191, 0.24); }
 
-/* Feature cards: a warm edge on hover. */
-.VPFeature:hover { border-color: var(--vp-c-brand-1) !important; }
+/* Feature cards and buttons: smooth corners and teal accent on hover. */
+.VPFeature {
+	border-radius: 12px !important;
+	transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.VPFeature:hover {
+	border-color: var(--vp-c-brand-1) !important;
+	transform: translateY(-2px);
+	box-shadow: 0 10px 26px rgba(0, 116, 123, 0.1);
+}
+.dark .VPFeature:hover {
+	box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+.VPButton.brand {
+	border-radius: 999px;
+}
+.VPButton.alt {
+	border-radius: 999px;
+}
 
-/* Screenshots: a frame, so a dark screen stands out from a dark page. */
+/* Screenshots: a soft rounded frame, so light and dark screens both stand out cleanly. */
 .vp-doc img.shot {
 	border: 1px solid var(--vp-c-divider);
-	border-radius: 8px;
-	box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+	border-radius: 10px;
+	box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
 	margin: 16px 0;
 }
 
 /* The home page's showcase: a feature, its picture, side by side on a wide screen. */
 .showcase { max-width: 1152px; margin: 0 auto; padding: 0 24px 48px; }
-.showcase-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; align-items: center; padding: 32px 0; border-top: 1px solid var(--vp-c-divider); }
+.showcase-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; align-items: center; padding: 36px 0; border-top: 1px solid var(--vp-c-divider); }
 .showcase-row:nth-child(even) { grid-template-columns: 1.6fr 1fr; }
 .showcase-row:nth-child(even) .showcase-text { order: 2; }
-.showcase-text h2 { font-size: 24px; font-weight: 600; margin: 0 0 12px; border: none; padding: 0; }
+.showcase-text h2 { font-size: 24px; font-weight: 600; margin: 0 0 12px; border: none; padding: 0; letter-spacing: -0.015em; }
 .showcase-text p { color: var(--vp-c-text-2); line-height: 1.7; margin: 0 0 8px; }
-.showcase img { width: 100%; border: 1px solid var(--vp-c-divider); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); }
+.showcase img { width: 100%; border: 1px solid var(--vp-c-divider); border-radius: 10px; box-shadow: 0 10px 28px rgb(0 0 0 / 0.16); }
 .showcase-cta { text-align: center; padding: 48px 24px; }
-.showcase-cta h2 { font-size: 28px; font-weight: 600; border: none; }
+.showcase-cta h2 { font-size: 28px; font-weight: 600; border: none; letter-spacing: -0.015em; }
 .showcase-cta .dl-primary { justify-content: center; }
 @media (max-width: 768px) {
 	.showcase-row, .showcase-row:nth-child(even) { grid-template-columns: 1fr; }

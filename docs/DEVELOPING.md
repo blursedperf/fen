@@ -1,4 +1,4 @@
-# Working on Obiterism without publishing
+# Working on Fen without publishing
 
 Changes are made on a branch and tried at three levels, quickest first. Nothing reaches the public downloads or the
 website until a version tag (`v0.27.0`) is pushed: a branch, a test build or a beta never changes them.
@@ -17,11 +17,11 @@ cd ~/directory-containing-git-clone
 git checkout master && git pull
 git checkout -b my-change          # one branch per feature or fix
 
-npm start                          # build and open Obiterism from source
-npm start -- --homebase="$HOME/Obiterism test"   # or open a homebase kept for testing
+npm start                          # build and open Fen from source
+npm start -- --homebase="$HOME/Fen test"   # or open a homebase kept for testing
 ```
 
-- **Settings of its own.** Run from source, Obiterism keeps its settings in a separate *Obiterism Dev* folder, so
+- **Settings of its own.** Run from source, Fen keeps its settings in a separate *Fen Dev* folder, so
   your installed copy's recent homebases, hotkeys and What's new are never touched.
 - **Your notes are real files.** A change being tried can edit any homebase it opens, so try risky changes in a
   test homebase: *Try the example homebase*, or a copy of a real one.
@@ -43,11 +43,11 @@ git push -u origin my-change
 gh workflow run ci.yml --ref my-change        # tests and screenshots on GitHub
 gh workflow run release.yml --ref my-change   # installers; without a tag nothing is published
 gh run list --workflow release.yml --limit 1  # its id; watch it with: gh run watch <id>
-gh run download <id> -n quire-macos -D ~/Downloads/obiterism-test   # Linux: quire-linux-x64 or quire-linux-arm64
+gh run download <id> -n fen-macos -D ~/Downloads/fen-test   # Linux: fen-linux-x64 or fen-linux-arm64
 ```
 
-Open the `.dmg` from `~/Downloads/obiterism-test` and drag Obiterism to Applications as usual. It replaces the
-installed copy and uses your normal settings (Obiterism keeps a backup of them whenever the version changes); your
+Open the `.dmg` from `~/Downloads/fen-test` and drag Fen to Applications as usual. It replaces the
+installed copy and uses your normal settings (Fen keeps a backup of them whenever the version changes); your
 notes are untouched. To go back, install the latest release from the website.
 
 If CI's screenshots job fails because screens changed on purpose, update the references as `CLAUDE.md` describes.
@@ -61,7 +61,7 @@ last real release, and its notes are the changelog's *Unreleased* section. Share
 node scripts/set-version.mjs 0.27.0-beta.1   # every place the version is written (iOS gets 0.27.0)
 git commit -am "Beta 0.27.0-beta.1"
 git push
-git tag -a v0.27.0-beta.1 -m "Obiterism 0.27.0 beta 1"
+git tag -a v0.27.0-beta.1 -m "Fen 0.27.0 beta 1"
 git push origin v0.27.0-beta.1
 ```
 

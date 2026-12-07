@@ -8,7 +8,7 @@ import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultDocketKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview,
-} from '@obiterism/api';
+} from '@fen/api';
 import { registerDocket } from './docket';
 import { WhatsNewModal } from './whats-new';
 import { isCompact, registerCompact } from './compact';
@@ -67,7 +67,7 @@ class EditorTab extends SettingTab {
 		new Setting(el).setName('Auto-pair brackets').setDesc('Type the closing bracket or quote with the opening one.')
 			.addToggle((t) => t.setValue(c.autoPairBrackets).onChange((v) => { void this.app.setConfig('autoPairBrackets', v); }));
 		new Setting(el).setName('Spelling').setHeading();
-		new Setting(el).setName('Check spelling').setDesc('Mark misspelled words as you write; right-click one for suggestions, to add it to your dictionary, or to ignore it. The dictionaries ship with Obiterism and checking happens on this computer.')
+		new Setting(el).setName('Check spelling').setDesc('Mark misspelled words as you write; right-click one for suggestions, to add it to your dictionary, or to ignore it. The dictionaries ship with Fen and checking happens on this computer.')
 			.addToggle((t) => t.setValue(c.spellcheck).onChange((v) => { void this.app.setConfig('spellcheck', v); }));
 		new Setting(el).setName('Language')
 			.addDropdown((d) => d.addOptions(SPELL_LANGUAGES).setValue(c.spellcheckLanguage).onChange((v) => { void this.app.setConfig('spellcheckLanguage', v); }));
@@ -78,7 +78,7 @@ class EditorTab extends SettingTab {
 		new Setting(el).setName('Check footnotes').setDesc('Also check footnotes. Off by default: citations (case names, report series, abbreviations) would be marked throughout.')
 			.addToggle((t) => t.setValue(c.spellcheckFootnotes).onChange((v) => { void this.app.setConfig('spellcheckFootnotes', v); }));
 		const words = this.app.spellchecker.personalWords();
-		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this homebase (.obiterism/dictionary.txt).`)
+		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this homebase (.fen/dictionary.txt).`)
 			.addTextArea((t) => {
 				t.setValue(words.join('\n'));
 				t.inputEl.rows = 5;
@@ -170,7 +170,7 @@ class AppearanceTab extends SettingTab {
 
 		new Setting(el).setName('Type and spacing').setHeading();
 		/**
-		 * A font: one that ships with Obiterism (Inter, JetBrains Mono, Source Serif 4: the same on every computer), the
+		 * A font: one that ships with Fen (Inter, JetBrains Mono, Source Serif 4: the same on every computer), the
 		 * system's, one installed on this computer (monospaced ones first for the monospace font), or typed (Other…).
 		 * A line of sample text shows it.
 		 */
@@ -187,7 +187,7 @@ class AppearanceTab extends SettingTab {
 					const current = String(c[key] ?? '');
 					sel.empty();
 					sel.createEl('option', { value: '', text: empty });
-					const shipped = sel.createEl('optgroup', { attr: { label: 'Built into Obiterism' } });
+					const shipped = sel.createEl('optgroup', { attr: { label: 'Built into Fen' } });
 					for (const [value, label] of builtIn) shipped.createEl('option', { value, text: label });
 					const group = (label: string, list: { family: string }[]) => {
 						if (!list.length) return;
@@ -304,20 +304,25 @@ class AppearanceTab extends SettingTab {
 		const c = app.config;
 		new Setting(el).setName('Window').setHeading();
 		const frame = new Setting(el).setName('Title bar')
-			.setDesc('Hidden: the window buttons sit in Obiterism\'s top bar, which moves the window. System: the title bar your system draws. Applies when Obiterism restarts.')
+			.setDesc('Hidden: the window buttons sit in Fen\'s top bar, which moves the window. System: the title bar your system draws. Applies when Fen restarts.')
 			.addDropdown((d) => d.addOptions({ hidden: 'Hidden', native: 'System' }).setValue(c.windowFrame ?? 'hidden')
 				.onChange((v) => { void app.setConfig('windowFrame', v as 'hidden' | 'native').then(() => this.display()); }));
 		if ((c.windowFrame !== 'native') !== !!app.host.app.frameless && !app.host.app.isSmoke && app.host.app.relaunch) {
-			frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Obiterism to apply').onClick(() => { void app.host.app.relaunch?.(); }));
+			frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Fen to apply').onClick(() => { void app.host.app.relaunch?.(); }));
 		}
 	}
 
-	/** Peek or pinned (a phone's Docket is always a sheet from the bottom). */
+	/** Top tray or collapsible sidebar, plus peek/pinned (a phone's Docket is always a sheet from the bottom). */
 	private docketSettings(el: HTMLElement): void {
 		const c = this.app.config;
 		new Setting(el).setName('Docket').setHeading();
+		new Setting(el).setName('Position')
+			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Docket panel tab to a window edge to pin that panel as its own sidebar.')
+			.addDropdown((d) => d.addOption('top', 'Top tray').addOption('left', 'Left sidebar').addOption('right', 'Right sidebar')
+				.setValue(c.docketDock === 'left' || c.docketDock === 'right' ? c.docketDock : 'top')
+				.onChange((v) => { void this.app.setConfig('docketDock', v as 'top' | 'left' | 'right'); }));
 		new Setting(el).setName('Mode')
-			.setDesc(`Peek: over the note, closing when you are done. Pinned: docked above the note. ${keyText(this.app, 'app:docket-toggle-mode') || 'A hotkey'} switches.`)
+			.setDesc(`When docked at the top — Peek: over the note, closing when you are done. Pinned: docked above the note. ${keyText(this.app, 'app:docket-toggle-mode') || 'A hotkey'} switches.`)
 			.addDropdown((d) => d.addOption('peek', 'Peek').addOption('pinned', 'Pinned').setValue(c.docketMode === 'pinned' ? 'pinned' : 'peek').onChange((v) => { void this.app.setConfig('docketMode', v as 'peek' | 'pinned'); }));
 	}
 }
@@ -389,7 +394,7 @@ class HotkeysTab extends SettingTab {
 		el.empty();
 		new Setting(el).setName('Hotkeys').setHeading();
 		this.renderDocketKey(el.createDiv());
-		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this homebase (.obiterism/hotkeys.json).')
+		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this homebase (.fen/hotkeys.json).')
 			.addSearch((s) => {
 				s.setPlaceholder('Filter commands…').setValue(this.filter).onChange((v) => { this.filter = v; this.renderList(list); });
 				window.setTimeout(() => s.inputEl.focus(), 0);
@@ -480,7 +485,7 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: `Built-in plugins start off in new homebases so you only turn on what you use. Plugins run inside Obiterism with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this homebase, then reopen this page.`,
+			text: `Built-in plugins start off in new homebases so you only turn on what you use. Plugins run inside Fen with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this homebase, then reopen this page.`,
 		});
 		const pm = this.app.plugins;
 		const ids = Object.keys(pm.manifests).sort((a, b) => pm.manifests[a]!.name.localeCompare(pm.manifests[b]!.name));
@@ -511,14 +516,14 @@ class AboutTab extends SettingTab {
 	override name = 'About';
 	display(): void {
 		const el = this.containerEl;
-		new Setting(el).setName('Obiterism').setHeading();
+		new Setting(el).setName('Fen').setHeading();
 		new Setting(el).setName('Version').setDesc(this.app.host.appVersion)
 			.addButton((b) => b.setButtonText("What's new").onClick(() => new WhatsNewModal(this.app).open()));
 		new Setting(el).setName('Homebase').setDesc(this.app.host.vault?.path ?? '');
-		new Setting(el).setName('Offline').setDesc('Obiterism makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
+		new Setting(el).setName('Offline').setDesc('Fen makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your homebases and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Developer tools').setDesc('F12 or Ctrl+Shift+I opens the developer tools, for plugin authors.');
-		new Setting(el).setName('Licences').setDesc('Obiterism is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
+		new Setting(el).setName('Licences').setDesc('Fen is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
 			.addButton((b) => b.setButtonText('Show licences').onClick(() => { void showNotices(this.app); }));
 	}
 }
@@ -542,9 +547,9 @@ function modeBadge(app: App) {
 	app.statusBarEl.prepend(el);
 	const update = () => {
 		const view = app.workspace.activeLeaf?.view;
-		let mode = 'obiterism';
+		let mode = 'fen';
 		if (view instanceof MarkdownView) mode = view.getMode() === 'preview' ? 'read' : view.vimMode ?? 'edit';
-		else if (view && view.getViewType() !== 'empty') mode = view.getViewType().replace(/-view$/, '').split('-').pop() ?? 'obiterism';
+		else if (view && view.getViewType() !== 'empty') mode = view.getViewType().replace(/-view$/, '').split('-').pop() ?? 'fen';
 		el.setText(mode);
 		el.setAttribute('aria-label', `Mode: ${mode}`);
 	};

@@ -6,7 +6,7 @@ import { applyHomebaseLayout } from '../src/main/homebase-layout';
 import { type PanelsConfig, describeTemplate, genericPanels, parsePanelsConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/docket/panels-model';
 import { moveTarget } from '../src/renderer/docket/drag-paths';
 
-const tmp = mkdtempSync(join(tmpdir(), 'obiterism-layout-'));
+const tmp = mkdtempSync(join(tmpdir(), 'fen-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('homebase layouts', () => {
@@ -20,16 +20,16 @@ describe('homebase layouts', () => {
 		const generic = join(tmp, 'generic');
 		mkdirSync(generic);
 		expect(await applyHomebaseLayout(generic, 'generic')).toBe(true);
-		expect(parsePanelsConfig(readFileSync(join(generic, '.obiterism', 'panels.json'), 'utf8'))).toEqual(genericPanels());
+		expect(parsePanelsConfig(readFileSync(join(generic, '.fen', 'panels.json'), 'utf8'))).toEqual(genericPanels());
 		const own = join(tmp, 'own');
-		mkdirSync(join(own, '.obiterism'), { recursive: true });
-		writeFileSync(join(own, '.obiterism', 'panels.json'), '{"hidden":["core:cite"]}');
+		mkdirSync(join(own, '.fen'), { recursive: true });
+		writeFileSync(join(own, '.fen', 'panels.json'), '{"hidden":["core:cite"]}');
 		expect(await applyHomebaseLayout(own, 'generic')).toBe(false);
-		expect(readFileSync(join(own, '.obiterism', 'panels.json'), 'utf8')).toBe('{"hidden":["core:cite"]}');
+		expect(readFileSync(join(own, '.fen', 'panels.json'), 'utf8')).toBe('{"hidden":["core:cite"]}');
 		const legal = join(tmp, 'legal');
 		mkdirSync(legal);
 		expect(await applyHomebaseLayout(legal, 'legal')).toBe(false);
-		expect(existsSync(join(legal, '.obiterism'))).toBe(false);
+		expect(existsSync(join(legal, '.fen'))).toBe(false);
 	});
 });
 
@@ -68,13 +68,13 @@ describe('homebase templates', () => {
 	it("writes a template's panels and folders into a new homebase, never over panels already there", async () => {
 		const dir = join(tmp, 'template');
 		mkdirSync(dir);
-		expect(await applyHomebaseLayout(dir, { panels: JSON.stringify({ ...week, extra: 1 }), folders: ['Torts/Cases', 'Contracts', '../outside', '.obiterism/x'] })).toBe(true);
-		expect(parsePanelsConfig(readFileSync(join(dir, '.obiterism', 'panels.json'), 'utf8'))).toEqual(week);
+		expect(await applyHomebaseLayout(dir, { panels: JSON.stringify({ ...week, extra: 1 }), folders: ['Torts/Cases', 'Contracts', '../outside', '.fen/x'] })).toBe(true);
+		expect(parsePanelsConfig(readFileSync(join(dir, '.fen', 'panels.json'), 'utf8'))).toEqual(week);
 		expect(existsSync(join(dir, 'Torts', 'Cases')) && existsSync(join(dir, 'Contracts'))).toBe(true);
-		expect(existsSync(join(tmp, 'outside')) || existsSync(join(dir, '.obiterism', 'x'))).toBe(false);
+		expect(existsSync(join(tmp, 'outside')) || existsSync(join(dir, '.fen', 'x'))).toBe(false);
 		const own = join(tmp, 'own-template');
-		mkdirSync(join(own, '.obiterism'), { recursive: true });
-		writeFileSync(join(own, '.obiterism', 'panels.json'), '{}');
+		mkdirSync(join(own, '.fen'), { recursive: true });
+		writeFileSync(join(own, '.fen', 'panels.json'), '{}');
 		expect(await applyHomebaseLayout(own, { panels: JSON.stringify(week), folders: ['Torts'] })).toBe(false);
 		expect(existsSync(join(own, 'Torts'))).toBe(false);
 		expect(await applyHomebaseLayout(join(tmp, 'none'), null as never)).toBe(false);

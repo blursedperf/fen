@@ -1,8 +1,8 @@
 /**
  * Installing the example homebase (built into dist/example-homebase) where the user can find it: a folder
- * "Obiterism example" in their Documents. A copy made earlier is opened again as it is, with the user's changes;
- * a folder of that name that is not the example is left alone and the next free name used. A "Caselore example",
- * "Docketeer example" or "Quire example" made before the app was renamed is opened again too.
+ * "Fen example" in their Documents. A copy made earlier is opened again as it is, with the user's changes;
+ * a folder of that name that is not the example is left alone and the next free name used. An "Obiterism example",
+ * "Caselore example", "Docketeer example" or "Quire example" made before the app was renamed is opened again too.
  *
  * Kept free of Electron so it can be tested with plain Node.
  */
@@ -10,15 +10,16 @@ import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 
-export const EXAMPLE_NAME = 'Obiterism example';
+export const EXAMPLE_NAME = 'Fen example';
 /** The example's folder under the app's earlier names, newest first. */
-export const LEGACY_EXAMPLE_NAMES = ['Caselore example', 'Docketeer example', 'Quire example'];
-/** The file that marks a folder as Obiterism's example homebase. */
-export const EXAMPLE_MARKER = path.join('.obiterism', 'example.json');
-/** Earlier marker path, kept so existing example copies are recognised. */
-export const LEGACY_EXAMPLE_MARKER = path.join('.quire', 'example.json');
+export const LEGACY_EXAMPLE_NAMES = ['Obiterism example', 'Caselore example', 'Docketeer example', 'Quire example'];
+/** The file that marks a folder as Fen's example homebase. */
+export const EXAMPLE_MARKER = path.join('.fen', 'example.json');
+/** Earlier marker paths, kept so existing example copies are recognised. */
+export const LEGACY_EXAMPLE_MARKERS = [path.join('.obiterism', 'example.json'), path.join('.quire', 'example.json')];
+export const LEGACY_EXAMPLE_MARKER = LEGACY_EXAMPLE_MARKERS[0]!;
 
-const hasMarker = (dir: string) => existsSync(path.join(dir, EXAMPLE_MARKER)) || existsSync(path.join(dir, LEGACY_EXAMPLE_MARKER));
+const hasMarker = (dir: string) => [EXAMPLE_MARKER, ...LEGACY_EXAMPLE_MARKERS].some((m) => existsSync(path.join(dir, m)));
 
 /** Copy the example from `source` into `parent` (unless a copy is there already); returns its folder. */
 export async function installExample(source: string, parent: string): Promise<string> {

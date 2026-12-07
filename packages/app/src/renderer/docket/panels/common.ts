@@ -1,5 +1,5 @@
 /** Pieces the Docket panels share: keyboard-reachable rows, section titles, and the note being worked on. */
-import { type App, MarkdownView, type OpenWhere, Platform, type TFile, setIcon } from '@obiterism/api';
+import { type App, MarkdownView, type OpenWhere, Platform, type TFile, setIcon } from '@fen/api';
 import type { EditorView } from '@codemirror/view';
 import type { ActionItem, Docket } from '../docket';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@obiterism/api",
+  "name": "@fen/api",
   "version": "0.31.1",
   "type": "module",
   "main": "src/index.ts",

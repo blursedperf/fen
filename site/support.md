@@ -1,6 +1,6 @@
-# Support Obiterism
+# Support Fen
 
-Obiterism is free and open source, on every platform, with no account, no adverts and nothing that phones home. It is
+Fen is free and open source, on every platform, with no account, no adverts and nothing that phones home. It is
 made independently, by one person, for law students.
 
 If it saves you time on footnotes, briefs or exam prep and you would like to say thanks, you can support it:
@@ -13,7 +13,7 @@ If it saves you time on footnotes, briefs or exam prep and you would like to say
 </div>
 
 Support helps cover the Apple developer membership, which lets the Mac app open without warnings, and the time that
-goes into new features and fixes. It is entirely optional: Obiterism stays free and complete either way.
+goes into new features and fixes. It is entirely optional: Fen stays free and complete either way.
 
 ## Other ways to help
 
@@ -22,5 +22,5 @@ goes into new features and fixes. It is entirely optional: Obiterism stays free 
   something that went wrong is worth a lot.
 - **Star the project** on [GitHub](https://github.com/blursedperf/obiterism).
 
-The support pages are run by Buy Me a Coffee and Patreon, not by Obiterism: they have their own privacy policies.
-Obiterism itself never connects to them, or to anything else.
+The support pages are run by Buy Me a Coffee and Patreon, not by Fen: they have their own privacy policies.
+Fen itself never connects to them, or to anything else.

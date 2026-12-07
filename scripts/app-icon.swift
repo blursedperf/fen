@@ -1,7 +1,7 @@
-// Renders the app icons from docs/design/app-icon-source.jpeg (a matte vermilion wax seal stamped with a gold O and
-// twin crimson ribbons on crisp ivory envelope paper):
+// Renders the app icons from docs/design/app-icon-source.jpeg (glowing aqua-teal reeds and cattails rising from calm
+// marsh water on a deep nocturnal teal ground):
 //   swift scripts/app-icon.swift docs/design/app-icon-source.jpeg \
-//     packages/ios/Obiterism/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png
+//     packages/ios/Fen/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png
 // The iOS icon is full-bleed and opaque (iOS rounds the corners; App Store icons have no alpha). The desktop icon
 // is an 896 px rounded square with a soft shadow on a 1024 px transparent canvas. An optional fourth argument
 // "x,y,size" sets the square crop of the source (top-left origin); by default the full centred square is used.

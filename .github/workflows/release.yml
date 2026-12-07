@@ -91,7 +91,7 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: obiterism-${{ matrix.name }}
+          name: fen-${{ matrix.name }}
           path: |
             packages/app/release/*.AppImage
             packages/app/release/*.deb
@@ -133,30 +133,30 @@ jobs:
           fi
           cat >> notes.md <<'NOTES'
 
-          **Obiterism is in beta**: stable enough for daily use, with new features and fixes arriving often. Keep a
+          **Fen is in beta**: stable enough for daily use, with new features and fixes arriving often. Keep a
           backup of your notes, as with any app, and please report problems in Issues.
 
           ## Downloads
 
           | System | File |
           |---|---|
-          | macOS (Apple Silicon) | `Obiterism-*-mac-arm64.dmg` |
-          | macOS (Intel) | `Obiterism-*-mac-x64.dmg` |
-          | Windows 10 and 11 (most PCs) | `Obiterism-*-win-x64.exe` |
-          | Windows on ARM | `Obiterism-*-win-arm64.exe` |
-          | Linux, any distribution | `Obiterism-*-linux-x86_64.AppImage` / `…-arm64.AppImage` (make it executable, then run it) |
-          | Arch / Omarchy | `Obiterism-*-linux-x64.pacman` / `…-aarch64.pacman`: `sudo pacman -U <file>` |
-          | Debian / Ubuntu | `Obiterism-*-linux-amd64.deb` / `…-arm64.deb`: `sudo apt install ./<file>` |
+          | macOS (Apple Silicon) | `Fen-*-mac-arm64.dmg` |
+          | macOS (Intel) | `Fen-*-mac-x64.dmg` |
+          | Windows 10 and 11 (most PCs) | `Fen-*-win-x64.exe` |
+          | Windows on ARM | `Fen-*-win-arm64.exe` |
+          | Linux, any distribution | `Fen-*-linux-x86_64.AppImage` / `…-arm64.AppImage` (make it executable, then run it) |
+          | Arch / Omarchy | `Fen-*-linux-x64.pacman` / `…-aarch64.pacman`: `sudo pacman -U <file>` |
+          | Debian / Ubuntu | `Fen-*-linux-amd64.deb` / `…-arm64.deb`: `sudo apt install ./<file>` |
 
           **macOS:** signed with a Developer ID and notarised by Apple, so it opens without a warning.
 
           **Windows:** not code-signed yet, so Windows may say it protected your PC the first time: choose
-          **More info**, then **Run anyway**. The installer puts Obiterism in your user account (no administrator
+          **More info**, then **Run anyway**. The installer puts Fen in your user account (no administrator
           needed) and adds it to the Start menu.
 
           **Upgrading:** download the new version and replace the old one (on a Mac, drag it into Applications and
           choose **Replace**; on Windows, run the new installer). Your notes stay in your homebases and your settings are kept. The first time the new
-          version opens, it keeps a copy of your settings from before and shows what changed. Obiterism never
+          version opens, it keeps a copy of your settings from before and shows what changed. Fen never
           connects to the internet, so it won't tell you about new versions: check this page when you like.
 
           Verify a download with `SHA256SUMS.txt`.
@@ -171,4 +171,4 @@ jobs:
         # offering the last real one.
         run: |
           pre=""; [[ "$GITHUB_REF_NAME" == *-* ]] && pre="--prerelease --latest=false"
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Obiterism ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $pre
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Fen ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $pre
