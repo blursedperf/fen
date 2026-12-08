@@ -96,7 +96,7 @@ class FilesTab extends SettingTab {
 		el.empty();
 		const c = this.app.config;
 		new Setting(el).setName('Files and links').setHeading();
-		new Setting(el).setName('Open notes from the Docket in a new tab').setDesc('A note chosen in the Docket opens in a new tab (or the tab already showing it), so the note you were in stays where it is. Off: it replaces the note in the tab in use. Back (Alt+←, ⌘[ on a Mac) returns to what a tab showed before either way.')
+		new Setting(el).setName('Open notes from the Jetty in a new tab').setDesc('A note chosen in the Jetty opens in a new tab (or the tab already showing it), so the note you were in stays where it is. Off: it replaces the note in the tab in use. Back (Alt+←, ⌘[ on a Mac) returns to what a tab showed before either way.')
 			.addToggle((t) => t.setValue(c.docketNewTab !== false).onChange((v) => { void this.app.setConfig('docketNewTab', v); }));
 		new Setting(el).setName('Default location for new notes')
 			.addDropdown((d) => d.addOptions({ root: 'Top of the pond', current: 'Folder of the open note', folder: 'A folder I choose' })
@@ -321,12 +321,15 @@ class AppearanceTab extends SettingTab {
 	/** Top tray or collapsible sidebar, plus peek/pinned (a phone's Docket is always a sheet from the bottom). */
 	private docketSettings(el: HTMLElement): void {
 		const c = this.app.config;
-		new Setting(el).setName('Docket').setHeading();
+		new Setting(el).setName('Jetty').setHeading();
 		new Setting(el).setName('Position')
-			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Docket panel tab to a window edge to pin that panel as its own sidebar.')
+			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Jetty panel tab to a window edge to pin that panel as its own sidebar.')
 			.addDropdown((d) => d.addOption('top', 'Top tray').addOption('left', 'Left sidebar').addOption('right', 'Right sidebar')
 				.setValue(c.docketDock === 'left' || c.docketDock === 'right' ? c.docketDock : 'top')
 				.onChange((v) => { void this.app.setConfig('docketDock', v as 'top' | 'left' | 'right'); }));
+		new Setting(el).setName('Width')
+			.setDesc('When docked at the top — Readable: as wide as a line of a note, centred. Window: edge to edge.')
+			.addDropdown((d) => d.addOption('readable', 'Readable').addOption('window', 'Window').setValue(c.docketWidth === 'window' ? 'window' : 'readable').onChange((v) => { void this.app.setConfig('docketWidth', v as 'readable' | 'window'); }));
 		new Setting(el).setName('Mode')
 			.setDesc(`When docked at the top — Peek: over the note, closing when you are done. Pinned: docked above the note. ${keyText(this.app, 'app:docket-toggle-mode') || 'A hotkey'} switches.`)
 			.addDropdown((d) => d.addOption('peek', 'Peek').addOption('pinned', 'Pinned').setValue(c.docketMode === 'pinned' ? 'pinned' : 'peek').onChange((v) => { void this.app.setConfig('docketMode', v as 'peek' | 'pinned'); }));
@@ -416,9 +419,9 @@ class HotkeysTab extends SettingTab {
 		const cmd = cmds.findCommand('app:docket');
 		if (!cmd) return;
 		const keys = cmds.hotkeysFor(cmd);
-		const row = new Setting(box).setName('Docket key').setClass('mod-hotkeys').setClass('mod-docket-key');
+		const row = new Setting(box).setName('Jetty key').setClass('mod-hotkeys').setClass('mod-docket-key');
 		const clashes = keys.flatMap((k) => cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs "${c.name}"`));
-		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Docket, in every pond.');
+		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Jetty, in every pond.');
 		if (clashes.length) row.descEl.addClass('mod-warning');
 		for (const k of keys) row.controlEl.createSpan({ cls: 'hotkey-pill', text: formatHotkey(k) });
 		if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'Blank' });
@@ -632,7 +635,7 @@ export function registerCore(app: App): { reveal(): void } {
 
 	add({ id: 'app:open-settings', name: 'Open settings', icon: 'settings', section: 'App', aliases: ['Preferences', 'Options'], hotkeys: [{ modifiers: ['Mod'], key: ',' }], callback: () => app.setting.open() });
 	add({ id: 'app:open-homebase', name: 'Open folder as pond…', icon: 'folder-open', section: 'Pond', aliases: ['Open another pond', 'Open vault'], callback: () => { void app.host.app.chooseVault(false); } });
-	add({ id: 'app:change-docket-key', name: 'Change Docket key', icon: 'keyboard', section: 'Docket', aliases: ['Docket hotkey', 'Docket shortcut'], callback: () => app.setting.openTabById('hotkeys') });
+	add({ id: 'app:change-docket-key', name: 'Change Jetty key', icon: 'keyboard', section: 'Jetty', aliases: ['Jetty hotkey', 'Jetty shortcut'], callback: () => app.setting.openTabById('hotkeys') });
 	/** Every note in a folder and the folders inside it. */
 	const notesIn = (folder: TFolder): TFile[] => {
 		const out: TFile[] = [];
@@ -863,7 +866,7 @@ export function registerCore(app: App): { reveal(): void } {
 	add({ id: 'editor:toggle-strikethrough', name: 'Strikethrough', section: 'Edit', context: 'editor', editorCallback: () => wrapSelection(app, '~~') });
 
 	// The status bar's Docket button (where the sidebar toggle was).
-	const docketBtn = app.statusBarEl.createDiv({ cls: 'status-bar-item mod-clickable', attr: { 'aria-label': 'Open the Docket' } });
+	const docketBtn = app.statusBarEl.createDiv({ cls: 'status-bar-item mod-clickable', attr: { 'aria-label': 'Open the Jetty' } });
 	setIcon(docketBtn, 'panel-top');
 	docketBtn.addEventListener('click', () => app.commands.executeCommandById('app:docket'));
 

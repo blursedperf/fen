@@ -1,6 +1,6 @@
 # Writing plugins
 
-Plugins add commands, views, Docket panels, searches, editor features and more. The four built-in plugins use the
+Plugins add commands, views, Jetty panels, searches, editor features and more. The four built-in plugins use the
 same API as any other, so they are complete examples of what a plugin can do.
 
 ## A plugin
@@ -26,11 +26,11 @@ supplies its own copies when the plugin runs. Turn it on under **Settings → Pl
 
 ## What a plugin can do
 
-- Commands, with default keys, that appear in the Docket.
+- Commands, with default keys, that appear in the Jetty.
 - Views in tabs, settings tabs, the status bar, menus and notices.
 - CodeMirror 6 editor extensions and suggestions as you type.
-- **Docket panels**: rows, sections and actions that move and behave like the Docket's own (`registerDocketPanel`).
-- **Search providers**: results of its own in the Docket's search, on a prefix of its own, as `~` is (`registerSearchProvider`).
+- **Jetty panels**: rows, sections and actions that move and behave like the Jetty's own (`registerDocketPanel`).
+- **Search providers**: results of its own in the Jetty's search, on a prefix of its own, as `~` is (`registerSearchProvider`).
 - Read and write notes through the vault, and their links, tags, headings and properties through the metadata cache.
 - Palettes, through `registerPalette`.
 

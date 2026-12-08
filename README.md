@@ -28,7 +28,7 @@ by the app itself, whatever a plugin tries. Free for macOS, Windows and Linux.
 
 I'm always on my laptop, where sidebars take up too much room, and I wanted a keyboard-first notes app
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
-Everything is reached through **the Docket**, a tray that drops from the top of the window — or docks as a collapsible
+Everything is reached through **the Jetty**, a tray that drops from the top of the window — or docks as a collapsible
 left or right sidebar (**⌘D** on macOS, **Ctrl+P** on Windows, **Super+D** on Linux): search across notes, commands,
 and panels. New ponds start with **Generic** panels (*Files and Folders*, *Pond* and *Layout*), and panels can
 be hidden, reordered, pinned to either window edge, and built from commands, file trees, note lists and built-in
@@ -36,8 +36,8 @@ sections. Notes tile into panes from the keyboard.
 
 ## What is in it
 
-- **The Docket**: search, commands and panels in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
-  note, `#` folders and tags, `/` headings, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/fen/guide/docket)
+- **The Jetty**: search, commands and panels in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
+  note, `#` folders and tags, `/` headings, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/fen/guide/jetty)
 - **Writing**: live preview, a `/` menu for headings, lists, tables, tasks, links, footnotes and a built-in calculator,
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
 - **Locking**: lock a note or a whole folder and it is encrypted on disk.
@@ -49,9 +49,9 @@ Five optional plugins ship built in (turn on only what you want in Settings → 
 
 | Plugin | What it does |
 |---|---|
-| **Task Docket** (`plugins/task-docket`) | Every checkbox task in your pond in a Tasks panel in the Docket, grouped by when it is due |
-| **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Docket finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
-| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study panel in the Docket |
+| **Task Docket** (`plugins/task-docket`) | Every checkbox task in your pond in a Tasks panel in the Jetty, grouped by when it is due |
+| **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Jetty finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
+| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study panel in the Jetty |
 | **AGLC4 Citations** (`plugins/aglc4`) | Optional legal citations to the *Australian Guide to Legal Citation*, checked as you write; Word, HTML and PDF export with a bibliography; version history |
 | **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
 
@@ -60,7 +60,7 @@ example pond*): sample notes with a recording and a reading, copied into "Fen ex
 source is in [packages/app/example](packages/app/example).
 
 The [website](https://blursedperf.github.io/fen/) has the full user guide. For the design: [PLAN.md](PLAN.md)
-(the architecture, the plugin API and the roadmap) and [docs/docket](docs/docket) (the Docket's design, its panels
+(the architecture, the plugin API and the roadmap) and [docs/docket](docs/docket) (the Jetty's design, its panels
 and every shortcut).
 
 ## Install
@@ -81,10 +81,10 @@ each.
   iPhone, iPad and Mac signed in to the same iCloud lists it there. *Choose Another Folder…* opens any folder in
   Files instead. iCloud does the syncing; Fen itself still never goes online. Set the pond folder to
   **Keep Downloaded** (above) on every device.
-- **Made for touch:** the Docket rises from the bottom of the screen; a row of buttons sits above the keyboard; touch
+- **Made for touch:** the Jetty rises from the bottom of the screen; a row of buttons sits above the keyboard; touch
   and hold opens the menus a right-click opens on a computer; exports (Word, HTML, PDF, Markdown) can be passed on
   with *Share…*; PDFs zoom with a pinch. A touch screen keeps its own Density (*Spacious* to start).
-- **Left on the computer:** splitting panes, arranging and making Docket panels, AGLC4's page preview, the Hotkeys
+- **Left on the computer:** splitting panes, arranging and making Jetty panels, AGLC4's page preview, the Hotkeys
   page and Vim key bindings.
 - **Locking:** leaving the app locks it, when locking is on (Settings → Security).
 - **iPad:** it runs with the same features as the iPhone. Pointer, hardware keyboard and Split View support comes
@@ -122,7 +122,7 @@ Releases are built by `.github/workflows/release.yml` when a `v*` tag is pushed:
 test first, then packages on Linux x64, Linux arm64, macOS and Windows, then a GitHub release with checksums and
 build attestations.
 
-`npm run smoke` prints a JSON report of its end-to-end checks (editing, links, the Docket and its panels, tiling,
+`npm run smoke` prints a JSON report of its end-to-end checks (editing, links, the Jetty and its panels, tiling,
 locking, every built-in plugin, export, settings, and that requests from both the page and the main process are
 refused) and saves a screenshot. Set `FEN_SMOKE_OUT` to choose where.
 
@@ -136,7 +136,7 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 | `plugins/aglc4` | AGLC4 Citations |
 | `plugins/bluebook` | Bluebook Citations |
 | `plugins/task-docket` | Task Docket: the Tasks panel |
-| `plugins/whole-tree-search` | Whole-Tree Search: `~` in the Docket searches outlines |
+| `plugins/whole-tree-search` | Whole-Tree Search: `~` in the Jetty searches outlines |
 | `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Study panel |
 | `packages/ios` | the iPhone and iPad app (a Swift shell around the same page), in testing |
 | `site` | the website: user guide and downloads |

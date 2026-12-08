@@ -6,7 +6,7 @@ titleTemplate: Quiet, offline Markdown notes
 hero:
   name: Fen
   text: Quiet, offline Markdown notes that stay on your computer
-  tagline: Plain Markdown files in a folder you own, tiling panes, local encryption, and the Docket — a keyboard-first tray and dockable sidebar that reaches everything without leaving your work. Optional built-in plugins add tasks, flashcards, outline search and legal citations. Nothing goes online. Currently in beta.
+  tagline: Plain Markdown files in a folder you own, tiling panes, local encryption, and the Jetty — a keyboard-first tray and dockable sidebar that reaches everything without leaving your work. Optional built-in plugins add tasks, flashcards, outline search and legal citations. Nothing goes online. Currently in beta.
   image:
     src: /logo.png
     alt: The Fen icon
@@ -21,7 +21,7 @@ hero:
 features:
   - icon: ⌨️
     title: Keyboard first
-    details: "Press ⌘D (Ctrl+P on Windows, Super+D on Linux) and the Docket drops down: find a note, run a command, switch panes, open a panel. Your hands stay on the keys."
+    details: "Press ⌘D (Ctrl+P on Windows, Super+D on Linux) and the Jetty drops down: find a note, run a command, switch panes, open a panel. Your hands stay on the keys."
   - icon: 🗂️
     title: Your files, your folder
     details: Notes are ordinary Markdown files in a folder you choose. Open them in any editor, sync them however you like, keep them forever.
@@ -52,12 +52,12 @@ offline. See [iCloud Drive setup](/guide/ponds#your-notes-on-your-mac-and-iphone
 
 ## Everything is one keystroke away
 
-The Docket drops from the top of the window — or docks cleanly as a collapsible left or right sidebar — and individual panels can be dragged to either window edge. Type to search every note, heading and command at
+The Jetty drops from the top of the window — or docks cleanly as a collapsible left or right sidebar — and individual panels can be dragged to either window edge. Type to search every note, heading and command at
 once; type `>` for commands, `/` for headings, `~` to search inside structured outlines. Enter opens a result, ⌘Enter opens
 it beside the note you are in, Shift+Enter links to it, and ⌘⇧/ shows the shortcuts available right where you are.
 
 </div>
-<img :src="shot('23-docket-search')" alt="The Docket open over a note, searching across notes and headings">
+<img :src="shot('23-docket-search')" alt="The Jetty open over a note, searching across notes and headings">
 </div>
 
 <div class="showcase-row">
@@ -65,7 +65,7 @@ it beside the note you are in, Shift+Enter links to it, and ⌘⇧/ shows the sh
 
 ## Make it yours
 
-Eighteen colour palettes, light and dark — led by Crisp Light (vivid teal with a deep slate-teal sidebar beside a pure white page) and Crisp Dark — plus your own fonts, three densities, two icon sets, tiling panes, custom Docket panels and saved
+Eighteen colour palettes, light and dark — led by Crisp Light (vivid teal with a deep slate-teal sidebar beside a pure white page) and Crisp Dark — plus your own fonts, three densities, two icon sets, tiling panes, custom Jetty panels and saved
 layouts. Plugins can add their own commands, panels and searches.
 
 </div>

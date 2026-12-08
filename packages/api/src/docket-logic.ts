@@ -52,7 +52,7 @@ export function contextPanel(line: string, ch: number): { panel: 'authorities'; 
 }
 
 /** Group heading order for the unprefixed search. Other types follow, alphabetically. */
-const TYPE_ORDER = ['In the Docket', 'In Subjects', 'Prefixes', 'Recently used', 'Notes', 'Folders', 'Headings', 'Authorities', 'In notes', 'Commands', 'Tags', 'Settings', 'Search', 'Docket', 'Edit', 'View', 'Layout', 'Pond', 'App', 'Shortcuts', 'New note'];
+const TYPE_ORDER = ['In the Jetty', 'In Subjects', 'Prefixes', 'Recently used', 'Notes', 'Folders', 'Headings', 'Authorities', 'In notes', 'Commands', 'Tags', 'Settings', 'Search', 'Jetty', 'Edit', 'View', 'Layout', 'Pond', 'App', 'Shortcuts', 'New note'];
 
 /**
  * Results grouped by type, best first within a group, groups in a fixed order; `perGroup` limits each
@@ -77,7 +77,7 @@ export function groupResults(results: SearchResult[], perGroup = Infinity, total
 
 /** Clamp the Docket's height (a fraction of the window) to 20–60 %. */
 export function clampHeight(f: number): number {
-	return Math.min(0.6, Math.max(0.2, Math.round(f * 100) / 100));
+	return Math.min(0.8, Math.max(0.2, Math.round(f * 100) / 100));
 }
 
 /** Merge what providers returned (plain lists or lists with totals). */

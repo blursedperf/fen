@@ -89,10 +89,10 @@ export class Docket {
 		const handleBtn = this.handleEl.createEl('button', { cls: 'docket-handle-button', attr: { type: 'button', 'data-docket-key': 'handle' } });
 		this.handleIconEl = handleBtn.createSpan({ cls: 'docket-handle-icon' });
 		setIcon(this.handleIconEl, 'chevron-down');
-		handleBtn.createSpan({ text: 'Docket' });
+		handleBtn.createSpan({ text: 'Jetty' });
 		const syncHandleTitle = () => {
 			const k = this.shortcutText();
-			handleBtn.title = k ? `Open or close the Docket (${k})` : 'Open or close Docket';
+			handleBtn.title = k ? `Open or close the Jetty (${k})` : 'Open or close the Jetty';
 			handleBtn.setAttribute('aria-label', handleBtn.title);
 			handleBtn.dataset.shortcut = k;
 		};
@@ -101,11 +101,11 @@ export class Docket {
 
 		this.railEl = createDiv({ cls: 'docket-sidebar-rail', attr: { hidden: '' } });
 		const railTop = this.railEl.createDiv({ cls: 'docket-sidebar-rail-top' });
-		this.railBtn = railTop.createEl('button', { cls: 'clickable-icon docket-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Docket sidebar', title: 'Expand Docket sidebar' } });
+		this.railBtn = railTop.createEl('button', { cls: 'clickable-icon docket-sidebar-rail-btn', attr: { type: 'button', 'aria-label': 'Expand Jetty sidebar', title: 'Expand Jetty sidebar' } });
 		setIcon(this.railBtn, 'panel-left');
 		this.railBtn.addEventListener('click', () => this.open());
 
-		this.el = createDiv({ cls: 'docket', attr: { role: 'dialog', 'aria-label': 'Docket', hidden: '' } });
+		this.el = createDiv({ cls: 'docket', attr: { role: 'dialog', 'aria-label': 'Jetty', hidden: '' } });
 		const head = this.el.createDiv({ cls: 'docket-head' });
 		this.prefixEl = head.createEl('button', { cls: 'docket-prefix', attr: { type: 'button', 'aria-label': 'Choose search mode', 'aria-haspopup': 'menu' } });
 		this.prefixEl.addEventListener('click', () => this.showPrefixMenu());
@@ -121,7 +121,7 @@ export class Docket {
 		this.dockBtn.addEventListener('click', () => this.showDockMenu());
 		this.modeBtn = headControls.createEl('button', { cls: 'clickable-icon docket-mode', attr: { type: 'button' } });
 		this.modeBtn.addEventListener('click', () => this.toggleMode());
-		this.closeBtn = headControls.createEl('button', { cls: 'clickable-icon docket-close', attr: { type: 'button', 'aria-label': 'Close the Docket (Esc)' } });
+		this.closeBtn = headControls.createEl('button', { cls: 'clickable-icon docket-close', attr: { type: 'button', 'aria-label': 'Close the Jetty (Esc)' } });
 		setIcon(this.closeBtn, 'x');
 		this.closeBtn.addEventListener('click', () => this.close(true));
 
@@ -131,7 +131,7 @@ export class Docket {
 		this.panelEl = body.createDiv({ cls: 'docket-panel', attr: { role: 'tabpanel', tabindex: '-1' } });
 		this.resultsEl.addEventListener('scroll', () => this.updateScrollFade(this.resultsEl), { passive: true });
 		this.panelEl.addEventListener('scroll', () => this.updateScrollFade(this.panelEl), { passive: true });
-		this.resizeEl = this.el.createDiv({ cls: 'docket-resize', attr: { role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Docket height', 'aria-valuemin': '20', 'aria-valuemax': '60' } });
+		this.resizeEl = this.el.createDiv({ cls: 'docket-resize', attr: { role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Jetty height', 'aria-valuemin': '20', 'aria-valuemax': '80' } });
 		this.liveEl = this.el.createDiv({ cls: 'sr-only', attr: { 'aria-live': 'polite', role: 'status' } });
 
 		container.prepend(this.handleEl, this.el);
@@ -140,6 +140,7 @@ export class Docket {
 		this.applyMode();
 		this.applyDock();
 		this.applyHeight();
+		this.applyWidth();
 		this.applySidebarWidth();
 
 		this.inputEl.addEventListener('input', () => {
@@ -193,6 +194,18 @@ export class Docket {
 	}
 	get mode(): 'peek' | 'pinned' { return this.app.config.docketMode === 'pinned' ? 'pinned' : 'peek'; }
 	get dock(): DocketDock { return parseDocketDock(this.app.config.docketDock); }
+	/** The top tray's width: the readable line length (the default), or the whole window. */
+	get width(): 'readable' | 'window' { return this.app.config.docketWidth === 'window' ? 'window' : 'readable'; }
+
+	/** Narrow the top tray to the readable line length, or widen it to the window. */
+	setWidth(width: 'readable' | 'window'): void {
+		void this.app.setConfig('docketWidth', width);
+		this.applyWidth(width);
+	}
+
+	applyWidth(width = this.width): void {
+		this.el.toggleClass('is-window-width', width === 'window');
+	}
 	get isSidebar(): boolean { return this.dock !== 'top'; }
 	/** The panel currently selected in the Docket (for "Pin current panel to sidebar"). */
 	get activePanelId(): string { return this.panelId; }
@@ -381,7 +394,7 @@ export class Docket {
 		// setConfig changes the value at once (and saves in the background).
 		void this.app.setConfig('docketMode', this.mode === 'peek' ? 'pinned' : 'peek');
 		this.applyMode();
-		new Notice(this.mode === 'pinned' ? 'Docket pinned above the editor.' : 'Docket in peek mode: it closes when you are done.');
+		new Notice(this.mode === 'pinned' ? 'Jetty pinned above the editor.' : 'Jetty in peek mode: it closes when you are done.');
 	}
 
 	/** Show the mode the settings now say (after a layout preset changed it). */
@@ -395,7 +408,7 @@ export class Docket {
 		this.applyDock(dock);
 		if (opts.open !== false && dock !== 'top' && !this.opened) this.open({ focus: false });
 		if (opts.announce !== false && prev !== dock) {
-			const msg = dock === 'top' ? 'Docket docked at the top.' : `Docket docked as a collapsible ${dock} sidebar.`;
+			const msg = dock === 'top' ? 'Jetty docked at the top.' : `Jetty docked as a collapsible ${dock} sidebar.`;
 			new Notice(msg);
 		}
 	}
@@ -432,28 +445,28 @@ export class Docket {
 		setIcon(this.handleIconEl, dock === 'left' ? 'panel-left' : dock === 'right' ? 'panel-right' : 'chevron-down');
 		this.dockBtn.empty();
 		setIcon(this.dockBtn, 'picture-in-picture');
-		const dockLabel = dock === 'top' ? 'Docket position (Top tray)…' : `Docket position (${dock === 'left' ? 'Left' : 'Right'} sidebar)…`;
+		const dockLabel = dock === 'top' ? 'Jetty position (Top tray)…' : `Jetty position (${dock === 'left' ? 'Left' : 'Right'} sidebar)…`;
 		this.dockBtn.setAttribute('aria-label', dockLabel);
 		this.dockBtn.title = dockLabel;
 		this.closeBtn.empty();
 		if (sidebar) {
 			setIcon(this.closeBtn, dock === 'left' ? 'panel-left-close' : 'panel-right-close');
-			this.closeBtn.setAttribute('aria-label', 'Collapse Docket sidebar');
-			this.closeBtn.title = 'Collapse Docket sidebar';
+			this.closeBtn.setAttribute('aria-label', 'Collapse Jetty sidebar');
+			this.closeBtn.title = 'Collapse Jetty sidebar';
 			this.railBtn.empty();
 			setIcon(this.railBtn, dock === 'left' ? 'panel-left' : 'panel-right');
 			this.resizeEl.setAttribute('aria-orientation', 'vertical');
-			this.resizeEl.setAttribute('aria-label', 'Docket sidebar width');
+			this.resizeEl.setAttribute('aria-label', 'Jetty sidebar width');
 			this.resizeEl.setAttribute('aria-valuemin', '200');
 			this.resizeEl.setAttribute('aria-valuemax', '560');
 		} else {
 			setIcon(this.closeBtn, 'x');
-			this.closeBtn.setAttribute('aria-label', 'Close the Docket (Esc)');
-			this.closeBtn.title = 'Close the Docket (Esc)';
+			this.closeBtn.setAttribute('aria-label', 'Close the Jetty (Esc)');
+			this.closeBtn.title = 'Close the Jetty (Esc)';
 			this.resizeEl.setAttribute('aria-orientation', 'horizontal');
-			this.resizeEl.setAttribute('aria-label', 'Docket height');
+			this.resizeEl.setAttribute('aria-label', 'Jetty height');
 			this.resizeEl.setAttribute('aria-valuemin', '20');
-			this.resizeEl.setAttribute('aria-valuemax', '60');
+			this.resizeEl.setAttribute('aria-valuemax', '80');
 		}
 		this.syncSidebarRail();
 		this.applySidebarWidth();
@@ -476,6 +489,12 @@ export class Docket {
 		addOpt('top', 'Top tray', 'panel-top');
 		addOpt('left', 'Left sidebar', 'panel-left');
 		addOpt('right', 'Right sidebar', 'panel-right');
+		if (cur === 'top') {
+			menu.addSeparator();
+			const w = this.width;
+			menu.addItem((i) => i.setTitle(w === 'readable' ? 'Readable width ✓' : 'Readable width').setIcon('fold-horizontal').onClick(() => this.setWidth('readable')));
+			menu.addItem((i) => i.setTitle(w === 'window' ? 'Window width ✓' : 'Window width').setIcon('unfold-horizontal').onClick(() => this.setWidth('window')));
+		}
 		const r = this.dockBtn.getBoundingClientRect();
 		menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
 	}
@@ -487,7 +506,7 @@ export class Docket {
 		this.el.setAttribute('aria-modal', String(!sidebar && mode === 'peek'));
 		this.modeBtn.empty();
 		setIcon(this.modeBtn, mode === 'peek' ? 'pin' : 'pin-off');
-		this.modeBtn.setAttribute('aria-label', mode === 'peek' ? 'Pin the Docket above the editor' : 'Unpin (peek mode)');
+		this.modeBtn.setAttribute('aria-label', mode === 'peek' ? 'Pin the Jetty above the editor' : 'Unpin (peek mode)');
 	}
 
 	/** Change the height by `delta` (top tray) or width by `delta * 600` px (sidebar). */
@@ -498,12 +517,12 @@ export class Docket {
 			this.applySidebarWidth(w);
 			return;
 		}
-		const h = clampHeight(Number(this.app.config.docketHeight || 0.35) + delta);
+		const h = clampHeight(Number(this.app.config.docketHeight || 0.5) + delta);
 		void this.app.setConfig('docketHeight', h);
 		this.applyHeight(h);
 	}
 
-	private applyHeight(h = clampHeight(Number(this.app.config.docketHeight || 0.35))): void {
+	private applyHeight(h = clampHeight(Number(this.app.config.docketHeight || 0.5))): void {
 		this.el.style.setProperty('--docket-height', `${Math.round(h * 100)}vh`);
 		if (!this.isSidebar) this.resizeEl.setAttribute('aria-valuenow', String(Math.round(h * 100)));
 		this.syncScrollFades();
@@ -594,7 +613,7 @@ export class Docket {
 			return;
 		}
 		const top = rect.top;
-		let h = Number(this.app.config.docketHeight || 0.35);
+		let h = Number(this.app.config.docketHeight || 0.5);
 		const move = (ev: PointerEvent) => { h = clampHeight((ev.clientY - top) / window.innerHeight); this.applyHeight(h); };
 		const up = () => {
 			window.removeEventListener('pointermove', move);
@@ -789,10 +808,10 @@ export class Docket {
 				close: () => this.close(),
 			};
 			return Promise.resolve(panel.render(this.panelEl, { focus: this.panelFocus, ui }))
-				.catch(() => console.error(`Docket panel ${panel.id} failed`))
+				.catch(() => console.error(`Jetty panel ${panel.id} failed`))
 				.finally(() => this.syncScrollFades());
 		} catch {
-			console.error(`Docket panel ${panel.id} failed`);
+			console.error(`Jetty panel ${panel.id} failed`);
 			this.syncScrollFades();
 			return Promise.resolve();
 		}
@@ -865,7 +884,7 @@ export class Docket {
 		const providers = [...this.app.docket.providers.values()].filter((p) => p.prefixes.includes(q.prefix));
 		const only = this.only ?? undefined;
 		const lists = await Promise.all(providers.map(async (p) => {
-			try { return await p.search({ ...q, only }); } catch { console.error(`Docket search provider ${p.id} failed`); return []; }
+			try { return await p.search({ ...q, only }); } catch { console.error(`Jetty search provider ${p.id} failed`); return []; }
 		}));
 		if (seq !== this.seq || !this.opened) return;
 		const merged = mergeResults(lists);

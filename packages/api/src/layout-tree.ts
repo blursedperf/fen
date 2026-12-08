@@ -118,6 +118,6 @@ export interface Preset { id: string; name: string; description: string; columns
 export const PRESETS: Preset[] = [
 	{ id: 'single', name: 'Single', description: 'One pane with every tab in it', columns: [{ weight: 1, show: 'current' }] },
 	{ id: 'brief-source', name: 'Brief + Source', description: 'Your brief on the left, the judgment or reading on the right', columns: [{ weight: 1, show: 'current' }, { weight: 1, show: 'previous' }] },
-	{ id: 'revision', name: 'Revision', description: 'Notes side by side, with the Docket pinned on Authorities', columns: [{ weight: 1, show: 'current' }, { weight: 1, show: 'previous' }], docket: { mode: 'pinned', panel: 'core:authorities' } },
+	{ id: 'revision', name: 'Revision', description: 'Notes side by side, with the Jetty pinned on Authorities', columns: [{ weight: 1, show: 'current' }, { weight: 1, show: 'previous' }], docket: { mode: 'pinned', panel: 'core:authorities' } },
 	{ id: 'exam', name: 'Exam', description: 'Exam outline on the left (wider), scratch notes on the right', columns: [{ weight: 3, show: 'current' }, { weight: 2, show: 'empty' }] },
 ];

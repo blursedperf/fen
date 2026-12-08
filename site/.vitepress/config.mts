@@ -18,7 +18,7 @@ const assetName = older('0.25.4', version) ? 'Fen' : 'Docketeer';
 
 export default defineConfig({
 	title: 'Fen',
-	description: 'Quiet, offline Markdown notes that stay on your computer: a keyboard-first Docket, tiling panes, encryption, and optional plugins for tasks, flashcards, outlines and citations. Free for macOS, Windows and Linux.',
+	description: 'Quiet, offline Markdown notes that stay on your computer: a keyboard-first Jetty, tiling panes, encryption, and optional plugins for tasks, flashcards, outlines and citations. Free for macOS, Windows and Linux.',
 	lang: 'en-AU',
 	base,
 	cleanUrls: true,
@@ -28,7 +28,7 @@ export default defineConfig({
 		// On an iPhone's home screen: the app's own full-bleed icon (iOS rounds it).
 		['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
 		['meta', { property: 'og:title', content: 'Fen — quiet, offline Markdown notes' }],
-		['meta', { property: 'og:description', content: 'Plain Markdown notes on your own computer, with a keyboard-first Docket, tiling panes, local encryption and optional plugins for tasks, flashcards, outlines and citations. Nothing goes online.' }],
+		['meta', { property: 'og:description', content: 'Plain Markdown notes on your own computer, with a keyboard-first Jetty, tiling panes, local encryption and optional plugins for tasks, flashcards, outlines and citations. Nothing goes online.' }],
 		['meta', { property: 'og:image', content: `https://${owner}.github.io${base}screenshots/01-main-crisp-light.png` }],
 	],
 	vite: {
@@ -58,7 +58,7 @@ export default defineConfig({
 			{
 				text: 'Using Fen',
 				items: [
-					{ text: 'The Docket', link: '/guide/docket' },
+					{ text: 'The Jetty', link: '/guide/jetty' },
 					{ text: 'Writing notes', link: '/guide/writing' },
 					{ text: 'Ponds and subjects', link: '/guide/ponds' },
 					{ text: 'Panes and layouts', link: '/guide/panes' },

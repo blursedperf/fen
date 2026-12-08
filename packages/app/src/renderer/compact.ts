@@ -104,9 +104,9 @@ export const SHEET_SWIPE = 70;
 function dockAtTheBottom(app: App): void {
 	const container = document.querySelector<HTMLElement>('.app-container');
 	if (!container) return;
-	const button = container.createEl('button', { cls: 'compact-docket-button', attr: { type: 'button', 'aria-label': 'Open the Docket: notes, search, commands and panels' } });
+	const button = container.createEl('button', { cls: 'compact-docket-button', attr: { type: 'button', 'aria-label': 'Open the Jetty: notes, search, commands and panels' } });
 	setIcon(button.createSpan({ cls: 'compact-docket-icon' }), 'search');
-	button.createSpan({ text: 'Docket' });
+	button.createSpan({ text: 'Jetty' });
 	// On a touch screen it opens without the cursor in its search field, so no keyboard covers the panels (a tap on
 	// the field brings it); with a mouse, the cursor is there as usual.
 	button.addEventListener('click', () => {

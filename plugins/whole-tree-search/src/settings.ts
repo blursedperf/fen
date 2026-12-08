@@ -88,7 +88,7 @@ export class WholeTreeSearchSettingTab extends PluginSettingTab {
 		el.empty();
 		const s = this.plugin.settings;
 		new Setting(el).setName("Searching").setHeading();
-		this.number(el, "maxResults", "Matches shown", "How many matches the Docket lists at first; Show all lists up to 200.", 1, 200);
+		this.number(el, "maxResults", "Matches shown", "How many matches the Jetty lists at first; Show all lists up to 200.", 1, 200);
 		this.number(el, "minQueryLength", "Letters before searching", "How many letters to type after ~ before searching starts.", 1, 10);
 		new Setting(el).setName("Match case").setDesc("Find “Duty” but not “duty”.")
 			.addToggle((t) => t.setValue(s.caseSensitive).onChange((v) => void this.set("caseSensitive", v)));

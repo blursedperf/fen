@@ -4,8 +4,8 @@ This page takes you from a fresh install to writing, finding and linking notes w
 about ten minutes.
 
 ::: tip Keys on this site
-**⌘** is the Command key on a Mac. On Windows and Linux, read **⌘** as **Ctrl**, except in **⌘D**, the Docket's
-key, which is **Ctrl+P** on Windows and **Super+D** (the Windows key) on Linux. Every shortcut can be changed in Settings → Hotkeys, and the Docket always shows the current ones:
+**⌘** is the Command key on a Mac. On Windows and Linux, read **⌘** as **Ctrl**, except in **⌘D**, the Jetty's
+key, which is **Ctrl+P** on Windows and **Super+D** (the Windows key) on Linux. Every shortcut can be changed in Settings → Hotkeys, and the Jetty always shows the current ones:
 type `?` in it.
 :::
 
@@ -32,12 +32,12 @@ your notes and settings to the cloud so everything stays fast, indexed, and avai
 [iCloud Drive syncing](./ponds#your-notes-on-your-mac-and-iphone-icloud-drive).
 :::
 
-## 2. Open the Docket
+## 2. Open the Jetty
 
-Press **⌘D**. The **Docket** drops from the top of the window with the cursor in its search box. Press **Esc** and
+Press **⌘D**. The **Jetty** drops from the top of the window with the cursor in its search box. Press **Esc** and
 it goes, leaving your cursor where it was. Almost everything in Fen is in here.
 
-![The Docket open over a note, searching for Mabo](/screenshots/23-docket-search.png){.shot}
+![The Jetty open over a note, searching for Mabo](/screenshots/23-docket-search.png){.shot}
 
 Type a few letters and results appear, grouped into notes, headings, text matches and commands:
 
@@ -73,7 +73,7 @@ other built-in panels (such as Outline or Subjects), custom panels you build, or
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
 **Enter** work in a panel as they do in the results.
 
-**⌘⇧D** pins the Docket open above your note, for when you want a panel in view while you write.
+**⌘⇧D** pins the Jetty open above your note, for when you want a panel in view while you write.
 
 ## 3. Write
 
@@ -83,7 +83,7 @@ show again when the cursor is on them.
 Type **`/`** at the start of a line for blocks: headings, lists, tables, tasks, links, footnotes, today's date, or your
 own templates (plus a built-in calculator like `/15% of 80`).
 
-- **Link** to another note with `[[` and its name (or Shift+Enter in the Docket).
+- **Link** to another note with `[[` and its name (or Shift+Enter in the Jetty).
 - **Footnote** with `/footnote`, or enable the optional AGLC4 / Bluebook plugin for legal citation checking.
 - **Tag** with `#tag`, and add properties (tags, due date, category …) at the top of the note.
 
@@ -98,14 +98,14 @@ between panes, and **⌘⇧Enter** zooms one pane to fill the window. The **Layo
 ## 5. Make it look right
 
 The **gear** at the bottom left, beside the pond's name, opens Settings. Under **Appearance**: eighteen colour
-palettes in light and dark, an accent colour, fonts, the **density** (Compact, Comfortable or Spacious), Docket
+palettes in light and dark, an accent colour, fonts, the **density** (Compact, Comfortable or Spacious), Jetty
 position (top tray or left/right sidebar) and the icon set.
 
 ![Settings, Appearance](/screenshots/10-settings-appearance.png){.shot}
 
 ## Next
 
-- [The Docket](./docket) in depth: actions, every panel, and making panels of your own.
+- [The Jetty](./docket) in depth: actions, every panel, and making panels of your own.
 - Optional built-in plugins (turn on in Settings → Plugins): [tasks](./tasks), [flashcards](./study),
   [searching outlines](./outlines), and [AGLC4 citations](./aglc4).
 - [Keyboard shortcuts](./shortcuts), all on one page.

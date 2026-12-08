@@ -159,7 +159,7 @@ export class EmptyView extends ItemView {
 		};
 		action('New note', 'app:new-note');
 		action('Go to file', 'app:quick-switcher');
-		action('Open the Docket', 'app:docket');
+		action('Open the Jetty', 'app:docket');
 		action('Close', 'app:close-tab');
 	}
 }

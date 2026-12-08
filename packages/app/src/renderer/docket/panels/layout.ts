@@ -15,7 +15,7 @@ export function layoutPanel(app: App, docket: Docket): DocketPanel {
 		id: 'core:layout', title: 'Layout', icon: 'layout-panel-left', order: 6, source: 'core',
 		render: (el) => {
 			const pre = section(el, 'Presets');
-			for (const p of PRESETS) row(pre, docket, p.name, () => { docket.close(); void tiling().applyPreset(p); }, { icon: 'layout-template', detail: p.description });
+			for (const p of PRESETS) row(pre, docket, p.name, () => { docket.close(); void tiling().applyPreset(p); }, { icon: 'layout-template', tip: p.description });
 
 			const saved = Object.keys(app.config.savedLayouts ?? {});
 			const sv = section(el, 'Saved layouts', saved.length);

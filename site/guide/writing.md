@@ -9,7 +9,7 @@ are editing.
 ## New notes
 
 **⌘N** asks for the name and the folder it belongs in, in one dialog, so there are no "Untitled" notes.
-In the Docket, `+` and a name does the same (`+Weekly notes`, then Enter). A note's file name is its title.
+In the Jetty, `+` and a name does the same (`+Weekly notes`, then Enter). A note's file name is its title.
 
 ## The / menu
 
@@ -34,7 +34,7 @@ run as code.
 - Type `[[` and a note's name; add `#` for one of its headings. Enter finishes the link.
 - Renaming or moving any file updates every link to it.
 - Rest the mouse on a link for a **hover preview** of the note (hold ⌘ to see it at once).
-- In the Docket, → on a note lists the notes linking to it, and mentions of its name that are not links yet.
+- In the Jetty, → on a note lists the notes linking to it, and mentions of its name that are not links yet.
 
 ## Properties
 
@@ -72,7 +72,7 @@ online.
 
 The book icon at the top of a note switches to **reading view**. To share or hand in a note:
 
-- **Export to PDF**: the note on A4 pages as it reads, saved beside it. In the note's menu and the Docket's actions.
+- **Export to PDF**: the note on A4 pages as it reads, saved beside it. In the note's menu and the Jetty's actions.
 - **Optional citation exports**: when the [AGLC4](./aglc4) or Bluebook plugin is on, export to Word (with real footnotes), HTML or PDF with footnotes and a bibliography.
 - The Pond panel can export a note to Markdown or HTML with comments, properties or names you list removed.
 

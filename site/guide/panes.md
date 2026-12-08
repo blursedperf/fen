@@ -16,7 +16,7 @@ Put a source PDF beside your notes, compare two drafts side by side, or work in 
 | **⌘W** / **⌘⇧T** | Close a tab / bring the last one back |
 | **Ctrl+Tab** | Next tab in the pane |
 
-From the Docket, **⌘Enter** opens a result to the right and **⌥Enter** below. The same note open in two panes stays
+From the Jetty, **⌘Enter** opens a result to the right and **⌥Enter** below. The same note open in two panes stays
 in step as you type, each with its own cursor.
 
 With a mouse, drag a tab along its bar to reorder it, onto another pane to move it (its edges split it), or to an
@@ -33,7 +33,7 @@ The **Layout** panel (`>layout`) has ready-made layouts and your own:
 
 - **Single**: one pane with every tab in it.
 - **Brief + Source**: your notes on the left, a reading or PDF on the right.
-- **Revision**: notes side by side, with the Docket pinned open.
+- **Revision**: notes side by side, with the Jetty pinned open.
 - **Exam**: a wider main pane on the left, scratch notes on the right.
 
 **Save layout…** keeps the current arrangement under a name. The layout is saved with the pond and comes back

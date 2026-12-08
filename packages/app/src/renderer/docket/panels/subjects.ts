@@ -190,7 +190,7 @@ export function subjectsPanel(app: App, docket: Docket): DocketPanel {
 				const n = Object.keys(suggested).length;
 				if (n) {
 					empty(sec, `This panel shows the folders you mark as ${UNIT_LABELS.plural1.toLowerCase()} and ${UNIT_LABELS.level2.toLowerCase()}s. None are marked yet.`);
-					row(sec, docket, `Mark my folders: top folders as ${UNIT_LABELS.plural1.toLowerCase()}, folders inside them as ${UNIT_LABELS.level2.toLowerCase()}s`, () => { void store.replace(suggested); }, { icon: 'wand', detail: `${n} folder${n === 1 ? '' : 's'}; change any later with → on it`, cls: 'is-command' });
+					row(sec, docket, `Mark my folders: top folders as ${UNIT_LABELS.plural1.toLowerCase()}, folders inside them as ${UNIT_LABELS.level2.toLowerCase()}s`, () => { void store.replace(suggested); }, { icon: 'wand', tip: `${n} folder${n === 1 ? '' : 's'}; change any later with → on it`, cls: 'is-command' });
 				} else empty(sec, `No ${UNIT_LABELS.plural1.toLowerCase()} yet. Make one, then notes in it.`);
 			}
 			const roots = unitRoots(store.tags).map((p) => app.vault.getFolderByPath(p)).filter((f): f is TFolder => !!f && !isArchived(app, f)).sort(byName);

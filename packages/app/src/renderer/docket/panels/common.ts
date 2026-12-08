@@ -18,6 +18,8 @@ export interface RowOptions {
 	cls?: string;
 	/** The row's full name for screen readers and its tooltip, when the title leans on its indent ("New note in Torts"). */
 	label?: string;
+	/** What a command row does, shown as its tooltip (and read out) rather than beside its name. */
+	tip?: string | null;
 }
 
 /** A row: arrows move between rows, Enter (and Mod/Alt/Shift+Enter) or a click runs it, → its actions. */
@@ -29,6 +31,7 @@ export function row(parent: HTMLElement, docket: Docket, title: string, run: (wh
 	}
 	// A fuller name for screen readers and the tooltip, when the shown one leans on the row's place (its indent).
 	if (o.label) { el.setAttribute('aria-label', o.label); el.title = o.label; }
+	if (o.tip) { el.title = o.label ? `${o.label}: ${o.tip}` : o.tip; el.setAttribute('aria-description', o.tip); }
 	if (o.icon) setIcon(el.createSpan({ cls: 'docket-option-icon' }), o.icon);
 	const text = el.createSpan({ cls: 'docket-option-text' });
 	const t = text.createSpan({ cls: 'docket-option-title', text: title });
@@ -56,7 +59,7 @@ export function row(parent: HTMLElement, docket: Docket, title: string, run: (wh
 	});
 	if (o.actions) {
 		el.dataset.docketActions = '';
-		el.setAttribute('aria-description', 'More actions: right arrow');
+		el.setAttribute('aria-description', o.tip ? `${o.tip}. More actions: right arrow` : 'More actions: right arrow');
 		el.addEventListener('docket-actions', () => docket.showActionList(title, o.actions!()));
 	}
 	return el;

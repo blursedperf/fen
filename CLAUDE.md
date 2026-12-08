@@ -1,7 +1,7 @@
 # Fen (formerly Obiterism, Caselore, Docketeer and Quire): notes for coding agents
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *pond*), a
-CodeMirror 6 editor with live preview, the **Docket** (a keyboard-first tray of search and panels), tiling panes,
+CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and panels; called the Docket until 0.32.7), tiling panes,
 and a plugin API shaped like Obsidian's. GitHub: **blursedperf/fen** (renamed from blursedperf/quire, then
 blursedperf/Docketeer, blursedperf/caselore, and blursedperf/obiterism; GitHub redirects the old URLs, but not the website's, which is
 at **blursedperf.github.io/fen**). Default branch: **`master`**. History is kept linear.
@@ -38,8 +38,14 @@ Ponds were called *homebases* until 0.32.6. Every word a person reads says *pond
 `--pond=`); the code still says `homebase` (`homebases.ts`, `HomebaseFS`, `homebaseTemplates`), and these stay as
 they are because they are stored or public: the `core:homebase` panel id, the `app:*-homebase*` command ids, the
 `homebaseTemplates` setting, `app.homebase`, `--homebase=`, and the iOS `homebases` key. Command names are short;
-the Docket and Hotkeys show a command's section beside it, and `commandLabel()` drops a "Section: " prefix (a
+Hotkeys shows a command's section beside it (the Jetty shows the bare name), and `commandLabel()` drops a "Section: " prefix (a
 plugin's name) the name starts with.
+
+The Jetty was called the *Docket* until 0.32.7. Every word a person reads (labels, tooltips, aria labels, command
+names, the guide) says *Jetty*; the code still says `docket` everywhere, and it stays: the `Docket` class and
+`docket/` folder, `DocketPanel`, `registerDocketPanel`, `docket-*` CSS classes, the `app:docket*` command ids, the
+`docket` hotkey context and settings keys, and the screenshot names. "Docket" stays a search alias of "Open or close
+the Jetty". The **Task Docket** plugin keeps its name, and Bluebook's "Docket number" is the legal term.
 
 ## Commands
 

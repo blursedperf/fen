@@ -1332,6 +1332,14 @@ body.theme-dark .docket-pinned-tab.is-active {
 	box-shadow: var(--fen-shadow);
 }
 .docket.is-pinned { position: relative; flex-shrink: 0; }
+/* At the top, the Jetty is as wide as a line of a note and centred (Settings → Width: Window for edge to edge). */
+.docket.is-peek:not(.is-window-width), .docket.is-pinned:not(.is-window-width) {
+	--docket-readable-width: max(720px, calc(var(--file-line-width) + 2 * var(--space-6)));
+	width: min(100%, var(--docket-readable-width)); margin-inline: auto;
+	border-inline: var(--border-width) solid color-mix(in srgb, var(--fen-blue) 65%, var(--fen-border-subtle));
+	border-radius: 0 0 var(--radius-l) var(--radius-l);
+}
+.docket.is-pinned:not(.is-window-width) { align-self: center; }
 .docket.is-sidebar {
 	position: relative; flex: 0 0 auto; width: var(--docket-sidebar-width, 240px); height: auto;
 	border-bottom: none;

@@ -4,7 +4,7 @@ Fen comes with **AGLC4 Citations**, which writes and checks footnotes to the *Au
 Citation* (4th ed). It is on in every new pond (Settings → Plugins turns it off).
 
 ::: tip Try it in two minutes
-Run **Create AGLC4 example essay** (`>example essay` in the Docket). It adds a five-page essay on native title, correctly
+Run **Create AGLC4 example essay** (`>example essay` in the Jetty). It adds a five-page essay on native title, correctly
 cited to AGLC4 with every kind of source, plus a part with deliberate mistakes to fix and a list of things to try.
 :::
 
@@ -20,7 +20,7 @@ cross-references keep pointing at the right footnote.
 
 ### The Cite panel
 
-Rather fill in a form? The Docket's **Cite** panel builds the citation for you: choose the kind of source, fill in
+Rather fill in a form? The Jetty's **Cite** panel builds the citation for you: choose the kind of source, fill in
 the parts (Tab moves between them) and Enter inserts it as a footnote, worked out as a full citation, *Ibid* or a
 short title with "(n X)" from the footnotes already there.
 
@@ -39,17 +39,17 @@ same text always gets the same answer.
 
 ## Authorities
 
-The Docket's **Authorities** panel lists every case, statute and secondary source the note cites, with its citation
+The Jetty's **Authorities** panel lists every case, statute and secondary source the note cites, with its citation
 and how many times it appears, filtered by jurisdiction if you like. Enter jumps to the next place it is cited; →
-finds every note that cites it, or cites it again. Opening the Docket with the cursor on a case name goes straight
-to it, and `@` in the Docket searches authorities.
+finds every note that cites it, or cites it again. Opening the Jetty with the cursor on a case name goes straight
+to it, and `@` in the Jetty searches authorities.
 
 ![The Authorities panel](/screenshots/26-docket-authorities.png){.shot}
 
 ## Page preview and exporting
 
 **Open AGLC4 page preview** shows the note as it will print: A4 pages, AGLC4 headings, each footnote at the foot of its
-page. From the note's menu (or the Docket's actions):
+page. From the note's menu (or the Jetty's actions):
 
 - **Export to Word with AGLC4 footnotes**: a `.docx` with real Word footnotes, AGLC4 headings and a bibliography on
   a new page, ready to hand in.

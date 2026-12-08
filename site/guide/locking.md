@@ -15,7 +15,7 @@ Run **Set up locking** (or Settings → Security) once:
 
 ## Locking and unlocking
 
-- **Lock** a note or folder from its actions (→ in the Docket), or with *Lock note* / *Lock folder*. New notes made
+- **Lock** a note or folder from its actions (→ in the Jetty), or with *Lock note* / *Lock folder*. New notes made
   in a locked folder are locked too.
 - **⌘L**, or the lock in the status bar, locks everything now: open locked notes are saved and closed and nothing of
   them stays in memory.

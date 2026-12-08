@@ -42,7 +42,7 @@ See [Privacy](docs/privacy.md) for how this is checked, and how to verify that a
 ## In Fen
 
 AGLC4 Citations (1.16.0) ships built in to Fen and is on in new homebases (turn it off under
-**Settings → Plugins**). Its commands are in the Docket (type `>` and part of the name), and its settings under
+**Settings → Plugins**). Its commands are in the Jetty (type `>` and part of the name), and its settings under
 **Settings → AGLC4 Citations**.
 
 ## Development

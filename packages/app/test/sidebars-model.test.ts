@@ -16,7 +16,7 @@ import {
 	unpinPanel,
 } from '../src/renderer/docket/sidebars-model';
 
-describe('Docket sidebar model', () => {
+describe('Jetty sidebar model', () => {
 	it('parses dock positions and clamps widths', () => {
 		expect(parseDocketDock('left')).toBe('left');
 		expect(parseDocketDock('right')).toBe('right');

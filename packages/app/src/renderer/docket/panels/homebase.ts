@@ -272,11 +272,11 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 			const l = app.lock;
 			const run = (id: string) => () => { docket.close(); app.commands.executeCommandById(id); };
 			if (!l.isSetUp) {
-				row(lock, docket, 'Set up locking…', run('app:lock-setup'), { icon: 'shield', detail: 'Encrypt chosen notes and folders, opened with a passphrase' });
+				row(lock, docket, 'Set up locking…', run('app:lock-setup'), { icon: 'shield', tip: 'Encrypt chosen notes and folders, opened with a passphrase' });
 			} else {
 				const what = `${l.sealedNotes.length} locked note${l.sealedNotes.length === 1 ? '' : 's'} · ${l.lockedFolders.length} locked folder${l.lockedFolders.length === 1 ? '' : 's'}`;
-				if (l.isUnlocked) row(lock, docket, 'Unlocked · Lock now', run('app:lock-now'), { icon: 'lock-open', detail: what, badge: keyFor('app:lock-now') });
-				else row(lock, docket, 'Locked · Unlock…', run('app:unlock'), { icon: 'lock', detail: what });
+				if (l.isUnlocked) row(lock, docket, 'Unlocked · Lock now', run('app:lock-now'), { icon: 'lock-open', tip: what, badge: keyFor('app:lock-now') });
+				else row(lock, docket, 'Locked · Unlock…', run('app:unlock'), { icon: 'lock', tip: what });
 				row(lock, docket, 'Change passphrase…', run('app:change-passphrase'), { icon: 'key-round' });
 			}
 			const f0 = app.workspace.getActiveFile();
@@ -288,11 +288,11 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 			const file = app.workspace.getActiveFile();
 			const tools = section(el, 'This pond');
 			if (file && file.extension === 'md' && !app.isLocked(file)) {
-				row(tools, docket, `Export “${file.basename}”…`, () => { docket.close(); new ExportModal(app, file).open(); }, { icon: 'file-output', detail: 'Markdown or HTML, with redaction; asks first' });
+				row(tools, docket, `Export “${file.basename}”…`, () => { docket.close(); new ExportModal(app, file).open(); }, { icon: 'file-output', tip: 'Markdown or HTML, with redaction; asks first' });
 			}
-			const cmd = (id: string, label: string, detail?: string) => {
+			const cmd = (id: string, label: string, tip?: string) => {
 				const c = app.commands.findCommand(id);
-				if (c && app.commands.isAvailable(c)) row(tools, docket, label, () => { docket.close(); app.commands.executeCommand(c); }, { icon: c.icon ?? 'terminal', detail });
+				if (c && app.commands.isAvailable(c)) row(tools, docket, label, () => { docket.close(); app.commands.executeCommand(c); }, { icon: c.icon ?? 'terminal', tip });
 			};
 			cmd('aglc-citations:show-version-history', 'Version history of this note');
 			cmd('aglc-citations:restore-deleted-note', 'Restore a deleted note');
@@ -300,7 +300,7 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 			row(tools, docket, 'Open the pond folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
 			cmd('app:switch-homebase', 'Switch pond…', 'Recent ponds, another folder, or the example');
 			if (app.host.platform === 'win32') cmd('app:refresh-homebase', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
-			cmd('app:arrange-panels', 'Arrange and customise the Docket\'s panels…', 'Hide, reorder, or build your own from commands, file trees and note lists');
+			cmd('app:arrange-panels', 'Arrange and customise the Jetty\'s panels…', 'Hide, reorder, or build your own from commands, file trees and note lists');
 			cmd('app:open-settings', 'Settings');
 		},
 	};

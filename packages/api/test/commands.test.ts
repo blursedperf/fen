@@ -193,7 +193,7 @@ describe('docket logic', () => {
 		expect(g[0]!.total).toBe(3);
 	});
 	it('clamps the height', () => {
-		expect(clampHeight(0.9)).toBe(0.6);
+		expect(clampHeight(0.9)).toBe(0.8);
 		expect(clampHeight(0.1)).toBe(0.2);
 		expect(clampHeight(0.351)).toBe(0.35);
 	});
@@ -206,7 +206,7 @@ describe('shifted keys', () => {
 		expect(eventString(ev('+', 'Equal'))).toBe(hotkeyString({ modifiers: ['Mod', 'Shift'], key: '=' }, linux));
 		expect(eventString(ev('T', 'KeyT'))).toBe('Ctrl+Shift+T');
 	});
-	it('runs the Docket-only command before a global one on the same keys', () => {
+	it('runs the Jetty-only command before a global one on the same keys', () => {
 		const { app, cmds } = fakeApp();
 		app.docketOpen = true;
 		const order: string[] = [];
@@ -273,7 +273,7 @@ describe('consolidating note hits', () => {
 	});
 });
 
-describe('app-wide hotkeys (the Docket key)', () => {
+describe('app-wide hotkeys (the Jetty key)', () => {
 	it('sit between the default and a homebase\'s own, and are saved in the app\'s settings', async () => {
 		const { app, cmds } = fakeApp();
 		const config: Record<string, unknown> = { hotkeys: { 'a:x': [{ modifiers: ['Mod'], key: 'k' }], 'a:bad': 'nonsense' } };
@@ -310,7 +310,7 @@ describe('panel arrangement', () => {
 	});
 });
 
-describe('the Docket key and the Super key', () => {
+describe('the Jetty key and the Super key', () => {
 	const linux = { isMacOS: false, isLinux: true };
 	const mac = { isMacOS: true };
 	const win = { isMacOS: false, isWin: true };

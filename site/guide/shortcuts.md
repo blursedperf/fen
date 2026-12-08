@@ -1,14 +1,14 @@
 # Keyboard shortcuts
 
-**⌘** is Command on a Mac and **Ctrl** on Windows and Linux, except in the Docket's key, **⌘D**, which is **Ctrl+P**
+**⌘** is Command on a Mac and **Ctrl** on Windows and Linux, except in the Jetty's key, **⌘D**, which is **Ctrl+P**
 on Windows and **Super+D** on Linux. **⌥** is Option on a Mac and **Alt** on Windows and Linux. Every shortcut can be changed in **Settings → Hotkeys**, and the
-Docket always lists the current ones: type `?` in it.
+Jetty always lists the current ones: type `?` in it.
 
-## The Docket
+## The Jetty
 
 | Keys | |
 |---|---|
-| **⌘D** | Open or close the Docket |
+| **⌘D** | Open or close the Jetty |
 | **⌘⇧D** | Peek or pinned |
 | **⌘⇧/** | Show shortcuts available right here (context-aware tooltip) |
 | **⌘1** … **⌘9** | Show a panel |

@@ -21,19 +21,20 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	let cleanup: (() => void)[] = [];
 	// Always on since Phase 6 (the sidebars are gone); the flag stays for the tests that build and remove it.
 	const on = () => app.config.docket !== false;
-	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Docket', ...c });
+	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Jetty', ...c });
 
 	add({
-		id: 'app:docket', name: 'Open or close Docket', icon: 'panel-top', aliases: ['Docket', 'Everything'],
+		id: 'app:docket', name: 'Open or close the Jetty', icon: 'panel-top', aliases: ['Jetty', 'Docket', 'Everything'],
 		hotkeys: [defaultDocketKey(Platform)], when: on, run: () => docket?.toggle(),
 	});
 	add({
-		id: 'app:docket-toggle-mode', name: 'Docket peek or pinned', icon: 'pin',
+		id: 'app:docket-toggle-mode', name: 'Jetty peek or pinned', icon: 'pin',
 		hotkeys: [defaultDocketModeKey(Platform)], when: on, run: () => { docket?.toggleMode(); if (!docket?.isOpen) docket?.open(); },
 	});
-	add({ id: 'app:docket-dock-top', name: 'Docket at top', icon: 'panel-top', aliases: ['Docket top tray'], when: on, run: () => docket?.setDock('top') });
-	add({ id: 'app:docket-dock-left', name: 'Docket on left', icon: 'panel-left', aliases: ['Docket sidebar left', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('left') });
-	add({ id: 'app:docket-dock-right', name: 'Docket on right', icon: 'panel-right', aliases: ['Docket sidebar right', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('right') });
+	add({ id: 'app:docket-width', name: 'Jetty readable or window width', icon: 'unfold-horizontal', aliases: ['Jetty full width', 'Jetty wide', 'Jetty narrow'], when: on, run: () => { docket?.setWidth(docket.width === 'window' ? 'readable' : 'window'); if (!docket?.isOpen) docket?.open(); } });
+	add({ id: 'app:docket-dock-top', name: 'Jetty at top', icon: 'panel-top', aliases: ['Jetty top tray'], when: on, run: () => docket?.setDock('top') });
+	add({ id: 'app:docket-dock-left', name: 'Jetty on left', icon: 'panel-left', aliases: ['Jetty sidebar left', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('left') });
+	add({ id: 'app:docket-dock-right', name: 'Jetty on right', icon: 'panel-right', aliases: ['Jetty sidebar right', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('right') });
 	const topOnly = () => !!docket && !!sidebars && !docket.isSidebar;
 	add({
 		id: 'app:docket-pin-panel-left', name: 'Pin panel on left', icon: 'panel-left',
@@ -55,8 +56,8 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 		aliases: ['Collapse right sidebar', 'Expand right sidebar'], when: topOnly,
 		run: () => { sidebars?.toggle('right'); },
 	});
-	add({ id: 'app:docket-taller', name: 'Make Docket taller', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowDown' }], when: () => !!docket?.isOpen, run: () => docket?.resize(0.05) });
-	add({ id: 'app:docket-shorter', name: 'Make Docket shorter', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!docket?.isOpen, run: () => docket?.resize(-0.05) });
+	add({ id: 'app:docket-taller', name: 'Make Jetty taller', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowDown' }], when: () => !!docket?.isOpen, run: () => docket?.resize(0.05) });
+	add({ id: 'app:docket-shorter', name: 'Make Jetty shorter', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!docket?.isOpen, run: () => docket?.resize(-0.05) });
 	for (let n = 1; n <= 9; n++) {
 		add({
 			id: `app:docket-panel-${n}`, name: `Show panel ${n}`, hotkeys: [{ modifiers: ['Mod'], key: String(n) }],
@@ -154,6 +155,7 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 		if (key === 'docket') apply();
 		if (key === 'docketMode') docket?.applyModeFromConfig();
 		if (key === 'docketDock') docket?.applyDockFromConfig();
+		if (key === 'docketWidth') docket?.applyWidth();
 	});
 	// A layout preset that brings the Docket (Revision: pinned on Authorities).
 	app.on('layout-preset', () => { if (docket && app.config.docketMode === 'pinned') docket.open({ panel: String(app.config.docketPanel) }); });

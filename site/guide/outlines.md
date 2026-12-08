@@ -3,7 +3,7 @@
 Exam outlines are trees: a heading, a topic, its elements, the cases under each. An ordinary search finds the one
 line with your word and loses the branch it sits on. **Whole-Tree Search**, built in to Fen, keeps the branch.
 
-Type `~` in the Docket and a few words:
+Type `~` in the Jetty and a few words:
 
 ![Whole-tree search for "foresee"](/screenshots/46-docket-whole-tree.png){.shot}
 

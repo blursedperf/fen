@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **The Docket is now the Jetty.** The tray of search, commands and panels is called *the Jetty* everywhere you
+  read it: its handle, the status bar, settings, commands ("Open or close the Jetty", "Jetty on left"), shortcuts
+  and the guide. It works exactly as before and keeps its key (⌘D); searching "Docket" still finds it. Plugins'
+  panels need no change.
+- **A taller, narrower Jetty.** At the top, the Jetty now comes down half the window's height (drag it up to 80%)
+  and is as wide as a line of a note, centred, rather than spanning the window. **Window width** in its layout
+  chooser, in Settings → Appearance → Jetty, or the command "Jetty readable or window width" spreads it edge to edge
+  again. A height you've already set is kept.
+- **Command rows explain themselves in a tooltip.** In the Jetty's panels, what a command does ("Markdown or HTML,
+  with redaction; asks first", a layout's description, how many notes are locked) now shows when you hover the row,
+  and is read out by screen readers, instead of sitting beside its name. Notes, folders and authorities still show
+  their details. A saved panel's command that can't run here is greyed, with the reason in its tooltip.
+
 ## v0.32.6
 
 - **Homebases are now ponds.** The folder of notes Fen opens is called a *pond* everywhere you read it: the Pond panel

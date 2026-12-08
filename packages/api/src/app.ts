@@ -468,8 +468,10 @@ export interface AppConfig {
 	};
 	/** The title bar: 'hidden' (window buttons in Fen's top bar) or 'native' (the system's). Applies on restart. */
 	windowFrame: 'hidden' | 'native';
-	/** Height as a fraction of the window (0.2–0.6). */
+	/** Height as a fraction of the window (0.2–0.8). */
 	docketHeight: number;
+	/** The top tray's width: 'readable' (the editor's readable line length, centred) or 'window' (edge to edge). */
+	docketWidth: 'readable' | 'window';
 	/** The last panel shown. */
 	docketPanel: string;
 	/** The first-run hint ("Press the Docket key for everything") was seen. */
@@ -532,7 +534,8 @@ export const DEFAULT_CONFIG: AppConfig = {
 		left: { panels: [], active: null, collapsed: false, width: 280 },
 		right: { panels: [], active: null, collapsed: false, width: 280 },
 	},
-	docketHeight: 0.35,
+	docketHeight: 0.5,
+	docketWidth: 'readable',
 	docketPanel: 'core:outline',
 	docketHintSeen: false,
 	pinnedNotes: [],

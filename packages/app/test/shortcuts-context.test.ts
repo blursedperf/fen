@@ -50,9 +50,9 @@ describe('buildContextShortcuts', () => {
 		expect(res.groups[0]!.items.map((i) => i.keys)).toContain('⌘⇧H');
 	});
 
-	it('returns panel-specific shortcuts for Docket and pinned sidebars', () => {
+	it('returns panel-specific shortcuts for Jetty and pinned sidebars', () => {
 		const outline = buildContextShortcuts({ region: 'docket-panel', panelId: 'core:outline', panelTitle: 'Outline', isMac: true, docketIsSidebar: true, keyOf });
-		expect(outline.heading).toBe('Docket · Outline');
+		expect(outline.heading).toBe('Jetty · Outline');
 		expect(outline.groups[0]!.items.some((i) => i.label.includes('Move section'))).toBe(true);
 		// Peek/pin toggle is omitted when Docket is docked as a sidebar.
 		expect(outline.groups[1]!.items.some((i) => i.keys === '⌘⇧D')).toBe(false);

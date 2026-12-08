@@ -162,7 +162,7 @@ export async function runSmoke(app: App): Promise<void> {
 		await sleep(50);
 		return (noHint && noHandleKey && noFoot && noTabKeys) || `noHint=${noHint} noHandleKey=${noHandleKey} noFoot=${noFoot} noTabKeys=${noTabKeys}`;
 	});
-	await check('context shortcuts tooltip: adapts to editor, citation, Docket panel and tab bar', async () => {
+	await check('context shortcuts tooltip: adapts to editor, citation, Jetty panel and tab bar', async () => {
 		const tip = () => document.querySelector<HTMLElement>('.shortcuts-tooltip');
 		// 1. Editor caret on plain text
 		const f = vault.getFileByPath('Welcome.md')!;
@@ -200,7 +200,7 @@ export async function runSmoke(app: App): Promise<void> {
 		return (editorOk && closedOnToggle && docketOk && closedOnEsc && tabBarOk)
 			|| `editorOk=${editorOk} closedOnToggle=${closedOnToggle} docketOk=${docketOk} closedOnEsc=${closedOnEsc} tabBarOk=${tabBarOk}`;
 	});
-	await check('no sidebars or ribbon: the Docket is the way in', () => {
+	await check('no sidebars or ribbon: the Jetty is the way in', () => {
 		const hidden = !document.querySelector('.workspace-ribbon, .mod-sidedock, .workspace-sidedock-resize-handle');
 		const handle = !!document.querySelector('.docket-handle');
 		const sideLeaves = workspace.getLeavesOfType('file-explorer').length + workspace.getLeavesOfType('backlink').length;
@@ -454,7 +454,7 @@ export async function runSmoke(app: App): Promise<void> {
 		await vault.delete(pdf);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('the Docket key can be changed for every homebase; the handle tooltip says the new one', async () => {
+	await check('the Jetty key can be changed for every homebase; the handle tooltip says the new one', async () => {
 		const problems: string[] = [];
 		const ui = (app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI;
 		const press = (key: string, code: string, shift: boolean) => window.dispatchEvent(new KeyboardEvent('keydown', {
@@ -472,13 +472,13 @@ export async function runSmoke(app: App): Promise<void> {
 		if (handleKey() !== formatHotkey(next)) problems.push(`handle says ${handleKey()}`);
 		press('K', 'KeyK', true);
 		await sleep(50);
-		if (!app.docketOpen) problems.push('the new key did not open the Docket');
+		if (!app.docketOpen) problems.push('the new key did not open the Jetty');
 		press('K', 'KeyK', true);
 		await sleep(50);
-		if (app.docketOpen) { problems.push('the new key did not close the Docket'); ui?.close(true); }
+		if (app.docketOpen) { problems.push('the new key did not close the Jetty'); ui?.close(true); }
 		pressDocketKey();
 		await sleep(50);
-		if (app.docketOpen) { problems.push('the old key still opens the Docket'); ui?.close(true); }
+		if (app.docketOpen) { problems.push('the old key still opens the Jetty'); ui?.close(true); }
 		const saved = (await app.host.app.getConfig()).hotkeys as Record<string, unknown> | undefined;
 		if (!sameJSON(saved?.['app:docket'], [next])) problems.push(`app settings: ${JSON.stringify(saved)}`);
 		await setDocketKey(app, null);
@@ -1286,7 +1286,7 @@ export async function runSmoke(app: App): Promise<void> {
 	});
 
 	// The old sidebar commands open the Docket where their feature now lives.
-	await check('old sidebar commands open the Docket', async () => {
+	await check('old sidebar commands open the Jetty', async () => {
 		const ui = (app as unknown as { docketUI?: { isOpen: boolean; close(hide?: boolean): void } }).docketUI;
 		const tried: string[] = [];
 		for (const id of ['app:search', 'app:quick-switcher', 'app:command-palette', 'app:show-outline', 'app:show-tags', 'app:show-backlinks']) {
@@ -2035,7 +2035,7 @@ export async function runSmoke(app: App): Promise<void> {
 		document.body.classList.add('is-compact');
 		try {
 			for (const id of cmds) if (available(id)) problems.push(`${id} is offered while compact`);
-			if (!available('app:docket')) problems.push('the Docket is not offered while compact');
+			if (!available('app:docket')) problems.push('the Jetty is not offered while compact');
 			const tabs = (app.setting as unknown as { coreTabs: { id: string; shown(): boolean }[] }).coreTabs;
 			if (tabs.find((t) => t.id === 'hotkeys')?.shown() !== false) problems.push('the hotkey editor shows while compact');
 			if (tabs.filter((t) => t.shown()).length < 4) problems.push('other settings pages went too');
@@ -2055,7 +2055,7 @@ export async function runSmoke(app: App): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('compact layout: the Docket opens from a button at the bottom, as a sheet; a swipe down closes it', async () => {
+	await check('compact layout: the Jetty opens from a button at the bottom, as a sheet; a swipe down closes it', async () => {
 		const problems: string[] = [];
 		await keyboardAway();
 		const real = Object.getOwnPropertyDescriptor(window, 'innerWidth');
@@ -2068,17 +2068,17 @@ export async function runSmoke(app: App): Promise<void> {
 			width(393);
 			await sleep(150);
 			const handle = document.querySelector<HTMLElement>('.docket-handle');
-			if (handle && handle.offsetParent !== null) problems.push('the top Docket handle shows');
+			if (handle && handle.offsetParent !== null) problems.push('the top Jetty handle shows');
 			const button = document.querySelector<HTMLElement>('.compact-docket-button');
 			const b = button?.getBoundingClientRect();
-			if (!button || button.offsetParent === null || !b) problems.push('no Docket button');
+			if (!button || button.offsetParent === null || !b) problems.push('no Jetty button');
 			else {
-				if (b.height < 44) problems.push(`the Docket button is ${Math.round(b.height)}px tall`);
-				if (b.bottom < window.innerHeight - 2) problems.push(`the Docket button is not at the bottom (${Math.round(b.bottom)} of ${window.innerHeight})`);
+				if (b.height < 44) problems.push(`the Jetty button is ${Math.round(b.height)}px tall`);
+				if (b.bottom < window.innerHeight - 2) problems.push(`the Jetty button is not at the bottom (${Math.round(b.bottom)} of ${window.innerHeight})`);
 			}
 			button?.click();
 			await sleep(250);
-			if (!isOpen()) problems.push('the button did not open the Docket');
+			if (!isOpen()) problems.push('the button did not open the Jetty');
 			// A touch screen: no cursor in the search field, so no keyboard covers the panels. A mouse: the cursor is there.
 			const typing = document.activeElement instanceof HTMLInputElement && docketEl.contains(document.activeElement);
 			if (typing !== !document.body.classList.contains('is-touch')) problems.push(typing ? 'the search field took the keyboard on a touch screen' : 'no cursor in the search field with a mouse');
@@ -2671,7 +2671,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	const titles = () => [...document.querySelectorAll('.docket-option-title')].map((e) => e.textContent);
 	const rootLeaves = () => { let n = 0; workspace.iterateRootLeaves(() => { n++; }); return n; };
 
-	await check('keys: Docket on Super+D, Insert footnote on Super+Alt+F, neither shared; "+" shown in the empty search', () => {
+	await check('keys: Jetty on Super+D, Insert footnote on Super+Alt+F, neither shared; "+" shown in the empty search', () => {
 		const cmds = app.commands;
 		const fn = cmds.findCommand('aglc-citations:insert-footnote');
 		const fnKeys = fn ? cmds.hotkeysFor(fn).map((k) => formatHotkey(k)) : [];
@@ -2682,7 +2682,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (fnKeys[0] === expectFn && (Platform.isWin || docketKey === (Platform.isMacOS ? '⌘D' : 'Super+D')) && clashes.length === 0 && / \+ /.test(placeholder) && / ~ /.test(placeholder))
 			|| `footnote=${fnKeys.join(',')} docket=${docketKey} clashes=${clashes.join(',')} placeholder="${placeholder}"`;
 	});
-	await check('Task Docket: a Tasks panel in the Docket; tasks checked off and rescheduled from it', async () => {
+	await check('Task Docket: a Tasks panel in the Jetty; tasks checked off and rescheduled from it', async () => {
 		const problems: string[] = [];
 		const plugin = app.plugins.getPlugin('task-docket') as unknown as { index: { all(): { text: string }[] } } | null;
 		if (!plugin) return `not loaded: ${app.plugins.loadError('task-docket')}`;
@@ -2716,7 +2716,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(150);
 		rowOf('Box smoke task')?.querySelector<HTMLElement>('.task-docket-box')?.click();
 		if (!(await until(async () => (await vault.read(file)).includes('- [x] Box smoke task'), 2000))) problems.push('a click on the box did not check it off');
-		if (!ui()?.isOpen) problems.push('checking off closed the Docket');
+		if (!ui()?.isOpen) problems.push('checking off closed the Jetty');
 		await sleep(250);
 		const spaceRow = rowOf('Space smoke task');
 		spaceRow?.focus();
@@ -2736,7 +2736,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.delete(file);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('Whole-Tree Search: ~ in the Docket finds outlines with their heading, parents and children; -words and "phrases" in the search', async () => {
+	await check('Whole-Tree Search: ~ in the Jetty finds outlines with their heading, parents and children; -words and "phrases" in the search', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('whole-tree-search')) return `not loaded: ${app.plugins.loadError('whole-tree-search')}`;
 		const file = await vault.create('Outline smoke.md', '# Smoke torts\n\n- Smoke duty of care\n\t- Smokedonoghue v Stevenson\n\t\t- snail in the bottle\n- Smoke breach\n\t- standard of care\n');
@@ -2916,7 +2916,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			const t = menuTitles();
 			for (const want of ['Open', 'Open to the right', 'Open below']) if (!t.includes(want)) problems.push(`result menu lacks ${want}: ${t.join('|')}`);
 			if (t.length < 5) problems.push(`result menu has no note actions: ${t.join('|')}`);
-			if (!ui()?.isOpen) problems.push('the menu closed the Docket');
+			if (!ui()?.isOpen) problems.push('the menu closed the Jetty');
 			await closeMenu();
 		}
 		// A panel row: Subjects' note row offers opening it and its actions.
@@ -3089,6 +3089,23 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (at >= 0 && auth.includes('Authorities') && name.startsWith('Mabo v Queensland') && cite.includes('Cite')) || `at=${at} auth=${auth} name=${name} cite=${cite}`;
 	});
 
+	await check('jetty: at the top it is readable width and centred; Window width spans the window', async () => {
+		pressDocketKey();
+		await sleep(40);
+		const el = ui()!.el;
+		const ws = el.parentElement!.getBoundingClientRect();
+		const r = el.getBoundingClientRect();
+		const narrow = r.width < ws.width - 40 && Math.abs((r.left - ws.left) - (ws.right - r.right)) < 2;
+		commands.executeCommandById('app:docket-width');
+		await sleep(40);
+		const wide = el.classList.contains('is-window-width') && Math.abs(el.getBoundingClientRect().width - ws.width) < 2 && app.config.docketWidth === 'window';
+		commands.executeCommandById('app:docket-width');
+		await sleep(20);
+		const back = app.config.docketWidth === 'readable';
+		press('Escape');
+		return (narrow && wide && back) || `narrow=${narrow} (${Math.round(r.width)} of ${Math.round(ws.width)}) wide=${wide} back=${back}`;
+	});
+
 	await check('docket: pinned mode stays docked, resizes from the keyboard, is remembered', async () => {
 		cm.focus();
 		pressDocketKey(true);
@@ -3109,7 +3126,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (pinned && taller && docked && refocused && app.config.docketMode === 'peek') || `pinned=${pinned} taller=${taller} docked=${docked} refocused=${refocused} mode=${app.config.docketMode}`;
 	});
 
-	await check('docket sidebars: collapsible Docket sidebar and drag-to-pin panel sidebars', async () => {
+	await check('docket sidebars: collapsible Jetty sidebar and drag-to-pin panel sidebars', async () => {
 		type DockUI = { setDock(d: 'top' | 'left' | 'right', o?: { announce?: boolean }): void; resize(d: number): void; close(hide?: boolean): void; open(o?: { panel?: string }): void; isOpen: boolean; el: HTMLElement };
 		type SidebarsUI = { pin(id: string, side: 'left' | 'right'): void; unpin(id: string): void; toggle(side: 'left' | 'right'): boolean };
 		const d = (app as unknown as { docketUI?: DockUI }).docketUI!;
@@ -3529,7 +3546,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('custom panels: build one in the Docket from commands, a file tree, a note list and a section; hide and reorder panels', async () => {
+	await check('custom panels: build one in the Jetty from commands, a file tree, a note list and a section; hide and reorder panels', async () => {
 		const problems: string[] = [];
 		const ui = (app as unknown as { docketUI?: { close(hide?: boolean): void; showPanel(id: string): void } }).docketUI!;
 		const visible = () => titles().filter((t): t is string => !!t);
@@ -3694,7 +3711,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		(app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('list fixes: "+" makes a note from the Docket; a closed split gives its room back; tables drawn, grown by mouse and keys', async () => {
+	await check('list fixes: "+" makes a note from the Jetty; a closed split gives its room back; tables drawn, grown by mouse and keys', async () => {
 		const problems: string[] = [];
 		const ui = () => (app as unknown as { docketUI?: { open(): void; close(h?: boolean): void } }).docketUI;
 		// "+name" in the Docket: Create note first; Enter makes and opens it.
@@ -3946,7 +3963,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.delete(note);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('Back and Forward in a pane; the Docket opens notes in a new tab; looseleaf tabs', async () => {
+	await check('Back and Forward in a pane; the Jetty opens notes in a new tab; looseleaf tabs', async () => {
 		const problems: string[] = [];
 		const a = await vault.create('Nav A.md', 'First note\nline two\nline three');
 		const b = await vault.create('Nav B.md', 'Second note');
@@ -3973,8 +3990,8 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const before = leaves();
 		await openFileIn(app, c, 'current');
 		await sleep(100);
-		if ((leaf.view as MarkdownView).file !== b) problems.push('the Docket replaced the note in use');
-		if (leaves() !== before + 1 || workspace.getActiveFile() !== c) problems.push('the Docket did not open a new tab');
+		if ((leaf.view as MarkdownView).file !== b) problems.push('the Jetty replaced the note in use');
+		if (leaves() !== before + 1 || workspace.getActiveFile() !== c) problems.push('the Jetty did not open a new tab');
 		const count = leaves();
 		await openFileIn(app, b, 'current');
 		await sleep(100);
@@ -4051,6 +4068,9 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		press('5', { mod: true });
 		await sleep(80);
 		const lock = rowsText().includes('Set up locking…');
+		// A command row says what it does in a tooltip, not beside its name.
+		const exportRow = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.textContent?.startsWith('Export'));
+		const tipped = !!exportRow?.title.includes('redaction') && !exportRow.querySelector('.docket-option-detail');
 		focusRow(rowsText().find((t) => t.startsWith('Export')) ?? '');
 		press('Enter');
 		await sleep(80);
@@ -4062,7 +4082,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const out = vault.getFileByPath('Exports/AGLC4 example essay.md');
 		const text = out ? await vault.read(out) : '';
 		if (out) await vault.trash(out, true);
-		return (lock && !!modal && !!out && text.includes('█') && !/Queensland/i.test(text)) || `lock=${lock} modal=${!!modal} out=${!!out}`;
+		return (lock && tipped && !!modal && !!out && text.includes('█') && !/Queensland/i.test(text)) || `lock=${lock} tipped=${tipped} modal=${!!modal} out=${!!out}`;
 	});
 
 	await check('layout: open panes listed; Enter moves to one', async () => {
@@ -4087,7 +4107,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (panes >= 2 && moved) || `panes=${panes} moved=${moved}`;
 	});
 
-	await check('mentions: listed in the Docket, and turned into a link', async () => {
+	await check('mentions: listed in the Jetty, and turned into a link', async () => {
 		const note = await vault.create('Mention test.md', 'See Welcome for more.\n');
 		await sleep(150);
 		pressDocketKey();
@@ -4232,7 +4252,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return steps.length === 0 || steps.join('; ');
 	});
 
-	await check('mouse: clicking panel tabs and rows keeps the Docket open; clicking outside closes it (peek)', async () => {
+	await check('mouse: clicking panel tabs and rows keeps the Jetty open; clicking outside closes it (peek)', async () => {
 		// As a real click: mousedown focuses the element, then click runs it.
 		const click = async (el: HTMLElement | null | undefined) => { if (!el) return false; el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); el.focus(); el.click(); el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); await sleep(60); return true; };
 		const docketOpen = () => !!document.querySelector('.docket.is-open');
@@ -4535,14 +4555,14 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			|| `fromResults=${fromResults} fromPanel=${fromPanel} next=${next} prev=${prev} appeared=${appeared} renamed=${renamed} question="${question}" danger=${danger} gone=${gone} keyboardBack=${keyboardBack}`;
 	});
 
-	await check('cheat sheet: "?" lists the Docket keys, prefixes and every shortcut by section', async () => {
+	await check('cheat sheet: "?" lists the Jetty keys, prefixes and every shortcut by section', async () => {
 		pressDocketKey();
 		await type('?');
 		const groups = [...document.querySelectorAll('.docket-group')].map((g) => g.getAttribute('aria-label'));
 		const docketKeys = titles().includes('Open to the right');
 		const split = [...document.querySelectorAll('.docket-option')].some((o) => o.textContent?.includes('Split right') && /\\/.test(o.querySelector('.docket-option-hint')?.textContent ?? ''));
 		press('Escape'); press('Escape');
-		return (groups[0] === 'In the Docket' && groups[1] === 'In Subjects' && groups[2] === 'Prefixes' && groups.includes('Layout') && docketKeys && split) || `groups=${groups.join('|')} keys=${docketKeys} split=${split}`;
+		return (groups[0] === 'In the Jetty' && groups[1] === 'In Subjects' && groups[2] === 'Prefixes' && groups.includes('Layout') && docketKeys && split) || `groups=${groups.join('|')} keys=${docketKeys} split=${split}`;
 	});
 
 	await check('security: locked notes stay out of search, authorities, links and Units', async () => {
@@ -4586,7 +4606,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return true; // the main process checks every console message at the end (logsClean)
 	});
 
-	await check('accessibility: the Docket\'s roles, names, live region and reduced motion', async () => {
+	await check('accessibility: the Jetty\'s roles, names, live region and reduced motion', async () => {
 		pressDocketKey();
 		await type('welcome');
 		const dock = document.querySelector('.docket')!;
@@ -4646,7 +4666,7 @@ export async function runBench(app: App): Promise<void> {
 	const opens: number[] = [];
 	for (let i = 0; i < 12; i++) { opens.push(ui.open()); await sleep(20); ui.close(true); await sleep(20); }
 	const open = stats(opens.slice(2));
-	checks.push({ name: `Docket opens in under 50 ms (median ${round(open.median)}, worst ${round(open.worst)})`, ok: open.worst < 50 });
+	checks.push({ name: `Jetty opens in under 50 ms (median ${round(open.median)}, worst ${round(open.worst)})`, ok: open.worst < 50 });
 
 	const typed = ['s', 'sm', 'smi', 'smit', 'smith', 'smith v', 'smith v j', 'n', 'ne', 'neg', 'negl', 'neglig', 'negligence', 'negligence b', 'negligence breach', 'pro', 'proximate', 'proximate rel', '>sp', '>split', '#to', '#torts'];
 	const keys: number[] = [];
@@ -4957,7 +4977,7 @@ async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Docket: a list that scrolls further fades at its foot, and not at its end', async () => {
+	await check('Jetty: a list that scrolls further fades at its foot, and not at its end', async () => {
 		const ui = (app as unknown as { docketUI?: { open(opts?: { query?: string }): number; close(hide?: boolean): void } }).docketUI!;
 		ui.open({ query: '>' });
 		await sleep(300);

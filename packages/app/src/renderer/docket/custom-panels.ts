@@ -97,7 +97,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 					const key = app.commands.hotkeysFor(c)[0];
 					const available = app.commands.isAvailable(c);
 					row(sec, docket, commandLabel(c), () => { docket.close(); app.commands.executeCommand(c); }, {
-						icon: c.icon ?? 'terminal', badge: key ? formatHotkey(key) : undefined, detail: available ? undefined : 'Not available here', cls: 'is-command',
+						icon: c.icon ?? 'terminal', badge: key ? formatHotkey(key) : undefined, tip: available ? undefined : 'Not available here', cls: `is-command${available ? '' : ' is-missing'}`,
 					});
 				}
 				return;
@@ -144,7 +144,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 			render: async (el) => {
 				if (!p.elements.length) empty(el, 'This panel is empty: add commands, a file tree, a note list or a built-in section.');
 				for (const [i, e] of p.elements.entries()) await drawElement(p, e, i, section(el, elementHeading(e, title)));
-				row(el, docket, 'Customise this panel…', () => editContents(p.id), { icon: 'settings-2', cls: 'is-command', detail: 'Add, change, move or remove what it shows' });
+				row(el, docket, 'Customise this panel…', () => editContents(p.id), { icon: 'settings-2', cls: 'is-command', tip: 'Add, change, move or remove what it shows' });
 			},
 		};
 	}
@@ -170,7 +170,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		items.push(item('arrange:new', 'Change', 'New panel…', 'plus', 'Build one from commands, file trees, note lists and sections', newPanel));
 		items.push(item('arrange:template', 'Change', "Save these panels as a template…", 'layout-list', 'Offered when you create a new pond', () => promptSaveTemplate(app)));
 		if (config.order.length || config.hidden.length) items.push(item('arrange:reset', 'Change', 'Show every panel in its usual order', 'rotate-ccw', 'Your own panels stay', () => save({ ...config, order: [], hidden: [] }).then(arrange)));
-		docket.showList("Arrange the Docket's panels", items);
+		docket.showList("Arrange the Jetty's panels", items);
 	};
 
 	const panelMenu = (id: string) => {
@@ -280,7 +280,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 			item('rule:tag', 'Notes', 'With a tag…', 'tag', 'In their properties or text', pickTag(then, () => pickRule(then, onBack))),
 			item('rule:recent', 'Notes', 'Recent notes', 'clock', undefined, () => then({ kind: 'recent' })),
 			item('rule:pinned', 'Notes', 'Pinned notes', 'pin', undefined, () => then({ kind: 'pinned' })),
-			item('rule:search', 'Notes', 'Matching words…', 'search', 'In their names or text, as in the Docket\'s search', () => new NameModal(app, 'Notes matching', '', 'Save', (q) => { if (q.trim()) void then({ kind: 'search', query: q.trim() }); }).open()),
+			item('rule:search', 'Notes', 'Matching words…', 'search', 'In their names or text, as in the Jetty\'s search', () => new NameModal(app, 'Notes matching', '', 'Save', (q) => { if (q.trim()) void then({ kind: 'search', query: q.trim() }); }).open()),
 		], { onBack });
 	};
 
@@ -311,8 +311,8 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		void save({ ...config, order: moveItem(ids, from, to - from) });
 	});
 
-	app.commands.addCommand({ id: 'app:arrange-panels', name: "Arrange panels", icon: 'layout-list', section: 'Docket', aliases: ['Customise panels', 'Hide panel', 'Reorder panels', 'Edit panels'], run: () => arrange() });
-	app.commands.addCommand({ id: 'app:new-panel', name: 'New panel…', icon: 'plus', section: 'Docket', aliases: ['Custom panel', 'Make a panel'], run: () => newPanel() });
+	app.commands.addCommand({ id: 'app:arrange-panels', name: "Arrange panels", icon: 'layout-list', section: 'Jetty', aliases: ['Customise panels', 'Hide panel', 'Reorder panels', 'Edit panels'], run: () => arrange() });
+	app.commands.addCommand({ id: 'app:new-panel', name: 'New panel…', icon: 'plus', section: 'Jetty', aliases: ['Custom panel', 'Make a panel'], run: () => newPanel() });
 	void load();
 	return () => {
 		app.workspace.offref(tabMoved);

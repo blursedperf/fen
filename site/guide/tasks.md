@@ -1,9 +1,9 @@
 # Tasks
 
-Every checkbox in every note is a task, and the **Tasks** panel in the Docket (from the built-in **Task Docket**
+Every checkbox in every note is a task, and the **Tasks** panel in the Jetty (from the built-in **Task Docket**
 plugin) lists them all in one place, most urgent first.
 
-![The Tasks panel in the Docket](/screenshots/44-docket-tasks.png){.shot}
+![The Tasks panel in the Jetty](/screenshots/44-docket-tasks.png){.shot}
 
 ## Writing tasks
 
