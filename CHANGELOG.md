@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **New note and new folder hints in the file tree.** The "+ New note" and "+ New folder" rows are gone from the
+  Files tree (in Homebase and in custom panels). Beside the tree's heading, small **N note** and **F folder** hints
+  show the keys; press them on a row, or click a hint, to make one where the highlight is (in a highlighted folder,
+  beside a highlighted note, or at the top when nothing is highlighted). Drop a file on the heading to move it to the top.
+
 ## v0.32.3
 
 - **Generic panels by default & general-purpose notes framing.** New homebases and freshly opened plain Markdown

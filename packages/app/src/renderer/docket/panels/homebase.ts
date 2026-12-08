@@ -101,7 +101,8 @@ export function revealInHomebaseFiles(path: string): void { pendingFilesReveal =
  * The homebase's files and folders as they are on disk (the Files section of Homebase): everything, not only
  * the units. Folders first, A–Z; Enter opens a file or opens and closes a folder; → for actions, including
  * marking a folder as a subject (unit) or topic. N and F on a row make a new note or folder there (in a folder
- * row's folder, beside a file); each opened folder, and the top, end with "+ New note" and "+ New folder".
+ * row's folder, beside a file); hints beside the section's heading show those keys and, clicked, make one where the
+ * highlight is (the top of the tree when nothing is highlighted).
  */
 export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: Set<string>, root: TFolder = app.vault.getRoot(), showKeys = true): void {
 	parent.addClass('docket-tree');
@@ -126,8 +127,9 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 			}).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 		}).open();
 	};
-	/** N and F on a row: a new note or folder in `folder`. */
+	/** N and F on a row: a new note or folder in `folder`. The row remembers the place, for the heading's hints. */
 	const keys = (el: HTMLElement, folder: TFolder) => {
+		el.dataset.newIn = folder.path;
 		el.addEventListener('keydown', (e) => {
 			if (e.ctrlKey || e.metaKey || e.altKey) return;
 			const k = e.key.toLowerCase();
@@ -138,20 +140,32 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 			else newFolder(folder);
 		});
 	};
-	/** The "+ New note" and "+ New folder" rows at the end of `folder`'s contents. */
-	const addRows = (folder: TFolder, level: number) => {
-		// Named by what they make; their indent puts them in the folder. Screen readers hear the folder too.
-		const where = folder.isRoot() ? '' : ` in ${folder.name}`;
-		const target = folder.isRoot() ? '' : folder.path;
-		for (const r of [
-			row(parent, docket, 'New note', () => newNote(folder), { icon: 'plus', level, cls: 'is-command', label: `New note${where}` }),
-			row(parent, docket, 'New folder', () => newFolder(folder), { icon: 'folder-plus', level, cls: 'is-command', label: `New folder${where}` }),
-		]) {
-			keys(r, folder);
-			// Dropping a file or folder on these rows puts it in this folder too (the top's rows: the top).
-			dropIntoFolder(r, app, target);
-		}
+	/** Where a new note or folder goes: by the highlighted row (the keyboard's, else the open note's), else the top. */
+	const here = (): TFolder => {
+		const active = document.activeElement as HTMLElement | null;
+		const at = (active && parent.contains(active) && active.dataset.newIn !== undefined ? active : null)
+			?? parent.querySelector<HTMLElement>('.docket-item.is-focus[data-new-in]');
+		return (at ? app.vault.getFolderByPath(at.dataset.newIn!) : null) ?? root;
 	};
+	// Beside the heading: the keys for a new note and a new folder, which go where the highlight is. A click does the same.
+	const head = parent.previousElementSibling as HTMLElement | null;
+	if (head?.hasClass('docket-section-title')) {
+		const hints = createSpan({ cls: 'docket-tree-hints' });
+		head.insertBefore(hints, head.firstChild?.nextSibling ?? null);
+		const hint = (key: string, what: string, make: (f: TFolder) => void) => {
+			const b = hints.createEl('button', { cls: 'docket-tree-hint', attr: { type: 'button', tabindex: '-1' } });
+			b.createEl('kbd', { text: key });
+			b.createSpan({ text: what });
+			// Keep the keyboard on the highlighted row, so the click knows where "here" is.
+			b.addEventListener('mousedown', (e) => e.preventDefault());
+			b.addEventListener('mouseenter', () => { const f = here(); b.title = `New ${what}${f.isRoot() ? '' : ` in ${placeName(f)}`} (${key} on a row)`; });
+			b.addEventListener('click', () => make(here()));
+		};
+		hint('N', 'note', newNote);
+		hint('F', 'folder', newFolder);
+		// Dropping a file or folder on the heading puts it at the top of this tree.
+		dropIntoFolder(head, app, root.isRoot() ? '' : root.path);
+	}
 	const cmd = (id: string, title: string, args: Record<string, unknown>): ActionItem | null => {
 		const c = app.commands.findCommand(id);
 		return c && app.commands.isAvailable(c, args) ? { title, icon: c.icon, run: () => app.commands.executeCommand(c, args) } : null;
@@ -181,7 +195,6 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 			keys(r, f);
 			if (expanded) {
 				draw(f, level + 1);
-				addRows(f, level + 1);
 			}
 		}
 		for (const f of files) {
@@ -205,7 +218,6 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 	};
 	void showKeys;
 	draw(root, 0);
-	addRows(root, 0);
 }
 
 export function homebasePanel(app: App, docket: Docket): DocketPanel {

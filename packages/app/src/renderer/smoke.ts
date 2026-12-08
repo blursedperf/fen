@@ -3388,12 +3388,14 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		press('Escape'); press('Escape');
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('homebase files: N and F make a note or folder where you are; "+ New" rows at the top and in opened folders', async () => {
+	await check('homebase files: N and F make a note or folder where you are; hints beside the heading make them where the highlight is', async () => {
 		const problems: string[] = [];
 		pressDocketKey();
 		press('5', { mod: true });
 		await sleep(150);
-		if (!rowsText().includes('New note') || !rowsText().includes('New folder')) problems.push('no "+ New" rows at the top');
+		const hints = Array.from(document.querySelectorAll<HTMLElement>('.docket-panel .docket-tree-hint'));
+		if (hints.map((h) => h.textContent).join(' ') !== 'Nnote Ffolder') problems.push(`hints beside Files: ${hints.map((h) => h.textContent).join(' | ')}`);
+		if (rowsText().some((t) => /^New (note|folder)/.test(t))) problems.push('"+ New" rows still in the tree');
 		const typeName = async (name: string) => {
 			const input = document.querySelector<HTMLInputElement>('.modal input');
 			if (!input) return false;
@@ -3409,7 +3411,13 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		if (!(await typeName('Sub'))) problems.push('F did not ask for a folder name');
 		if (!vault.getFolderByPath('Folder/Sub')) problems.push('Folder/Sub not made');
-		if (!rowsText().includes('Sub') || !rowsText().includes('New note in Sub')) problems.push(`Sub not shown opened: ${rowsText().slice(0, 14).join(' | ')}`);
+		if (!rowsText().includes('Sub') || document.querySelector<HTMLElement>('.docket-panel [data-path="Folder/Sub"]')?.getAttribute('aria-expanded') !== 'true') problems.push(`Sub not shown opened: ${rowsText().slice(0, 14).join(' | ')}`);
+		// The heading's folder hint, with Sub highlighted: a folder in Sub.
+		focusRow('Sub');
+		document.querySelectorAll<HTMLElement>('.docket-panel .docket-tree-hint')[1]?.click();
+		await sleep(100);
+		if (!(await typeName('Hinted'))) problems.push('the folder hint did not ask for a name');
+		if (!vault.getFolderByPath('Folder/Sub/Hinted')) problems.push('the folder hint did not make Folder/Sub/Hinted');
 		// A bad name is refused.
 		focusRow('Folder');
 		press('f');
@@ -3530,7 +3538,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!vault.getFolderByPath('Folder')) problems.push('Folder moved into itself');
 		const moved = vault.getFileByPath('Folder/Drag me.md');
 		if (moved) {
-			const top = rowEl('New note');
+			const top = document.querySelector<HTMLElement>('.docket-panel .docket-tree-hints')!.parentElement!;
 			const src = createDiv();
 			src.draggable = true;
 			src.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/x-fen-path', 'Folder/Drag me.md'));
