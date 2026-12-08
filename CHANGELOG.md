@@ -8,9 +8,10 @@
   `app.homebase`), and `--pond=` opens a folder from the command line (`--homebase=` still works).
 - **Shorter command names.** Every command now says what it does in as few words as stay clear: "New note" for
   "Create new note", "Close other tabs" for "Close the other tabs in this pane", "Add row above" for "Table: add a
-  row above". The section a command belongs to is shown beside it instead of repeated in its name, so a plugin's
-  commands read "Insert footnote", not "AGLC4 Citations: Insert footnote", and Settings › Hotkeys shows each
-  command's section too. When the commands are listed by section (`>`), each row no longer repeats its section.
+  row above", "Zoom PDF in" for "Zoom in on the PDF". A command in the Docket is just its name, with nothing after
+  it: a plugin's commands read "Insert footnote", not "AGLC4 Citations: Insert footnote · AGLC4 Citations", and a
+  name says what it acts on where that is not plain ("Play or pause recording", "Sort column A→Z"). Settings ›
+  Hotkeys shows each command's section beside it.
   Two plugin commands that appeared twice (Show tasks, and Pomodoro's study view) now appear once. Searching
   for a section ("table", "pdf") still finds its commands.
 - **Calmer editing of properties and tables.** Editing a property no longer outlines the properties box or draws a

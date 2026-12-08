@@ -1,6 +1,6 @@
 # Page preview
 
-**Open page preview** (command, or the book icon in the ribbon) shows the active note as Word will paginate it: A4 pages with each footnote at the bottom of the page that cites it. It follows the note you are editing and updates as you type. Use the toolbar to zoom in and out, fit the page to the pane, or refresh.
+**Open AGLC4 page preview** (command, or the book icon in the ribbon) shows the active note as Word will paginate it: A4 pages with each footnote at the bottom of the page that cites it. It follows the note you are editing and updates as you type. Use the toolbar to zoom in and out, fit the page to the pane, or refresh.
 
 The preview uses the same fonts, sizes, line spacing and heading style as the [Word export](export.md), including a note's [own style](notes.md#a-notes-own-style) and its [bibliography](bibliography.md), and follows Word's rules:
 

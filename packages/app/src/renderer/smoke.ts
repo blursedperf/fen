@@ -4554,10 +4554,11 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			await workspace.getLeaf(false).openFile(other);
 			await sleep(100);
 			const seen: string[] = [];
+			// ("Create AGLC4 example essay", a command and a setting, is not the note.)
 			for (const q of ['AGLC4 example', 'native title', 'extinguishment', '@mabo', '#a']) {
 				pressDocketKey();
 				await type(q);
-				if ([...document.querySelectorAll('.docket-option')].some((o) => /AGLC4 example essay/.test(o.textContent ?? ''))) seen.push(q);
+				if ([...document.querySelectorAll('.docket-option')].some((o) => /(?<!Create )AGLC4 example essay/.test(o.textContent ?? ''))) seen.push(q);
 				press('Escape'); press('Escape');
 			}
 			pressDocketKey();

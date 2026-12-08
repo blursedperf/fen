@@ -17,14 +17,14 @@ Run commands from the Docket (Super+D: ⌘D on a Mac, Ctrl+P on Windows; type "A
 
 | Command | What it does |
 | --- | --- |
-| **List problems in this note** | Lists the problems, with jump-to (also: click the status bar) ([checking](checking.md)) |
-| **Fix all fixable problems** | Applies every available fix in the note |
+| **List AGLC4 problems** | Lists the problems, with jump-to (also: click the status bar) ([checking](checking.md)) |
+| **Fix all fixable AGLC4 problems** | Applies every available fix in the note |
 
 ## Output
 
 | Command | What it does |
 | --- | --- |
-| **Open page preview** | Shows the pages as Word will print them (also: the book icon) ([page preview](page-preview.md)) |
+| **Open AGLC4 page preview** | Shows the pages as Word will print them (also: the book icon) ([page preview](page-preview.md)) |
 | **Export to Word with AGLC4 footnotes** | Writes a `.docx` with real footnotes (also: right-click a note) ([export](export.md)) |
 | **Export to HTML with AGLC4 footnotes** | Writes a standalone web page with the footnotes at the end |
 | **Export to PDF with AGLC4 footnotes** | Prints that web page to a PDF (in Fen): `Note name.pdf`, beside the Word and HTML files |
@@ -38,11 +38,11 @@ Run commands from the Docket (Super+D: ⌘D on a Mac, Ctrl+P on Windows; type "A
 | **Choose paragraph prompts** | Turns on prompts for a kind of essay or problem answer (IRAC, ILAC, HIRAC, MIRAT, critical analysis, "discuss", or your own), or off ([paragraph prompts](paragraph-prompts.md)) |
 | **New essay or problem answer** | Creates a note with the outline of the kind you choose, and its prompts on |
 | **Copy a prompt set to edit** | Copies a set of prompts to a note, where you can edit it as your own set |
-| **Guide: next sentence** | Highlights the next sentence of the guide, for a paragraph that skips one ([changing the guide](paragraph-prompts.md#when-the-paragraph-needs-something-else)) |
-| **Guide: previous sentence** | Highlights the sentence before |
-| **Guide: another kind of sentence** | Shows another kind of sentence in place of the highlighted one, such as an example, a qualification or a policy argument; run it again for the next |
-| **Guide: next paragraph** | Shows the next of the section's paragraph guides, for a paragraph of another kind than the one expected |
-| **Guide: previous paragraph** | Shows the one before |
+| **Paragraph guide: next sentence** | Highlights the next sentence of the guide, for a paragraph that skips one ([changing the guide](paragraph-prompts.md#when-the-paragraph-needs-something-else)) |
+| **Paragraph guide: previous sentence** | Highlights the sentence before |
+| **Paragraph guide: another kind of sentence** | Shows another kind of sentence in place of the highlighted one, such as an example, a qualification or a policy argument; run it again for the next |
+| **Paragraph guide: next paragraph** | Shows the next of the section's paragraph guides, for a paragraph of another kind than the one expected |
+| **Paragraph guide: previous paragraph** | Shows the one before |
 
 ## Version history
 
@@ -58,4 +58,4 @@ Run commands from the Docket (Super+D: ⌘D on a Mac, Ctrl+P on Windows; type "A
 | --- | --- |
 | **Turn AGLC4 on for this note** | Marks the note as an assignment note ([notes](notes.md)) |
 | **Turn AGLC4 off for this note** | Leaves the note alone: no checking or automatic changes |
-| **Create example essay** | Adds an example essay to try the plugin on ([getting started](getting-started.md)) |
+| **Create AGLC4 example essay** | Adds an example essay to try the plugin on ([getting started](getting-started.md)) |

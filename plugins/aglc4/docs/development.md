@@ -13,7 +13,7 @@ To try a change, run `npm start` from the repository root: it builds the plugin 
 ## Tests
 
 - **Checker:** `test/corpus.ts` holds correct citations (most from the AGLC4 Guide's own examples), which must raise no problems, and mistakes (mostly the Guide's "Not:" forms), each with the rule it must raise. Every fix is checked to remove its problem without adding another.
-- **Example essay:** `sample/AGLC4 example essay.md` is the essay **Create example essay** adds. The tests check that it raises no problems except the mistakes it is meant to show, and none once they are fixed.
+- **Example essay:** `sample/AGLC4 example essay.md` is the essay **Create AGLC4 example essay** adds. The tests check that it raises no problems except the mistakes it is meant to show, and none once they are fixed.
 - **Bibliography:** checked against the example bibliography in AGLC4 r 1.13.
 - **Version history:** includes a simulated crash at every step of a save.
 - **Docs:** every rule, command and setting in the code must be documented in `docs/`, and links between the docs pages must work. Adding a rule, command or setting without documenting it fails the tests.

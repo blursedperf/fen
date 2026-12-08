@@ -277,7 +277,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 
 		case 'media': {
 			addGroup('Recording', [
-				cmdEntry(snap, 'media:play-pause', 'Play or pause'),
+				cmdEntry(snap, 'media:play-pause', 'Play or pause recording'),
 				cmdEntry(snap, 'media:back', 'Skip back'),
 				cmdEntry(snap, 'media:forward', 'Skip forward'),
 				cmdEntry(snap, 'media:insert-timestamp', 'Insert timestamp link'),

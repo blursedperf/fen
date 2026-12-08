@@ -4,7 +4,7 @@ Fen comes with **AGLC4 Citations**, which writes and checks footnotes to the *Au
 Citation* (4th ed). It is on in every new pond (Settings → Plugins turns it off).
 
 ::: tip Try it in two minutes
-Run **Create example essay** (`>example essay` in the Docket). It adds a five-page essay on native title, correctly
+Run **Create AGLC4 example essay** (`>example essay` in the Docket). It adds a five-page essay on native title, correctly
 cited to AGLC4 with every kind of source, plus a part with deliberate mistakes to fix and a list of things to try.
 :::
 
@@ -48,7 +48,7 @@ to it, and `@` in the Docket searches authorities.
 
 ## Page preview and exporting
 
-**Open page preview** shows the note as it will print: A4 pages, AGLC4 headings, each footnote at the foot of its
+**Open AGLC4 page preview** shows the note as it will print: A4 pages, AGLC4 headings, each footnote at the foot of its
 page. From the note's menu (or the Docket's actions):
 
 - **Export to Word with AGLC4 footnotes**: a `.docx` with real Word footnotes, AGLC4 headings and a bibliography on

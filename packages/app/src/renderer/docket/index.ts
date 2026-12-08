@@ -28,12 +28,12 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 		hotkeys: [defaultDocketKey(Platform)], when: on, run: () => docket?.toggle(),
 	});
 	add({
-		id: 'app:docket-toggle-mode', name: 'Switch peek / pinned', icon: 'pin',
+		id: 'app:docket-toggle-mode', name: 'Docket peek or pinned', icon: 'pin',
 		hotkeys: [defaultDocketModeKey(Platform)], when: on, run: () => { docket?.toggleMode(); if (!docket?.isOpen) docket?.open(); },
 	});
-	add({ id: 'app:docket-dock-top', name: 'Dock at top', icon: 'panel-top', aliases: ['Docket top tray'], when: on, run: () => docket?.setDock('top') });
-	add({ id: 'app:docket-dock-left', name: 'Dock on left', icon: 'panel-left', aliases: ['Docket sidebar left', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('left') });
-	add({ id: 'app:docket-dock-right', name: 'Dock on right', icon: 'panel-right', aliases: ['Docket sidebar right', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('right') });
+	add({ id: 'app:docket-dock-top', name: 'Docket at top', icon: 'panel-top', aliases: ['Docket top tray'], when: on, run: () => docket?.setDock('top') });
+	add({ id: 'app:docket-dock-left', name: 'Docket on left', icon: 'panel-left', aliases: ['Docket sidebar left', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('left') });
+	add({ id: 'app:docket-dock-right', name: 'Docket on right', icon: 'panel-right', aliases: ['Docket sidebar right', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('right') });
 	const topOnly = () => !!docket && !!sidebars && !docket.isSidebar;
 	add({
 		id: 'app:docket-pin-panel-left', name: 'Pin panel on left', icon: 'panel-left',

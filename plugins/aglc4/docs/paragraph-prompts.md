@@ -52,9 +52,9 @@ These choices last while you write that paragraph, and are forgotten when you mo
 
 Each has a command, so you can give them hotkeys in **Settings → Hotkeys**:
 
-- **Guide: next sentence** and **Guide: previous sentence**;
-- **Guide: another kind of sentence**;
-- **Guide: next paragraph** and **Guide: previous paragraph**.
+- **Paragraph guide: next sentence** and **Paragraph guide: previous sentence**;
+- **Paragraph guide: another kind of sentence**;
+- **Paragraph guide: next paragraph** and **Paragraph guide: previous paragraph**.
 
 For example, Alt+↓ and Alt+↑ for the sentences, Alt+→ for another kind of sentence, and Alt+Shift+→ and Alt+Shift+← for the paragraph guides.
 

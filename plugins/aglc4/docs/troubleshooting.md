@@ -18,7 +18,7 @@ The plugin knows the common kinds of source ([what is checked](checking.md#what-
 
 ## The export count of errors does not match the underlines
 
-The export counts errors (red) only. Click the status bar, or run **List problems in this note**, to list them all.
+The export counts errors (red) only. Click the status bar, or run **List AGLC4 problems**, to list them all.
 
 ## My headings are numbered twice, or not at all
 

@@ -12,7 +12,7 @@ import { currentNote, empty, row, section } from './common';
 const PLUGIN_TOOLS: [string, string][] = [
 	['aglc-citations:insert-footnote', 'Insert a footnote (with suggestions as you type)'],
 	['aglc-citations:show-issues', 'List citation problems'],
-	['aglc-citations:fix-all', 'Fix all fixable problems'],
+	['aglc-citations:fix-all', 'Fix all fixable AGLC4 problems'],
 	['aglc-citations:tidy-footnotes', 'Tidy footnotes'],
 	['aglc-citations:insert-bibliography', 'Insert a bibliography'],
 	['aglc-citations:page-preview', 'Page preview'],

@@ -82,7 +82,7 @@ export const DEFAULT_SETTINGS: Aglc4Settings = {
 type Key = keyof Aglc4Settings;
 
 export const EXAMPLE = {
-	name: 'Create example essay',
+	name: 'Create AGLC4 example essay',
 	desc: 'Add a short, correctly cited essay to the vault, with a tour of what to try and some citations with mistakes to fix. A new note is created each time; nothing is replaced.',
 };
 

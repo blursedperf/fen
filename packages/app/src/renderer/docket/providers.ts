@@ -71,7 +71,8 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 	const many = (only: string | undefined, type: string) => (only === type ? 200 : 12);
 
 	const commandResult = (c: Command, score: number): SearchResult => ({
-		id: c.id, type: 'Commands', title: commandLabel(c), detail: c.section, icon: c.icon ?? 'terminal', score, hint: hint(c),
+		// Just its name: a command's name says what it does, so nothing follows it (not even its section).
+		id: c.id, type: 'Commands', title: commandLabel(c), icon: c.icon ?? 'terminal', score, hint: hint(c),
 		open: () => { commands.executeCommand(c); },
 	});
 
@@ -139,7 +140,6 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 						if (prefix === '>') {
 							const r = commandResult(c, -c.name.toLowerCase().charCodeAt(0) / 1000 - c.name.length / 1e6);
 							r.type = used > 0 ? 'Recently used' : c.section ?? 'Other';
-							if (used === 0) r.detail = undefined; // its group says it
 							if (used > 0) r.score = used;
 							out.push(r);
 						}

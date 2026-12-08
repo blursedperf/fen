@@ -291,12 +291,12 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'show-issues',
-			name: 'List problems in this note',
+			name: 'List AGLC4 problems',
 			editorCallback: (editor) => this.showIssues(editor),
 		});
 		this.addCommand({
 			id: 'fix-all',
-			name: 'Fix all fixable problems',
+			name: 'Fix all fixable AGLC4 problems',
 			editorCallback: (editor, ctx) => {
 				const text = editor.getValue();
 				let current = text;
@@ -339,11 +339,11 @@ export default class Aglc4Plugin extends Plugin {
 				return true;
 			},
 		});
-		guideCommand('guide-next-sentence', 'Guide: next sentence', { type: 'sentence', step: 1 });
-		guideCommand('guide-previous-sentence', 'Guide: previous sentence', { type: 'sentence', step: -1 });
-		guideCommand('guide-other-sentence', 'Guide: another kind of sentence', { type: 'alternative', step: 1 });
-		guideCommand('guide-next-paragraph', 'Guide: next paragraph', { type: 'guide', step: 1 });
-		guideCommand('guide-previous-paragraph', 'Guide: previous paragraph', { type: 'guide', step: -1 });
+		guideCommand('guide-next-sentence', 'Paragraph guide: next sentence', { type: 'sentence', step: 1 });
+		guideCommand('guide-previous-sentence', 'Paragraph guide: previous sentence', { type: 'sentence', step: -1 });
+		guideCommand('guide-other-sentence', 'Paragraph guide: another kind of sentence', { type: 'alternative', step: 1 });
+		guideCommand('guide-next-paragraph', 'Paragraph guide: next paragraph', { type: 'guide', step: 1 });
+		guideCommand('guide-previous-paragraph', 'Paragraph guide: previous paragraph', { type: 'guide', step: -1 });
 		this.addCommand({
 			id: 'new-legal-essay',
 			name: 'New essay or problem answer',
@@ -356,7 +356,7 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'create-example-essay',
-			name: 'Create example essay',
+			name: 'Create AGLC4 example essay',
 			callback: () => { void this.createExampleEssay(); },
 		});
 		this.addCommand({
@@ -453,7 +453,7 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'page-preview',
-			name: 'Open page preview',
+			name: 'Open AGLC4 page preview',
 			callback: () => { void this.openPreview(); },
 		});
 		this.addCommand({
@@ -787,7 +787,7 @@ export default class Aglc4Plugin extends Plugin {
 
 		const problems = analyseDocument(result.markdown, { disabled: new Set(this.settings.disabledRules), showInfo: false }).issues.length;
 		const lines = [`Imported ${file.basename} with ${result.footnotes} ${result.footnotes === 1 ? 'footnote' : 'footnotes'}.`];
-		if (problems > 0) lines.push(`${problems} AGLC4 ${problems === 1 ? 'problem' : 'problems'} found: run "List problems in this note".`);
+		if (problems > 0) lines.push(`${problems} AGLC4 ${problems === 1 ? 'problem' : 'problems'} found: run "List AGLC4 problems".`);
 		if (result.numberedHeadings > 0) {
 			lines.push(this.settings.headingScheme === 'aglc'
 				? 'Heading numbers were removed: AGLC4 headings number them automatically.'

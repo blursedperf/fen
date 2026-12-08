@@ -4,7 +4,7 @@ Open **Settings → AGLC4 Citations**. Many style settings can also be set for o
 
 ## Getting started
 
-- **Create example essay**: adds an example essay to try the plugin on ([getting started](getting-started.md)).
+- **Create AGLC4 example essay**: adds an example essay to try the plugin on ([getting started](getting-started.md)).
 
 ## Notes
 

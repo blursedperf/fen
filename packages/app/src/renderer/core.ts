@@ -841,8 +841,8 @@ export function registerCore(app: App): { reveal(): void } {
 	tableCmd('editor:table-move-row-down', 'Move row down', 'move-row-down');
 	tableCmd('editor:table-move-column-left', 'Move column left', 'move-column-left');
 	tableCmd('editor:table-move-column-right', 'Move column right', 'move-column-right');
-	tableCmd('editor:table-sort-asc', 'Sort A→Z', 'sort-asc');
-	tableCmd('editor:table-sort-desc', 'Sort Z→A', 'sort-desc');
+	tableCmd('editor:table-sort-asc', 'Sort column A→Z', 'sort-asc');
+	tableCmd('editor:table-sort-desc', 'Sort column Z→A', 'sort-desc');
 	tableCmd('editor:table-delete-row', 'Delete row', 'delete-row');
 	tableCmd('editor:table-delete-column', 'Delete column', 'delete-column');
 	tableCmd('editor:table-delete', 'Delete table', 'delete-table');

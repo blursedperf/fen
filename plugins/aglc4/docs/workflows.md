@@ -10,7 +10,7 @@ Step-by-step guides for the common jobs. Each step links to the page that explai
 4. **Write with plain headings.** Use `##` for the main parts and `###` below them. Don't type the numbers: with AGLC4 headings they are added for you and stay right as you move sections ([headings](headings.md)).
 5. **Add footnotes as you go.** At the end of a sentence, run **Insert footnote** (give it a hotkey: see below). Write the citation in the pane that opens; the plugin suggests each next element. Press **Enter** after the closing full stop to go back to your text ([writing footnotes](writing-footnotes.md)).
 6. **Cite again with Ibid and (n X).** For the source in the footnote just before, write `Ibid` (with a pinpoint if it changes: `Ibid 45`). For a source cited earlier, use its short title and `(n X)`: `*Mabo* (n 1) 42`. The plugin tells you when one of these is needed, and keeps every `(n X)` pointing at the right footnote as you add and move footnotes.
-7. **Fix problems as they appear,** or leave them and run **Fix all fixable problems** at the end. The status bar shows how many remain; click it for a list ([checking](checking.md)).
+7. **Fix problems as they appear,** or leave them and run **Fix all fixable AGLC4 problems** at the end. The status bar shows how many remain; click it for a list ([checking](checking.md)).
 8. **Check the layout** in the page preview as you go ([page preview](page-preview.md)).
 
 Tip: give **Insert footnote** a hotkey in **Settings → Hotkeys** (for example Ctrl/Cmd+Shift+F). It is the command you will use most.
@@ -20,7 +20,7 @@ Tip: give **Insert footnote** a hotkey in **Settings → Hotkeys** (for example 
 1. Run **Import Word document** and choose the `.docx`, or right-click a `.docx` in the vault and choose **Import as note with AGLC4 footnotes** ([import](import.md)).
 2. The note opens with its footnotes at the bottom, in order, ready to be checked. It is marked as an assignment note (property `aglc` ticked).
 3. Heading numbers typed in Word are removed. To number the headings again in the AGLC4 style, add `aglc-headings: aglc` to the note's properties, or set **Heading style** in settings ([headings](headings.md)).
-4. Run **List problems in this note** to see what needs attention, and **Fix all fixable problems** to fix what can be fixed automatically.
+4. Run **List AGLC4 problems** to see what needs attention, and **Fix all fixable AGLC4 problems** to fix what can be fixed automatically.
 
 ## Submitting
 

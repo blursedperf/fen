@@ -387,7 +387,7 @@ export function registerPdf(app: App): void {
 	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'PDFs', ...c });
 	const active = () => app.workspace.getActiveViewOfType(PdfView);
 	add({
-		id: 'pdf:quote-selection', name: 'Quote selection in note', icon: 'quote', hotkeys: [{ modifiers: ['Alt'], key: 'q' }],
+		id: 'pdf:quote-selection', name: 'Quote PDF selection', icon: 'quote', hotkeys: [{ modifiers: ['Alt'], key: 'q' }],
 		aliases: ['Quote', 'Excerpt', 'Pinpoint'], keywords: ['pdf', 'judgment', 'reading'],
 		when: () => pdfWithSelection(app)?.selection() != null,
 		run: () => { quoteSelection(app); },
@@ -398,12 +398,12 @@ export function registerPdf(app: App): void {
 		run: () => active()?.openFind(),
 	});
 	add({
-		id: 'pdf:toggle-dark-pages', name: 'Dark pages', icon: 'contrast',
+		id: 'pdf:toggle-dark-pages', name: 'Dark PDF pages', icon: 'contrast',
 		when: () => !!active()?.pdf,
 		run: () => active()?.toggleInvert(),
 	});
 	add({
-		id: 'pdf:copy-page-link', name: 'Copy page link', icon: 'link',
+		id: 'pdf:copy-page-link', name: 'Copy PDF page link', icon: 'link',
 		when: () => !!active()?.pdf,
 		run: () => {
 			const v = active();
@@ -412,9 +412,9 @@ export function registerPdf(app: App): void {
 			new Notice('Link copied', 1200);
 		},
 	});
-	add({ id: 'pdf:zoom-in', name: 'Zoom in', icon: 'zoom-in', when: () => !!active()?.pdf, run: () => active()?.zoom(1) });
-	add({ id: 'pdf:zoom-out', name: 'Zoom out', icon: 'zoom-out', when: () => !!active()?.pdf, run: () => active()?.zoom(-1) });
-	add({ id: 'pdf:fit-width', name: 'Fit width', icon: 'move-horizontal', when: () => !!active()?.pdf, run: () => active()?.pdf?.setScale('fit') });
+	add({ id: 'pdf:zoom-in', name: 'Zoom PDF in', icon: 'zoom-in', when: () => !!active()?.pdf, run: () => active()?.zoom(1) });
+	add({ id: 'pdf:zoom-out', name: 'Zoom PDF out', icon: 'zoom-out', when: () => !!active()?.pdf, run: () => active()?.zoom(-1) });
+	add({ id: 'pdf:fit-width', name: 'Fit PDF to width', icon: 'move-horizontal', when: () => !!active()?.pdf, run: () => active()?.pdf?.setScale('fit') });
 }
 
 /** The scale a pinch ends on: `ratio` times what it started at, within what the viewer draws. */

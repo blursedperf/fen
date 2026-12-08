@@ -258,7 +258,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		const all = app.commands.listCommands().filter((c) => !c.id.startsWith('app:docket-panel-')).sort((a, b) => a.name.localeCompare(b.name));
 		for (const c of all) {
 			const on = chosen.has(c.id);
-			items.push(item(`cmd:${c.id}`, on ? 'In this panel' : 'Commands', commandLabel(c), on ? 'check-square' : (c.icon ?? 'square'), c.section, () => {
+			items.push(item(`cmd:${c.id}`, on ? 'In this panel' : 'Commands', commandLabel(c), on ? 'check-square' : (c.icon ?? 'square'), undefined, () => {
 				const commands = on ? e.commands.filter((x) => x !== c.id) : [...e.commands, c.id];
 				void update(pid, (x) => ({ ...x, elements: x.elements.map((y, j) => (j === i ? { ...e, commands } : y)) })).then(() => pickCommands(pid, i));
 			}));

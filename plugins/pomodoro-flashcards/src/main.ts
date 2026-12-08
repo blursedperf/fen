@@ -98,7 +98,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 		// Ribbon Icons (sentence case)
 		this.addRibbonIcon(
 			"timer",
-			"Open study view",
+			"Open flashcard study",
 			() => {
 				void this.activateStudyView();
 			}
@@ -134,7 +134,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 		// Register Commands (sentence case)
 		this.addCommand({
 			id: "open-study-view",
-			name: "Open study view",
+			name: "Open flashcard study",
 			callback: () => {
 				void this.activateStudyView();
 			},
@@ -152,7 +152,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "create-flashcard-from-selection",
-			name: "New card from selection",
+			name: "New flashcard from selection",
 			editorCallback: (editor: Editor, view: MarkdownView) => {
 				const selected = editor.getSelection().trim();
 				let initialQuestion = selected;
@@ -189,7 +189,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "toggle-pomodoro-timer",
-			name: "Start or pause timer",
+			name: "Start or pause Pomodoro",
 			callback: () => {
 				this.pomodoro.toggle();
 				const state = this.pomodoro.getState();
@@ -203,7 +203,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "skip-pomodoro-phase",
-			name: "Skip phase",
+			name: "Skip Pomodoro phase",
 			callback: () => {
 				this.pomodoro.skipPhase();
 				const state = this.pomodoro.getState();
@@ -215,7 +215,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "reset-pomodoro-timer",
-			name: "Reset timer",
+			name: "Reset Pomodoro timer",
 			callback: () => {
 				this.pomodoro.reset();
 				new Notice("🔄 Pomodoro timer reset");
