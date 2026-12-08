@@ -91,7 +91,7 @@ node scripts/shots-diff.mjs <dir> --platform linux   # compare with test/visual/
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **0.32.5** (roomier properties with a kind menu saved in `.fen/types.json`, earlier values in a dropdown, cursor opening below the properties). Ask the owner before pushing tags or releasing.
+Latest release: **0.32.6** (homebases renamed ponds, short command names with nothing after them in the Docket, one hover and one selected highlight, calmer properties, tables and Docket panels). Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 

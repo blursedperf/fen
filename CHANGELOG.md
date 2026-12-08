@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.32.6
 
 - **Homebases are now ponds.** The folder of notes Fen opens is called a *pond* everywhere you read it: the Pond panel
   in the Docket, the status bar, the welcome screen, commands, settings and the guide. Nothing about your notes
