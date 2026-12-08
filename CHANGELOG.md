@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Roomier properties, with a kind for each.** Property rows are taller with larger text, and a field's focus ring
+  is now drawn whole inside the box instead of half under its edge. The icon before each name shows what kind of
+  value it holds (text, list, number, checkbox or date); click it to change the kind, keeping what it can ("duty,
+  breach" as text becomes a list of two, and back). An empty value keeps the kind you chose.
+- **Earlier values in a dropdown.** Clicking into a text or list property lists every value that property has in
+  your other notes (typing narrows the list), and the ▾ at the end of the field opens the same list.
+- **The cursor starts below the properties.** Opening a note, or making one from a template, puts the cursor on
+  the line after its properties, so typing goes into the note rather than its YAML.
+
 ## v0.32.4
 
 - **New note and new folder hints in the file tree.** The "+ New note" and "+ New folder" rows are gone from the

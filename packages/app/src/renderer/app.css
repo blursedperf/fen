@@ -678,9 +678,9 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .markdown-rendered .footnotes { font-size: 0.88em; color: var(--text-muted); }
 .markdown-rendered .footnote-ref a, .markdown-rendered sup a { font-size: 0.8em; }
 .metadata-container {
-	--prop-row: max(18px, calc(var(--row-h) - 6px));
+	--prop-row: max(24px, calc(var(--row-h) + 2px));
 	display: block; margin: 0 0 var(--space-3); overflow: hidden;
-	font-family: var(--font-chrome); font-size: var(--text-xs); line-height: 1.2; font-variant-numeric: tabular-nums;
+	font-family: var(--font-chrome); font-size: var(--text-sm); line-height: 1.2; font-variant-numeric: tabular-nums;
 	background: var(--background-primary);
 	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m);
 }
@@ -690,7 +690,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 }
 .metadata-header {
 	display: flex; align-items: center; justify-content: space-between; gap: var(--space-1);
-	height: var(--prop-row); padding: 0 var(--space-1);
+	height: calc(var(--prop-row) - 2px); padding: 0 var(--space-1);
 	background: var(--fen-base1);
 }
 .metadata-toggle {
@@ -714,7 +714,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	min-height: var(--prop-row);
 	border-top: var(--border-width) solid var(--fen-hairline);
 }
-.cm-properties .metadata-property { grid-template-columns: minmax(6em, 28%) minmax(0, 1fr) auto; }
+.cm-properties .metadata-property { grid-template-columns: minmax(8em, 30%) minmax(0, 1fr) auto; }
 .metadata-property:hover { background: var(--table-hover); }
 .metadata-property-key {
 	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
@@ -731,17 +731,32 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
 	color: var(--text-normal);
 }
-/* In the editor (properties-editor.ts): each entry is its own bordered row; inputs stay seamless until focused. */
-.cm-properties .metadata-property-key, .cm-properties .metadata-property-value { padding: 0 var(--space-1); }
+/* In the editor (properties-editor.ts): each entry is its own bordered row; inputs stay seamless until focused. Cells
+   keep a little room round their fields, so a focused field's ring is drawn whole, inside the row and the box. */
+.cm-properties .metadata-property-key, .cm-properties .metadata-property-value { gap: 2px; padding: 2px var(--space-1); }
 .cm-properties .metadata-property-key input, .cm-properties .metadata-property-value input:not([type="checkbox"]) {
-	width: 100%; min-width: 0; height: var(--prop-row); padding: 0 var(--space-1); border: 1px solid transparent; border-radius: var(--radius-s);
-	background: transparent; font: inherit; color: inherit; text-align: left;
+	width: 100%; min-width: 0; height: calc(var(--prop-row) - 4px); padding: 0 var(--space-1); border: none; border-radius: var(--radius-s);
+	background: transparent; box-shadow: none; font: inherit; color: inherit; text-align: left;
 }
+/* The kind of value (text, list, number, checkbox, date): its icon before the name; a click changes it. */
+.cm-properties .metadata-property-type {
+	flex-shrink: 0; width: 18px; height: 18px; min-width: 18px; min-height: 18px; padding: 0; border-radius: var(--radius-s); color: var(--text-faint);
+}
+.cm-properties .metadata-property-type .svg-icon { width: 12px; height: 12px; }
+.cm-properties .metadata-property-type:hover, .cm-properties .metadata-property-type:focus-visible { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.12); }
+/* ▾ after a text or list field: the values this property has in other notes. */
+.cm-properties .metadata-property-dropdown {
+	flex-shrink: 0; width: 18px; height: 18px; min-width: 18px; min-height: 18px; padding: 0; border-radius: var(--radius-s);
+	color: var(--text-faint); opacity: 0;
+}
+.cm-properties .metadata-property-dropdown .svg-icon { width: 12px; height: 12px; }
+.cm-properties .metadata-property:hover .metadata-property-dropdown, .cm-properties .metadata-property-value:focus-within .metadata-property-dropdown, .is-touch .cm-properties .metadata-property-dropdown { opacity: 1; }
+.cm-properties .metadata-property-dropdown:hover { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.12); }
 .cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; }
 .cm-properties .metadata-property:hover > .metadata-property-key input,
 .cm-properties .metadata-property-key input:focus { color: var(--fen-blue-text); }
-.cm-properties input:not([type="checkbox"]):focus { border-color: rgba(var(--fen-blue-rgb), 0.55); background: var(--fen-bg); outline: none; }
-.cm-properties input.is-invalid { border-color: var(--fen-red); }
+.cm-properties input:not([type="checkbox"]):focus { box-shadow: inset 0 0 0 1px rgba(var(--fen-blue-rgb), 0.6); background: var(--fen-bg); outline: none; }
+.cm-properties input.is-invalid { box-shadow: inset 0 0 0 1px var(--fen-red); }
 .cm-properties .metadata-property-value input[type="date"] { width: auto; color-scheme: dark light; }
 .cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--fen-blue); cursor: var(--cursor); }
 .cm-properties .metadata-property-remove, .cm-properties .metadata-add-button, .cm-properties .metadata-yaml-button {
@@ -755,7 +770,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .cm-properties .metadata-property-remove:hover { color: var(--fen-red-text, var(--fen-red)); background: rgba(var(--fen-red-rgb), 0.1); }
 .metadata-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 0; }
 .metadata-chip {
-	display: inline-flex; align-items: center; gap: 2px; height: 16px; padding: 0 var(--space-1) 0 var(--space-2);
+	display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 var(--space-1) 0 var(--space-2);
 	border: var(--border-width) solid rgba(var(--fen-blue-rgb), 0.26); border-radius: 999px;
 	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.16), rgba(var(--fen-blue-rgb), 0.09));
 	color: var(--fen-blue-text); font-size: var(--text-xs); line-height: 1;
@@ -763,7 +778,8 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .metadata-chip:not(:has(.metadata-chip-remove)) { padding: 0 var(--space-2); }
 .metadata-chip-remove { padding: 0 2px; border: none; background: none; color: inherit; opacity: 0.6; cursor: var(--cursor); line-height: 1; }
 .metadata-chip-remove:hover { opacity: 1; }
-.cm-properties .metadata-chips input.metadata-chip-input { flex: 1 1 2em; width: 2em; min-width: 2em; height: 16px; }
+.cm-properties .metadata-chips { flex: 1; min-width: 0; }
+.cm-properties .metadata-chips input.metadata-chip-input { flex: 1 1 2em; width: 2em; min-width: 2em; height: 18px; }
 
 /* ---------------------------------------------------------------------------- popups
    Palette, switcher, editor suggestions and menus share one row: --row-h tall, accent edge

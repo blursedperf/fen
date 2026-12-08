@@ -88,7 +88,9 @@ export async function createNote(app: App, folder: TFolder, name: string, where:
 	if (/[\\/:]/.test(clean)) { new Notice('A name cannot contain / \\ or :'); return null; }
 	const path = folder.isRoot() ? `${clean}.md` : `${folder.path}/${clean}.md`;
 	const existing = app.vault.getFileByPath(path);
-	const text = !existing && content ? await content(clean) : '';
+	let text = !existing && content ? await content(clean) : '';
+	// Properties and nothing after them: a line below them for the text, where the cursor goes.
+	if (/^---\n[\s\S]*?\n---[ \t]*\n?$/.test(text)) text = `${text.replace(/\n?$/, '')}\n`;
 	const at = text.indexOf('\u2038');
 	const file = existing ?? await app.vault.create(path, text.replace('\u2038', ''));
 	if (existing) new Notice(`“${clean}” is already there: opened it.`);

@@ -586,7 +586,7 @@ export async function runSmoke(app: App): Promise<void> {
 		await vault.delete(wav);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('properties are edited in place, with names and values suggested from other notes', async () => {
+	await check('properties are edited in place, with names and values suggested from other notes, a kind menu, and the cursor after them on opening', async () => {
 		const problems: string[] = [];
 		const other = await vault.create('Props other.md', '---\nstatus: draft\ncourse: Torts\ntopics: [duty, breach]\n---\n\nBody\n');
 		const note = await vault.create('Props edit.md', '---\ntitle: Old\ntopics: [duty]\n---\n\nBody\n');
@@ -595,6 +595,8 @@ export async function runSmoke(app: App): Promise<void> {
 		await leaf.openFile(note);
 		const view = leaf.view as MarkdownView;
 		const cm = view.editor.cm;
+		// Opened with the cursor after the properties, so typing goes into the text.
+		if (cm.state.selection.main.head !== '---\ntitle: Old\ntopics: [duty]\n---\n'.length) problems.push(`cursor on opening at ${cm.state.selection.main.head}`);
 		view.editor.setCursor({ line: view.editor.lineCount() - 1, ch: 0 });
 		await sleep(100);
 		const yaml = () => cm.state.doc.toString().split('\n---')[0]!.replace(/^---\n/, '');
@@ -644,6 +646,31 @@ export async function runSmoke(app: App): Promise<void> {
 			const valueInput = row('status')?.querySelector<HTMLInputElement>('.metadata-property-value input');
 			if (document.activeElement !== valueInput) problems.push('the new value field is not focused');
 		}
+		// Earlier values from the ▾ beside a field: status was "draft" in the other note.
+		const drop = row('status')?.querySelector<HTMLElement>('.metadata-property-dropdown');
+		if (!drop) problems.push('no ▾ for earlier values');
+		else {
+			drop.click();
+			await sleep(80);
+			if (!suggestions().includes('draft')) problems.push(`▾ values: ${suggestions().join(',')}`);
+			document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
+		}
+		// The kind menu on a name's icon: a list to text and back.
+		const kind = async (k: string, to: string) => {
+			row(k)?.querySelector<HTMLElement>('.metadata-property-type')?.click();
+			await sleep(80);
+			const item = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === to);
+			if (!item) { problems.push(`no "${to}" in the kind menu`); document.querySelector('.menu')?.remove(); return; }
+			item.click();
+			await sleep(120);
+		};
+		await kind('topics', 'Text');
+		if (!/^topics: breach$/m.test(yaml()) || row('topics')?.dataset.type !== 'text') problems.push(`list to text: ${JSON.stringify(yaml())}`);
+		await kind('topics', 'List');
+		if (!/topics:\s*\[breach\]|topics:\n\s+- breach/.test(yaml()) || !row('topics')?.querySelector('.metadata-chip')) problems.push(`text to list: ${JSON.stringify(yaml())}`);
+		// An empty value shown as a date once chosen, its YAML unchanged.
+		await kind('status', 'Date');
+		if (!row('status')?.querySelector('input[type="date"]')) problems.push('status not shown as a date');
 		// Renamed in place.
 		const key = row('title')?.querySelector<HTMLInputElement>('.metadata-property-key input');
 		if (key) { await typeInto(key, 'heading'); await press(key, 'Enter'); }

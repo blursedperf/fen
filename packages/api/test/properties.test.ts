@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { editFrontmatter } from '../src/properties-editor';
+import { EditorState } from '@codemirror/state';
+import { bodyStart, convertValue, editFrontmatter } from '../src/properties-editor';
 import { propertyType } from '../src/metadata';
 
 describe('editing properties keeps the YAML as written', () => {
@@ -25,5 +26,39 @@ describe('editing properties keeps the YAML as written', () => {
 	it('knows a value by its kind', () => {
 		expect([propertyType(['x']), propertyType(true), propertyType(3), propertyType('2026-01-02'), propertyType('text'), propertyType(null)])
 			.toEqual(['list', 'checkbox', 'number', 'date', 'text', 'text']);
+	});
+});
+
+describe('changing a property\'s kind keeps what it can', () => {
+	it('text to list splits at commas, list to text joins them', () => {
+		expect(convertValue('duty, breach', 'list')).toEqual(['duty', 'breach']);
+		expect(convertValue(['duty', 'breach'], 'text')).toBe('duty, breach');
+		expect(convertValue(null, 'list')).toEqual([]);
+		expect(convertValue([], 'text')).toBeNull();
+	});
+	it('to checkbox, number and date', () => {
+		expect(convertValue('yes', 'checkbox')).toBe(true);
+		expect(convertValue('maybe', 'checkbox')).toBe(false);
+		expect(convertValue('42', 'number')).toBe(42);
+		expect(convertValue('forty', 'number')).toBeNull();
+		expect(convertValue('2026-12-01', 'date')).toBe('2026-12-01');
+		expect(convertValue(new Date('2026-12-01T00:00:00Z'), 'text')).toBe('2026-12-01');
+		expect(convertValue('soon', 'date')).toBeNull();
+	});
+	it('a value that already fits is unchanged', () => {
+		expect(convertValue('2026-12-01', 'text')).toBe('2026-12-01');
+		expect(convertValue(['a'], 'list')).toEqual(['a']);
+	});
+});
+
+describe('a note opens with the cursor after its properties', () => {
+	const at = (doc: string) => bodyStart(EditorState.create({ doc }));
+	it('the line after the closing fence', () => {
+		expect(at('---\ntype: brief\n---\n# Title')).toBe('---\ntype: brief\n---\n'.length);
+		expect(at('---\ntype: brief\n---\n')).toBe('---\ntype: brief\n---\n'.length);
+	});
+	it('the start, without properties or with nothing after them', () => {
+		expect(at('# Title')).toBe(0);
+		expect(at('---\ntype: brief\n---')).toBe(0);
 	});
 });

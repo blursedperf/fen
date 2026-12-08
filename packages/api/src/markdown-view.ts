@@ -13,6 +13,7 @@ import { type LivePreviewOptions, livePreview } from './live-preview';
 import { type TitleHandlers, destroyTitleElement, inlineTitle, setTitle, titleElement } from './inline-title';
 import { spellcheckExtension, wordAt } from './spellcheck';
 import { Menu } from './ui';
+import { bodyStart } from './properties-editor';
 import { type TableCells, tableCellsAt } from './tables-editor';
 import { Editor, editorInfoField, type MarkdownFileInfo } from './editor';
 import { TFile, type TAbstractFile } from './files';
@@ -128,7 +129,10 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 				if (u.docChanged || u.selectionSet) app.onEditorUpdate(this, typed);
 			}),
 		];
-		return EditorState.create({ doc, extensions });
+		const state = EditorState.create({ doc, extensions });
+		// A note opens with the cursor after its properties, so typing goes into its text, not its YAML.
+		const start = bodyStart(state);
+		return start ? state.update({ selection: { anchor: start } }).state : state;
 	}
 
 	/** Follow vim's mode (normal, insert, visual …) for the modeline. Each editor state has its own adapter. */
@@ -547,7 +551,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		toText: () => {
 			const cm = this.editor.cm;
 			if (this.mode === 'preview') return;
-			cm.dispatch({ selection: { anchor: 0 }, scrollIntoView: true });
+			cm.dispatch({ selection: { anchor: bodyStart(cm.state) }, scrollIntoView: true });
 			cm.focus();
 		},
 	};

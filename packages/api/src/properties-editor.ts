@@ -1,18 +1,20 @@
 /**
  * Properties (YAML frontmatter) in live preview, edited in place: each property is a row with its name and a
  * field for its value, chosen by what the value is (a list of chips, a checkbox, a number, a date or text).
- * Names and values are suggested from the ones used in the homebase's other notes. "+ Add property" adds a row;
- * a new property's field is the kind that name usually has elsewhere.
+ * Names and values are suggested from the ones used in the homebase's other notes (a value's field lists them when
+ * focused, or from its ▾). "+ Add property" adds a row; a new property's field is the kind that name usually has
+ * elsewhere. The icon before a name shows its kind and changes it: text, list, number, checkbox or date.
  *
  * Every change is written into the note's YAML at once (comments and order kept). "Edit as YAML", or moving the
  * cursor into the block, shows the YAML as written; YAML that does not parse is always shown as written, so the
  * mistake can be seen.
  */
-import { type EditorState, type Extension, StateField } from '@codemirror/state';
+import { type EditorState, type Extension, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
 import { type Document, isMap, isScalar, parseDocument } from 'yaml';
 import { setIcon } from './icons';
 import { InputSuggest } from './input-suggest';
+import { Menu } from './ui';
 import { type PropertyType, parseFrontMatter, propertyType, splitFrontMatter } from './metadata';
 
 /** Where suggestions come from: the homebase's notes. */
@@ -31,6 +33,12 @@ export function frontmatterRange(state: EditorState): { from: number; to: number
 	const closing = doc.lineAt(Math.max(0, end - 1));
 	const to = closing.text.startsWith('---') ? closing.to : doc.lineAt(end).to;
 	return { from: 0, to, firstValue: doc.line(2).from };
+}
+
+/** Where a note's text starts: the line after its properties (0 for a note without them, or with nothing after them). */
+export function bodyStart(state: EditorState): number {
+	const range = frontmatterRange(state);
+	return range && range.to < state.doc.length ? range.to + 1 : 0;
 }
 
 /** The table's rows: each key with its value as text (lists joined with commas). */
@@ -52,6 +60,37 @@ export type PropertyEdit =
 function emptyValue(type: PropertyType): unknown {
 	return type === 'list' ? [] : type === 'checkbox' ? false : null;
 }
+
+/** The kinds of value, in the order the type menu offers them, with their icons. */
+export const PROPERTY_TYPES: { type: PropertyType; name: string; icon: string }[] = [
+	{ type: 'text', name: 'Text', icon: 'text' },
+	{ type: 'list', name: 'List', icon: 'list' },
+	{ type: 'number', name: 'Number', icon: 'binary' },
+	{ type: 'checkbox', name: 'Checkbox', icon: 'square-check' },
+	{ type: 'date', name: 'Date', icon: 'calendar' },
+];
+
+/** `value` as a value of kind `to`, keeping what it can: "a, b" becomes a list of two, a list becomes "a, b". */
+export function convertValue(value: unknown, to: PropertyType): unknown {
+	const text = (v: unknown): string => (v instanceof Date ? v.toISOString().slice(0, 10) : v === null || v === undefined ? '' : String(v));
+	const items = Array.isArray(value) ? value.map(text).filter(Boolean) : text(value).split(',').map((p) => p.trim()).filter(Boolean);
+	switch (to) {
+		case 'list': return items;
+		case 'text': return items.length ? items.join(', ') : null;
+		case 'checkbox': return value === true || /^(true|yes|y|1|x|done)$/i.test(items[0] ?? '');
+		case 'number': { const n = Number(items[0]); return items.length === 1 && Number.isFinite(n) ? n : null; }
+		case 'date': { const d = /^\d{4}-\d{2}-\d{2}/.exec(items[0] ?? ''); return d ? d[0] : null; }
+	}
+}
+
+/**
+ * Kinds chosen with the type menu, by property name, for the session: an empty value shows the chosen kind (an empty
+ * date stays a date field), and so does a value that fits it unchanged; any other value shows its own kind.
+ */
+const chosenTypes = new Map<string, PropertyType>();
+/** Counts kind changes that left the YAML as it was, so the table is drawn again for them. */
+let typesChanged = 0;
+const redrawProperties = StateEffect.define<null>();
 
 /** `yaml` (the frontmatter, without its fences) with `edit` made; comments, order and the other values kept. */
 export function editFrontmatter(yaml: string, edit: PropertyEdit): string {
@@ -100,10 +139,11 @@ let pendingFocus: { key: string; part: 'key' | 'value' } | { part: 'add' } | nul
 const collapsedViews = new WeakMap<EditorView, boolean>();
 
 class PropertiesWidget extends WidgetType {
+	readonly stamp = typesChanged;
 	constructor(readonly entries: [string, unknown][], readonly source: PropertySource | undefined) { super(); }
 
 	override eq(other: WidgetType): boolean {
-		return other instanceof PropertiesWidget && JSON.stringify(other.entries) === JSON.stringify(this.entries);
+		return other instanceof PropertiesWidget && other.stamp === this.stamp && JSON.stringify(other.entries) === JSON.stringify(this.entries);
 	}
 
 	toDOM(view: EditorView): HTMLElement {
@@ -171,8 +211,38 @@ class PropertiesWidget extends WidgetType {
 	/** A property's row: its name (renamed by editing it), its value's field, and a button that removes it. */
 	private row(view: EditorView, parent: HTMLElement, key: string, value: unknown) {
 		const row = parent.createDiv({ cls: 'metadata-property', attr: { 'data-key': key } });
-		const type = propertyType(value);
+		const empty = value === null || value === undefined || value === '';
+		// The kind chosen for this name, while the value fits it unchanged ("2026-01-01" chosen as text stays text).
+		const chosen = chosenTypes.get(key);
+		const type = chosen && (empty || JSON.stringify(convertValue(value, chosen)) === JSON.stringify(value)) ? chosen
+			: empty ? this.source?.keys().find((k) => k.key === key)?.type ?? 'text' : propertyType(value);
+		row.dataset.type = type;
 		const keyCell = row.createDiv({ cls: 'metadata-property-key' });
+		const kind = PROPERTY_TYPES.find((t) => t.type === type)!;
+		const typeBtn = keyCell.createEl('button', {
+			cls: 'metadata-property-type clickable-icon',
+			attr: { type: 'button', 'aria-label': `${kind.name}: change the kind of value`, title: `${kind.name} (click to change)`, 'aria-haspopup': 'menu' },
+		});
+		setIcon(typeBtn, kind.icon);
+		typeBtn.addEventListener('click', () => {
+			const menu = new Menu();
+			menu.addItem((i) => i.setTitle('Kind of value').setIsLabel(true));
+			for (const t of PROPERTY_TYPES) {
+				menu.addItem((i) => i.setTitle(t.name).setIcon(t.icon).setChecked(t.type === type).onClick(() => {
+					if (t.type === type) return;
+					chosenTypes.set(key, t.type);
+					pendingFocus = { key, part: 'value' };
+					const next = convertValue(value, t.type);
+					// An empty value keeps its YAML as it is: only the field changes, so draw the table again.
+					if (JSON.stringify(next) === JSON.stringify(value ?? null) || !apply(view, { op: 'set', key, value: next })) {
+						typesChanged++;
+						view.dispatch({ effects: redrawProperties.of(null) });
+					}
+				}));
+			}
+			const r = typeBtn.getBoundingClientRect();
+			menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
+		});
 		const keyInput = keyCell.createEl('input', { type: 'text', cls: 'metadata-property-key-input', value: key, attr: { 'aria-label': 'Property name', spellcheck: 'false', title: key } });
 		this.suggestKeys(keyInput, () => commitKey());
 		const commitKey = () => {
@@ -224,7 +294,7 @@ class PropertiesWidget extends WidgetType {
 				return;
 			}
 			case 'list': {
-				const items = (value as unknown[]).map((v) => String(v ?? ''));
+				const items = (Array.isArray(value) ? value : []).map((v) => String(v ?? ''));
 				const chips = cell.createDiv({ cls: 'metadata-chips' });
 				items.forEach((item, i) => {
 					const chip = chips.createSpan({ cls: 'metadata-chip', text: item });
@@ -237,7 +307,8 @@ class PropertiesWidget extends WidgetType {
 					if (parts.length) set([...items, ...parts], true);
 					input.value = '';
 				};
-				new InputSuggest(input, { source: () => (this.source?.values(key) ?? []).filter((v) => !items.includes(v)), onChoose: addItem });
+				const suggest = new InputSuggest(input, { source: () => (this.source?.values(key) ?? []).filter((v) => !items.includes(v)), onChoose: addItem });
+				this.dropdown(cell, suggest, () => (this.source?.values(key) ?? []).some((v) => !items.includes(v)));
 				input.addEventListener('keydown', (e) => {
 					if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addItem(); }
 					else if (e.key === 'Backspace' && input.value === '' && items.length) set(items.slice(0, -1), true);
@@ -251,11 +322,25 @@ class PropertiesWidget extends WidgetType {
 				const input = cell.createEl('input', { type: 'text', value: text, attr: { 'aria-label': key } });
 				if (typeof value === 'object' && value !== null) { input.readOnly = true; input.title = 'Edit as YAML to change this value'; return; }
 				const commit = () => { if (input.value !== text) set(input.value === '' ? null : input.value); };
-				new InputSuggest(input, { source: () => this.source?.values(key) ?? [], onChoose: commit });
+				const suggest = new InputSuggest(input, { source: () => this.source?.values(key) ?? [], onChoose: commit });
+				this.dropdown(cell, suggest, () => (this.source?.values(key) ?? []).some((v) => v !== text));
 				input.addEventListener('change', commit);
 				input.addEventListener('keydown', (e) => leave(input, e, commit));
 			}
 		}
+	}
+
+	/** A ▾ after a value's field that lists the values this property has in other notes (shown when there are some). */
+	private dropdown(cell: HTMLElement, suggest: InputSuggest, any: () => boolean) {
+		if (!any()) return;
+		const btn = cell.createEl('button', {
+			cls: 'metadata-property-dropdown clickable-icon',
+			attr: { type: 'button', tabindex: '-1', 'aria-label': 'Values used before', title: 'Values used before' },
+		});
+		setIcon(btn, 'chevron-down');
+		// Keep the field's focus (and its value uncommitted) while the button is pressed.
+		btn.addEventListener('mousedown', (e) => e.preventDefault());
+		btn.addEventListener('click', () => (suggest.isOpen ? suggest.close() : suggest.showAll()));
 	}
 
 	private suggestKeys(input: HTMLInputElement, onChoose: () => void) {
@@ -327,7 +412,7 @@ export function propertiesPreview(source?: PropertySource): Extension {
 	return StateField.define<DecorationSet>({
 		create: (state) => build(state, source),
 		update(deco, tr) {
-			if (tr.docChanged) return build(tr.state, source);
+			if (tr.docChanged || tr.effects.some((e) => e.is(redrawProperties))) return build(tr.state, source);
 			if (!tr.selection) return deco;
 			const range = frontmatterRange(tr.state);
 			if (!range) return deco;

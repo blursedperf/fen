@@ -1,7 +1,8 @@
 /**
  * Suggestions under a text field: the same popup as the editor's, for a field outside the editor (a property's
- * name or value). It opens when the field is focused or typed in; ↑↓ choose, Enter or Tab takes the chosen one,
- * Escape closes it. Typing something not in the list and pressing Enter keeps what was typed.
+ * name or value). It opens when the field is focused (everything, the field's own value first) or typed in (what
+ * matches); ↑↓ choose, Enter or Tab takes the chosen one, Escape closes it. Typing something not in the list and
+ * pressing Enter keeps what was typed.
  */
 import { fuzzyScore, pointerMoved } from './util';
 
@@ -19,6 +20,8 @@ export class InputSuggest {
 	private list: HTMLElement;
 	private items: string[] = [];
 	private selected = -1;
+	/** Whether the field was typed in since it was focused: until then every suggestion shows, not only matches. */
+	private typed = false;
 	isOpen = false;
 
 	constructor(readonly input: HTMLInputElement, private opts: InputSuggestOptions) {
@@ -28,8 +31,8 @@ export class InputSuggest {
 		this.el.addEventListener('mousedown', (e) => e.preventDefault());
 		input.setAttribute('autocomplete', 'off');
 		input.setAttribute('aria-autocomplete', 'list');
-		input.addEventListener('focus', () => this.refresh());
-		input.addEventListener('input', () => this.refresh());
+		input.addEventListener('focus', () => { this.typed = false; this.refresh(); });
+		input.addEventListener('input', () => { this.typed = true; this.refresh(); });
 		input.addEventListener('blur', () => this.close());
 		input.addEventListener('keydown', (e) => this.onKey(e), true);
 	}
@@ -38,7 +41,11 @@ export class InputSuggest {
 	matches(): string[] {
 		const q = this.input.value.trim();
 		const all = this.opts.source();
-		if (!q) return all.slice(0, this.opts.limit ?? 30);
+		if (!q || !this.typed) {
+			// Not typed in yet: every suggestion, the field's own value first (so the list shows the other choices).
+			const rest = all.filter((v) => v !== q);
+			return (q && all.includes(q) ? [q, ...rest] : rest).slice(0, this.opts.limit ?? 30);
+		}
 		const scored: { v: string; s: number }[] = [];
 		for (const v of all) {
 			if (v === q) continue;
@@ -63,6 +70,13 @@ export class InputSuggest {
 		this.selected = -1;
 		if (!this.isOpen) { document.body.appendChild(this.el); this.isOpen = true; }
 		this.position();
+	}
+
+	/** Every suggestion, whatever the field holds (a dropdown button beside the field). */
+	showAll(): void {
+		this.typed = false;
+		if (document.activeElement !== this.input) this.input.focus();
+		else this.refresh();
 	}
 
 	close(): void {
