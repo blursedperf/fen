@@ -423,10 +423,21 @@ function draw(wrap: HTMLElement, t: Table): void {
 		scroll = document.createElement('div');
 		scroll.className = 'cm-table-scroll';
 		wrap.prepend(scroll);
+		// A table wider than its pane fades at the edge it is cut at, so the rest reads as "scroll for more".
+		const el = scroll;
+		const edges = () => {
+			el.classList.toggle('has-more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+			el.classList.toggle('has-more-left', el.scrollLeft > 1);
+		};
+		el.addEventListener('scroll', edges, { passive: true });
+		new ResizeObserver(edges).observe(el);
 	}
 	scroll.replaceChildren();
 	const table = document.createElement('table');
 	scroll.appendChild(table);
+	// Once drawn: whether the new table is cut off at either edge.
+	const drawn = scroll;
+	requestAnimationFrame(() => drawn.dispatchEvent(new Event('scroll')));
 	const cell = (tag: 'th' | 'td', raw: string, row: number, col: number) => {
 		const el = document.createElement(tag);
 		el.contentEditable = 'plaintext-only';

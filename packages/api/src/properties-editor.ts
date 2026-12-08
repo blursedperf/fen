@@ -15,7 +15,7 @@ import { type Document, isMap, isScalar, parseDocument } from 'yaml';
 import { setIcon } from './icons';
 import { InputSuggest } from './input-suggest';
 import { Menu } from './ui';
-import { type PropertyType, parseFrontMatter, propertyType, splitFrontMatter } from './metadata';
+import { type PropertyType, formatPropertyDate, parseFrontMatter, propertyType, splitFrontMatter } from './metadata';
 
 /** Where suggestions come from: the homebase's notes. */
 export interface PropertySource {
@@ -162,7 +162,9 @@ class PropertiesWidget extends WidgetType {
 
 	toDOM(view: EditorView): HTMLElement {
 		const collapsed = collapsedViews.get(view) ?? false;
-		const box = createDiv({ cls: `metadata-container cm-properties${collapsed ? ' is-collapsed' : ''}`, attr: { role: 'group', 'aria-label': 'Properties' } });
+		// An empty block (---, ---) takes no room until a property is added to it (newRow shows it).
+		const empty = this.entries.length === 0 && pendingFocus?.part !== 'add';
+		const box = createDiv({ cls: `metadata-container cm-properties${collapsed ? ' is-collapsed' : ''}${empty ? ' is-empty' : ''}`, attr: { role: 'group', 'aria-label': 'Properties' } });
 		const head = box.createDiv({ cls: 'metadata-header' });
 		const toggle = head.createEl('button', {
 			cls: 'metadata-toggle',
@@ -235,7 +237,7 @@ class PropertiesWidget extends WidgetType {
 		const kind = PROPERTY_TYPES.find((t) => t.type === type)!;
 		const typeBtn = keyCell.createEl('button', {
 			cls: 'metadata-property-type clickable-icon',
-			attr: { type: 'button', 'aria-label': `${kind.name}: change the kind of value`, title: `${kind.name} (click to change)`, 'aria-haspopup': 'menu' },
+			attr: { type: 'button', 'aria-label': `${kind.name}: change the kind of value, or remove ${key}`, title: `${kind.name}: click to change the kind or remove`, 'aria-haspopup': 'menu' },
 		});
 		setIcon(typeBtn, kind.icon);
 		typeBtn.addEventListener('click', () => {
@@ -255,6 +257,8 @@ class PropertiesWidget extends WidgetType {
 					}
 				}));
 			}
+			menu.addSeparator();
+			menu.addItem((i) => i.setTitle('Remove property').setIcon('trash-2').setWarning(true).onClick(() => { apply(view, { op: 'delete', key }); view.focus(); }));
 			const r = typeBtn.getBoundingClientRect();
 			menu.showAtPosition({ x: r.left, y: r.bottom + 2 });
 		});
@@ -273,9 +277,6 @@ class PropertiesWidget extends WidgetType {
 		});
 		const cell = row.createDiv({ cls: `metadata-property-value mod-${type}` });
 		this.valueField(view, cell, key, value, type);
-		const remove = row.createEl('button', { cls: 'metadata-property-remove clickable-icon', attr: { 'aria-label': `Remove ${key}`, title: 'Remove property' } });
-		setIcon(remove, 'x');
-		remove.addEventListener('click', () => { apply(view, { op: 'delete', key }); view.focus(); });
 	}
 
 	/** The field for a value, by its kind. Each commits when it is left or Enter is pressed. */
@@ -303,6 +304,8 @@ class PropertiesWidget extends WidgetType {
 				return;
 			}
 			case 'date': {
+				// Shown as people read it ("1 Dec 2026"); the date field takes its place while it is being edited.
+				if (value !== null && value !== undefined && value !== '') cell.createSpan({ cls: 'metadata-date-text', text: formatPropertyDate(value) });
 				const input = cell.createEl('input', { type: 'date', value: value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? ''), attr: { 'aria-label': key } });
 				input.addEventListener('change', () => set(input.value || null));
 				input.addEventListener('keydown', (e) => leave(input, e, () => set(input.value || null)));
@@ -372,6 +375,7 @@ class PropertiesWidget extends WidgetType {
 
 	/** A row for a new property: its name first; its value's field comes once it has one. */
 	private newRow(view: EditorView, rows: HTMLElement) {
+		rows.closest('.cm-properties')?.removeClass('is-empty');
 		const existing = rows.querySelector<HTMLInputElement>('.metadata-property.is-new input');
 		if (existing) { existing.focus(); return; }
 		const row = rows.createDiv({ cls: 'metadata-property is-new' });

@@ -680,9 +680,8 @@ export async function runSmoke(app: App): Promise<void> {
 		const key = row('title')?.querySelector<HTMLInputElement>('.metadata-property-key input');
 		if (key) { await typeInto(key, 'heading'); await press(key, 'Enter'); }
 		if (!yaml().startsWith('heading: New title')) problems.push(`rename: ${JSON.stringify(yaml())}`);
-		// Removed.
-		row('heading')?.querySelector<HTMLElement>('.metadata-property-remove')?.click();
-		await sleep(80);
+		// Removed, from the kind menu.
+		await kind('heading', 'Remove property');
 		if (yaml().includes('heading')) problems.push(`remove: ${JSON.stringify(yaml())}`);
 		// A note without properties gets a block for its first one.
 		view.editor.setValue('Just text\n');
@@ -701,6 +700,32 @@ export async function runSmoke(app: App): Promise<void> {
 		await vault.delete(note);
 		await vault.delete(other);
 		await vault.delete(headed);
+		return problems.length === 0 || problems.join('; ');
+	});
+	await check('properties: dates read "1 Dec 2026", checkboxes in Reading view, an empty block takes no room', async () => {
+		const problems: string[] = [];
+		const note = await vault.create('Props look.md', '---\ndue: 2026-12-01\ndone: true\n---\n\nBody\n');
+		const empty = await vault.create('Props empty.md', '---\n---\n\nBody\n');
+		const leaf = workspace.getLeaf(false);
+		await leaf.openFile(note);
+		const view = leaf.view as MarkdownView;
+		await sleep(150);
+		const date = view.contentEl.querySelector('.cm-properties .metadata-property[data-key="due"] .metadata-date-text')?.textContent;
+		if (date !== '1 Dec 2026') problems.push(`date shown as ${date}`);
+		await view.setMode('preview');
+		await sleep(150);
+		const read = view.contentEl.querySelector<HTMLElement>('.markdown-rendered .metadata-container');
+		const box = read?.querySelector<HTMLInputElement>('.metadata-property-value input[type="checkbox"]');
+		if (!box?.checked) problems.push('no ticked checkbox in Reading view');
+		if (!read?.textContent?.includes('1 Dec 2026')) problems.push(`Reading view date: ${read?.textContent}`);
+		await view.setMode('source');
+		await leaf.openFile(empty);
+		await sleep(150);
+		const hidden = view.contentEl.querySelector<HTMLElement>('.cm-properties');
+		if (!hidden?.hasClass('is-empty') || hidden.offsetHeight !== 0) problems.push('the empty block takes room');
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await vault.delete(note);
+		await vault.delete(empty);
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('editor like reading view: properties as a table, the header says where the note is, heading rules, list styles', async () => {

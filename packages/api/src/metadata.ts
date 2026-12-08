@@ -53,6 +53,15 @@ export function propertyType(v: unknown): PropertyType {
 	return 'text';
 }
 
+/** A property's date as people read it, "1 Dec 2026"; the text as it is when it is not a date. */
+export function formatPropertyDate(v: unknown): string {
+	const iso = v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? '');
+	const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+	if (!m) return iso;
+	const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+	return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
 export function parseFrontMatter(text: string): FrontMatterCache | undefined {
 	const { yaml } = splitFrontMatter(text);
 	if (yaml === null) return undefined;

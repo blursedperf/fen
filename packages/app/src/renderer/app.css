@@ -338,7 +338,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	textarea.inline-title, input, textarea, select {
 		transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out, box-shadow 100ms ease-out, transform 80ms ease-out;
 	}
-	.welcome-recent-remove, .metadata-property-remove, .cm-embed-edit, .workspace-leaf-spine-close {
+	.welcome-recent-remove, .metadata-header-actions, .metadata-property-dropdown, .cm-embed-edit, .workspace-leaf-spine-close {
 		transition: opacity 120ms ease-out, background-color 100ms ease-out, color 100ms ease-out;
 	}
 	.view-header { transition: background-color 140ms ease-out, border-bottom-color 140ms ease-out; }
@@ -646,7 +646,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-l);
 }
 .markdown-rendered th, .markdown-rendered td { padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3)); vertical-align: top; }
-.markdown-rendered th { background: var(--fen-base1); font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left; border-bottom: var(--border-width) solid var(--fen-border-subtle); }
+.markdown-rendered th { font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left; border-bottom: var(--border-width) solid var(--fen-border-strong); }
 :is(.markdown-rendered, .cm-table-widget) table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--fen-hairline); }
 :is(.markdown-rendered, .cm-table-widget) tbody tr:not(:last-child) > td { border-bottom: var(--border-width) solid var(--fen-hairline); }
 :is(.markdown-rendered, .cm-table-widget) thead:has(+ tbody:empty) th { border-bottom: 0; }
@@ -709,7 +709,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	min-height: var(--prop-row);
 	border-top: var(--border-width) solid var(--fen-hairline);
 }
-.cm-properties .metadata-property { grid-template-columns: minmax(8em, 30%) minmax(0, 1fr) auto; }
+.cm-properties .metadata-property { grid-template-columns: minmax(8em, 30%) minmax(0, 1fr); }
 .metadata-property:hover { background: var(--table-hover); }
 .metadata-property-key {
 	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
@@ -752,15 +752,22 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties input.is-invalid { color: var(--fen-red-text, var(--fen-red)); }
 .cm-properties .metadata-property-value input[type="date"] { width: auto; color-scheme: dark light; }
 .cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--fen-blue); cursor: var(--cursor); }
-.cm-properties .metadata-property-remove, .cm-properties .metadata-add-button, .cm-properties .metadata-yaml-button {
+.cm-properties .metadata-add-button, .cm-properties .metadata-yaml-button {
 	width: 18px; height: 18px; min-width: 18px; min-height: 18px; border-radius: var(--radius-s); align-self: center;
 }
-.cm-properties .metadata-property-remove { margin-right: 2px; opacity: 0; color: var(--text-faint); }
-.cm-properties .metadata-property-remove .svg-icon,
 .cm-properties .metadata-add-button .svg-icon,
 .cm-properties .metadata-yaml-button .svg-icon { width: 12px; height: 12px; }
-.cm-properties .metadata-property:hover .metadata-property-remove, .cm-properties .metadata-property-remove:focus-visible, .is-touch .cm-properties .metadata-property-remove { opacity: 1; }
-.cm-properties .metadata-property-remove:hover { color: var(--fen-red-text, var(--fen-red)); background: rgba(var(--fen-red-rgb), 0.1); }
+/* The heading's + and </> show while the box is pointed at or being edited (always on touch screens). */
+.cm-properties .metadata-header-actions { opacity: 0; }
+.cm-properties:is(:hover, :focus-within) .metadata-header-actions, .is-touch .cm-properties .metadata-header-actions { opacity: 1; }
+/* An empty block (---, ---) takes no room until a property is added. */
+.metadata-container.cm-properties.is-empty { display: none; }
+/* A date reads "1 Dec 2026"; the date field takes its place while it is being edited (it lies over the text, unseen,
+   so a click on the text edits it). */
+.cm-properties .metadata-property-value.mod-date:has(.metadata-date-text):not(:focus-within) input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.cm-properties .metadata-property-value.mod-date:focus-within .metadata-date-text { display: none; }
+.metadata-date-text { padding: 0 var(--space-1); }
+.markdown-rendered .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--fen-blue); pointer-events: none; }
 .metadata-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 0; }
 .metadata-chip {
 	display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 var(--space-1) 0 var(--space-2);
@@ -1765,11 +1772,18 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 
 /* Tables drawn in live preview (tables-editor.ts): edited in place, + along the right/foot, drag handles on hover. */
 .cm-table-widget {
-	position: relative; display: block; width: fit-content; max-width: 100%; margin: var(--space-2) 0;
+	position: relative; display: block; width: fit-content; max-width: 100%; margin: 0;
 	padding: 0 var(--space-6) var(--space-6) 0;
 	overflow: visible;
 }
 .cm-table-scroll { overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
+/* A table cut off by the pane fades out at that edge (tables-editor.ts marks which). */
+.cm-table-scroll.has-more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--space-8)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--space-8)), transparent); }
+.cm-table-scroll.has-more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--space-8)), transparent); mask-image: linear-gradient(to left, #000 calc(100% - var(--space-8)), transparent); }
+.cm-table-scroll.has-more-left.has-more-right {
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 var(--space-8), #000 calc(100% - var(--space-8)), transparent);
+	mask-image: linear-gradient(to right, transparent, #000 var(--space-8), #000 calc(100% - var(--space-8)), transparent);
+}
 /* Columns as wide as their text up to a limit, then wrapping between words; the table scrolls sideways when wider than the pane. */
 .cm-table-widget table { width: max-content; }
 .cm-table-widget :is(th, td) { max-width: var(--table-cell-max-w, 24em); }
@@ -1785,12 +1799,12 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 	cursor: text; vertical-align: top; outline: none;
 	white-space: pre-wrap; overflow-wrap: normal; word-break: normal; caret-color: var(--table-accent);
 }
-.cm-table-widget th { background: var(--fen-base1); border-bottom: var(--border-width) solid var(--fen-border-subtle); font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left; }
+.cm-table-widget th { border-bottom: var(--border-width) solid var(--fen-border-strong); font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left; }
 .cm-table-widget td:focus { background: color-mix(in srgb, var(--table-accent) 9%, transparent); }
-.cm-table-widget th:focus { background: color-mix(in srgb, var(--table-accent) 9%, var(--fen-base1)); }
+.cm-table-widget th:focus { background: color-mix(in srgb, var(--table-accent) 9%, transparent); }
 /* A block of cells selected (dragged across, Shift+click, Shift+arrows): uniform accent tint, keyboard in hidden field. */
 .cm-table-widget td.is-selected { background: var(--table-selection); }
-.cm-table-widget th.is-selected { background: color-mix(in srgb, var(--table-accent) var(--table-selection-mix, 18%), var(--fen-base1)); }
+.cm-table-widget th.is-selected { background: var(--table-selection); }
 .cm-table-widget.has-cell-range { user-select: none; }
 .cm-table-widget.has-cell-range ::selection { background: transparent; }
 .cm-table-keys { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }

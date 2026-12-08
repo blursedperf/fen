@@ -5,7 +5,7 @@ import footnote from 'markdown-it-footnote';
 import type { App } from './app';
 import type { Component } from './component';
 import { TFile } from './files';
-import { splitFrontMatter, parseFrontMatter, parseMetadata } from './metadata';
+import { formatPropertyDate, parseFrontMatter, parseMetadata, propertyType, splitFrontMatter } from './metadata';
 import { isImage } from './attachments';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
 import { setIcon } from './icons';
@@ -191,6 +191,16 @@ export class MarkdownRenderer {
 				if (Array.isArray(v)) {
 					const chips = val.createDiv({ cls: 'metadata-chips' });
 					for (const item of v) chips.createSpan({ cls: 'metadata-chip', text: String(item ?? '') });
+				} else if (typeof v === 'boolean') {
+					// A checkbox, as in the editor (not the word "true"); read-only here.
+					val.addClass('mod-checkbox');
+					// Not disabled (that greys it): it ignores clicks and the keyboard instead.
+					const box = val.createEl('input', { type: 'checkbox', attr: { tabindex: '-1', 'aria-readonly': 'true', 'aria-label': k } });
+					box.checked = v;
+					box.addEventListener('click', (e) => e.preventDefault());
+				} else if (propertyType(v) === 'date') {
+					val.addClass('mod-date');
+					val.setText(formatPropertyDate(v));
 				} else {
 					val.setText(typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v ?? ''));
 				}

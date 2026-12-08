@@ -9,7 +9,12 @@
   and the place to type the next one stay on one line where they fit.
 - **Tables keep words whole.** A table's cell being edited is tinted instead of ringed, columns are as wide as their
   text (up to a limit, then wrapping between words, never inside one: "1932" no longer splits), and a table wider than
-  its pane scrolls sideways.
+  its pane scrolls sideways, fading at the edge it is cut at. Table headings are bold over a firmer line, without a
+  shaded band, in the editor and Reading view; a table no longer adds its own gap to the blank line before it.
+- **Tidier properties.** Dates read "1 Dec 2026" (click to change them with the date picker), and Reading view shows a
+  checkbox, not "true". The + and </> by the Properties heading show only while you point at or edit the box. To
+  remove a property, choose **Remove property** from the menu on its kind icon (the × at the end of each row is gone).
+  An empty properties block (`---` then `---`) takes no room.
 
 ## v0.32.5
 
