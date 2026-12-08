@@ -3,11 +3,13 @@
 ## Unreleased
 
 - **Calmer editing of properties and tables.** Editing a property no longer outlines the properties box or draws a
-  ring round the field: the row you are editing is tinted, as a table row is on hover. Properties are simpler to
+  ring round the field: the row you are editing is lightly tinted. Properties are simpler to
   read, with no shaded name column or heading band. A property's dropdown of earlier values (and names) now looks
   like part of the properties box: the same edges, type and row height, lined up under the field. A list's chips
   and the place to type the next one stay on one line where they fit.
-- **Tables keep words whole.** A table's cell being edited is tinted instead of ringed, columns are as wide as their
+- **Tables keep words whole.** No cell or row of a table is highlighted any more, pointed at or typed in (the caret
+  shows where you are; a block of selected cells looks like selected text), a new table's headings start blank
+  instead of "Column 1", "Column 2"…, columns are as wide as their
   text (up to a limit, then wrapping between words, never inside one: "1932" no longer splits), and a table wider than
   its pane scrolls sideways, fading at the edge it is cut at. Table headings are bold over a firmer line, without a
   shaded band, in the editor and Reading view; a table no longer adds its own gap to the blank line before it.
@@ -21,6 +23,8 @@
   up at one left edge in every panel. On a wide window the lists keep a readable width. Filters and actions at the
   top of a panel ("All / Cth / Qld", "Open / Done", "Focus session") take the same shape and highlight as the
   panel tabs, and Homebase opens with the homebase's name on one plain line.
+- **Selected text is the accent colour everywhere**, in notes, tables, fields, the Docket and PDFs, following an
+  accent chosen in Appearance.
 - **One kind of highlight for pointing, one for choosing.** Pointing at a row or tab anywhere in Fen gives the same
   light tint, and the chosen one (the keyboard's row, the open tab, the selected setting) the same stronger tint
   with an accent edge. The note you have open is no longer highlighted in the Docket's lists, only its icon; a row

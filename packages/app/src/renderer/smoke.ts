@@ -1332,14 +1332,15 @@ export async function runSmoke(app: App): Promise<void> {
 		};
 		const key = async (k: string) => { cm.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); await sleep(60); };
 		const reset = async (text = '') => { view.editor.setValue(text); view.editor.setCursor({ line: view.editor.lineCount() - 1, ch: view.editor.getLine(view.editor.lineCount() - 1).length }); await sleep(60); };
-		// A table, with "Column 1" selected so typing names it.
+		// A table with blank headings, the caret in the first.
 		await type('/tab');
 		if (!(await until(() => items().length > 0, 2000))) problems.push('no menu after /tab');
 		else if (selected() !== 'Table') problems.push(`first was ${selected()}`);
 		await key('Enter');
 		const value = view.editor.getValue();
-		if (!value.startsWith('| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |')) problems.push(`table: ${JSON.stringify(value.slice(0, 60))}`);
-		if (view.editor.getSelection() !== 'Column 1') problems.push(`selection: ${JSON.stringify(view.editor.getSelection())}`);
+		if (!/^\|\s+\|\s+\|\s+\|\n\| --- \| --- \| --- \|/.test(value)) problems.push(`table: ${JSON.stringify(value.slice(0, 60))}`);
+		const caret = view.editor.posToOffset(view.editor.getCursor());
+		if (view.editor.getSelection() !== '' || caret !== value.indexOf('|') + 2) problems.push(`caret: ${caret}, selection ${JSON.stringify(view.editor.getSelection())}`);
 		// A line becomes a heading, keeping its text.
 		await reset('Duty of care');
 		await type(' /h2');

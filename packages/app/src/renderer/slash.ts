@@ -35,9 +35,9 @@ export interface SlashItem {
 
 const today = () => new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
 
-/** A table with `cols` columns and `rows` empty rows; "Column 1" is selected, so typing names it. */
+/** A table with `cols` columns and `rows` empty rows, its headings blank too; the caret is in the first heading. */
 const table = (cols: number, rows: number) => {
-	const head = `| ${Array.from({ length: cols }, (_, i) => (i === 0 ? `${CURSOR}Column 1${SELECT_END}` : `Column ${i + 1}`)).join(' | ')} |`;
+	const head = `| ${Array.from({ length: cols }, (_, i) => (i === 0 ? CURSOR : ' ')).join(' | ')} |`;
 	const rule = `| ${Array.from({ length: cols }, () => '---').join(' | ')} |`;
 	const body = Array.from({ length: rows }, () => `| ${Array.from({ length: cols }, () => ' ').join(' | ')} |`);
 	return [head, rule, ...body].join('\n');

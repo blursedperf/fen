@@ -130,7 +130,7 @@ body.theme-dark {
 body.theme-light {
 	color-scheme: light;
 	/* Accent tints read stronger on white: tables ease them so text stays crisp. */
-	--table-hover-mix: 5%; --table-selection-mix: 14%;
+	--table-hover-mix: 5%;
 	--fen-bg: #ffffff; --fen-bg-alt: #fafcfc; --fen-base0: #f2f6f6; --fen-base1: #eaf1f1; --fen-base2: #dde7e7;
 	--fen-base3: #ccd9d9; --fen-base4: #93a5ab; --fen-base5: #4c5e68; --fen-fg: #0b1319;
 	--fen-red: #c81e1e; --fen-orange: #b24308; --fen-green: #11743a; --fen-teal: #00747b; --fen-yellow: #7a5200;
@@ -179,11 +179,10 @@ body.theme-dark, body.theme-light {
 	--text-error: var(--fen-red-text);
 	--text-warning: var(--fen-orange-text);
 	--text-success: var(--fen-green-text);
-	--text-selection: rgba(var(--fen-blue-rgb), 0.25);
-	/* Tables: quiet accent wash for hover and cell blocks, crisp accent ring for the focused cell. */
+	--text-selection: var(--fen-text-selection);
+	/* The accent wash a properties row takes when pointed at. */
 	--table-accent: var(--interactive-accent);
 	--table-hover: color-mix(in srgb, var(--table-accent) var(--table-hover-mix, 7%), transparent);
-	--table-selection: color-mix(in srgb, var(--table-accent) var(--table-selection-mix, 18%), transparent);
 	/* One level of a list, in reading view and live preview alike. */
 	--list-indent: 1.6em;
 	--text-highlight-bg: var(--fen-highlight-bg);
@@ -231,7 +230,10 @@ body {
 body.is-resizing { cursor: col-resize; }
 body.is-resizing.mod-rows { cursor: row-resize; }
 body.is-resizing * { pointer-events: none; }
-::selection { background: var(--text-selection); }
+/* Selected text, everywhere: the accent (Appearance's, if one is chosen), worked out where the text is, so the
+   Docket's own accent and a theme's are followed too. */
+* { --fen-text-selection: color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
+::selection { background: var(--fen-text-selection); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--fen-border-strong) 36%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--fen-border-strong) 72%, transparent); }
@@ -571,7 +573,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .cm-editor .cm-cursor { border-left: 2px solid var(--fen-blue); }
 /* One selection: the one CodeMirror draws. The browser's own (::selection) is painted over it otherwise, and the two
    see-through layers read as a double highlight. Widgets outside the lines (table cells) keep the browser's. */
-.cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground { background: var(--text-selection) !important; }
+.cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground { background: var(--fen-text-selection) !important; }
 .cm-editor .cm-line::selection, .cm-editor .cm-line ::selection { background: transparent !important; }
 .cm-editor .cm-selectionMatch { background: rgba(var(--fen-yellow-rgb), 0.18); }
 
@@ -663,12 +665,6 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 :is(.markdown-rendered, .cm-table-widget) thead:has(+ tbody:empty) tr:last-child > :first-child { border-bottom-left-radius: calc(var(--radius-l) - var(--border-width)); }
 :is(.markdown-rendered, .cm-table-widget) tbody tr:last-child > :last-child,
 :is(.markdown-rendered, .cm-table-widget) thead:has(+ tbody:empty) tr:last-child > :last-child { border-bottom-right-radius: calc(var(--radius-l) - var(--border-width)); }
-/* Single-layer row hover on pointer devices; never stacked and never overriding focused or selected cells. */
-@media (hover: hover) {
-	.markdown-rendered tbody tr:hover > td { background: var(--table-hover); }
-	.cm-table-widget tbody tr:hover > td:not(:focus, .is-selected) { background: var(--table-hover); }
-	.cm-table-widget thead th:hover:not(:focus, .is-selected) { background: color-mix(in srgb, var(--table-accent) var(--table-hover-mix, 7%), var(--fen-base1)); }
-}
 @media (prefers-reduced-motion: no-preference) {
 	:is(.markdown-rendered, .cm-table-widget) :is(th, td), .cm-table-add { transition: background-color 80ms ease-out, border-color 80ms ease-out, color 80ms ease-out, opacity 120ms ease-out; }
 }
@@ -1195,7 +1191,7 @@ pre.notices-text { margin: 0; max-height: 65vh; overflow: auto; white-space: pre
 .pdf-page .textLayer > :not(.markedContent), .pdf-page .textLayer .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height)); --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
 .pdf-page .textLayer .markedContent { display: contents; }
 .pdf-page .textLayer span[role="img"] { user-select: none; cursor: default; }
-.pdf-page .textLayer ::selection { background: color-mix(in srgb, var(--interactive-accent), transparent 60%); color: transparent; }
+.pdf-page .textLayer ::selection { background: var(--fen-text-selection); color: transparent; }
 .pdf-page .textLayer br::selection { background: transparent; }
 .pdf-page .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
 .pdf-page .textLayer.selecting .endOfContent { top: 0; }
@@ -1822,11 +1818,9 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 	white-space: pre-wrap; overflow-wrap: normal; word-break: normal; caret-color: var(--table-accent);
 }
 .cm-table-widget th { border-bottom: var(--border-width) solid var(--fen-border-strong); font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left; }
-.cm-table-widget td:focus { background: color-mix(in srgb, var(--table-accent) 9%, transparent); }
-.cm-table-widget th:focus { background: color-mix(in srgb, var(--table-accent) 9%, transparent); }
-/* A block of cells selected (dragged across, Shift+click, Shift+arrows): uniform accent tint, keyboard in hidden field. */
-.cm-table-widget td.is-selected { background: var(--table-selection); }
-.cm-table-widget th.is-selected { background: var(--table-selection); }
+/* No row or cell is highlighted, pointed at or typed in: the caret shows where you are. A block of cells selected
+   (dragged across, Shift+click, Shift+arrows) looks like selected text, as it is what copying or deleting takes. */
+.cm-table-widget :is(td, th).is-selected { background: var(--fen-text-selection); }
 .cm-table-widget.has-cell-range { user-select: none; }
 .cm-table-widget.has-cell-range ::selection { background: transparent; }
 .cm-table-keys { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; }
