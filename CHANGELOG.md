@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A dash under a line no longer makes it a heading.** Starting a list on the line under some text (typing `-`)
+  turned that text into a big heading until you typed a space. A line of `-` or `=` now underlines a heading only
+  when it is at least three long, in the editor and in reading view; `Title` over `---` is still a heading.
+- **More room under headings, and no underline unless you want one.** The larger headings have more space below
+  them, so a section reads as starting there. The rule under first- and second-level headings is now off; turn on
+  **Underline headings** in Settings → Appearance to bring it back.
 - **The Jetty's key is now ⌘J** (Super+J on Linux). J for Jetty, and Super+Shift+J (⌘⇧J) switches it between peek
   and pinned. Windows keeps Ctrl+P, as Windows holds on to the Win key's letters. A key you chose yourself in
   Settings → Hotkeys is kept.

@@ -407,6 +407,8 @@ export interface AppConfig {
 	readableLineLength: boolean;
 	/** Headings in the palette's colours (H1 the accent); off, in the note's text colour. */
 	colouredHeadings: boolean;
+	/** A rule under first- and second-level headings. */
+	headingRules: boolean;
 	spellcheck: boolean;
 	/** Dictionary: en-AU, en-GB or en-US. */
 	spellcheckLanguage: string;
@@ -496,6 +498,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	fontSize: 16,
 	readableLineLength: true,
 	colouredHeadings: true,
+	headingRules: false,
 	spellcheck: true,
 	spellcheckLanguage: 'en-AU',
 	spellcheckFootnotes: false,

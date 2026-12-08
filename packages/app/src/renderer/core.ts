@@ -173,6 +173,9 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Coloured headings')
 			.setDesc('Each heading level in its own colour, the first in the accent. Turn off for headings in the colour of the text.')
 			.addToggle((t) => t.setValue(c.colouredHeadings !== false).onChange((v) => set('colouredHeadings', v)));
+		new Setting(el).setName('Underline headings')
+			.setDesc('A line under first- and second-level headings, in the editor and reading view.')
+			.addToggle((t) => t.setValue(c.headingRules === true).onChange((v) => set('headingRules', v)));
 
 		new Setting(el).setName('Type and spacing').setHeading();
 		/**

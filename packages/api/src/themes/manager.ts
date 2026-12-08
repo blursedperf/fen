@@ -182,6 +182,7 @@ export class CustomCss extends Events {
 		body.toggleClass('is-readable-line-width', !!c.readableLineLength);
 		// Off only when switched off: settings saved before there was a choice keep coloured headings.
 		body.toggleClass('plain-headings', c.colouredHeadings === false);
+		body.toggleClass('heading-rules', c.headingRules === true);
 		const density = this.app.density();
 		for (const d of ['compact', 'comfortable', 'spacious']) body.toggleClass(`density-${d}`, density === d);
 		const tableDensity = c.tableDensity ?? 'compact';

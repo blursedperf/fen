@@ -158,8 +158,9 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 			enter: (node) => {
 				const name = node.name;
 				if (name === 'Frontmatter' || name === 'FencedCode' || name === 'CodeBlock' || name === 'Table') return false;
-				// Top-level headings have a rule under them, as in reading view (also while being edited).
-				if (name === 'ATXHeading1' || name === 'ATXHeading2') line(node.from, name === 'ATXHeading1' ? 'cm-lp-h1' : 'cm-lp-h2');
+				// The larger headings' lines: room under them, and a rule if Settings asks (also while being edited).
+				const level = /^ATXHeading([1-3])$/.exec(name)?.[1];
+				if (level) line(node.from, `cm-lp-h${level}`);
 				if (inComment(node.from)) return;
 				switch (name) {
 					case 'HeaderMark': {

@@ -762,8 +762,17 @@ export async function runSmoke(app: App): Promise<void> {
 		view.editor.setCursor({ line: view.editor.lineCount() - 1, ch: 0 });
 		await sleep(100);
 		if (!table()) problems.push('the table did not come back');
-		// V3: heading rule, and bold in a list the colour of bold elsewhere.
-		if (!view.contentEl.querySelector('.cm-line.cm-lp-h1')) problems.push('no rule under the heading');
+		// V3: room under the heading and no rule (Underline headings is off by default); bold in a list the colour of bold elsewhere.
+		const h1 = view.contentEl.querySelector<HTMLElement>('.cm-line.cm-lp-h1');
+		if (!h1) problems.push('the heading line is not marked');
+		else {
+			const st = getComputedStyle(h1);
+			if (parseFloat(st.paddingBottom) < 6) problems.push(`no room under the heading (${st.paddingBottom})`);
+			if (parseFloat(st.borderBottomWidth) > 0) problems.push('a rule under the heading, with Underline headings off');
+			document.body.addClass('heading-rules');
+			if (!(parseFloat(getComputedStyle(h1).borderBottomWidth) > 0)) problems.push('no rule with Underline headings on');
+			document.body.removeClass('heading-rules');
+		}
 		const strong = Array.from(view.contentEl.querySelectorAll<HTMLElement>('.cm-strong')).filter((e) => !e.matches('.cm-formatting') && !e.closest('.cm-lp-hidden'));
 		const colours = new Set(strong.map((e) => getComputedStyle(e).color));
 		if (strong.length < 2 || colours.size !== 1) problems.push(`bold colours: ${[...colours].join(' / ')} (${strong.length})`);

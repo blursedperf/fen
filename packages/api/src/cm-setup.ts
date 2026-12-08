@@ -8,6 +8,7 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 import { tags as t } from '@lezer/highlight';
 import type { MarkdownConfig } from '@lezer/markdown';
 import { tableKeymap } from './tables-editor';
+import { setextMin } from './setext';
 
 /** YAML frontmatter at the very top of a note, parsed as one block (not as a setext heading). */
 const frontmatter: MarkdownConfig = {
@@ -272,7 +273,7 @@ export function baseExtensions(opts: SetupOptions): Extension[] {
 		EditorState.allowMultipleSelections.of(true),
 		highlightSelectionMatches(),
 		search({ top: true }),
-		markdown({ base: markdownLanguage, addKeymap: true, extensions: [frontmatter] }),
+		markdown({ base: markdownLanguage, addKeymap: true, extensions: [frontmatter, setextMin] }),
 		syntaxHighlighting(fenHighlight),
 		EditorView.lineWrapping,
 		// The browser's spellchecker stays off: it would download dictionaries. Fen's own checks offline.

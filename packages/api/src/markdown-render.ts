@@ -2,6 +2,7 @@ import MarkdownIt from 'markdown-it';
 import type { StateInline, Token } from 'markdown-it';
 type MarkdownItInstance = ReturnType<typeof MarkdownIt>;
 import footnote from 'markdown-it-footnote';
+import { setextMinPlugin } from './setext';
 import type { App } from './app';
 import type { Component } from './component';
 import { TFile } from './files';
@@ -66,6 +67,7 @@ function getParser(): MarkdownItInstance {
 	if (!parser) {
 		parser = new MarkdownIt({ html: false, linkify: false, typographer: false, breaks: false });
 		parser.use(footnote);
+		parser.use(setextMinPlugin);
 		parser.use(wikilinks);
 		parser.enable(['table', 'strikethrough']);
 		// Allow explicit <br> line breaks (e.g. inside Markdown table cells) without enabling arbitrary HTML.
