@@ -71,6 +71,7 @@ const footnoteRefMark = Decoration.mark({ class: 'cm-footnote-ref' });
 const footnoteDefMark = Decoration.mark({ class: 'cm-footnote-def' });
 const highlightMark = Decoration.mark({ class: 'cm-highlight' });
 const commentMark = Decoration.mark({ class: 'cm-comment cm-percent-comment' });
+const frontmatterStart = Decoration.line({ class: 'cm-frontmatter cm-frontmatter-start' });
 const frontmatterLine = Decoration.line({ class: 'cm-frontmatter' });
 const frontmatterEnd = Decoration.line({ class: 'cm-frontmatter cm-frontmatter-end' });
 const commentLine = Decoration.line({ class: 'cm-comment-line' });
@@ -153,7 +154,7 @@ const inlineMarks = ViewPlugin.fromClass(class {
 		if (doc.lines > 1 && doc.line(1).text === '---') {
 			for (let n = 2; n <= Math.min(doc.lines, 500); n++) {
 				if (doc.line(n).text === '---' || doc.line(n).text === '...') {
-					for (let k = 1; k <= n; k++) { const l = doc.line(k); ranges.push({ from: l.from, to: l.from, deco: k === n ? frontmatterEnd : frontmatterLine }); }
+					for (let k = 1; k <= n; k++) { const l = doc.line(k); ranges.push({ from: l.from, to: l.from, deco: k === 1 ? frontmatterStart : k === n ? frontmatterEnd : frontmatterLine }); }
 					break;
 				}
 			}

@@ -15,7 +15,7 @@ import { cloudHomebases, cloudHomebasesFolder } from './icloud';
 import { nudgeHomebase } from './sync-nudge';
 import { CONFIG_NAME, LEGACY_APP_NAMES, migrateUserData } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
-import { applyHomebaseLayout } from './homebase-layout';
+import { applyHomebaseLayout, hasHomebaseConfigDir } from './homebase-layout';
 import { fontsOnce } from './fonts';
 
 const APP_DIR = __dirname; // dist/
@@ -346,8 +346,14 @@ function registerIpc() {
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
 		rememberBookmark(config.bookmarks ??= {}, path.resolve(p), r.bookmarks?.[0]);
-		// A new homebase starts with the layout chosen (Generic or a template writes its panels; Legal is the panels as they come).
-		if (create && (layout === 'generic' || (!!layout && typeof layout === 'object'))) await applyHomebaseLayout(p, layout as Parameters<typeof applyHomebaseLayout>[1]);
+		// A new homebase starts with the layout chosen (Generic by default, or a template; Legal leaves all built-in panels shown).
+		// Opening a plain folder that has never been a Fen homebase before also starts with Generic panels.
+		if (create) {
+			const chosen = layout === undefined ? 'generic' : layout;
+			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyHomebaseLayout(p, chosen as Parameters<typeof applyHomebaseLayout>[1]);
+		} else if (!hasHomebaseConfigDir(p)) {
+			await applyHomebaseLayout(p, 'generic');
+		}
 		await openVaultAndReload(p);
 		return true;
 	});

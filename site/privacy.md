@@ -1,7 +1,7 @@
 # Privacy: offline, absolutely
 
-Fen was built so its author could be certain nothing left the computer, even in an open-book law exam. So it
-does not just avoid going online: it **cannot**.
+Fen was built so you can be certain nothing ever leaves your computer — whether you are taking private notes, writing
+offline, or sitting in an offline exam. So it does not just avoid going online: it **cannot**.
 
 ## What that means
 
@@ -12,7 +12,7 @@ does not just avoid going online: it **cannot**.
   iCloud, Syncthing or a USB stick if you want to; Fen never sees how.
 - **No analytics, tracking or crash reports.** Nothing about how you use Fen is recorded anywhere but your
   computer.
-- **No AI.** Citation checks are fixed rules from the AGLC4 text. Nothing you write is sent anywhere to be analysed.
+- **No AI.** Everything runs locally with plain rules. Nothing you write is sent anywhere to be analysed.
 - **Logs never contain your notes**: no note text, note names or searches.
 - **Spelling dictionaries, fonts, the PDF viewer and the flashcard chime** all come with the app. The browser's own
   spellchecker, which downloads dictionaries, stays off.

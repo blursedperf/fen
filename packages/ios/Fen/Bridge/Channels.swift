@@ -256,7 +256,7 @@ final class Channels {
 		pickFolder(create: create, panels: panels, folders: folders, reply)
 	}
 
-	/** The folder picker: the folder becomes the open homebase (a new one gets its panels and folders). */
+	/** The folder picker: the folder becomes the open homebase (a new one gets its panels and folders; a fresh plain folder gets Generic panels). */
 	private func pickFolder(create: Bool, panels: String?, folders: [String], _ reply: @escaping (Result<Any, Error>) -> Void) {
 		guard let chooseFolder else { reply(.failure(BridgeError("The folder picker is not available"))); return }
 		chooseFolder { [weak self] url in
@@ -264,6 +264,7 @@ final class Channels {
 			do {
 				try self.homebases.add(folder: url)
 				if create { try self.startNewHomebase(panels: panels, folders: folders) }
+				else { try self.startFreshHomebase(panels: panels) }
 				reply(.success(true))
 				self.afterOpening()
 			} catch {
@@ -277,6 +278,12 @@ final class Channels {
 		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen/panels.json")), !(try fs.exists(".obiterism/panels.json")), !(try fs.exists(".quire/panels.json")) else { return }
 		try fs.write(".fen/panels.json", Data(panels.utf8))
 		for folder in folders where !(try fs.exists(folder)) { try fs.mkdir(folder) }
+	}
+
+	/** Opening an existing plain folder for the first time (no .fen/.obiterism/.quire yet): start it with Generic panels. */
+	private func startFreshHomebase(panels: String?) throws {
+		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen")), !(try fs.exists(".obiterism")), !(try fs.exists(".quire")) else { return }
+		try fs.write(".fen/panels.json", Data(panels.utf8))
 	}
 
 	/** A template's folders that are safe to make: relative, no hidden, "." or ".." parts (as safeFolders on the page). */

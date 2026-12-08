@@ -15,8 +15,7 @@ and you are back in your note with the cursor where you left it.
 | **⌘⌥↓ / ⌘⌥↑** | Make it taller or shorter (or drag its lower edge) |
 | **Esc** | Back one step: actions, then results, then clear the search, then close |
 
-Where it opens depends on where you are: with the cursor on a case name it opens on that authority, in a footnote on
-the Cite panel, and otherwise on the panel you used last. Its mode, height and last panel are remembered.
+Where it opens depends on where you are: it opens on the panel you used last (and in the Legal layout, with the cursor on a citation or footnote, it can open on Authorities or Cite). Its mode, height and last panel are remembered.
 
 Pinned, **Esc** gives the keyboard back to your note but leaves the Docket in view, so a panel (the outline, say)
 can stay beside your writing. **⌘D** takes the keyboard again.
@@ -32,11 +31,11 @@ shortcuts available for whatever is currently focused or under your cursor.
 ## Searching
 
 Type and results appear at once, grouped: notes by name (ranked by what you use and where you are), the text inside
-notes (with the matching line), headings in every note, authorities, commands and settings. Each group shows its
+notes (with the matching line), headings in every note, commands and settings (plus cited authorities when writing with citations). Each group shows its
 best few, with **Show all**.
 
-- `"duty of care"`: these words, together and in this order.
-- `negligence -contract`: leave out notes containing a word (or `-"some words"`).
+- `"project plan"`: these words, together and in this order.
+- `meeting -archive`: leave out notes containing a word (or `-"some words"`).
 - No note with that name? **Create note “…”** makes one, and → chooses the folder it goes in.
 
 | Keys | |
@@ -53,11 +52,11 @@ best few, with **Show all**.
 | Type | |
 |---|---|
 | `>` | Commands, each with its key: `>split`, `>export` |
-| `+` | A new note: `+Smith v Jones brief`, Enter (→ to choose where it goes) |
+| `+` | A new note: `+Weekly notes`, Enter (→ to choose where it goes) |
 | `#` | Folders and tags |
 | `/` | Headings in the note you are in |
-| `@` | Authorities |
-| `~` | [Outlines](./outlines): your words with the points around them |
+| `~` | [Outlines](./outlines): your words with the points around them (with Whole-Tree Search) |
+| `@` | Cited authorities (optional) |
 | `?` | The cheat sheet: every shortcut, as you have set them; Enter runs one |
 
 ## Actions
@@ -71,19 +70,20 @@ next place, every note citing it, and citing it again; a task offers checking it
 
 ## Panels
 
-The tabs under the search box are panels. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
+The tabs under the search box are panels. New homebases start with **Generic** panels (**Files and Folders**, **Homebase** and **Layout**), and any other built-in or plugin panel can be shown in *Arrange the Docket's panels*. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
 through them. Inside a panel, **↑ ↓** move and **Enter** acts, as with results.
 
 | Panel | What it holds |
 |---|---|
-| **Authorities** | The cases, legislation and secondary sources cited in the note, how often each appears, with a jurisdiction filter. Enter goes to the next place it is cited. See [AGLC4](./aglc4). |
-| **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. A case brief lists Facts, Issues, Held, Ratio and Obiter and adds any that are missing. |
-| **Subjects** | Your subjects and topics (folders you mark) with their notes, and your pinned and recent notes. See [Homebases](./homebases). |
-| **Cite** | Build an AGLC4 citation from a form and insert it as a footnote. |
+| **Files and Folders** | Default panel in new homebases: a clean tree of your notes and folders. |
 | **Homebase** | The whole homebase as a tree of files and folders, and what can be done with it. |
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
-| **Study** | The focus timer and your flashcard decks. See [Study](./study). |
-| **Tasks** | Every task in the homebase, by when it is due. See [Tasks](./tasks). |
+| **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. (Hidden by default in Generic; show it anytime.) |
+| **Subjects** | Folders you mark as subjects and topics with their notes, plus pinned and recent notes. See [Homebases](./homebases). |
+| **Tasks** | Every checkbox task in the homebase, by when it is due (optional Task Docket plugin). See [Tasks](./tasks). |
+| **Study** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
+| **Authorities** | Optional legal panel: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
+| **Cite** | Optional legal panel: build an AGLC4 citation from a form and insert it as a footnote. |
 
 ### Your own panels
 

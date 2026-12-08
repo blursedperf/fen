@@ -145,8 +145,8 @@ export function moveItem<T>(list: T[], i: number, by: number): T[] {
 	return out;
 }
 
-/** Layouts a new homebase can start with: Legal (the panels as they come) or Generic. */
-export type HomebaseLayout = 'legal' | 'generic';
+/** Layouts a new homebase can start with: Generic (the default) or Legal (all built-in panels). */
+export type HomebaseLayout = 'generic' | 'legal';
 
 /**
  * The Generic layout: three panels, Files and Folders (the whole homebase as a tree), Homebase and Layout. The

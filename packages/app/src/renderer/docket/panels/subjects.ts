@@ -182,6 +182,7 @@ export function subjectsPanel(app: App, docket: Docket): DocketPanel {
 
 			const root = app.vault.getRoot();
 			const sec = section(el, UNIT_LABELS.plural1);
+			sec.addClass('docket-tree');
 			if (!store.loaded) empty(sec, 'Loading…');
 			else if (store.isEmpty) {
 				// Nothing tagged yet: offer to tag the folders as this panel used to show them, so nothing seems lost.
@@ -199,6 +200,7 @@ export function subjectsPanel(app: App, docket: Docket): DocketPanel {
 			const arch = app.vault.getFolderByPath(archive());
 			if (arch) {
 				const as = section(el, 'Archive', countNotes(arch));
+				as.addClass('docket-tree');
 				folderTree(as, arch.children, 0);
 			}
 		},

@@ -1,6 +1,6 @@
 {
   "name": "@fen/app",
-  "version": "0.32.2",
+  "version": "0.32.3",
   "private": true,
   "type": "module",
   "main": "dist/main.cjs",
@@ -13,7 +13,7 @@
     "shots": "electron . --shots"
   },
   "productName": "Fen",
-  "description": "Offline Markdown notes, extensible with plugins. Ships with AGLC4 Citations and Task Docket.",
+  "description": "Quiet, offline Markdown notes, extensible with plugins.",
   "author": "blursedperf",
   "license": "MIT",
   "homepage": "https://github.com/blursedperf/fen",

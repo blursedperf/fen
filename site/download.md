@@ -1,7 +1,7 @@
 # Download and install
 
 Fen is free, for macOS, Windows and Linux. It needs no account and never connects to the internet, so it works the
-same on a plane, in an exam room or at home.
+same on a plane, in a library or at home.
 
 ::: info Fen is in beta
 Fen is in active development, and new features and fixes arrive often. Your notes are ordinary files in your

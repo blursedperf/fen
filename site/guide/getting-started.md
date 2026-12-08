@@ -14,12 +14,11 @@ type `?` in it.
 A **homebase** is the folder your notes live in: plain Markdown (`.md`) files you can open in any other app, back up
 or sync however you like. The first time Fen opens, it asks for one:
 
-- **Open a folder as a homebase**: use a folder of Markdown notes you already have.
+- **Open a folder as a homebase**: use a folder of Markdown notes you already have (brand-new folders start with Generic panels).
 - **Create a new homebase**: make an empty folder, starting with the panels you choose:
-  - **Legal**: Subjects, Authorities, Outline, Cite, Homebase and Layout, for law notes with AGLC4 citations.
-  - **Generic**: Files and Folders, Homebase and Layout; the others can be shown later.
-- **Try the example homebase**: sample law notes (an essay on native title, a case brief, a lecture recording and
-  a reading), copied into *Fen example* in your Documents. The best way to look around.
+  - **Generic** *(default)*: Files and Folders, Homebase and Layout; any other panel can be shown or built later.
+  - **Legal**: Subjects, Authorities, Outline, Cite, Homebase and Layout, an optional preset for law notes and legal citations.
+- **Try the example homebase**: sample notes (with a recording, a reading and study examples), copied into *Fen example* in your Documents. A quick way to look around.
 
 ![The hint shown when Fen first opens a homebase: Super+D for everything](/screenshots/00-first-run-hint.png){.shot}
 
@@ -40,7 +39,7 @@ it goes, leaving your cursor where it was. Almost everything in Fen is in here.
 
 ![The Docket open over a note, searching for Mabo](/screenshots/23-docket-search.png){.shot}
 
-Type a few letters and results appear, grouped into notes, headings, authorities and commands:
+Type a few letters and results appear, grouped into notes, headings, text matches and commands:
 
 | Keys | What they do |
 |---|---|
@@ -52,7 +51,7 @@ Type a few letters and results appear, grouped into notes, headings, authorities
 | **Esc** | Back one step, then close |
 
 Words in `"quotes"` must appear as written, and `-word` leaves out notes containing it:
-`negligence -contract`, `"duty of care"`.
+`meeting -archive`, `"project plan"`.
 
 ### Prefixes
 
@@ -61,17 +60,17 @@ Start with one of these to search for one kind of thing:
 | Type | To |
 |---|---|
 | `>` | Run a command: `>split`, `>export` |
-| `+` | Make a note: `+Smith v Jones brief`, then Enter |
+| `+` | Make a note: `+Weekly notes`, then Enter |
 | `#` | Find folders and tags |
 | `/` | Jump to a heading in this note |
-| `@` | Find an authority you have cited |
-| `~` | Search inside your outlines, with the points around each match |
+| `~` | Search inside your outlines, with the points around each match (with the Whole-Tree Search plugin) |
 | `?` | See every shortcut |
 
 ### Panels
 
-Under the search box are the **panels**: Authorities, Outline, Subjects, Cite, Homebase, Layout, Study and Tasks
-(depending on the homebase). **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
+Under the search box are the **panels**: by default **Files and Folders**, **Homebase** and **Layout** — plus any
+other built-in panels (such as Outline or Subjects), custom panels you build, or plugin panels (Tasks, Study) you turn
+on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
 **Enter** work in a panel as they do in the results.
 
 **⌘⇧D** pins the Docket open above your note, for when you want a panel in view while you write.
@@ -81,12 +80,12 @@ Under the search box are the **panels**: Authorities, Outline, Subjects, Cite, H
 Notes are Markdown, shown as you write it: headings, lists, bold and links take shape as you type, and the marks
 show again when the cursor is on them.
 
-Type **`/`** at the start of a line for blocks: headings, lists, tables, tasks, a footnote, today's date, or a whole
-**case brief** or **IRAC answer** scaffold.
+Type **`/`** at the start of a line for blocks: headings, lists, tables, tasks, links, footnotes, today's date, or your
+own templates (plus a built-in calculator like `/15% of 80`).
 
 - **Link** to another note with `[[` and its name (or Shift+Enter in the Docket).
-- **Cite** with a footnote: **⌘⌥F** (Win+Alt+F on Windows, Super+Alt+F on Linux) inserts one, and as you type a case name the AGLC4 plugin suggests the rest.
-- **Tag** with `#tag`, and add properties (subject, due date, deck …) at the top of the note.
+- **Footnote** with `/footnote`, or enable the optional AGLC4 / Bluebook plugin for legal citation checking.
+- **Tag** with `#tag`, and add properties (tags, due date, category …) at the top of the note.
 
 ![An essay in live preview, with its properties at the top and the printed pages beside it](/screenshots/01-main-crisp-light.png){.shot}
 
@@ -107,7 +106,7 @@ position (top tray or left/right sidebar) and the icon set.
 ## Next
 
 - [The Docket](./docket) in depth: actions, every panel, and making panels of your own.
-- For law school: [AGLC4 citations](./aglc4), [flashcards](./study), [searching outlines](./outlines) and
-  [tasks](./tasks).
+- Optional built-in plugins (turn on in Settings → Plugins): [tasks](./tasks), [flashcards](./study),
+  [searching outlines](./outlines), and [AGLC4 citations](./aglc4).
 - [Keyboard shortcuts](./shortcuts), all on one page.
 - Questions or ideas: [open an issue on GitHub](https://github.com/blursedperf/fen/issues).

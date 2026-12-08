@@ -1,6 +1,6 @@
 # Panes and layouts
 
-Put a case beside your brief, the reading beside your notes, or three things at once, all from the keyboard.
+Put a source PDF beside your notes, compare two drafts side by side, or work in three panes at once, all from the keyboard.
 
 ## Splitting
 
@@ -29,12 +29,12 @@ a reading width, scrolling sideways. Tabs fold into spines with their titles at 
 
 ## Layouts
 
-The **Layout** panel (**⌘6**, or `>layout`) has ready-made layouts and your own:
+The **Layout** panel (`>layout`) has ready-made layouts and your own:
 
 - **Single**: one pane with every tab in it.
-- **Brief + Source**: your brief on the left, the judgment or reading on the right.
-- **Revision**: notes side by side, with the Docket pinned on Authorities.
-- **Exam**: your exam outline on the left (wider), scratch notes on the right.
+- **Brief + Source**: your notes on the left, a reading or PDF on the right.
+- **Revision**: notes side by side, with the Docket pinned open.
+- **Exam**: a wider main pane on the left, scratch notes on the right.
 
 **Save this layout…** keeps the current arrangement under a name. The layout is saved with the homebase and comes back
 when you open it.

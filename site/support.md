@@ -1,9 +1,9 @@
 # Support Fen
 
 Fen is free and open source, on every platform, with no account, no adverts and nothing that phones home. It is
-made independently, by one person, for law students.
+made independently, by one person, for anyone who wants quiet, offline notes.
 
-If it saves you time on footnotes, briefs or exam prep and you would like to say thanks, you can support it:
+If it saves you time and you would like to say thanks, you can support it:
 
 <div class="support-links">
 
@@ -17,7 +17,7 @@ goes into new features and fixes. It is entirely optional: Fen stays free and co
 
 ## Other ways to help
 
-- **Tell your classmates.** Most people find a notes app through a friend.
+- **Tell a friend.** Most people find a notes app through word of mouth.
 - **Report problems and ideas** on [GitHub](https://github.com/blursedperf/fen/issues). A clear report of
   something that went wrong is worth a lot.
 - **Star the project** on [GitHub](https://github.com/blursedperf/fen).

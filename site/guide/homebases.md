@@ -17,16 +17,16 @@ A folder of Markdown notes you already have opens as a homebase as it is.
 
 **Create a new homebase** asks which panels it should start with:
 
-- **Legal**: Subjects, Authorities, Outline, Cite, Homebase and Layout, for law notes with AGLC4 citations.
-- **Generic**: Files and Folders, Homebase and Layout. The others are hidden, not gone, and can be shown later.
+- **Generic** *(default)*: Files and Folders, Homebase and Layout. Other built-in panels (such as Outline or Subjects) are hidden, not gone, and can be shown anytime in *Arrange the Docket's panels*.
+- **Legal**: Subjects, Authorities, Outline, Cite, Homebase and Layout — an optional preset for law notes and legal citations.
 - **Your own templates**: set up a homebase's panels the way you like them, then run **Save this homebase's panels as
   a template…**. Every new homebase can then start the same way, with the folders its panels show already made.
 
 ### The example homebase
 
-**Try the example homebase** copies sample law notes into *Fen example* in your Documents: a topic summary, a
-case brief, a lecture note with a recording and timestamps, a reading with page links and quotes, and an exam
-checklist, in Torts and Contracts subjects. Change anything; opening it again opens your copy.
+**Try the example homebase** copies sample notes into *Fen example* in your Documents: structured notes, a recording
+with timestamps, a PDF reading with page links and quotes, and study examples. Change anything; opening it again opens
+your copy.
 
 ## Your notes on your Mac and iPhone (iCloud Drive)
 
@@ -38,7 +38,7 @@ iPhone and iPad** that uses it:
 - **iPhone and iPad (Files app):** long-press your homebase folder → **Keep Downloaded**.
 
 Otherwise, macOS and iOS may offload files to the cloud to save space, which can cause slow opening, incomplete search
-indexing, or unavailable notes when you are offline (such as in an exam room or on a plane).
+indexing, or unavailable notes when you are offline (such as on a plane or without signal).
 :::
 
 To have the same notes on your Mac, iPhone and iPad, keep the homebase in Fen's own folder in **iCloud Drive**

@@ -66,7 +66,7 @@ async function welcome() {
 			? 'Homebases made on your iPhone or iPad appear here by themselves, from iCloud Drive › Fen; make one there to have it on them too. macOS keeps it in sync; Fen itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
-	// Creating: first which panels it starts with, Legal (as Fen comes) or Generic.
+	// Creating: first which panels it starts with, Generic (the default) or Legal.
 	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Panels for the new homebase' } });
 	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which panels should it start with?' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
@@ -88,7 +88,7 @@ async function welcome() {
 	});
 	if (host.app.openExample) {
 		const b3 = actions.createEl('button', { text: 'Try the example homebase' });
-		b3.setAttr('title', 'Sample law notes, copied into “Fen example” in your Documents');
+		b3.setAttr('title', 'Sample notes, copied into “Fen example” in your Documents');
 		b3.addEventListener('click', () => { void host.app.openExample!().catch((e: unknown) => { status.setText(`Could not open the example homebase: ${e instanceof Error ? e.message : String(e)}`); }); });
 	}
 	const status = box.createEl('p', { cls: 'welcome-status', attr: { role: 'status' } });

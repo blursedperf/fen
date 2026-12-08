@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { applyHomebaseLayout } from '../src/main/homebase-layout';
+import { applyHomebaseLayout, hasHomebaseConfigDir } from '../src/main/homebase-layout';
 import { type PanelsConfig, describeTemplate, genericPanels, parsePanelsConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/docket/panels-model';
 import { moveTarget } from '../src/renderer/docket/drag-paths';
 
@@ -30,6 +30,8 @@ describe('homebase layouts', () => {
 		mkdirSync(legal);
 		expect(await applyHomebaseLayout(legal, 'legal')).toBe(false);
 		expect(existsSync(join(legal, '.fen'))).toBe(false);
+		expect(hasHomebaseConfigDir(legal)).toBe(false);
+		expect(hasHomebaseConfigDir(generic)).toBe(true);
 	});
 });
 

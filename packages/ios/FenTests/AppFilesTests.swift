@@ -366,11 +366,17 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual(recent?.first?["name"] as? String, "Law")
 		XCTAssertEqual(recent?.first?["current"] as? Bool, true)
 
-		// An existing panels file is left as it is; a cancelled picker answers false; bad panels are refused.
+		// An existing panels file is left as it is; opening a fresh plain folder gets Generic panels (existing homebases are untouched); a cancelled picker answers false; bad panels are refused.
 		c.answerLater("app:chooseVault", [true, "generic", #"[{"id":"other"}]"#]) { result = $0 }
 		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/panels.json"), encoding: .utf8), panels)
+		let plain = root.appendingPathComponent("Picked/Plain")
+		try FileManager.default.createDirectory(at: plain, withIntermediateDirectories: true)
+		c.chooseFolder = { done in done(plain) }
+		c.answerLater("app:chooseVault", [false, "generic", panels]) { result = $0 }
+		XCTAssertEqual(try result?.get() as? Bool, true)
+		XCTAssertEqual(try String(contentsOf: plain.appendingPathComponent(".fen/panels.json"), encoding: .utf8), panels)
 		c.chooseFolder = { done in done(nil) }
-		c.answerLater("app:chooseVault", [false, "legal", NSNull()]) { result = $0 }
+		c.answerLater("app:chooseVault", [false, "generic", panels]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, false)
 		c.answerLater("app:chooseVault", [true, "generic", "{not json"]) { result = $0 }
 		XCTAssertThrowsError(try result?.get())

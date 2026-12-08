@@ -28,7 +28,7 @@
     "desktop": {
       "entry": {
         "StartupWMClass": "Fen",
-        "Keywords": "notes;markdown;citations;aglc;"
+        "Keywords": "notes;markdown;writing;offline;"
       }
     }
   },

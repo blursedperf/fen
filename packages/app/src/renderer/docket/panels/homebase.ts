@@ -104,6 +104,7 @@ export function revealInHomebaseFiles(path: string): void { pendingFilesReveal =
  * row's folder, beside a file); each opened folder, and the top, end with "+ New note" and "+ New folder".
  */
 export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: Set<string>, root: TFolder = app.vault.getRoot(), showKeys = true): void {
+	parent.addClass('docket-tree');
 	const store = subjectsStore(app);
 	/** New note in `folder`: the name first (the same dialog as Ctrl+N, with the place chosen). */
 	const newNote = (folder: TFolder) => {

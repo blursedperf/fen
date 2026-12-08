@@ -8,6 +8,7 @@ import { TFile } from './files';
 import { splitFrontMatter, parseFrontMatter, parseMetadata } from './metadata';
 import { isImage } from './attachments';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
+import { setIcon } from './icons';
 
 export interface MarkdownPostProcessorContext {
 	sourcePath: string;
@@ -162,11 +163,37 @@ export class MarkdownRenderer {
 		const { yaml, body } = splitFrontMatter(markdown);
 		const frontmatter = yaml !== null ? parseFrontMatter(markdown) : undefined;
 		if (frontmatter && Object.keys(frontmatter).length) {
+			const entries = Object.entries(frontmatter);
 			const props = el.createDiv({ cls: 'metadata-container' });
-			for (const [k, v] of Object.entries(frontmatter)) {
-				const row = props.createDiv({ cls: 'metadata-property' });
+			const head = props.createDiv({ cls: 'metadata-header' });
+			const toggle = head.createEl('button', {
+				cls: 'metadata-toggle',
+				attr: { type: 'button', 'aria-expanded': 'true', 'aria-label': 'Hide properties' },
+			});
+			const chevron = toggle.createSpan({ cls: 'metadata-toggle-icon' });
+			setIcon(chevron, 'chevron-down');
+			toggle.createSpan({ cls: 'metadata-toggle-title', text: 'Properties' });
+			toggle.createSpan({ cls: 'metadata-toggle-count', text: String(entries.length) });
+			const rows = props.createDiv({ cls: 'metadata-properties' });
+			let collapsed = false;
+			toggle.addEventListener('click', () => {
+				collapsed = !collapsed;
+				props.toggleClass('is-collapsed', collapsed);
+				toggle.setAttribute('aria-expanded', String(!collapsed));
+				toggle.setAttribute('aria-label', collapsed ? 'Show properties' : 'Hide properties');
+				chevron.empty();
+				setIcon(chevron, collapsed ? 'chevron-right' : 'chevron-down');
+			});
+			for (const [k, v] of entries) {
+				const row = rows.createDiv({ cls: 'metadata-property' });
 				row.createDiv({ cls: 'metadata-property-key', text: k });
-				row.createDiv({ cls: 'metadata-property-value', text: Array.isArray(v) ? v.join(', ') : typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v) });
+				const val = row.createDiv({ cls: 'metadata-property-value' });
+				if (Array.isArray(v)) {
+					const chips = val.createDiv({ cls: 'metadata-chips' });
+					for (const item of v) chips.createSpan({ cls: 'metadata-chip', text: String(item ?? '') });
+				} else {
+					val.setText(typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v ?? ''));
+				}
 			}
 		}
 		// %% comments %% are not shown when reading.

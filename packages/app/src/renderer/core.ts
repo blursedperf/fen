@@ -183,7 +183,7 @@ class AppearanceTab extends SettingTab {
 		const SHIPPED = ['Inter', 'JetBrains Mono', 'Source Serif 4'];
 		const font = (name: string, desc: string, key: 'interfaceFont' | 'textFont' | 'monospaceFont', empty: string, mono: boolean, builtIn: [value: string, label: string][]) => {
 			const row = new Setting(el).setName(name).setDesc(desc).setClass('mod-font');
-			const sample = row.descEl.createDiv({ cls: 'setting-font-sample', text: mono ? 'const ratio = 0.5; // [1932] AC 562' : 'Donoghue v Stevenson [1932] AC 562: the neighbour principle.' });
+			const sample = row.descEl.createDiv({ cls: 'setting-font-sample', text: mono ? 'const notes = 42; // 0123456789' : 'Quiet notes, clear headings, and crisp punctuation — 0123456789.' });
 			const show = (v: string) => { sample.style.fontFamily = fontStack(v, mono) || (mono ? 'var(--font-monospace)' : ''); };
 			const typing = this.typingFonts.has(key);
 			row.addDropdown((d) => {
@@ -237,7 +237,7 @@ class AppearanceTab extends SettingTab {
 				.onChange((v) => set(app.densityKey(), v as AppConfig['density'])));
 		new Setting(el).setName('Table density')
 			.setDesc('How tightly rows and cells are spaced in tables, in both live preview and reading view.')
-			.addDropdown((d) => d.addOptions({ compact: 'Compact', comfortable: 'Comfortable', spacious: 'Spacious' }).setValue(c.tableDensity ?? 'comfortable')
+			.addDropdown((d) => d.addOptions({ compact: 'Compact', comfortable: 'Comfortable', spacious: 'Spacious' }).setValue(c.tableDensity ?? 'compact')
 				.onChange((v) => set('tableDensity', v as AppConfig['tableDensity'])));
 
 		// The window's title bar: a computer's (iPhone and iPad have none).

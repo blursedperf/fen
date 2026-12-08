@@ -96,6 +96,8 @@ function apply(view: EditorView, edit: PropertyEdit): boolean {
  * or value, or a new row.
  */
 let pendingFocus: { key: string; part: 'key' | 'value' } | { part: 'add' } | null = null;
+/** Whether the properties card is currently collapsed in a given editor view. */
+const collapsedViews = new WeakMap<EditorView, boolean>();
 
 class PropertiesWidget extends WidgetType {
 	constructor(readonly entries: [string, unknown][], readonly source: PropertySource | undefined) { super(); }
@@ -105,14 +107,46 @@ class PropertiesWidget extends WidgetType {
 	}
 
 	toDOM(view: EditorView): HTMLElement {
-		const box = createDiv({ cls: 'metadata-container cm-properties', attr: { role: 'group', 'aria-label': 'Properties' } });
+		const collapsed = collapsedViews.get(view) ?? false;
+		const box = createDiv({ cls: `metadata-container cm-properties${collapsed ? ' is-collapsed' : ''}`, attr: { role: 'group', 'aria-label': 'Properties' } });
+		const head = box.createDiv({ cls: 'metadata-header' });
+		const toggle = head.createEl('button', {
+			cls: 'metadata-toggle',
+			attr: { type: 'button', 'aria-expanded': String(!collapsed), 'aria-label': collapsed ? 'Show properties' : 'Hide properties' },
+		});
+		const chevron = toggle.createSpan({ cls: 'metadata-toggle-icon' });
+		setIcon(chevron, collapsed ? 'chevron-right' : 'chevron-down');
+		toggle.createSpan({ cls: 'metadata-toggle-title', text: 'Properties' });
+		if (this.entries.length) toggle.createSpan({ cls: 'metadata-toggle-count', text: String(this.entries.length) });
+
+		const actions = head.createDiv({ cls: 'metadata-header-actions' });
+		const add = actions.createEl('button', {
+			cls: 'metadata-add-button clickable-icon',
+			attr: { type: 'button', 'aria-label': 'Add property', title: 'Add property' },
+		});
+		setIcon(add, 'plus');
+		const yamlBtn = actions.createEl('button', {
+			cls: 'metadata-yaml-button clickable-icon',
+			attr: { type: 'button', 'aria-label': 'Edit as YAML', title: 'Edit as YAML' },
+		});
+		setIcon(yamlBtn, 'code');
+
 		const rows = box.createDiv({ cls: 'metadata-properties' });
 		for (const [key, value] of this.entries) this.row(view, rows, key, value);
-		const foot = box.createDiv({ cls: 'metadata-add' });
-		const add = foot.createEl('button', { cls: 'metadata-add-button', text: '+ Add property' });
-		add.addEventListener('click', () => this.newRow(view, rows));
-		const yamlBtn = foot.createEl('button', { cls: 'metadata-yaml-button clickable-icon', attr: { 'aria-label': 'Edit as YAML', title: 'Edit as YAML' } });
-		setIcon(yamlBtn, 'code');
+
+		const setCollapsed = (next: boolean) => {
+			collapsedViews.set(view, next);
+			box.toggleClass('is-collapsed', next);
+			toggle.setAttribute('aria-expanded', String(!next));
+			toggle.setAttribute('aria-label', next ? 'Show properties' : 'Hide properties');
+			chevron.empty();
+			setIcon(chevron, next ? 'chevron-right' : 'chevron-down');
+		};
+		toggle.addEventListener('click', () => setCollapsed(!(collapsedViews.get(view) ?? false)));
+		add.addEventListener('click', () => {
+			if (collapsedViews.get(view)) setCollapsed(false);
+			this.newRow(view, rows);
+		});
 		yamlBtn.addEventListener('click', () => {
 			const range = frontmatterRange(view.state);
 			view.dispatch({ selection: { anchor: range && range.to > 4 ? view.state.doc.line(2).from : 0 } });
@@ -123,6 +157,7 @@ class PropertiesWidget extends WidgetType {
 		const focus = pendingFocus;
 		if (focus) {
 			pendingFocus = null;
+			if (collapsedViews.get(view)) setCollapsed(false);
 			requestAnimationFrame(() => {
 				if (focus.part === 'add') { this.newRow(view, rows); return; }
 				const row = [...rows.querySelectorAll<HTMLElement>('.metadata-property')].find((r) => r.dataset.key === focus.key);

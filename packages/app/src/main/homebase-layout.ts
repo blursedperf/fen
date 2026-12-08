@@ -1,7 +1,7 @@
 /**
- * The layout a new homebase starts with. Legal: nothing to write (the panels as they come). Generic: its panels
- * (see genericPanels) in `.fen/panels.json`. A template: its panels there, and the folders its panels show. A folder
- * that already has a panels file keeps it, and then nothing is written or made.
+ * The layout a homebase starts with. Generic (the default): its panels (see genericPanels) in `.fen/panels.json`.
+ * Legal: nothing to write (all built-in panels shown). A template: its panels there, and the folders its panels show.
+ * A folder that already has a panels file keeps it, and then nothing is written or made.
  *
  * Kept free of Electron so it can be tested with plain Node.
  */
@@ -12,6 +12,11 @@ import { type HomebaseLayout, genericPanels, parsePanelsConfig, safeFolders } fr
 
 /** A saved template, as the page sends it: its panels file's text, and folders to make. */
 export interface TemplateLayout { panels: unknown; folders?: unknown }
+
+/** Whether a folder already has a Fen (or earlier Obiterism/Quire) config directory. */
+export function hasHomebaseConfigDir(dir: string): boolean {
+	return existsSync(path.join(dir, '.fen')) || existsSync(path.join(dir, '.obiterism')) || existsSync(path.join(dir, '.quire'));
+}
 
 export async function applyHomebaseLayout(dir: string, layout: HomebaseLayout | TemplateLayout): Promise<boolean> {
 	if (layout !== 'generic' && (!layout || typeof layout !== 'object')) return false;

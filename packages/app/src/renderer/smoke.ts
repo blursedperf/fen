@@ -1816,7 +1816,7 @@ export async function runSmoke(app: App): Promise<void> {
 		return compact === '22px' || compact;
 	});
 	await check('table density adjusts table cell spacing', async () => {
-		const was = app.config.tableDensity ?? 'comfortable';
+		const was = app.config.tableDensity ?? 'compact';
 		await app.setConfig('tableDensity', 'compact');
 		const compactPad = cssVar('--table-pad-y');
 		const hasCompact = document.body.classList.contains('table-density-compact');

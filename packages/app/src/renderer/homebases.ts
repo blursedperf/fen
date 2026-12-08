@@ -132,8 +132,8 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	}
 	const action = (id: string, title: string, icon: string, detail: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, detail, open: () => { void run(); } });
 	items.push(action('homebase:open-folder', 'Open a folder as a homebase…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
-	items.push(action('homebase:create', 'Create a new homebase…', 'folder-plus', 'Legal or generic panels, then a folder', () => createHomebase(app)));
-	if (app.host.app.openExample) items.push(action('homebase:example', 'Open the example homebase', 'graduation-cap', 'Sample law notes in “Fen example” in your Documents', () => openExample(app)));
+	items.push(action('homebase:create', 'Create a new homebase…', 'folder-plus', 'Generic or legal panels, then a folder', () => createHomebase(app)));
+	if (app.host.app.openExample) items.push(action('homebase:example', 'Open the example homebase', 'graduation-cap', 'Sample notes in “Fen example” in your Documents', () => openExample(app)));
 	if (app.host.app.refreshVault && current) {
 		items.push(action(
 			'homebase:refresh', 'Refresh this homebase', 'refresh-cw',
@@ -154,8 +154,8 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 
 /** The two layouts a new homebase can start with, in words. */
 export const LAYOUTS = [
-	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Subjects, Authorities, Outline, Cite, Homebase and Layout panels: law notes with AGLC4 citations (as Fen comes)' },
-	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Three panels: Files and Folders, Homebase and Layout; the others can be shown later' },
+	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Files and Folders, Homebase and Layout (default); other panels can be shown later' },
+	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Subjects, Authorities, Outline, Cite, Homebase and Layout: for law notes and legal citations' },
 ];
 
 // -------------------------------------------------------------------------------------------------
@@ -218,10 +218,10 @@ async function showRemoveTemplate(app: App): Promise<void> {
 	})));
 }
 
-/** Create a homebase: first which layout (a list in the Docket: Legal, Generic, then templates), then the folder. */
+/** Create a homebase: first which layout (a list in the Docket: Generic, Legal, then templates), then the folder. */
 export function createHomebase(app: App): void {
 	const docket = docketOf(app);
-	if (!docket) { void app.host.app.chooseVault(true, 'legal'); return; }
+	if (!docket) { void app.host.app.chooseVault(true, 'generic'); return; }
 	void loadTemplates(app.host).then((templates) => {
 		const items: SearchResult[] = LAYOUTS.map((l) => ({
 			id: `layout:${l.id}`, type: 'Layout', icon: l.icon, title: l.title, detail: l.detail,

@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.32.3
+
+- **Generic panels by default & general-purpose notes framing.** New homebases and freshly opened plain Markdown
+  folders now start with the **Generic** panel layout (*Files and Folders*, *Homebase* and *Layout*), with **Legal**
+  available as an optional preset and legal citation tools tucked away as opt-in built-in plugins. Updated app copy,
+  packaging metadata, README and website accordingly.
+- **More compact file tree, panel items & indentation guides.** Reduced default sidebar widths (Docket sidebar `240px`,
+  pinned panel sidebar `220px`), tightened Docket panel rows to `20px` default with crisp `12px` typography and `13px`
+  icons, increased hierarchy indent to `20px`, and added subtle vertical indentation guides under parent folders.
+- **Compact defaults for screen real estate.** Made **Compact** the default table density, widened readable line width
+  to `78ch`, and trimmed default chrome band heights and editor outer padding.
+- **Compact, collapsible YAML properties.** Redesigned YAML frontmatter and live-preview/reading-view properties into a
+  compact bordered card matching Fen's refresh, with each property on its own `20px` row, uniform row hover highlights,
+  compact pill chips, and a hide/unhide toggle header strip.
+
 ## v0.32.2
 
 - **Refreshed item highlights and Docket-matched modals.** Replaced the old left-border highlight stripes across Docket

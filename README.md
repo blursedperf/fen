@@ -20,42 +20,44 @@
 Fen is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/lawfair) or
 support it on [Patreon](https://patreon.com/Blursedperf).
 
-A Markdown notes app for law students that runs **entirely offline**: notes are plain
+A quiet, keyboard-first Markdown notes app that runs **entirely offline**: notes are plain
 `.md` files in a folder of your own (a **homebase**), and the app cannot reach the network. Every request is blocked
 by the app itself, whatever a plugin tries. Free for macOS, Windows and Linux.
 
-![Fen: an essay with AGLC4 footnotes, and its printed pages beside it](test/visual/linux/01-main-crisp-light.png)
+![Fen: Markdown notes in live preview with tiling panes](test/visual/linux/01-main-crisp-light.png)
 
 I'm always on my laptop, where sidebars take up too much room, and I wanted a keyboard-first notes app
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
-Everything is reached through **the Docket**, a tray that drops from the top of the window (**⌘D** on macOS,
-**Ctrl+P** on Windows, **Super+D** on Linux): search across notes, commands, and panels for authorities, the outline, subjects and topics,
-citations, the homebase and the layout. Panels can be hidden, reordered and built from commands, file trees, note
-lists and sections. Notes tile into panes from the keyboard.
+Everything is reached through **the Docket**, a tray that drops from the top of the window — or docks as a collapsible
+left or right sidebar (**⌘D** on macOS, **Ctrl+P** on Windows, **Super+D** on Linux): search across notes, commands,
+and panels. New homebases start with **Generic** panels (*Files and Folders*, *Homebase* and *Layout*), and panels can
+be hidden, reordered, pinned to either window edge, and built from commands, file trees, note lists and built-in
+sections. Notes tile into panes from the keyboard.
 
 ## What is in it
 
-- **The Docket**: search, commands and panels in one tray, with prefixes (`>` commands, `+` new note, `@`
-  authorities, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/fen/guide/docket)
-- **Writing**: live preview, a `/` menu with case brief and IRAC scaffolds, properties, templates, offline spelling
-  with legal terms, PDFs with page quotes, lecture recordings with timestamps, export to PDF.
-- **Locking**: lock a note or a whole subject and it is encrypted on disk.
+- **The Docket**: search, commands and panels in one tray or dockable sidebar, with prefixes (`>` commands, `+` new
+  note, `#` folders and tags, `/` headings, `~` outlines, `?` every shortcut). [Guide](https://blursedperf.github.io/fen/guide/docket)
+- **Writing**: live preview, a `/` menu for headings, lists, tables, tasks, links, footnotes and a built-in calculator,
+  properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
+- **Locking**: lock a note or a whole folder and it is encrypted on disk.
   [Guide](https://blursedperf.github.io/fen/guide/locking)
-- **Homebases**: a *Legal* or *Generic* starting layout, or a template saved from one of your own.
+- **Homebases**: starts with a clean *Generic* panel layout by default, with an optional *Legal* preset (Subjects,
+  Authorities, Outline, Cite, Homebase and Layout) or templates saved from your own homebases.
 
-Five plugins ship built in:
+Five optional plugins ship built in (turn on only what you want in Settings → Plugins):
 
 | Plugin | What it does |
 |---|---|
-| **AGLC4 Citations** (`plugins/aglc4`) | Footnotes to the *Australian Guide to Legal Citation*, checked as you write; Word, HTML and PDF export with a bibliography; version history |
-| **Bluebook Citations** (`plugins/bluebook`) | US *Bluebook* (21st ed.) citations, Whitepages and Bluepages: checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export. Off until you turn it on in Settings → Plugins |
-| **Task Docket** (`plugins/task-docket`) | Every task in the homebase in a Tasks panel in the Docket, by when it is due |
-| **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Docket finds words in your outlines, each match with the heading above it, its parents and what is nested under it |
-| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes and case briefs, studied with spaced repetition beside a focus timer, with a Study panel in the Docket |
+| **Task Docket** (`plugins/task-docket`) | Every checkbox task in your homebase in a Tasks panel in the Docket, grouped by when it is due |
+| **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Docket finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
+| **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study panel in the Docket |
+| **AGLC4 Citations** (`plugins/aglc4`) | Optional legal citations to the *Australian Guide to Legal Citation*, checked as you write; Word, HTML and PDF export with a bibliography; version history |
+| **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
 
 To look around first, choose *Try the example homebase* on the welcome screen (or *Switch homebase* → *Open the
-example homebase*): sample law notes with a case brief, a lecture recording and a reading, copied into "Fen
-example" in your Documents. Its source is in [packages/app/example](packages/app/example).
+example homebase*): sample notes with a recording and a reading, copied into "Fen example" in your Documents. Its
+source is in [packages/app/example](packages/app/example).
 
 The [website](https://blursedperf.github.io/fen/) has the full user guide. For the design: [PLAN.md](PLAN.md)
 (the architecture, the plugin API and the roadmap) and [docs/docket](docs/docket) (the Docket's design, its panels

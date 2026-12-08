@@ -41,6 +41,7 @@ export function outlinePanel(app: App, docket: Docket): DocketPanel {
 			}
 
 			const sec = section(el, `Headings in ${file.basename}`, heads.length);
+			sec.addClass('docket-tree');
 			if (!heads.length) empty(sec, 'This note has no headings.');
 			if (heads.length && !cm) empty(sec, 'Open the note in editing view to rearrange it.');
 			const min = Math.min(...heads.map((h) => h.level));

@@ -166,7 +166,17 @@ export class Docket {
 		document.addEventListener('mousedown', this.onOutsideMouseDown, true);
 		this.detach.push(() => document.removeEventListener('mousedown', this.onOutsideMouseDown, true));
 		this.describePrefixes();
-		const ref = app.docket.on('changed', () => { this.describePrefixes(); if (this.opened) this.renderTabs(); });
+		const ref = app.docket.on('changed', () => {
+			this.describePrefixes();
+			if (this.opened) {
+				const visible = app.docket.orderedPanels();
+				if (visible.length && !visible.some((p) => p.id === this.panelId) && !this.inputEl.value.trim() && !this.custom && !this.actions) {
+					this.panelId = visible[0]!.id;
+					void this.update();
+				}
+				this.renderTabs();
+			}
+		});
 		this.detach.push(() => app.docket.offref(ref));
 		// The Docket key can be changed (Settings → Hotkeys): keep the handle tooltip in sync.
 		const keys = app.on('hotkeys-changed', (id: string) => {
@@ -224,17 +234,20 @@ export class Docket {
 		if (!this.opened) this.saveFocus();
 		let panel = opts.panel;
 		this.panelFocus = undefined;
+		const visibleIds = new Set(this.app.docket.orderedPanels().map((p) => p.id));
 		if (!panel && this.saved?.cm) {
 			const cm = this.saved.cm;
 			const head = cm.state.selection.main.head;
 			const line = cm.state.doc.lineAt(head);
 			const ctx = contextPanel(line.text, head - line.from);
-			if (ctx?.panel === 'cite') panel = 'core:cite';
-			else if (ctx?.panel === 'authorities') { panel = 'core:authorities'; this.panelFocus = ctx.focus; }
+			if (ctx?.panel === 'cite' && visibleIds.has('core:cite')) panel = 'core:cite';
+			else if (ctx?.panel === 'authorities' && visibleIds.has('core:authorities')) { panel = 'core:authorities'; this.panelFocus = ctx.focus; }
 		}
 		if (panel) panel = canonicalPanelId(panel);
 		if (panel && this.app.docket.panels.has(panel)) this.panelId = panel;
-		if (!this.app.docket.panels.has(this.panelId)) this.panelId = this.app.docket.orderedPanels()[0]?.id ?? '';
+		if (!this.app.docket.panels.has(this.panelId) || (!panel && visibleIds.size > 0 && !visibleIds.has(this.panelId))) {
+			this.panelId = this.app.docket.orderedPanels()[0]?.id ?? '';
+		}
 		this.opened = true;
 		window.clearTimeout(this.hiding);
 		this.el.removeClass('is-closing');

@@ -23,7 +23,10 @@ export interface RowOptions {
 /** A row: arrows move between rows, Enter (and Mod/Alt/Shift+Enter) or a click runs it, → its actions. */
 export function row(parent: HTMLElement, docket: Docket, title: string, run: (where: Where) => unknown, o: RowOptions = {}): HTMLElement {
 	const el = parent.createEl('button', { cls: `docket-item${o.cls ? ` ${o.cls}` : ''}`, attr: { type: 'button', 'data-docket-item': '' } });
-	if (o.level) el.style.setProperty('--outline-level', String(o.level));
+	if (o.level) {
+		el.style.setProperty('--outline-level', String(o.level));
+		el.dataset.level = String(o.level);
+	}
 	// A fuller name for screen readers and the tooltip, when the shown one leans on the row's place (its indent).
 	if (o.label) { el.setAttribute('aria-label', o.label); el.title = o.label; }
 	if (o.icon) setIcon(el.createSpan({ cls: 'docket-option-icon' }), o.icon);

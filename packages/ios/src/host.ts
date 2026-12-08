@@ -151,14 +151,15 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 			recentVaults: () => call('app:recent'),
 			forgetVault: (path) => call('app:forgetVault', path),
 			openExample: () => call('app:openExample'),
-			// Native shows the folder picker; a new Generic homebase gets its panels, written by native as on desktop. A
-			// template sends its panels (read again, so only what Fen understands) and the folders to make.
+			// Native shows the folder picker; a new Generic homebase (or a brand-new folder opened for the first time) gets
+			// Generic panels, written by native as on desktop. A template sends its panels (read again, so only what Fen
+			// understands) and the folders to make.
 			chooseVault: (create, layout) => {
 				if (create && layout && typeof layout === 'object') {
 					return call('app:chooseVault', true, 'template', JSON.stringify(parsePanelsConfig(layout.panels), null, '\t'), safeFolders(layout.folders));
 				}
-				const l = typeof layout === 'string' ? layout : 'legal';
-				return call('app:chooseVault', !!create, l, create && l === 'generic' ? JSON.stringify(genericPanels(), null, '\t') : null);
+				const l = typeof layout === 'string' ? layout : 'generic';
+				return call('app:chooseVault', !!create, l, l === 'generic' ? JSON.stringify(genericPanels(), null, '\t') : null);
 			},
 			openVault: (path) => call('app:openVault', path),
 			showItemInFolder: (path) => call('app:showItemInFolder', path),

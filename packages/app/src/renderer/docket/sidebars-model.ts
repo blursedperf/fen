@@ -23,10 +23,10 @@ export interface DocketSidebarsConfig {
 	right: PinnedSidebarState;
 }
 
-export const MIN_SIDEBAR_WIDTH = 200;
+export const MIN_SIDEBAR_WIDTH = 176;
 export const MAX_SIDEBAR_WIDTH = 560;
-export const DEFAULT_DOCKET_SIDEBAR_WIDTH = 320;
-export const DEFAULT_PINNED_SIDEBAR_WIDTH = 280;
+export const DEFAULT_DOCKET_SIDEBAR_WIDTH = 240;
+export const DEFAULT_PINNED_SIDEBAR_WIDTH = 220;
 
 export function parseDocketDock(raw: unknown): DocketDock {
 	return raw === 'left' || raw === 'right' ? raw : 'top';

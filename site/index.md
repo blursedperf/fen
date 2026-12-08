@@ -1,12 +1,12 @@
 ---
 layout: home
 title: Fen
-titleTemplate: Offline notes for law students
+titleTemplate: Quiet, offline Markdown notes
 
 hero:
   name: Fen
-  text: Quiet, offline law notes that stay on your computer
-  tagline: Plain Markdown files, AGLC4 citations that check themselves, case briefs that turn into flashcards, and the Docket — a keyboard-first tray and dockable sidebar that reaches everything without leaving your work. Nothing goes online. Currently in beta.
+  text: Quiet, offline Markdown notes that stay on your computer
+  tagline: Plain Markdown files in a folder you own, tiling panes, local encryption, and the Docket — a keyboard-first tray and dockable sidebar that reaches everything without leaving your work. Optional built-in plugins add tasks, flashcards, outline search and legal citations. Nothing goes online. Currently in beta.
   image:
     src: /logo.png
     alt: The Fen icon
@@ -21,16 +21,16 @@ hero:
 features:
   - icon: ⌨️
     title: Keyboard first
-    details: "Press ⌘D (Ctrl+P on Windows, Super+D on Linux) and the Docket drops down: find a note, run a command, insert a citation, open a panel. Your hands stay on the keys."
-  - icon: ⚖️
-    title: Made for law school
-    details: AGLC4 footnotes that are suggested as you type and checked as you write, a list of every authority you cite, case brief and IRAC templates, and export to Word or PDF.
+    details: "Press ⌘D (Ctrl+P on Windows, Super+D on Linux) and the Docket drops down: find a note, run a command, switch panes, open a panel. Your hands stay on the keys."
   - icon: 🗂️
     title: Your files, your folder
     details: Notes are ordinary Markdown files in a folder you choose. Open them in any editor, sync them however you like, keep them forever.
   - icon: 🔒
     title: Offline, absolutely
     details: Fen cannot reach the internet. Every request is refused by the app itself, whatever a plugin tries. No account, no tracking, no cloud.
+  - icon: 🧩
+    title: Clean by default, extensible when you want
+    details: Start with plain Markdown and Generic panels, or turn on built-in plugins for tasks, spaced-repetition flashcards, whole-tree outline search, and optional legal citations.
 ---
 
 <script setup>
@@ -52,50 +52,12 @@ offline. See [iCloud Drive setup](/guide/homebases#your-notes-on-your-mac-and-ip
 
 ## Everything is one keystroke away
 
-The Docket drops from the top of the window — or docks cleanly as a collapsible left or right sidebar — and individual panels can be dragged to either window edge. Type to search every note, heading and authority at
-once; type `>` for commands, `/` for headings, `~` to search inside your outlines. Enter opens a result, ⌘Enter opens
+The Docket drops from the top of the window — or docks cleanly as a collapsible left or right sidebar — and individual panels can be dragged to either window edge. Type to search every note, heading and command at
+once; type `>` for commands, `/` for headings, `~` to search inside structured outlines. Enter opens a result, ⌘Enter opens
 it beside the note you are in, Shift+Enter links to it, and ⌘⇧/ shows the shortcuts available right where you are.
 
 </div>
-<img :src="shot('23-docket-search')" alt="The Docket open over an essay, searching for Mabo: headings and authorities are listed">
-</div>
-
-<div class="showcase-row">
-<div class="showcase-text">
-
-## Citations that check themselves
-
-The AGLC4 plugin suggests the year, report series and pages as you type a case into a footnote, underlines what does
-not follow the guide (with a Fix button), and writes *Ibid* and short titles with “(n 3)” cross-references for you. The
-**Authorities** panel lists every case and statute you have cited, and export to Word or PDF builds the footnotes
-and bibliography for you.
-
-</div>
-<img :src="shot('26-docket-authorities')" alt="The Authorities panel listing the cases cited in an essay on native title">
-</div>
-
-<div class="showcase-row">
-<div class="showcase-text">
-
-## Study from your own notes
-
-Write `Question :: Answer` anywhere, or just fill in a case brief: its Facts, Issues, Held and Ratio become cards on
-their own. Review them with spaced repetition beside a focus timer, and see what is due from the **Study** panel.
-
-</div>
-<img :src="shot('48-study-view')" alt="The study view: a focus timer above a card asking for the ratio of Donoghue v Stevenson">
-</div>
-
-<div class="showcase-row">
-<div class="showcase-text">
-
-## Search your outlines as outlines
-
-Type `~` and a few words to find them in your exam outlines, each match shown with the heading above it, its parent
-points and everything nested under it: the whole branch, not a line out of context.
-
-</div>
-<img :src="shot('46-docket-whole-tree')" alt="Whole-tree search for foresee, showing Negligence, Duty of care and the neighbour principle around the match">
+<img :src="shot('23-docket-search')" alt="The Docket open over a note, searching across notes and headings">
 </div>
 
 <div class="showcase-row">
@@ -103,11 +65,45 @@ points and everything nested under it: the whole branch, not a line out of conte
 
 ## Make it yours
 
-Eighteen colour palettes, light and dark — led by Crisp Light (vivid teal with a deep slate-teal sidebar beside a pure white page) and Crisp Dark — plus your own fonts, three densities, two icon sets, tiling panes and saved
-layouts for briefs, revision and exams. Plugins can add their own commands, panels and searches.
+Eighteen colour palettes, light and dark — led by Crisp Light (vivid teal with a deep slate-teal sidebar beside a pure white page) and Crisp Dark — plus your own fonts, three densities, two icon sets, tiling panes, custom Docket panels and saved
+layouts. Plugins can add their own commands, panels and searches.
 
 </div>
 <img :src="shot('02-palette-tokyo-night')" alt="Fen in the Tokyo Night palette">
+</div>
+
+<div class="showcase-row">
+<div class="showcase-text">
+
+## Study from your own notes
+
+Turn on the built-in **Pomodoro Flashcards** plugin and write `Question :: Answer`, clozes or `Q:`/`A:` blocks anywhere in your Markdown notes. Review them with spaced repetition beside a focus timer, and see what is due from the **Study** panel.
+
+</div>
+<img :src="shot('48-study-view')" alt="The study view: a focus timer above a flashcard">
+</div>
+
+<div class="showcase-row">
+<div class="showcase-text">
+
+## Search your outlines as outlines
+
+With the **Whole-Tree Search** plugin, type `~` and a few words to search structured notes and outlines: each match is shown with the heading above it, its parent
+points and everything nested under it — the whole branch, not a line out of context.
+
+</div>
+<img :src="shot('46-docket-whole-tree')" alt="Whole-tree search showing a match with its parent headings and nested points in context">
+</div>
+
+<div class="showcase-row">
+<div class="showcase-text">
+
+## Optional legal citation tools
+
+If you write legal essays or briefs, opt-in built-in plugins add **AGLC4** and **Bluebook** citation checking, footnote suggestions, an **Authorities** panel, and Word or PDF export with footnotes and a bibliography — all tucked neatly out of the way unless you turn them on.
+
+</div>
+<img :src="shot('26-docket-authorities')" alt="The optional Authorities panel listing cited cases and statutes">
 </div>
 
 <div class="showcase-cta">
