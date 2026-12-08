@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.32.7
 
 - **The Docket is now the Jetty.** The tray of search, commands and panels is called *the Jetty* everywhere you
   read it: its handle, the status bar, settings, commands ("Open or close the Jetty", "Jetty on left"), shortcuts
