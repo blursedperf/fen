@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.32.5
 
 - **Roomier properties, with a kind for each.** Property rows are taller with larger text, and a field's focus ring
   is now drawn whole inside the box instead of half under its edge. The icon before each name shows what kind of
