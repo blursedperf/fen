@@ -854,7 +854,7 @@ input.prompt-input:focus { box-shadow: none; }
 	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m); box-shadow: var(--fen-shadow-sm);
 }
 .mod-property-suggest .suggestion { padding: 0; }
-.mod-property-suggest .suggestion-item { min-height: var(--prop-row); padding: 0 var(--space-2); font-size: inherit; border-radius: 0; }
+.mod-property-suggest .suggestion-item { flex-direction: row; align-items: center; height: var(--prop-row); min-height: 0; padding: 0 var(--space-2); font-size: inherit; line-height: 1.2; border-radius: 0; }
 .mod-property-suggest .suggestion-item + .suggestion-item { border-top: var(--border-width) solid var(--fen-hairline); }
 .mod-property-suggest .suggestion-item:hover:not(.is-selected) { background: var(--table-hover); }
 .mod-property-suggest .suggestion-item.is-selected { background: color-mix(in srgb, var(--table-accent) 12%, transparent); color: var(--fen-blue-text); box-shadow: none; }
