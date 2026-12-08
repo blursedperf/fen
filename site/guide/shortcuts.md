@@ -63,7 +63,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | Keys | |
 |---|---|
 | **N** / **T** | New note / new topic (Subjects) |
-| **N** / **F** | New note / new folder (Homebase › Files) |
+| **N** / **F** | New note / new folder (Homebase › Files), where the highlight is; or click the hints by the Files heading |
 | **F2** | Rename |
 | **Delete** (⌘⌫ on a Mac) | Delete |
 

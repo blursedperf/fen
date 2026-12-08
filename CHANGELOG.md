@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.32.4
 
 - **New note and new folder hints in the file tree.** The "+ New note" and "+ New folder" rows are gone from the
   Files tree (in Homebase and in custom panels). Beside the tree's heading, small **N note** and **F folder** hints
