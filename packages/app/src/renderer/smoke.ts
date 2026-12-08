@@ -532,7 +532,10 @@ export async function runSmoke(app: App): Promise<void> {
 			createHomebase(app);
 			const text = () => document.querySelector('.docket')?.textContent ?? '';
 			if (!(await until(() => app.docketOpen && text().includes('smoke TEMPLATE'), 3000))) problems.push(`not listed: ${text().slice(0, 200)}`);
-			for (const w of ['Legal', 'Generic', 'Your panels: Semester · 1 hidden · makes 1 folder', 'Remove a template…']) if (!text().includes(w)) problems.push(`missing ${w}`);
+			for (const w of ['Legal', 'Generic', 'Remove a template…']) if (!text().includes(w)) problems.push(`missing ${w}`);
+			// What a template holds is its tooltip.
+			const tips = [...document.querySelectorAll<HTMLElement>('.docket-option')].map((o) => o.title).join(' | ');
+			if (!tips.includes('Your panels: Semester · 1 hidden · makes 1 folder')) problems.push(`template tooltip: ${tips}`);
 			const chosen: unknown[] = [];
 			const stand = { app: { chooseVault: async (...args: unknown[]) => { chosen.push(args); return false; } } } as unknown as Pick<HostBridge, 'app'>;
 			await createFromTemplate(stand, saved[0]!);
@@ -2635,7 +2638,7 @@ export async function runShots(app: App): Promise<void> {
 type CheckFn = (name: string, fn: () => Promise<CheckResult> | CheckResult) => Promise<void>;
 
 /** Press a key where the keyboard is (the window's capture handlers see it too). */
-/** Press the Docket key as it comes on this system (Super+D; Ctrl+P on Windows), with Shift for peek/pinned. */
+/** Press the Docket key as it comes on this system (Super+J; Ctrl+P on Windows), with Shift for peek/pinned. */
 function pressDocketKey(shift = false): void {
 	const k = defaultDocketKey(Platform);
 	const mod = k.modifiers.includes('Mod');
@@ -2671,7 +2674,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	const titles = () => [...document.querySelectorAll('.docket-option-title')].map((e) => e.textContent);
 	const rootLeaves = () => { let n = 0; workspace.iterateRootLeaves(() => { n++; }); return n; };
 
-	await check('keys: Jetty on Super+D, Insert footnote on Super+Alt+F, neither shared; "+" shown in the empty search', () => {
+	await check('keys: Jetty on Super+J, Insert footnote on Super+Alt+F, neither shared; "+" shown in the empty search', () => {
 		const cmds = app.commands;
 		const fn = cmds.findCommand('aglc-citations:insert-footnote');
 		const fnKeys = fn ? cmds.hotkeysFor(fn).map((k) => formatHotkey(k)) : [];
@@ -2679,7 +2682,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const clashes = [...cmds.conflicts(defaultDocketKey(Platform), 'app:docket'), ...cmds.conflicts({ modifiers: ['Meta', 'Alt'], key: 'f' }, 'aglc-citations:insert-footnote')].map((c) => c.id);
 		const placeholder = document.querySelector<HTMLInputElement>('.docket-input, .docket input')?.placeholder ?? '';
 		const expectFn = Platform.isMacOS ? '⌥⌘F' : Platform.isWin ? 'Win+Alt+F' : 'Super+Alt+F';
-		return (fnKeys[0] === expectFn && (Platform.isWin || docketKey === (Platform.isMacOS ? '⌘D' : 'Super+D')) && clashes.length === 0 && / \+ /.test(placeholder) && / ~ /.test(placeholder))
+		return (fnKeys[0] === expectFn && (Platform.isWin || docketKey === (Platform.isMacOS ? '⌘J' : 'Super+J')) && clashes.length === 0 && / \+ /.test(placeholder) && / ~ /.test(placeholder))
 			|| `footnote=${fnKeys.join(',')} docket=${docketKey} clashes=${clashes.join(',')} placeholder="${placeholder}"`;
 	});
 	await check('Task Docket: a Tasks panel in the Jetty; tasks checked off and rescheduled from it', async () => {
@@ -2937,7 +2940,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		ui()?.close(true);
 		return problems.length === 0 || problems.join('; ');
 	});
-	await check('docket: on from the start, with Super+D', async () => {
+	await check('docket: on from the start, with Super+J', async () => {
 		const before = !!document.querySelector('.docket') && commands.hotkeysFor(commands.findCommand('app:command-palette')!).length === 0;
 		ui()?.close(true);
 		const built = !!ui() && !!document.querySelector('.docket-handle');
@@ -2952,7 +2955,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	if (view.getMode() !== 'source') await view.setMode('source');
 	const cm = view.editor.cm;
 
-	await check('docket: its key (Super+D) opens it with the cursor in the input, within 50 ms', async () => {
+	await check('docket: its key (Super+J) opens it with the cursor in the input, within 50 ms', async () => {
 		ui()?.close(true);
 		cm.focus();
 		cm.dispatch({ selection: { anchor: 20, head: 25 } });
@@ -3598,8 +3601,21 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// Hide Cite: it leaves the tabs (and Mod+number), but can still be opened.
 		commands.executeCommandById('app:arrange-panels');
 		await sleep(150);
-		if (await pick('Cite')) await pick('Hide it');
+		// Choosing in these lists keeps the Jetty down: it does not close and drop again (a flash).
+		const jetty = document.querySelector<HTMLElement>('.docket')!;
+		let closed = 0;
+		const watch = new MutationObserver(() => { if (jetty.classList.contains('is-closing') || jetty.hidden) closed++; });
+		watch.observe(jetty, { attributes: true, attributeFilter: ['class', 'hidden'] });
+		const plain = [...document.querySelectorAll('.docket-option')].filter((o) => o.textContent?.includes('New panel…') && o.querySelector('.docket-option-detail')).length;
+		if (plain) problems.push('"New panel…" still shows its description beside it');
+		if (await pick('Cite')) {
+			const hideTip = [...document.querySelectorAll<HTMLElement>('.docket-option')].find((o) => o.textContent?.includes('Hide it'))?.title ?? '';
+			if (!hideTip.includes('opened by its command')) problems.push(`"Hide it" tooltip: ${hideTip}`);
+			await pick('Hide it');
+		}
 		await sleep(100);
+		watch.disconnect();
+		if (closed) problems.push(`the Jetty closed ${closed}× while choosing`);
 		if (tabs().includes('core:cite')) problems.push('Cite still a tab');
 		if (app.docket.orderedPanels().some((p) => p.id === 'core:cite')) problems.push('Cite still in the order');
 		if (!app.docket.panels.has('core:cite')) problems.push('Cite unregistered');

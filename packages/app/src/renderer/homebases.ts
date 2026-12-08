@@ -130,7 +130,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 			detail: `This pond · ${shortPath(current, home)}`, open: () => new Notice('This pond is open already.'),
 		});
 	}
-	const action = (id: string, title: string, icon: string, detail: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, detail, open: () => { void run(); } });
+	const action = (id: string, title: string, icon: string, tip: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, tip, open: () => { void run(); } });
 	items.push(action('homebase:open-folder', 'Open folder as pond…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
 	items.push(action('homebase:create', 'New pond…', 'folder-plus', 'Generic or legal panels, then a folder', () => createHomebase(app)));
 	if (app.host.app.openExample) items.push(action('homebase:example', 'Open example pond', 'graduation-cap', 'Sample notes in “Fen example” in your Documents', () => openExample(app)));
@@ -213,7 +213,7 @@ async function showRemoveTemplate(app: App): Promise<void> {
 	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this pond's panels as a template…”."); return; }
 	if (!docket) return;
 	docket.showList('Remove a pond template', list.map((t) => ({
-		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, detail: `${describeTemplate(t)} · ponds made from it keep their panels`,
+		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · ponds made from it keep their panels`,
 		open: () => { void removeTemplate(app, t.name).then(() => { new Notice(`Removed the template “${t.name}”.`); void showRemoveTemplate(app); }); },
 	})));
 }
@@ -224,15 +224,15 @@ export function createHomebase(app: App): void {
 	if (!docket) { void app.host.app.chooseVault(true, 'generic'); return; }
 	void loadTemplates(app.host).then((templates) => {
 		const items: SearchResult[] = LAYOUTS.map((l) => ({
-			id: `layout:${l.id}`, type: 'Layout', icon: l.icon, title: l.title, detail: l.detail,
+			id: `layout:${l.id}`, type: 'Layout', icon: l.icon, title: l.title, tip: l.detail,
 			open: () => { void app.host.app.chooseVault(true, l.id); },
 		}));
 		for (const t of templates) {
-			items.push({ id: `template:${t.name}`, type: 'Your templates', icon: 'layout-list', title: t.name, detail: describeTemplate(t), open: () => { void createFromTemplate(app.host, t); } });
+			items.push({ id: `template:${t.name}`, type: 'Your templates', icon: 'layout-list', title: t.name, tip: describeTemplate(t), open: () => { void createFromTemplate(app.host, t); } });
 		}
-		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', detail: 'Ponds made from it keep their panels', open: () => { void showRemoveTemplate(app); } });
-		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save panels as pond template…", detail: 'Then it is offered here', open: () => promptSaveTemplate(app) });
-		docket.showList('New homebase: which panels should it start with?', items);
+		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Ponds made from it keep their panels', open: () => { void showRemoveTemplate(app); } });
+		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save panels as pond template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
+		docket.showList('New pond: which panels should it start with?', items);
 	});
 }
 

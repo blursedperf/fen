@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **The Jetty's key is now ⌘J** (Super+J on Linux). J for Jetty, and Super+Shift+J (⌘⇧J) switches it between peek
+  and pinned. Windows keeps Ctrl+P, as Windows holds on to the Win key's letters. A key you chose yourself in
+  Settings → Hotkeys is kept.
+- **A refreshed website.** The home page and a new [Why Fen](https://blursedperf.github.io/fen/why) page say what Fen
+  is for: a quiet place to keep your notes, in plain files of your own, with everything one key away and nothing
+  online. The guide follows the Jetty's new key, width and names.
+- **Customising panels no longer flashes.** Choosing an option while arranging or customising panels used to close
+  the Jetty and drop it down again; it now stays put and shows the next list, and saving redraws its tabs once.
+- **Names only, in more lists.** What an option does is its tooltip in Arrange panels, Customise this panel, Switch
+  pond and the new-pond templates, as it already was in the panels. A panel's tab number, a tag's note count and a
+  pond's folder still show beside them.
+
 ## v0.32.7
 
 - **The Docket is now the Jetty.** The tray of search, commands and panels is called *the Jetty* everywhere you

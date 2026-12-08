@@ -15,6 +15,8 @@ export interface SearchResult {
 	type: string;
 	title: string;
 	detail?: string;
+	/** What choosing it does, shown as its tooltip (and read out) rather than beside its title. */
+	tip?: string;
 	/** Parts of `detail` to highlight (the matched words in a line of text). */
 	detailRanges?: [number, number][];
 	/**
@@ -155,13 +157,30 @@ export class DocketRegistry extends Events {
 	providers = new Map<string, SearchProvider>();
 	actions = new Map<string, ResultAction>();
 
+	/** Inside `batch`: 'changed' waits, and fires once at the end if anything changed. */
+	private batching = 0;
+	private pending = false;
+
+	private changed(): void {
+		if (this.batching) this.pending = true;
+		else this.trigger('changed');
+	}
+
+	/** Make several changes (remove and add panels, rearrange them) that the Jetty redraws for once. */
+	batch(f: () => void): void {
+		this.batching++;
+		try { f(); } finally {
+			if (--this.batching === 0 && this.pending) { this.pending = false; this.trigger('changed'); }
+		}
+	}
+
 	private add<T extends { id: string }>(map: Map<string, T>, item: T): () => void {
 		if (map.has(item.id)) throw new Error(`Already registered: ${item.id}`);
 		map.set(item.id, item);
-		this.trigger('changed');
+		this.changed();
 		return () => {
 			if (map.get(item.id) === item) map.delete(item.id);
-			this.trigger('changed');
+			this.changed();
 		};
 	}
 
@@ -187,7 +206,7 @@ export class DocketRegistry extends Events {
 			order: [...new Set(a.order.map(canonicalPanelId))],
 			hidden: [...new Set(a.hidden.map(canonicalPanelId))],
 		};
-		this.trigger('changed');
+		this.changed();
 	}
 
 	/** Every panel, shown or not: in the order chosen, then the rest in their default order. */

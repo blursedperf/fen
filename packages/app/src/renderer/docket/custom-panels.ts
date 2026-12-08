@@ -34,9 +34,12 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 	// Loading, saving and registering
 
 	const apply = () => {
-		for (const r of registered) r();
-		registered = config.panels.map((p) => app.docket.addPanel(makePanel(p)));
-		app.docket.setArrangement({ order: config.order, hidden: config.hidden });
+		// One redraw of the Jetty's tabs, not one for every panel removed and added again.
+		app.docket.batch(() => {
+			for (const r of registered) r();
+			registered = config.panels.map((p) => app.docket.addPanel(makePanel(p)));
+			app.docket.setArrangement({ order: config.order, hidden: config.hidden });
+		});
 	};
 	const load = async () => {
 		try {
@@ -152,7 +155,8 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 	// -------------------------------------------------------------------------------------------
 	// Editing, as lists in the Docket
 
-	const item = (id: string, type: string, t: string, icon: string, detail: string | undefined, run: () => unknown): SearchResult => ({ id, type, title: t, icon, detail, open: () => { void run(); } });
+	/** A list item: `tip` says what choosing it does (its tooltip); `detail`, shown beside it, is for a state worth seeing at a glance. */
+	const item = (id: string, type: string, t: string, icon: string, tip: string | undefined, run: () => unknown, detail?: string): SearchResult => ({ id, type, title: t, icon, tip, detail, open: () => { void run(); } });
 
 	/** Every panel: shown or hidden, in order; Enter on one for what to do with it. */
 	const arrange = () => {
@@ -162,7 +166,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		const items = app.docket.allPanels().map((p, i) => {
 			const shown = !hidden.has(p.id);
 			if (shown) n++;
-			const it = item(`arrange:${p.id}`, 'Panels', p.title, p.icon ?? 'panel-top', `${shown ? (n <= 9 ? `Tab ${n}` : 'Shown') : 'Hidden'}${p.id.startsWith('custom:') ? ' · yours' : ''}`, () => panelMenu(p.id));
+			const it = item(`arrange:${p.id}`, 'Panels', p.title, p.icon ?? 'panel-top', undefined, () => panelMenu(p.id), `${shown ? (n <= 9 ? `Tab ${n}` : 'Shown') : 'Hidden'}${p.id.startsWith('custom:') ? ' · yours' : ''}`);
 			// Drag a panel onto another to put it there.
 			it.reorder = { group: 'panels', index: i, move: (to) => save({ ...config, order: moveItem(ids, i, to - i) }).then(arrange) };
 			return it;
@@ -170,7 +174,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		items.push(item('arrange:new', 'Change', 'New panel…', 'plus', 'Build one from commands, file trees, note lists and sections', newPanel));
 		items.push(item('arrange:template', 'Change', "Save these panels as a template…", 'layout-list', 'Offered when you create a new pond', () => promptSaveTemplate(app)));
 		if (config.order.length || config.hidden.length) items.push(item('arrange:reset', 'Change', 'Show every panel in its usual order', 'rotate-ccw', 'Your own panels stay', () => save({ ...config, order: [], hidden: [] }).then(arrange)));
-		docket.showList("Arrange the Jetty's panels", items);
+		docket.showList("Arrange the Jetty's panels", items, { stay: true });
 	};
 
 	const panelMenu = (id: string) => {
@@ -198,7 +202,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 			}).open()));
 		} else items.push(item('panel:open', p.title, 'Open it', 'arrow-right', undefined, () => docket.showPanel(id)));
 		items.push(item('panel:back', p.title, 'Back to all panels', 'arrow-left', undefined, arrange));
-		docket.showList(p.title, items, { onBack: arrange });
+		docket.showList(p.title, items, { onBack: arrange, stay: true });
 	};
 
 	const newPanel = () => new NameModal(app, 'New panel', '', 'Create', (name) => {
@@ -213,7 +217,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		const p = find(pid);
 		if (!p) { arrange(); return; }
 		const items = p.elements.map((e, i) => {
-			const it = item(`el:${i}`, 'Shows', describeElement(e, title), ELEMENT_ICONS[e.type], e.title ? `Heading: ${e.title}` : undefined, () => elementMenu(pid, i));
+			const it = item(`el:${i}`, 'Shows', describeElement(e, title), ELEMENT_ICONS[e.type], undefined, () => elementMenu(pid, i), e.title ? `Heading: ${e.title}` : undefined);
 			// Drag an element onto another to put it there.
 			it.reorder = { group: 'elements', index: i, move: (to) => update(pid, (x) => ({ ...x, elements: moveItem(x.elements, i, to - i) })).then(() => editContents(pid)) };
 			return it;
@@ -224,7 +228,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		items.push(item('add:notes', 'Add', 'Add a note list…', 'list', 'Notes in a folder, with a tag, recent, pinned, or matching words', () => pickRule((rule) => add({ type: 'notes', rule }).then(() => editContents(pid)), () => editContents(pid))));
 		items.push(item('add:section', 'Add', 'Add a built-in section…', 'panel-top', 'Subjects, Outline, Authorities, Layout …', () => pickSection((panel) => add({ type: 'section', panel }).then(() => editContents(pid)), () => editContents(pid))));
 		items.push(item('done', 'Add', `Show “${p.title}”`, 'arrow-right', undefined, () => docket.showPanel(panelId(p))));
-		docket.showList(`${p.title}: what it shows`, items, { preserve: true, onBack: () => panelMenu(panelId(p)) });
+		docket.showList(`${p.title}: what it shows`, items, { preserve: true, onBack: () => panelMenu(panelId(p)), stay: true });
 	};
 
 	const elementMenu = (pid: string, i: number) => {
@@ -238,7 +242,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		if (e.type === 'files') items.push(item('el:change', name, 'Change its folder…', 'folder-tree', undefined, () => pickFolder('File tree of…', (folder) => set({ ...e, folder }).then(() => elementMenu(pid, i)), () => elementMenu(pid, i))));
 		if (e.type === 'notes') items.push(item('el:change', name, 'Change which notes…', 'list', undefined, () => pickRule((rule) => set({ ...e, rule }).then(() => elementMenu(pid, i)), () => elementMenu(pid, i))));
 		if (e.type === 'section') items.push(item('el:change', name, 'Change the section…', 'panel-top', undefined, () => pickSection((panel) => set({ ...e, panel }).then(() => elementMenu(pid, i)), () => elementMenu(pid, i))));
-		items.push(item('el:heading', name, 'Heading…', 'heading', e.title ? `Now: ${e.title}` : `Now: ${elementHeading(e, title)}`, () => new NameModal(app, 'Heading (empty for the usual one)', e.title ?? '', 'Save', (t) => {
+		items.push(item('el:heading', name, `Heading: ${e.title ?? elementHeading(e, title)}…`, 'heading', 'Change the heading this shows under', () => new NameModal(app, 'Heading (empty for the usual one)', e.title ?? '', 'Save', (t) => {
 			const { title: _old, ...rest } = e;
 			void set(t.trim() ? { ...rest, title: t.trim() } as PanelElement : rest as PanelElement).then(() => elementMenu(pid, i));
 		}).open()));
@@ -246,7 +250,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		if (i < p.elements.length - 1) items.push(item('el:down', name, 'Move it down', 'arrow-down', undefined, () => update(pid, (x) => ({ ...x, elements: moveItem(x.elements, i, 1) })).then(() => elementMenu(pid, i + 1))));
 		items.push(item('el:remove', name, 'Remove it', 'trash-2', 'From this panel only', () => update(pid, (x) => ({ ...x, elements: x.elements.filter((_, j) => j !== i) })).then(() => editContents(pid))));
 		items.push(item('el:back', name, `Back to “${p.title}”`, 'arrow-left', undefined, () => editContents(pid)));
-		docket.showList(name, items, { onBack: () => editContents(pid) });
+		docket.showList(name, items, { onBack: () => editContents(pid), stay: true });
 	};
 
 	/** Every command, those already in element `i` ticked: Enter adds or removes one; type to filter. */
@@ -263,7 +267,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 				void update(pid, (x) => ({ ...x, elements: x.elements.map((y, j) => (j === i ? { ...e, commands } : y)) })).then(() => pickCommands(pid, i));
 			}));
 		}
-		docket.showList('Choose commands (Enter adds or removes one)', items, { preserve: true, onBack: () => editContents(pid) });
+		docket.showList('Choose commands (Enter adds or removes one)', items, { preserve: true, onBack: () => editContents(pid), stay: true });
 	};
 
 	const pickFolder = (heading: string, then: (folder: string) => unknown, onBack?: () => void) => {
@@ -271,7 +275,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		docket.showList(heading, [
 			item('folder:', 'Folders', 'The whole pond', 'house', undefined, () => then('')),
 			...folders.map((f) => item(`folder:${f.path}`, 'Folders', f.path.replace(/\//g, ' › '), 'folder', undefined, () => then(f.path))),
-		], { onBack });
+		], { onBack, stay: true });
 	};
 
 	const pickRule = (then: (rule: NoteRule) => unknown, onBack?: () => void) => {
@@ -281,7 +285,7 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 			item('rule:recent', 'Notes', 'Recent notes', 'clock', undefined, () => then({ kind: 'recent' })),
 			item('rule:pinned', 'Notes', 'Pinned notes', 'pin', undefined, () => then({ kind: 'pinned' })),
 			item('rule:search', 'Notes', 'Matching words…', 'search', 'In their names or text, as in the Jetty\'s search', () => new NameModal(app, 'Notes matching', '', 'Save', (q) => { if (q.trim()) void then({ kind: 'search', query: q.trim() }); }).open()),
-		], { onBack });
+		], { onBack, stay: true });
 	};
 
 	const pickTag = (then: (rule: NoteRule) => unknown, onBack?: () => void) => () => {
@@ -292,12 +296,12 @@ export function registerCustomPanels(app: App, docket: Docket): () => void {
 		}
 		const tags = [...counts].sort((a, b) => a[0].localeCompare(b[0]));
 		if (!tags.length) { new Notice('No note has a tag yet.'); return; }
-		docket.showList('Notes tagged…', tags.map(([t, n]) => item(`tag:${t}`, 'Tags', `#${t}`, 'tag', `${n} ${n === 1 ? 'note' : 'notes'}`, () => then({ kind: 'tag', tag: t }))), { onBack });
+		docket.showList('Notes tagged…', tags.map(([t, n]) => item(`tag:${t}`, 'Tags', `#${t}`, 'tag', undefined, () => then({ kind: 'tag', tag: t }), `${n} ${n === 1 ? 'note' : 'notes'}`)), { onBack, stay: true });
 	};
 
 	const pickSection = (then: (panel: string) => unknown, onBack?: () => void) => {
 		const panels = app.docket.allPanels().filter((p) => !p.id.startsWith('custom:'));
-		docket.showList('Show the contents of…', panels.map((p) => item(`section:${p.id}`, 'Panels', p.title, p.icon ?? 'panel-top', p.source && p.source !== 'core' ? 'From a plugin' : undefined, () => then(p.id))), { onBack });
+		docket.showList('Show the contents of…', panels.map((p) => item(`section:${p.id}`, 'Panels', p.title, p.icon ?? 'panel-top', p.source && p.source !== 'core' ? 'From a plugin' : undefined, () => then(p.id))), { onBack, stay: true });
 	};
 
 	// -------------------------------------------------------------------------------------------

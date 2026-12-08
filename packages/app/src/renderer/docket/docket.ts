@@ -79,7 +79,7 @@ export class Docket {
 	/** The index of the panel row that last had the keyboard (to return to it after a dialog). */
 	private lastPanelRow = -1;
 	/** A list a panel or action asked to show ("Notes citing Mabo"); Esc returns. */
-	private custom: { title: string; items: SearchResult[]; onBack?: () => void } | null = null;
+	private custom: { title: string; items: SearchResult[]; onBack?: () => void; stay?: boolean } | null = null;
 	private detach: (() => void)[] = [];
 
 	constructor(readonly app: App) {
@@ -230,7 +230,7 @@ export class Docket {
 	// -----------------------------------------------------------------------------------------------
 	// Opening and closing
 
-	/** The Docket key (Super+D unless changed): open (on the panel the cursor suggests), focus it when pinned/sidebar elsewhere, or close/collapse. */
+	/** The Docket key (Super+J unless changed): open (on the panel the cursor suggests), focus it when pinned/sidebar elsewhere, or close/collapse. */
 	toggle(): void {
 		if (!this.opened) this.open();
 		else if ((this.mode === 'pinned' || this.isSidebar) && !this.el.contains(document.activeElement)) this.focusZone('input');
@@ -674,13 +674,17 @@ export class Docket {
 	}
 
 	/** Show a list of results under a title (typing filters it); Esc returns to where it was. */
-	showList(title: string, items: SearchResult[], opts: { preserve?: boolean; onBack?: () => void } = {}): void {
+	/**
+	 * Show a list in place of the panel. `stay`: its items lead to another list or a panel (Arrange panels,
+	 * Customise a panel), so choosing one keeps the Jetty open rather than closing it and dropping it down again.
+	 */
+	showList(title: string, items: SearchResult[], opts: { preserve?: boolean; onBack?: () => void; stay?: boolean } = {}): void {
 		const keep = !!(opts.preserve && this.opened && this.custom?.title === title);
 		const prevQuery = keep ? this.inputEl.value : '';
 		const prevSelected = keep ? this.selected : 0;
 		const prevScroll = keep ? this.resultsEl.scrollTop : 0;
 		if (!this.opened) this.open();
-		this.custom = { title, items, onBack: opts.onBack };
+		this.custom = { title, items, onBack: opts.onBack, stay: opts.stay };
 		this.actions = null;
 		this.allActions = null;
 		this.savedQuery = null;
@@ -944,6 +948,7 @@ export class Docket {
 			if (g.total > shown) head.createSpan({ cls: 'docket-group-more', text: `${shown} of ${g.total}` });
 			for (const r of g.items) {
 				const el = this.renderOption(group, i++, r.title, r.tree ? undefined : r.detail, r.icon, r.hint, r.detailRanges);
+				if (r.tip) { el.title = r.tip; el.setAttribute('aria-description', r.tip); }
 				if (r.detailRanges?.length && !r.tree) el.addClass('mod-two-line');
 				if (r.tree) this.renderTree(el, r.tree);
 				if (r.id.startsWith('docket:more:')) el.addClass('is-more');
@@ -1051,7 +1056,7 @@ export class Docket {
 			return;
 		}
 		if (!r.open) return;
-		this.close();
+		if (!this.custom?.stay) this.close();
 		void Promise.resolve(r.open(where)).catch((e: unknown) => new Notice(e instanceof Error ? e.message : String(e)));
 	}
 
