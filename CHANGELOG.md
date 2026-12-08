@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.32.8
 
 - **Better handles for moving table rows and columns.** The handles on a table's top and left edges are clear grip
   icons, square like the tables, and easier to catch. Dragging one dims the row or column that is moving and shows

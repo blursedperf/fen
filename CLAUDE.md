@@ -97,7 +97,7 @@ node scripts/shots-diff.mjs <dir> --platform linux   # compare with test/visual/
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **0.32.7** (the Docket renamed the Jetty, a taller Jetty at readable width with a Window width option, tooltips for command rows in panels). Ask the owner before pushing tags or releasing.
+Latest release: **0.32.8** (Jetty key ⌘J / Super+J, a refreshed website, steadier panel customising, a dash under text stays a list, calmer and smaller headings and text, settings that pick up new defaults, square tables with better row and column handles). Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 
