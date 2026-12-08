@@ -70,7 +70,9 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 			const form = el.createEl('form', { cls: 'docket-form', attr: { 'data-docket-form': '', 'aria-label': `${def.label} citation` } });
 			form.createDiv({ cls: 'docket-section-title', text: def.label });
 			const grid = form.createDiv({ cls: 'docket-form-grid' });
-			const preview = form.createDiv({ cls: 'docket-preview', attr: { 'aria-live': 'polite' } });
+			// The citation as it will be, with Back and Insert beside it: kept in view at the panel's foot.
+			const foot = form.createDiv({ cls: 'docket-form-foot' });
+			const preview = foot.createDiv({ cls: 'docket-preview', attr: { 'aria-live': 'polite' } });
 			const source = (): Source => ({ kind: kind!, fields: values });
 
 			const update = () => {
@@ -107,7 +109,7 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 				first ??= input;
 			}
 			field('pinpoint', `Pinpoint (${def.pinpoint})`, { value: pin, set: (v) => { pin = v; } });
-			const actions = form.createDiv({ cls: 'docket-form-actions' });
+			const actions = foot.createDiv({ cls: 'docket-form-actions' });
 			const backBtn = actions.createEl('button', { text: 'Back', attr: { type: 'button' } });
 			const submitBtn = actions.createEl('button', { cls: 'mod-cta', text: note?.cm ? 'Insert citation' : 'Copy citation', attr: { type: 'submit' } });
 			update();

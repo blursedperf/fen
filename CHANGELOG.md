@@ -15,6 +15,14 @@
   checkbox, not "true". The + and </> by the Properties heading show only while you point at or edit the box. To
   remove a property, choose **Remove property** from the menu on its kind icon (the × at the end of each row is gone).
   An empty properties block (`---` then `---`) takes no room.
+- **Calmer, tidier Docket panels.** Section titles are in sentence case ("Cases", "Recently used"), quieter, with
+  their count beside them and a little more room above, instead of uppercase with the count at the window's far edge.
+  A row's badge ("12×", "current") follows its text, details are easier to read, and titles, icons and fields line
+  up at one left edge in every panel. On a wide window the lists keep a readable width. Filters and actions at the
+  top of a panel ("All / Cth / Qld", "Open / Done", "Focus session") take the same shape and highlight as the
+  panel tabs, and Homebase opens with the homebase's name on one plain line.
+- **Cite's buttons are always in view.** The citation preview and **Back** / **Insert citation** now sit together
+  at the foot of the Cite panel, where they stay while the fields scroll, instead of below the panel's edge.
 
 ## v0.32.5
 

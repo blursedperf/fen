@@ -151,7 +151,7 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 	const head = parent.previousElementSibling as HTMLElement | null;
 	if (head?.hasClass('docket-section-title')) {
 		const hints = createSpan({ cls: 'docket-tree-hints' });
-		head.insertBefore(hints, head.firstChild?.nextSibling ?? null);
+		head.appendChild(hints); // after the title and its count
 		const hint = (key: string, what: string, make: (f: TFolder) => void) => {
 			const b = hints.createEl('button', { cls: 'docket-tree-hint', attr: { type: 'button', tabindex: '-1' } });
 			b.createEl('kbd', { text: key });
