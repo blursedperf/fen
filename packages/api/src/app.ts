@@ -775,6 +775,7 @@ export class App extends Events {
 		await this.lock.load();
 		done('themes and locking');
 		await this.metadataCache.indexAll();
+		await this.metadataCache.loadPropertyKinds();
 		done('notes indexed');
 		await this.search.usage.load();
 		await this.plugins.initialize();

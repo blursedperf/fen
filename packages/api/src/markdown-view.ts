@@ -320,6 +320,8 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			properties: {
 				keys: () => this.app.metadataCache.getPropertyKeys(),
 				values: (key) => this.app.metadataCache.getPropertyValues(key),
+				kind: (key) => this.app.metadataCache.getPropertyKind(key),
+				setKind: (key, kind) => { void this.app.metadataCache.setPropertyKind(key, kind); },
 			},
 			// The same test the editor's embeds use: a picture or recording that is in the homebase.
 			embedShows: (target) => {

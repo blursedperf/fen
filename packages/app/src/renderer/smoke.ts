@@ -671,6 +671,11 @@ export async function runSmoke(app: App): Promise<void> {
 		// An empty value shown as a date once chosen, its YAML unchanged.
 		await kind('status', 'Date');
 		if (!row('status')?.querySelector('input[type="date"]')) problems.push('status not shown as a date');
+		// Kinds are kept for the homebase, as Obsidian keeps them.
+		await sleep(100);
+		const types = (await vault.adapter.exists('.fen/types.json')) ? JSON.parse(await vault.adapter.read('.fen/types.json')) as { types?: Record<string, string> } : {};
+		if (types.types?.status !== 'date' || types.types?.topics !== 'multitext') problems.push(`types.json: ${JSON.stringify(types)}`);
+		if (app.metadataCache.getPropertyKeys().find((k) => k.key === 'status')?.type !== 'date') problems.push('the saved kind is not offered for new status properties');
 		// Renamed in place.
 		const key = row('title')?.querySelector<HTMLInputElement>('.metadata-property-key input');
 		if (key) { await typeInto(key, 'heading'); await press(key, 'Enter'); }
@@ -687,9 +692,15 @@ export async function runSmoke(app: App): Promise<void> {
 		const first = view.contentEl.querySelector<HTMLInputElement>('.metadata-property.is-new input');
 		if (!cm.state.doc.toString().startsWith('---\n---\n') || !first) problems.push(`first property: ${JSON.stringify(cm.state.doc.toString())} field=${!!first}`);
 		document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
+		// A heading right after the properties: the cursor opens under it.
+		const headed = await vault.create('Props headed.md', '---\na: 1\n---\n\n# Head\nText\n');
+		await leaf.openFile(headed);
+		const hcm = (leaf.view as MarkdownView).editor.cm;
+		if (hcm.state.selection.main.head !== '---\na: 1\n---\n\n# Head\n'.length) problems.push(`cursor under the heading: ${hcm.state.selection.main.head}`);
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		await vault.delete(note);
 		await vault.delete(other);
+		await vault.delete(headed);
 		return problems.length === 0 || problems.join('; ');
 	});
 	await check('editor like reading view: properties as a table, the header says where the note is, heading rules, list styles', async () => {

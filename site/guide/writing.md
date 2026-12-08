@@ -39,8 +39,12 @@ run as code.
 ## Properties
 
 Properties (subject, due date, tags, a flashcard deck …) sit at the top of a note. In live preview each is a row with
-a field to suit its value: chips for a list, a checkbox, a date picker, a number or text. Names and values you have
-used in other notes are suggested as you type. **⌘;** adds one. **Edit as YAML** shows them as written.
+a field to suit its value: chips for a list, a checkbox, a date picker, a number or text. The icon before a name shows
+its kind; click it to choose another (text, list, number, checkbox or date). The choice holds for that name in every
+note and is kept in `.fen/types.json`, the way Obsidian keeps it. Names you have used in other notes are suggested as you
+type, and a value's field lists the values that property has elsewhere (or open the list with its ▾). **⌘;** adds one.
+**Edit as YAML** shows them as written. A note opens with the cursor below its properties, or under its first heading
+when one comes straight after them.
 
 ## Pictures, embeds and attachments
 

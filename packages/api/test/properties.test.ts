@@ -54,8 +54,14 @@ describe('changing a property\'s kind keeps what it can', () => {
 describe('a note opens with the cursor after its properties', () => {
 	const at = (doc: string) => bodyStart(EditorState.create({ doc }));
 	it('the line after the closing fence', () => {
-		expect(at('---\ntype: brief\n---\n# Title')).toBe('---\ntype: brief\n---\n'.length);
+		expect(at('---\ntype: brief\n---\nFacts')).toBe('---\ntype: brief\n---\n'.length);
 		expect(at('---\ntype: brief\n---\n')).toBe('---\ntype: brief\n---\n'.length);
+	});
+	it('under a heading that comes next', () => {
+		expect(at('---\na: 1\n---\n# Title\nText')).toBe('---\na: 1\n---\n# Title\n'.length);
+		expect(at('---\na: 1\n---\n\n## Title\n\nText')).toBe('---\na: 1\n---\n\n## Title\n'.length);
+		expect(at('---\na: 1\n---\n# Title')).toBe('---\na: 1\n---\n# Title'.length);
+		expect(at('---\na: 1\n---\nText\n# Later')).toBe('---\na: 1\n---\n'.length);
 	});
 	it('the start, without properties or with nothing after them', () => {
 		expect(at('# Title')).toBe(0);

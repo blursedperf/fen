@@ -196,6 +196,12 @@ export function parseLinktext(linktext: string): { path: string; subpath: string
  * Metadata of every Markdown note: frontmatter, headings, links, tags, footnotes. Kept current as notes
  * change; `changed` fires with (file, text, cache) after each change.
  */
+/** Kinds of property as Obsidian's types.json names them, and back (its "aliases", "tags" and "datetime" read as ours). */
+const TO_OBSIDIAN: Record<PropertyType, string> = { text: 'text', list: 'multitext', number: 'number', checkbox: 'checkbox', date: 'date' };
+const FROM_OBSIDIAN: Record<string, PropertyType> = {
+	text: 'text', multitext: 'list', aliases: 'list', tags: 'list', number: 'number', checkbox: 'checkbox', date: 'date', datetime: 'date',
+};
+
 export class MetadataCache extends Events {
 	private caches = new Map<string, CachedMetadata>();
 	resolvedLinks: Record<string, Record<string, number>> = {};
@@ -204,6 +210,8 @@ export class MetadataCache extends Events {
 
 	/** Files by lowercased name ("note.md" and, for notes, "note"), for resolving links without a scan. */
 	private byName: Map<string, TFile[]> | null = null;
+	/** Kinds chosen for properties (the type menu), by name: kept in .fen/types.json. */
+	private kinds = new Map<string, PropertyType>();
 
 	constructor(private app: App) {
 		super();
@@ -336,8 +344,42 @@ export class MetadataCache extends Events {
 				seen.set(k, e);
 			}
 		}
-		return [...seen].map(([key, e]) => ({ key, count: e.count, type: [...e.types].sort((a, b) => b[1] - a[1])[0]![0] }))
+		return [...seen].map(([key, e]) => ({ key, count: e.count, type: this.kinds.get(key) ?? [...e.types].sort((a, b) => b[1] - a[1])[0]![0] }))
 			.sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
+	}
+
+	private get kindsPath(): string { return `${this.app.vault.configDir}/types.json`; }
+
+	/**
+	 * Read the kinds chosen for properties from .fen/types.json, which is written the way Obsidian writes its own
+	 * (`{"types": {"topics": "multitext"}}`), so the same names mean the same there.
+	 */
+	async loadPropertyKinds(): Promise<void> {
+		this.kinds.clear();
+		try {
+			if (!(await this.app.vault.adapter.exists(this.kindsPath))) return;
+			const data = JSON.parse(await this.app.vault.adapter.read(this.kindsPath)) as { types?: Record<string, unknown> };
+			for (const [key, t] of Object.entries(data.types ?? {})) {
+				const kind = FROM_OBSIDIAN[String(t)];
+				if (kind) this.kinds.set(key, kind);
+			}
+		} catch {
+			console.error('Could not read the property kinds');
+		}
+	}
+
+	/** The kind chosen for property `key`, if one was. */
+	getPropertyKind(key: string): PropertyType | undefined { return this.kinds.get(key); }
+
+	/** Choose the kind for property `key`, in every note: saved to .fen/types.json (other names written there kept). */
+	async setPropertyKind(key: string, kind: PropertyType): Promise<void> {
+		this.kinds.set(key, kind);
+		let data: { types?: Record<string, unknown> } & Record<string, unknown> = {};
+		try {
+			if (await this.app.vault.adapter.exists(this.kindsPath)) data = JSON.parse(await this.app.vault.adapter.read(this.kindsPath)) as typeof data;
+		} catch { data = {}; }
+		data.types = { ...(data.types ?? {}), [key]: TO_OBSIDIAN[kind] };
+		await this.app.vault.adapter.write(this.kindsPath, JSON.stringify(data, null, '\t'));
 	}
 
 	/** The values used for the property `key` across the homebase (a list's items one by one), most used first. */

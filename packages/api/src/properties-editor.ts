@@ -21,6 +21,10 @@ import { type PropertyType, parseFrontMatter, propertyType, splitFrontMatter } f
 export interface PropertySource {
 	keys(): { key: string; type: PropertyType }[];
 	values(key: string): string[];
+	/** The kind chosen for a property with the type menu, if one was (saved for the homebase). */
+	kind?(key: string): PropertyType | undefined;
+	/** Remember the kind chosen for a property. */
+	setKind?(key: string, kind: PropertyType): void;
 }
 
 /** The frontmatter block's range in the document, fences included, or null. */
@@ -35,10 +39,19 @@ export function frontmatterRange(state: EditorState): { from: number; to: number
 	return { from: 0, to, firstValue: doc.line(2).from };
 }
 
-/** Where a note's text starts: the line after its properties (0 for a note without them, or with nothing after them). */
+/**
+ * Where the cursor goes when a note opens: the line after its properties, or, when a heading comes next (blank lines
+ * between are fine), the line under that heading (the end of the heading when nothing follows it). 0 for a note
+ * without properties, or with nothing after them.
+ */
 export function bodyStart(state: EditorState): number {
 	const range = frontmatterRange(state);
-	return range && range.to < state.doc.length ? range.to + 1 : 0;
+	if (!range || range.to >= state.doc.length) return 0;
+	const doc = state.doc;
+	let n = doc.lineAt(range.to).number + 1;
+	while (n < doc.lines && doc.line(n).text.trim() === '') n++;
+	if (!/^#{1,6}\s/.test(doc.line(n).text)) return range.to + 1;
+	return n < doc.lines ? doc.line(n + 1).from : doc.line(n).to;
 }
 
 /** The table's rows: each key with its value as text (lists joined with commas). */
@@ -84,8 +97,9 @@ export function convertValue(value: unknown, to: PropertyType): unknown {
 }
 
 /**
- * Kinds chosen with the type menu, by property name, for the session: an empty value shows the chosen kind (an empty
- * date stays a date field), and so does a value that fits it unchanged; any other value shows its own kind.
+ * Kinds chosen with the type menu, by property name, where the source does not keep them (it saves them for the
+ * homebase): an empty value shows the chosen kind (an empty date stays a date field), and so does a value that fits
+ * it unchanged; any other value shows its own kind.
  */
 const chosenTypes = new Map<string, PropertyType>();
 /** Counts kind changes that left the YAML as it was, so the table is drawn again for them. */
@@ -213,7 +227,7 @@ class PropertiesWidget extends WidgetType {
 		const row = parent.createDiv({ cls: 'metadata-property', attr: { 'data-key': key } });
 		const empty = value === null || value === undefined || value === '';
 		// The kind chosen for this name, while the value fits it unchanged ("2026-01-01" chosen as text stays text).
-		const chosen = chosenTypes.get(key);
+		const chosen = this.source?.kind?.(key) ?? chosenTypes.get(key);
 		const type = chosen && (empty || JSON.stringify(convertValue(value, chosen)) === JSON.stringify(value)) ? chosen
 			: empty ? this.source?.keys().find((k) => k.key === key)?.type ?? 'text' : propertyType(value);
 		row.dataset.type = type;
@@ -231,6 +245,7 @@ class PropertiesWidget extends WidgetType {
 				menu.addItem((i) => i.setTitle(t.name).setIcon(t.icon).setChecked(t.type === type).onClick(() => {
 					if (t.type === type) return;
 					chosenTypes.set(key, t.type);
+					this.source?.setKind?.(key, t.type);
 					pendingFocus = { key, part: 'value' };
 					const next = convertValue(value, t.type);
 					// An empty value keeps its YAML as it is: only the field changes, so draw the table again.
