@@ -651,7 +651,9 @@ export class App extends Events {
 	/** Locking: setting up, unlocking, locking notes and folders (lock/service.ts). */
 	lock: LockService;
 
-	/** The homebase: the folder of notes Fen has open. (The API calls it `vault`, as plugins expect.) */
+	/** The pond: the folder of notes Fen has open. (The API calls it `vault`, as plugins expect.) */
+	get pond(): Vault { return this.vault; }
+	/** The pond's earlier name; kept for plugins that use it. */
 	get homebase(): Vault { return this.vault; }
 
 	// ---------------------------------------------------------------------------------------------

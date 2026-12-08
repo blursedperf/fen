@@ -24,42 +24,42 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Docket', ...c });
 
 	add({
-		id: 'app:docket', name: 'Open or close the Docket', icon: 'panel-top', aliases: ['Docket', 'Everything'],
+		id: 'app:docket', name: 'Open or close Docket', icon: 'panel-top', aliases: ['Docket', 'Everything'],
 		hotkeys: [defaultDocketKey(Platform)], when: on, run: () => docket?.toggle(),
 	});
 	add({
-		id: 'app:docket-toggle-mode', name: 'Docket: switch between peek and pinned', icon: 'pin',
+		id: 'app:docket-toggle-mode', name: 'Switch peek / pinned', icon: 'pin',
 		hotkeys: [defaultDocketModeKey(Platform)], when: on, run: () => { docket?.toggleMode(); if (!docket?.isOpen) docket?.open(); },
 	});
-	add({ id: 'app:docket-dock-top', name: 'Docket: dock at top', icon: 'panel-top', aliases: ['Docket top tray'], when: on, run: () => docket?.setDock('top') });
-	add({ id: 'app:docket-dock-left', name: 'Docket: dock as left sidebar', icon: 'panel-left', aliases: ['Docket sidebar left', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('left') });
-	add({ id: 'app:docket-dock-right', name: 'Docket: dock as right sidebar', icon: 'panel-right', aliases: ['Docket sidebar right', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('right') });
+	add({ id: 'app:docket-dock-top', name: 'Dock at top', icon: 'panel-top', aliases: ['Docket top tray'], when: on, run: () => docket?.setDock('top') });
+	add({ id: 'app:docket-dock-left', name: 'Dock on left', icon: 'panel-left', aliases: ['Docket sidebar left', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('left') });
+	add({ id: 'app:docket-dock-right', name: 'Dock on right', icon: 'panel-right', aliases: ['Docket sidebar right', 'Collapsible sidebar'], when: on, run: () => docket?.setDock('right') });
 	const topOnly = () => !!docket && !!sidebars && !docket.isSidebar;
 	add({
-		id: 'app:docket-pin-panel-left', name: 'Docket: pin current panel to left sidebar', icon: 'panel-left',
+		id: 'app:docket-pin-panel-left', name: 'Pin panel on left', icon: 'panel-left',
 		aliases: ['Pin panel left', 'Sidebar panel left'], when: topOnly,
 		run: () => { if (docket) sidebars?.pin(docket.activePanelId, 'left'); },
 	});
 	add({
-		id: 'app:docket-pin-panel-right', name: 'Docket: pin current panel to right sidebar', icon: 'panel-right',
+		id: 'app:docket-pin-panel-right', name: 'Pin panel on right', icon: 'panel-right',
 		aliases: ['Pin panel right', 'Sidebar panel right'], when: topOnly,
 		run: () => { if (docket) sidebars?.pin(docket.activePanelId, 'right'); },
 	});
 	add({
-		id: 'app:docket-toggle-left-sidebar', name: 'Toggle left pinned sidebar', icon: 'panel-left',
+		id: 'app:docket-toggle-left-sidebar', name: 'Toggle left sidebar', icon: 'panel-left',
 		aliases: ['Collapse left sidebar', 'Expand left sidebar'], when: topOnly,
 		run: () => { sidebars?.toggle('left'); },
 	});
 	add({
-		id: 'app:docket-toggle-right-sidebar', name: 'Toggle right pinned sidebar', icon: 'panel-right',
+		id: 'app:docket-toggle-right-sidebar', name: 'Toggle right sidebar', icon: 'panel-right',
 		aliases: ['Collapse right sidebar', 'Expand right sidebar'], when: topOnly,
 		run: () => { sidebars?.toggle('right'); },
 	});
-	add({ id: 'app:docket-taller', name: 'Docket: make taller', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowDown' }], when: () => !!docket?.isOpen, run: () => docket?.resize(0.05) });
-	add({ id: 'app:docket-shorter', name: 'Docket: make shorter', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!docket?.isOpen, run: () => docket?.resize(-0.05) });
+	add({ id: 'app:docket-taller', name: 'Make Docket taller', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowDown' }], when: () => !!docket?.isOpen, run: () => docket?.resize(0.05) });
+	add({ id: 'app:docket-shorter', name: 'Make Docket shorter', context: 'docket', hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'ArrowUp' }], when: () => !!docket?.isOpen, run: () => docket?.resize(-0.05) });
 	for (let n = 1; n <= 9; n++) {
 		add({
-			id: `app:docket-panel-${n}`, name: `Docket: show panel ${n}`, hotkeys: [{ modifiers: ['Mod'], key: String(n) }],
+			id: `app:docket-panel-${n}`, name: `Show panel ${n}`, hotkeys: [{ modifiers: ['Mod'], key: String(n) }],
 			when: () => !!docket?.isOpen && app.docket.orderedPanels().length >= n,
 			run: () => docket?.showPanelNumber(n),
 		});
@@ -74,12 +74,12 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 		return path ? app.vault.getAbstractFileByPath(path) : null;
 	};
 	add({
-		id: 'app:docket-delete-row', name: 'Docket: delete the selected note or folder', icon: 'trash-2', context: 'docket',
+		id: 'app:docket-delete-row', name: 'Delete selected note or folder', icon: 'trash-2', context: 'docket',
 		hotkeys: [{ modifiers: [], key: 'Delete' }, { modifiers: ['Mod'], key: 'Backspace' }],
 		when: () => !!rowTarget(), run: () => { app.commands.executeCommandById('app:delete-file', { file: rowTarget() }); },
 	});
 	add({
-		id: 'app:docket-rename-row', name: 'Docket: rename the selected note or folder', icon: 'pencil', context: 'docket',
+		id: 'app:docket-rename-row', name: 'Rename selected note or folder', icon: 'pencil', context: 'docket',
 		hotkeys: [{ modifiers: [], key: 'F2' }],
 		when: () => !!rowTarget(), run: () => { app.commands.executeCommandById('app:rename-file', { file: rowTarget() }); },
 	});
@@ -92,16 +92,16 @@ export function registerDocket(app: App): { start(): void; get(): Docket | null 
 	const open = (o?: { query?: string; panel?: string }) => { if (docket) { if (o?.panel) docket.showPanel(o.panel); else docket.open(o); } };
 	add({ id: 'app:command-palette', name: 'Commands', icon: 'terminal', section: 'Search', aliases: ['Command palette'], when: () => !!docket, run: () => open({ query: '>' }) });
 	add({ id: 'app:quick-switcher', name: 'Find a note', icon: 'search', section: 'Search', aliases: ['Quick switcher', 'Open note', 'Go to file'], hotkeys: [{ modifiers: ['Mod'], key: 'o' }], when: () => !!docket, run: () => open() });
-	add({ id: 'app:search', name: 'Search in all notes', icon: 'search', section: 'Search', aliases: ['Find in notes', 'Full-text search'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'f' }], when: () => !!docket, run: () => open() });
+	add({ id: 'app:search', name: 'Search notes', icon: 'search', section: 'Search', aliases: ['Find in notes', 'Full-text search'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'f' }], when: () => !!docket, run: () => open() });
 	add({ id: 'app:show-outline', name: 'Show outline', icon: 'list-tree', section: 'View', when: () => !!docket, run: () => open({ panel: 'core:outline' }) });
 	add({ id: 'app:show-tags', name: 'Show tags', icon: 'tags', section: 'View', when: () => !!docket, run: () => open({ query: '#' }) });
-	add({ id: 'app:reveal-file', name: 'Show this note in Subjects', icon: 'folders', section: 'Notes', aliases: ['Reveal current file in navigation', 'Show in Units'], when: () => !!docket && !!note(), run: () => open({ panel: 'core:subjects' }) });
-	add({ id: 'app:show-backlinks', name: 'Show links to this note', icon: 'link', section: 'View', aliases: ['Backlinks'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); void showLinksTo(app, docket, f); } } });
-	add({ id: 'app:show-outgoing-links', name: 'Show links from this note', icon: 'arrow-up-right', section: 'View', aliases: ['Outgoing links'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); showLinksFrom(app, docket, f); } } });
-	add({ id: 'app:show-mentions', name: 'Show mentions of this note', icon: 'text-search', section: 'View', aliases: ['Unlinked mentions'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); void showMentions(app, docket, f); } } });
+	add({ id: 'app:reveal-file', name: 'Show in Subjects', icon: 'folders', section: 'Notes', aliases: ['Reveal current file in navigation', 'Show in Units'], when: () => !!docket && !!note(), run: () => open({ panel: 'core:subjects' }) });
+	add({ id: 'app:show-backlinks', name: 'Show backlinks', icon: 'link', section: 'View', aliases: ['Backlinks'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); void showLinksTo(app, docket, f); } } });
+	add({ id: 'app:show-outgoing-links', name: 'Show outgoing links', icon: 'arrow-up-right', section: 'View', aliases: ['Outgoing links'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); showLinksFrom(app, docket, f); } } });
+	add({ id: 'app:show-mentions', name: 'Show mentions', icon: 'text-search', section: 'View', aliases: ['Unlinked mentions'], when: () => !!docket && !!note(), run: () => { const f = note(); if (f && docket) { docket.open(); void showMentions(app, docket, f); } } });
 
 	add({
-		id: 'app:context-shortcuts', name: 'Show shortcuts for here', icon: 'keyboard', section: 'Help',
+		id: 'app:context-shortcuts', name: 'Shortcuts for here', icon: 'keyboard', section: 'Help',
 		aliases: ['Shortcuts tooltip', 'Context shortcuts', 'Available shortcuts', 'Keybindings here', 'Help shortcuts'],
 		hotkeys: [{ modifiers: ['Mod', 'Shift'], key: '/' }],
 		when: () => !!shortcutsTip,

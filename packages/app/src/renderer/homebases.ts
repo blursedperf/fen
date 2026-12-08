@@ -50,7 +50,7 @@ export async function refreshHomebase(app: App, target?: Pick<Recent, 'path' | '
 	if (!app.host.app.refreshVault) return;
 	const current = app.host.vault;
 	const isCurrent = !target || (!!current && target.path === current.path);
-	const name = isCurrent ? (current?.name ?? 'this homebase') : target.name;
+	const name = isCurrent ? (current?.name ?? 'this pond') : target.name;
 	const res = await app.host.app.refreshVault(isCurrent ? undefined : target.path);
 	if (!res.ok) {
 		new Notice(`Could not refresh “${name}”: its folder could not be reached.`);
@@ -93,21 +93,21 @@ export async function showRefreshPicker(app: App): Promise<void> {
 	const items: SearchResult[] = [];
 	if (current) {
 		items.push({
-			id: 'refresh:current', type: 'Homebases', icon: 'refresh-cw', title: current.name,
-			detail: `This homebase · ${shortPath(current.path, home)}`,
+			id: 'refresh:current', type: 'Ponds', icon: 'refresh-cw', title: current.name,
+			detail: `This pond · ${shortPath(current.path, home)}`,
 			open: () => { void refreshHomebase(app); },
 		});
 	}
 	for (const r of recents) {
 		if (r.missing || r.path === current?.path) continue;
 		items.push({
-			id: `refresh:${r.path}`, type: 'Homebases', icon: 'refresh-cw', title: r.name,
+			id: `refresh:${r.path}`, type: 'Ponds', icon: 'refresh-cw', title: r.name,
 			detail: shortPath(r.path, home),
 			open: () => { void refreshHomebase(app, r); },
 		});
 	}
-	if (!items.length) { new Notice('There are no homebases to refresh.'); return; }
-	docket.showList('Refresh a homebase', items);
+	if (!items.length) { new Notice('There are no ponds to refresh.'); return; }
+	docket.showList('Refresh a pond', items);
 }
 
 /** The items of the switcher: recent homebases (this one first), then the other ways to open one. */
@@ -119,43 +119,43 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	const others = recents.filter((r) => r.path !== current);
 	for (const r of others) {
 		items.push({
-			id: `homebase:${r.path}`, type: 'Recent homebases', icon: r.missing ? 'folder-x' : 'house',
+			id: `homebase:${r.path}`, type: 'Recent ponds', icon: r.missing ? 'folder-x' : 'house',
 			title: r.name, detail: r.missing ? `Not found · ${shortPath(r.path, home)}` : shortPath(r.path, home),
 			open: () => { void openHomebase(app, r); },
 		});
 	}
 	if (current) {
 		items.push({
-			id: 'homebase:current', type: 'Recent homebases', icon: 'check', title: app.host.vault!.name,
-			detail: `This homebase · ${shortPath(current, home)}`, open: () => new Notice('This homebase is open already.'),
+			id: 'homebase:current', type: 'Recent ponds', icon: 'check', title: app.host.vault!.name,
+			detail: `This pond · ${shortPath(current, home)}`, open: () => new Notice('This pond is open already.'),
 		});
 	}
 	const action = (id: string, title: string, icon: string, detail: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, detail, open: () => { void run(); } });
-	items.push(action('homebase:open-folder', 'Open a folder as a homebase…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
-	items.push(action('homebase:create', 'Create a new homebase…', 'folder-plus', 'Generic or legal panels, then a folder', () => createHomebase(app)));
-	if (app.host.app.openExample) items.push(action('homebase:example', 'Open the example homebase', 'graduation-cap', 'Sample notes in “Fen example” in your Documents', () => openExample(app)));
+	items.push(action('homebase:open-folder', 'Open folder as pond…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
+	items.push(action('homebase:create', 'New pond…', 'folder-plus', 'Generic or legal panels, then a folder', () => createHomebase(app)));
+	if (app.host.app.openExample) items.push(action('homebase:example', 'Open example pond', 'graduation-cap', 'Sample notes in “Fen example” in your Documents', () => openExample(app)));
 	if (app.host.app.refreshVault && current) {
 		items.push(action(
-			'homebase:refresh', 'Refresh this homebase', 'refresh-cw',
-			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync and rescan files on disk' : 'Check cloud files and rescan this homebase from disk',
+			'homebase:refresh', 'Refresh pond', 'refresh-cw',
+			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync and rescan files on disk' : 'Check cloud files and rescan this pond from disk',
 			() => refreshHomebase(app),
 		));
 	}
 	if (app.host.app.refreshVault && others.some((r) => !r.missing)) {
 		items.push(action(
-			'homebase:refresh-other', 'Refresh another homebase…', 'refresh-cw',
-			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync for a chosen homebase without switching to it' : 'Check a chosen homebase without switching to it',
+			'homebase:refresh-other', 'Refresh another pond…', 'refresh-cw',
+			app.host.platform === 'win32' ? 'Nudge iCloud Drive sync for a chosen pond without switching to it' : 'Check a chosen pond without switching to it',
 			() => showRefreshPicker(app),
 		));
 	}
-	if (others.length) items.push(action('homebase:forget', 'Remove a homebase from this list…', 'list-x', 'The folder and its notes stay where they are', () => showForget(app)));
+	if (others.length) items.push(action('homebase:forget', 'Remove a pond from this list…', 'list-x', 'The folder and its notes stay where they are', () => showForget(app)));
 	return items;
 }
 
 /** The two layouts a new homebase can start with, in words. */
 export const LAYOUTS = [
-	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Files and Folders, Homebase and Layout (default); other panels can be shown later' },
-	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Subjects, Authorities, Outline, Cite, Homebase and Layout: for law notes and legal citations' },
+	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Files and Folders, Pond and Layout (default); other panels can be shown later' },
+	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Subjects, Authorities, Outline, Cite, Pond and Layout: for law notes and legal citations' },
 ];
 
 // -------------------------------------------------------------------------------------------------
@@ -191,16 +191,16 @@ export async function removeTemplate(app: App, name: string): Promise<void> {
 
 /** Ask for a name, then save (asking first before replacing a template of that name). */
 export function promptSaveTemplate(app: App): void {
-	new NameModal(app, "Save this homebase's panels as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
+	new NameModal(app, "Save this pond's panels as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
 		if (!name) return;
 		void (async () => {
 			const list = await loadTemplates(app.host);
 			const same = list.find((t) => t.name.toLowerCase() === name.toLowerCase());
 			const save = async () => {
 				const t = await saveTemplate(app, name);
-				new Notice(`Saved the template “${t.name}”. Choose it when you create a new homebase.`);
+				new Notice(`Saved the template “${t.name}”. Choose it when you create a new pond.`);
 			};
-			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this homebase's panels?`, 'Replace', () => { void save(); }).open();
+			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this pond's panels?`, 'Replace', () => { void save(); }).open();
 			else if (list.length >= MAX_TEMPLATES) new Notice(`There are ${MAX_TEMPLATES} templates already: remove one first.`);
 			else await save();
 		})();
@@ -210,10 +210,10 @@ export function promptSaveTemplate(app: App): void {
 async function showRemoveTemplate(app: App): Promise<void> {
 	const docket = docketOf(app);
 	const list = await loadTemplates(app.host);
-	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this homebase's panels as a template…”."); return; }
+	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this pond's panels as a template…”."); return; }
 	if (!docket) return;
-	docket.showList('Remove a homebase template', list.map((t) => ({
-		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, detail: `${describeTemplate(t)} · homebases made from it keep their panels`,
+	docket.showList('Remove a pond template', list.map((t) => ({
+		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, detail: `${describeTemplate(t)} · ponds made from it keep their panels`,
 		open: () => { void removeTemplate(app, t.name).then(() => { new Notice(`Removed the template “${t.name}”.`); void showRemoveTemplate(app); }); },
 	})));
 }
@@ -230,8 +230,8 @@ export function createHomebase(app: App): void {
 		for (const t of templates) {
 			items.push({ id: `template:${t.name}`, type: 'Your templates', icon: 'layout-list', title: t.name, detail: describeTemplate(t), open: () => { void createFromTemplate(app.host, t); } });
 		}
-		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', detail: 'Homebases made from it keep their panels', open: () => { void showRemoveTemplate(app); } });
-		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save this homebase's panels as a template…", detail: 'Then it is offered here', open: () => promptSaveTemplate(app) });
+		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', detail: 'Ponds made from it keep their panels', open: () => { void showRemoveTemplate(app); } });
+		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save panels as pond template…", detail: 'Then it is offered here', open: () => promptSaveTemplate(app) });
 		docket.showList('New homebase: which panels should it start with?', items);
 	});
 }
@@ -250,8 +250,8 @@ async function showForget(app: App): Promise<void> {
 	const current = app.host.vault?.path ?? null;
 	const recents = (await app.host.app.recentVaults()).filter((r) => r.path !== current);
 	const home = homeOf(recents, current);
-	docket.showList('Remove a homebase from the list', recents.map((r) => ({
-		id: `forget:${r.path}`, type: 'Recent homebases', icon: 'list-x', title: r.name,
+	docket.showList('Remove a pond from the list', recents.map((r) => ({
+		id: `forget:${r.path}`, type: 'Recent ponds', icon: 'list-x', title: r.name,
 		detail: `${r.missing ? 'Not found · ' : ''}${shortPath(r.path, home)}`,
 		open: () => {
 			void app.host.app.forgetVault?.(r.path).then(() => {
@@ -265,35 +265,35 @@ async function showForget(app: App): Promise<void> {
 export async function showSwitcher(app: App): Promise<void> {
 	const docket = docketOf(app);
 	if (!docket) { void app.host.app.chooseVault(false); return; }
-	docket.showList('Switch homebase', await switcherItems(app));
+	docket.showList('Switch pond', await switcherItems(app));
 }
 
 export function registerHomebases(app: App): void {
-	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Homebase', ...c });
+	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Pond', ...c });
 	add({
-		id: 'app:switch-homebase', name: 'Switch homebase…', icon: 'house', hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'o' }],
-		aliases: ['Recent homebases', 'Open vault', 'Change homebase'], run: () => { void showSwitcher(app); },
+		id: 'app:switch-homebase', name: 'Switch pond…', icon: 'house', hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'o' }],
+		aliases: ['Recent ponds', 'Open vault', 'Change pond'], run: () => { void showSwitcher(app); },
 	});
 	add({
-		id: 'app:refresh-homebase', name: 'Refresh this homebase', icon: 'refresh-cw',
-		aliases: ['Sync homebase', 'Nudge sync', 'Nudge iCloud', 'Rescan homebase', 'Update homebase'],
+		id: 'app:refresh-homebase', name: 'Refresh pond', icon: 'refresh-cw',
+		aliases: ['Sync pond', 'Nudge sync', 'Nudge iCloud', 'Rescan pond', 'Update pond'],
 		when: () => !!app.host.app.refreshVault && !!app.host.vault,
 		run: () => { void refreshHomebase(app); },
 	});
 	add({
-		id: 'app:refresh-other-homebase', name: 'Refresh a homebase…', icon: 'refresh-cw',
-		aliases: ['Sync another homebase', 'Nudge sync for homebase', 'Nudge iCloud for homebase', 'Update selected homebase'],
+		id: 'app:refresh-other-homebase', name: 'Refresh a pond…', icon: 'refresh-cw',
+		aliases: ['Sync another pond', 'Nudge sync for pond', 'Nudge iCloud for pond', 'Update selected pond'],
 		when: () => !!app.host.app.refreshVault,
 		run: () => { void showRefreshPicker(app); },
 	});
-	add({ id: 'app:create-homebase', name: 'Create a new homebase…', icon: 'folder-plus', aliases: ['New homebase', 'New vault', 'Generic homebase', 'Legal homebase'], run: () => createHomebase(app) });
-	add({ id: 'app:open-example-homebase', name: 'Open the example homebase', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });
-	add({ id: 'app:forget-homebase', name: 'Remove a homebase from the recent list…', icon: 'list-x', run: () => { void showForget(app); } });
-	add({ id: 'app:save-homebase-template', name: "Save this homebase's panels as a template…", icon: 'layout-list', aliases: ['Homebase template', 'Save panels', 'Save layout as template'], run: () => promptSaveTemplate(app) });
-	add({ id: 'app:remove-homebase-template', name: 'Remove a homebase template…', icon: 'trash-2', aliases: ['Delete template'], run: () => { void showRemoveTemplate(app); } });
+	add({ id: 'app:create-homebase', name: 'New pond…', icon: 'folder-plus', aliases: ['New pond', 'New vault', 'Generic pond', 'Legal pond'], run: () => createHomebase(app) });
+	add({ id: 'app:open-example-homebase', name: 'Open example pond', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });
+	add({ id: 'app:forget-homebase', name: 'Forget a recent pond…', icon: 'list-x', run: () => { void showForget(app); } });
+	add({ id: 'app:save-homebase-template', name: "Save panels as pond template…", icon: 'layout-list', aliases: ['Pond template', 'Save panels', 'Save layout as template'], run: () => promptSaveTemplate(app) });
+	add({ id: 'app:remove-homebase-template', name: 'Remove pond template…', icon: 'trash-2', aliases: ['Delete template'], run: () => { void showRemoveTemplate(app); } });
 
 	// The homebase's name at the left of the status bar, after the mode badge: click to switch.
-	const el = createDiv({ cls: 'status-bar-item mod-clickable mod-homebase', attr: { 'aria-label': 'Switch homebase', role: 'button', tabindex: '0' } });
+	const el = createDiv({ cls: 'status-bar-item mod-clickable mod-homebase', attr: { 'aria-label': 'Switch pond', role: 'button', tabindex: '0' } });
 	const badge = app.statusBarEl.querySelector('.status-bar-badge');
 	if (badge) badge.after(el);
 	else app.statusBarEl.prepend(el);

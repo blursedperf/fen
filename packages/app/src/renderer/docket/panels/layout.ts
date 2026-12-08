@@ -2,7 +2,7 @@
  * Layout (Mod+6): presets and saved layouts (Enter applies), the panes and tabs open now (Enter moves to
  * one; → splits, closes or moves it), and the tiling commands with their shortcuts.
  */
-import { type App, type DocketPanel, PRESETS, type Preset, type WorkspaceLeaf, formatHotkey } from '@fen/api';
+import { type App, type DocketPanel, PRESETS, type Preset, type WorkspaceLeaf, commandLabel, formatHotkey } from '@fen/api';
 import type { Docket } from '../docket';
 import { row, section } from './common';
 
@@ -25,7 +25,7 @@ export function layoutPanel(app: App, docket: Docket): DocketPanel {
 					actions: () => [{ title: 'Delete', icon: 'trash-2', run: async () => { const next = { ...app.config.savedLayouts }; delete next[name]; await app.setConfig('savedLayouts', next); await docket.refreshPanel(); } }],
 				});
 			}
-			row(sv, docket, 'Save this layout…', () => { docket.close(); tiling().saveLayout(); }, { icon: 'save', cls: 'is-command' });
+			row(sv, docket, 'Save layout…', () => { docket.close(); tiling().saveLayout(); }, { icon: 'save', cls: 'is-command' });
 
 			const leaves: WorkspaceLeaf[] = [];
 			app.workspace.iterateRootLeaves((l) => { leaves.push(l); });
@@ -50,7 +50,7 @@ export function layoutPanel(app: App, docket: Docket): DocketPanel {
 				const c = app.commands.findCommand(id);
 				if (!c) continue;
 				const available = app.commands.isAvailable(c);
-				const r = row(arrange, docket, c.name, () => { if (!available) return; docket.close(); app.commands.executeCommand(c); }, { icon: c.icon ?? 'terminal', badge: keyOf(id) });
+				const r = row(arrange, docket, commandLabel(c), () => { if (!available) return; docket.close(); app.commands.executeCommand(c); }, { icon: c.icon ?? 'terminal', badge: keyOf(id) });
 				if (!available) r.addClass('is-missing');
 			}
 		},

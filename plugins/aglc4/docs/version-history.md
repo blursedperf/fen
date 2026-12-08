@@ -23,11 +23,11 @@ Select a version to see what restoring it would change: lines it would bring bac
 
 ## Named versions
 
-Run **Save a named version of this note** (or click the tag icon in the history) to name the current version, such as "Submitted draft" or "Before supervisor's comments". Named versions are never removed.
+Run **Save a named version** (or click the tag icon in the history) to name the current version, such as "Submitted draft" or "Before supervisor's comments". Named versions are never removed.
 
 ## Deleted and renamed notes
 
-The history follows a note when it is renamed or moved. When a note is deleted, its history is kept: run **Restore a deleted note from version history** and choose it from the list to bring it back as last saved.
+The history follows a note when it is renamed or moved. When a note is deleted, its history is kept: run **Restore a deleted note** and choose it from the list to bring it back as last saved.
 
 ## Exported files
 

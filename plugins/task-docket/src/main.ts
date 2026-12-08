@@ -25,7 +25,7 @@ export default class TaskDocketPlugin extends Plugin {
 		// The panel follows the homebase's tasks while it is shown.
 		this.register(this.index.onChange(() => this.app.docket.refreshPanel(`${this.manifest.id}:tasks`)));
 
-		this.addRibbonIcon("list-checks", "Task docket", (evt) => this.openRibbonMenu(evt));
+		this.addRibbonIcon("list-checks", "Show tasks", (evt) => this.openRibbonMenu(evt));
 		this.addCommand({ id: "open", name: "Show tasks", icon: "list-checks", callback: () => void this.activateView() });
 		this.addCommand({ id: "add-task", name: "Add task", callback: () => this.openAddTask() });
 		this.addCommand({ id: "rebuild", name: "Rescan tasks", callback: () => void this.index.rebuild() });
@@ -33,19 +33,19 @@ export default class TaskDocketPlugin extends Plugin {
 		this.registerEditorSuggest(new TaskPropertySuggest(this));
 		this.addCommand({
 			id: "set-due-at-cursor",
-			name: "Set due date for task at cursor",
+			name: "Set task due date",
 			icon: "calendar-clock",
 			editorCheckCallback: (checking, editor) => this.withCursorTask(editor, checking, (line) => this.pickDue(editor, line)),
 		});
 		this.addCommand({
 			id: "set-priority-at-cursor",
-			name: "Set priority for task at cursor",
+			name: "Set task priority",
 			icon: "flag",
 			editorCheckCallback: (checking, editor) => this.withCursorTask(editor, checking, (line) => this.pickPriority(editor, line)),
 		});
 		this.addCommand({
 			id: "clear-due-at-cursor",
-			name: "Clear due date for task at cursor",
+			name: "Clear task due date",
 			icon: "calendar-x",
 			editorCheckCallback: (checking, editor) =>
 				this.withCursorTask(editor, checking, (line) => this.setLineDue(editor, line, null), (t) => !!t.due),

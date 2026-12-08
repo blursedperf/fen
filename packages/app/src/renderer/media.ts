@@ -16,7 +16,7 @@ export function registerMedia(app: App): void {
 	const alt = (key: string) => [{ modifiers: ['Alt' as const], key }];
 
 	add({
-		id: 'media:insert-timestamp', name: 'Insert a timestamp link to the recording', icon: 'clock', hotkeys: alt('t'),
+		id: 'media:insert-timestamp', name: 'Insert timestamp link', icon: 'clock', hotkeys: alt('t'),
 		aliases: ['Timestamp', 'Lecture time'], keywords: ['video', 'audio', 'lecture'],
 		when: () => hasPlayer() && workspace.getActiveViewOfType(MarkdownView)?.getMode() === 'source',
 		run: () => {
@@ -31,7 +31,7 @@ export function registerMedia(app: App): void {
 		},
 	});
 	add({
-		id: 'media:play-pause', name: 'Play or pause the recording', icon: 'play', hotkeys: alt('k'), aliases: ['Pause', 'Resume'],
+		id: 'media:play-pause', name: 'Play or pause', icon: 'play', hotkeys: alt('k'), aliases: ['Pause', 'Resume'],
 		run: () => {
 			const el = player()?.el;
 			if (!el) return;
@@ -44,18 +44,18 @@ export function registerMedia(app: App): void {
 		if (!el) return;
 		el.currentTime = Math.max(0, Math.min(Number.isFinite(el.duration) ? el.duration : Infinity, el.currentTime + by));
 	};
-	add({ id: 'media:back', name: `Back ${SKIP} seconds in the recording`, icon: 'rewind', hotkeys: alt('j'), aliases: ['Rewind'], run: skip(-SKIP) });
-	add({ id: 'media:forward', name: `Forward ${SKIP} seconds in the recording`, icon: 'fast-forward', hotkeys: alt('l'), aliases: ['Skip'], run: skip(SKIP) });
+	add({ id: 'media:back', name: `Back ${SKIP} seconds`, icon: 'rewind', hotkeys: alt('j'), aliases: ['Rewind'], run: skip(-SKIP) });
+	add({ id: 'media:forward', name: `Forward ${SKIP} seconds`, icon: 'fast-forward', hotkeys: alt('l'), aliases: ['Skip'], run: skip(SKIP) });
 	const speed = (dir: 1 | -1) => () => {
 		const el = player()?.el;
 		if (!el) return;
 		el.playbackRate = nextSpeed(el.playbackRate, dir);
 		new Notice(`Speed ${el.playbackRate}×`, 1200);
 	};
-	add({ id: 'media:faster', name: 'Play the recording faster', icon: 'chevrons-right', hotkeys: alt('.'), aliases: ['Speed up'], run: speed(1) });
-	add({ id: 'media:slower', name: 'Play the recording slower', icon: 'chevrons-left', hotkeys: alt(','), aliases: ['Slow down'], run: speed(-1) });
+	add({ id: 'media:faster', name: 'Play faster', icon: 'chevrons-right', hotkeys: alt('.'), aliases: ['Speed up'], run: speed(1) });
+	add({ id: 'media:slower', name: 'Play slower', icon: 'chevrons-left', hotkeys: alt(','), aliases: ['Slow down'], run: speed(-1) });
 	add({
-		id: 'media:copy-time', name: 'Copy the time in the recording', icon: 'copy',
+		id: 'media:copy-time', name: 'Copy current time', icon: 'copy',
 		run: () => {
 			const p = player();
 			if (!p) return;

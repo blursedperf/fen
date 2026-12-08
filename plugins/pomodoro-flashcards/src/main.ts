@@ -98,13 +98,13 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 		// Ribbon Icons (sentence case)
 		this.addRibbonIcon(
 			"timer",
-			"Open Pomodoro flashcards study view",
+			"Open study view",
 			() => {
 				void this.activateStudyView();
 			}
 		);
 
-		this.addRibbonIcon("plus-with-circle", "Create new flashcard", () => {
+		this.addRibbonIcon("plus-with-circle", "New flashcard", () => {
 			new CreateFlashcardModal(this.app, this, {
 				onCardCreated: () => this.refreshStudyViews(),
 			}).open();
@@ -134,7 +134,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 		// Register Commands (sentence case)
 		this.addCommand({
 			id: "open-study-view",
-			name: "Open flashcard study and Pomodoro view",
+			name: "Open study view",
 			callback: () => {
 				void this.activateStudyView();
 			},
@@ -142,7 +142,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "create-flashcard",
-			name: "Create new flashcard",
+			name: "New flashcard",
 			callback: () => {
 				new CreateFlashcardModal(this.app, this, {
 					onCardCreated: () => this.refreshStudyViews(),
@@ -152,7 +152,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "create-flashcard-from-selection",
-			name: "Create flashcard from selected text",
+			name: "New card from selection",
 			editorCallback: (editor: Editor, view: MarkdownView) => {
 				const selected = editor.getSelection().trim();
 				let initialQuestion = selected;
@@ -177,19 +177,19 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "wrap-selection-in-cloze",
-			name: "Wrap selection in cloze deletion (new card)",
+			name: "Cloze selection (new card)",
 			editorCallback: (editor: Editor) => this.wrapSelectionInCloze(editor, false),
 		});
 
 		this.addCommand({
 			id: "wrap-selection-in-cloze-same-card",
-			name: "Wrap selection in cloze deletion (same card as the last cloze)",
+			name: "Cloze selection (same card)",
 			editorCallback: (editor: Editor) => this.wrapSelectionInCloze(editor, true),
 		});
 
 		this.addCommand({
 			id: "toggle-pomodoro-timer",
-			name: "Start or pause Pomodoro timer",
+			name: "Start or pause timer",
 			callback: () => {
 				this.pomodoro.toggle();
 				const state = this.pomodoro.getState();
@@ -203,7 +203,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "skip-pomodoro-phase",
-			name: "Skip Pomodoro phase",
+			name: "Skip phase",
 			callback: () => {
 				this.pomodoro.skipPhase();
 				const state = this.pomodoro.getState();
@@ -215,7 +215,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "reset-pomodoro-timer",
-			name: "Reset Pomodoro timer",
+			name: "Reset timer",
 			callback: () => {
 				this.pomodoro.reset();
 				new Notice("🔄 Pomodoro timer reset");
@@ -224,7 +224,7 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 
 		this.addCommand({
 			id: "scan-vault-flashcards",
-			name: "Scan vault for flashcards",
+			name: "Rescan flashcards",
 			callback: async () => {
 				await this.scanVaultCards();
 				this.refreshStudyViews();

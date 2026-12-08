@@ -32,7 +32,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌘;** | Add a property |
 | **⌘⌥F** (Win+Alt+F on Windows, Super+Alt+F on Linux) | Insert an AGLC4 footnote |
 | **/** | The insert menu (at the start of a line or after a space) |
-| **⌘⇧O** | Switch homebase |
+| **⌘⇧O** | Switch pond |
 | **⌘L** | Lock now |
 
 ## Panes
@@ -63,7 +63,7 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | Keys | |
 |---|---|
 | **N** / **T** | New note / new topic (Subjects) |
-| **N** / **F** | New note / new folder (Homebase › Files), where the highlight is; or click the hints by the Files heading |
+| **N** / **F** | New note / new folder (Pond › Files), where the highlight is; or click the hints by the Files heading |
 | **F2** | Rename |
 | **Delete** (⌘⌫ on a Mac) | Delete |
 

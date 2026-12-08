@@ -142,7 +142,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 				{ keys: '#', label: 'Folders & tags' },
 				{ keys: '/', label: 'Headings in note' },
 				{ keys: '@', label: 'Authorities in note' },
-				{ keys: '+', label: 'Create new note' },
+				{ keys: '+', label: 'New note' },
 				{ keys: '?', label: 'All shortcuts' },
 			]);
 			return { heading: 'Docket · Search', groups };
@@ -173,7 +173,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 		case 'tab-bar': {
 			addGroup('Tabs & panes', [
 				cmdEntry(snap, 'app:new-tab', 'New tab'),
-				cmdEntry(snap, 'app:close-tab', 'Close current tab'),
+				cmdEntry(snap, 'app:close-tab', 'Close tab'),
 				cmdEntry(snap, 'app:reopen-closed-tab', 'Reopen closed tab'),
 				cmdEntry(snap, 'app:next-tab', 'Next tab'),
 				cmdEntry(snap, 'app:previous-tab', 'Previous tab'),
@@ -220,7 +220,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 			addGroup('Format selection', [
 				cmdEntry(snap, 'editor:toggle-bold', 'Bold'),
 				cmdEntry(snap, 'editor:toggle-italics', 'Italic'),
-				cmdEntry(snap, 'editor:insert-wikilink', 'Insert internal link'),
+				cmdEntry(snap, 'editor:insert-wikilink', 'Insert link'),
 				cmdEntry(snap, 'editor:toggle-highlight', 'Highlight'),
 				cmdEntry(snap, 'editor:toggle-task', 'Toggle task'),
 			]);
@@ -235,7 +235,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 			addGroup('Editing', [
 				cmdEntry(snap, 'editor:toggle-bold', 'Bold'),
 				cmdEntry(snap, 'editor:toggle-italics', 'Italic'),
-				cmdEntry(snap, 'editor:insert-wikilink', 'Insert internal link'),
+				cmdEntry(snap, 'editor:insert-wikilink', 'Insert link'),
 				cmdEntry(snap, 'editor:toggle-highlight', 'Highlight'),
 				cmdEntry(snap, 'editor:toggle-task', 'Toggle task'),
 				cmdEntry(snap, 'editor:add-property', 'Add property'),

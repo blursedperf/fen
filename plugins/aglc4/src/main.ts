@@ -66,7 +66,7 @@ class ChoiceModal extends Modal {
 class DeletedModal extends SuggestModal<Entry> {
 	constructor(app: App, private entries: Entry[], private onChoose: (e: Entry) => void) {
 		super(app);
-		this.setPlaceholder('Restore a deleted note from version history');
+		this.setPlaceholder('Restore a deleted note');
 	}
 
 	getSuggestions(query: string): Entry[] {
@@ -273,7 +273,7 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'tidy-footnotes',
-			name: 'Move footnotes to the bottom and renumber',
+			name: 'Tidy and renumber footnotes',
 			editorCallback: (editor, ctx) => {
 				const r = tidyFootnotes(editor.getValue(), { renumber: this.settings.renumber, convertInline: this.settings.convertInline });
 				if (r.unsafe) {
@@ -291,12 +291,12 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'show-issues',
-			name: 'List AGLC4 problems in this note',
+			name: 'List problems in this note',
 			editorCallback: (editor) => this.showIssues(editor),
 		});
 		this.addCommand({
 			id: 'fix-all',
-			name: 'Fix all automatically fixable problems',
+			name: 'Fix all fixable problems',
 			editorCallback: (editor, ctx) => {
 				const text = editor.getValue();
 				let current = text;
@@ -321,7 +321,7 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'choose-paragraph-prompts',
-			name: 'Choose paragraph prompts for this note',
+			name: 'Choose paragraph prompts',
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!this.isMarkdown(file)) return false;
@@ -339,19 +339,19 @@ export default class Aglc4Plugin extends Plugin {
 				return true;
 			},
 		});
-		guideCommand('guide-next-sentence', 'Paragraph guide: next sentence', { type: 'sentence', step: 1 });
-		guideCommand('guide-previous-sentence', 'Paragraph guide: previous sentence', { type: 'sentence', step: -1 });
-		guideCommand('guide-other-sentence', 'Paragraph guide: another kind of sentence', { type: 'alternative', step: 1 });
-		guideCommand('guide-next-paragraph', 'Paragraph guide: next paragraph guide', { type: 'guide', step: 1 });
-		guideCommand('guide-previous-paragraph', 'Paragraph guide: previous paragraph guide', { type: 'guide', step: -1 });
+		guideCommand('guide-next-sentence', 'Guide: next sentence', { type: 'sentence', step: 1 });
+		guideCommand('guide-previous-sentence', 'Guide: previous sentence', { type: 'sentence', step: -1 });
+		guideCommand('guide-other-sentence', 'Guide: another kind of sentence', { type: 'alternative', step: 1 });
+		guideCommand('guide-next-paragraph', 'Guide: next paragraph', { type: 'guide', step: 1 });
+		guideCommand('guide-previous-paragraph', 'Guide: previous paragraph', { type: 'guide', step: -1 });
 		this.addCommand({
 			id: 'new-legal-essay',
-			name: 'New legal essay or problem answer',
+			name: 'New essay or problem answer',
 			callback: () => this.newLegalEssay(),
 		});
 		this.addCommand({
 			id: 'copy-prompt-set',
-			name: 'Copy a prompt set to edit as your own',
+			name: 'Copy a prompt set to edit',
 			callback: () => this.copyPromptSet(),
 		});
 		this.addCommand({
@@ -386,7 +386,7 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'save-named-version',
-			name: 'Save a named version of this note',
+			name: 'Save a named version',
 			editorCallback: (editor, ctx) => {
 				const file = ctx.file;
 				if (!file) return;
@@ -401,12 +401,12 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'restore-deleted-note',
-			name: 'Restore a deleted note from version history',
+			name: 'Restore a deleted note',
 			callback: () => { void this.restoreDeleted(); },
 		});
 		this.addCommand({
 			id: 'insert-bibliography',
-			name: 'Insert bibliography of cited sources',
+			name: 'Insert bibliography',
 			editorCallback: (editor, ctx) => {
 				const r = withBibliography(editor.getValue(), this.settings.aglcTopLevel);
 				if (!r) {
@@ -433,7 +433,7 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'return-from-footnote',
-			name: 'Return from footnote to its reference',
+			name: 'Return to footnote reference',
 			editorCheckCallback: (checking, editor) => {
 				const cm = cmOf(editor);
 				if (!cm || referenceFor(editor.getValue(), editor.posToOffset(editor.getCursor())) === null) return false;
@@ -443,7 +443,7 @@ export default class Aglc4Plugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'jump-footnote',
-			name: 'Jump between footnote and its reference',
+			name: 'Jump between footnote and reference',
 			editorCallback: (editor) => this.jumpFootnote(editor),
 		});
 		this.addCommand({
@@ -787,7 +787,7 @@ export default class Aglc4Plugin extends Plugin {
 
 		const problems = analyseDocument(result.markdown, { disabled: new Set(this.settings.disabledRules), showInfo: false }).issues.length;
 		const lines = [`Imported ${file.basename} with ${result.footnotes} ${result.footnotes === 1 ? 'footnote' : 'footnotes'}.`];
-		if (problems > 0) lines.push(`${problems} AGLC4 ${problems === 1 ? 'problem' : 'problems'} found: run "List AGLC4 problems in this note".`);
+		if (problems > 0) lines.push(`${problems} AGLC4 ${problems === 1 ? 'problem' : 'problems'} found: run "List problems in this note".`);
 		if (result.numberedHeadings > 0) {
 			lines.push(this.settings.headingScheme === 'aglc'
 				? 'Heading numbers were removed: AGLC4 headings number them automatically.'

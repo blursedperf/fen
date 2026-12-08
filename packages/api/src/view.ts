@@ -157,7 +157,7 @@ export class EmptyView extends ItemView {
 			a.addEventListener('click', () => this.app.commands.executeCommandById(command));
 			a.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.app.commands.executeCommandById(command); } });
 		};
-		action('Create new note', 'app:new-note');
+		action('New note', 'app:new-note');
 		action('Go to file', 'app:quick-switcher');
 		action('Open the Docket', 'app:docket');
 		action('Close', 'app:close-tab');
@@ -180,7 +180,7 @@ export class FileInfoView extends FileView {
 		box.createDiv({ cls: 'empty-state-title', text: file.name });
 		box.createDiv({ text: `${(file.stat.size / 1024).toFixed(1)} KB · changed ${new Date(file.stat.mtime).toLocaleString()}` });
 		box.createDiv({ cls: 'u-muted', text: 'Fen cannot show this kind of file.' });
-		const b = box.createEl('button', { text: 'Show in system file manager' });
+		const b = box.createEl('button', { text: 'Show in file manager' });
 		b.addEventListener('click', () => { void this.app.host.app.showItemInFolder(file.path); });
 	}
 }

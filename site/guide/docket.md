@@ -70,17 +70,17 @@ next place, every note citing it, and citing it again; a task offers checking it
 
 ## Panels
 
-The tabs under the search box are panels. New homebases start with **Generic** panels (**Files and Folders**, **Homebase** and **Layout**), and any other built-in or plugin panel can be shown in *Arrange the Docket's panels*. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
+The tabs under the search box are panels. New ponds start with **Generic** panels (**Files and Folders**, **Pond** and **Layout**), and any other built-in or plugin panel can be shown in *Arrange the Docket's panels*. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
 through them. Inside a panel, **↑ ↓** move and **Enter** acts, as with results.
 
 | Panel | What it holds |
 |---|---|
-| **Files and Folders** | Default panel in new homebases: a clean tree of your notes and folders. |
-| **Homebase** | The whole homebase as a tree of files and folders, and what can be done with it. |
+| **Files and Folders** | Default panel in new ponds: a clean tree of your notes and folders. |
+| **Pond** | The whole pond as a tree of files and folders, and what can be done with it. |
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
 | **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. (Hidden by default in Generic; show it anytime.) |
-| **Subjects** | Folders you mark as subjects and topics with their notes, plus pinned and recent notes. See [Homebases](./homebases). |
-| **Tasks** | Every checkbox task in the homebase, by when it is due (optional Task Docket plugin). See [Tasks](./tasks). |
+| **Subjects** | Folders you mark as subjects and topics with their notes, plus pinned and recent notes. See [Ponds](./ponds). |
+| **Tasks** | Every checkbox task in the pond, by when it is due (optional Task Docket plugin). See [Tasks](./tasks). |
 | **Study** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
 | **Authorities** | Optional legal panel: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
 | **Cite** | Optional legal panel: build an AGLC4 citation from a form and insert it as a footnote. |
@@ -88,7 +88,7 @@ through them. Inside a panel, **↑ ↓** move and **Enter** acts, as with resul
 ### Your own panels
 
 Panels can be hidden, put in another order, and made from scratch. Run **Arrange the Docket's panels** (also in the
-Homebase panel) to show or hide each one and move it earlier or later. **New Docket panel…** makes a panel of your
+Pond panel) to show or hide each one and move it earlier or later. **New panel…** makes a panel of your
 own from any mix of:
 
 - **Commands**: the ones you use most, each with its key;

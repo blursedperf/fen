@@ -92,7 +92,7 @@ export class Docket {
 		handleBtn.createSpan({ text: 'Docket' });
 		const syncHandleTitle = () => {
 			const k = this.shortcutText();
-			handleBtn.title = k ? `Open or close the Docket (${k})` : 'Open or close the Docket';
+			handleBtn.title = k ? `Open or close the Docket (${k})` : 'Open or close Docket';
 			handleBtn.setAttribute('aria-label', handleBtn.title);
 			handleBtn.dataset.shortcut = k;
 		};

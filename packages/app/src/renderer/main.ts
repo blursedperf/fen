@@ -56,18 +56,18 @@ async function welcome() {
 	box.createEl('h1', { text: 'Fen' });
 	box.createEl('p', { cls: 'welcome-tagline', text: 'Notes in plain Markdown files, kept on your device. Nothing goes online.' });
 	const actions = box.createDiv({ cls: 'welcome-actions' });
-	const b1 = actions.createEl('button', { cls: 'mod-cta', text: 'Open a folder as a homebase' });
+	const b1 = actions.createEl('button', { cls: 'mod-cta', text: 'Open a folder as a pond' });
 	b1.addEventListener('click', () => { void host.app.chooseVault(false); });
-	const b2 = actions.createEl('button', { text: 'Create a new homebase' });
+	const b2 = actions.createEl('button', { text: 'Create a new pond' });
 	// Where to keep notes to have them on both the Mac and the iPhone: iCloud Drive, synced by the system.
 	const sync = host.platform === 'ios'
-		? 'A new homebase goes in iCloud Drive › Fen, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Fen itself never goes online.'
+		? 'A new pond goes in iCloud Drive › Fen, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Fen itself never goes online.'
 		: host.platform === 'darwin'
-			? 'Homebases made on your iPhone or iPad appear here by themselves, from iCloud Drive › Fen; make one there to have it on them too. macOS keeps it in sync; Fen itself never goes online.'
+			? 'Ponds made on your iPhone or iPad appear here by themselves, from iCloud Drive › Fen; make one there to have it on them too. macOS keeps it in sync; Fen itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
 	// Creating: first which panels it starts with, Generic (the default) or Legal.
-	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Panels for the new homebase' } });
+	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Panels for the new pond' } });
 	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which panels should it start with?' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
 		const card = layouts.createEl('button', { cls: 'welcome-layout', attr: { type: 'button', ...attr } });
@@ -78,16 +78,16 @@ async function welcome() {
 		card.addEventListener('click', () => { void run(); });
 	};
 	for (const l of LAYOUTS) layoutCard({ 'data-layout': l.id }, l.icon, l.title, l.detail, () => host.app.chooseVault(true, l.id));
-	// Templates saved from a homebase ("Save this homebase's panels as a template…").
+	// Templates saved from a homebase ("Save panels as pond template…").
 	void loadTemplates(host).then((templates) => {
 		for (const t of templates) layoutCard({ 'data-template': t.name }, 'layout-list', t.name, describeTemplate(t), () => createFromTemplate(host, t));
-	}).catch((e: unknown) => console.error('Could not read the homebase templates', e));
+	}).catch((e: unknown) => console.error('Could not read the pond templates', e));
 	b2.addEventListener('click', () => {
 		layouts.toggleAttribute('hidden');
 		if (!layouts.hasAttribute('hidden')) layouts.querySelector<HTMLElement>('.welcome-layout')?.focus();
 	});
 	if (host.app.openExample) {
-		const b3 = actions.createEl('button', { text: 'Try the example homebase' });
+		const b3 = actions.createEl('button', { text: 'Try the example pond' });
 		b3.setAttr('title', 'Sample notes, copied into “Fen example” in your Documents');
 		b3.addEventListener('click', () => { void host.app.openExample!().catch((e: unknown) => { status.setText(`Could not open the example homebase: ${e instanceof Error ? e.message : String(e)}`); }); });
 	}
@@ -97,7 +97,7 @@ async function welcome() {
 		recentBox.empty();
 		const recent = await host.app.recentVaults();
 		if (!recent.length) return;
-		recentBox.createEl('h2', { text: 'Recent homebases' });
+		recentBox.createEl('h2', { text: 'Recent ponds' });
 		const list = recentBox.createDiv({ cls: 'welcome-recent' });
 		for (const r of recent) {
 			const item = list.createDiv({ cls: `welcome-recent-item${r.missing ? ' is-missing' : ''}` });

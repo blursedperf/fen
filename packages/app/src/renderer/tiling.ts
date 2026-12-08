@@ -23,21 +23,21 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 	const hasPanes = () => workspace.rootTabs().length > 1;
 
 	for (const dir of ['left', 'right', 'up', 'down'] as Direction[]) {
-		add({ id: `app:focus-pane-${dir}`, name: `Go to the pane ${NAME[dir]}`, icon: `arrow-${dir}`, hotkeys: [{ modifiers: ['Mod', 'Alt'], key: ARROW[dir] }], when: hasPanes, run: () => { workspace.focusPane(dir); } });
+		add({ id: `app:focus-pane-${dir}`, name: `Go to pane ${NAME[dir]}`, icon: `arrow-${dir}`, hotkeys: [{ modifiers: ['Mod', 'Alt'], key: ARROW[dir] }], when: hasPanes, run: () => { workspace.focusPane(dir); } });
 		add({
-			id: `app:move-tab-${dir}`, name: `Move tab to the pane ${NAME[dir]}`, icon: 'move', hotkeys: [{ modifiers: ['Mod', 'Alt', 'Shift'], key: ARROW[dir] }],
+			id: `app:move-tab-${dir}`, name: `Move tab ${NAME[dir]}`, icon: 'move', hotkeys: [{ modifiers: ['Mod', 'Alt', 'Shift'], key: ARROW[dir] }],
 			when: () => !!workspace.activeLeaf && !workspace.activeLeaf.isSidebar(),
 			run: () => { if (!workspace.moveLeafToPane(workspace.activeLeaf!, dir)) new Notice('Nothing to move: this is the only tab, and there is no pane that way.'); },
 		});
 	}
 	const resize = (id: string, name: string, which: 'wider' | 'narrower' | 'taller' | 'shorter', axis: 'width' | 'height', amount: number) =>
 		add({ id, name, icon: 'move-horizontal', hotkeys: resizeKeys(which), when: hasPanes, run: () => { workspace.resizeActivePane(axis, amount); } });
-	resize('app:pane-wider', 'Make the pane wider', 'wider', 'width', 0.05);
-	resize('app:pane-narrower', 'Make the pane narrower', 'narrower', 'width', -0.05);
-	resize('app:pane-taller', 'Make the pane taller', 'taller', 'height', 0.05);
-	resize('app:pane-shorter', 'Make the pane shorter', 'shorter', 'height', -0.05);
-	add({ id: 'app:equalise-panes', name: 'Make all panes the same size', icon: 'columns-3', aliases: ['Equalize panes'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: '=' }], when: hasPanes, run: () => workspace.equalisePanes() });
-	add({ id: 'app:zoom-pane', name: 'Zoom the pane (and back)', icon: 'maximize-2', aliases: ['Maximise pane', 'Full screen pane'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'Enter' }], when: () => hasPanes() || workspace.zoomed, run: () => { workspace.toggleZoom(); } });
+	resize('app:pane-wider', 'Widen pane', 'wider', 'width', 0.05);
+	resize('app:pane-narrower', 'Narrow pane', 'narrower', 'width', -0.05);
+	resize('app:pane-taller', 'Heighten pane', 'taller', 'height', 0.05);
+	resize('app:pane-shorter', 'Shorten pane', 'shorter', 'height', -0.05);
+	add({ id: 'app:equalise-panes', name: 'Equalise panes', icon: 'columns-3', aliases: ['Equalize panes'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: '=' }], when: hasPanes, run: () => workspace.equalisePanes() });
+	add({ id: 'app:zoom-pane', name: 'Zoom pane', icon: 'maximize-2', aliases: ['Maximise pane', 'Full screen pane'], hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'Enter' }], when: () => hasPanes() || workspace.zoomed, run: () => { workspace.toggleZoom(); } });
 	// Back and Forward through what the pane has shown: ⌘[ ⌘] on macOS (⌥← moves by word there), Alt+← Alt+→ elsewhere.
 	const pane = () => workspace.activeLeaf && !workspace.activeLeaf.isSidebar() ? workspace.activeLeaf : null;
 	add({
@@ -67,20 +67,20 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 	// More tiling, without keys of their own: give them one in Settings → Hotkeys.
 	for (const dir of ['left', 'right', 'up', 'down'] as Direction[]) {
 		add({
-			id: `app:swap-pane-${dir}`, name: `Swap this pane with the one ${NAME[dir]}`, icon: 'arrow-left-right', aliases: ['Exchange panes'],
+			id: `app:swap-pane-${dir}`, name: `Swap pane ${NAME[dir]}`, icon: 'arrow-left-right', aliases: ['Exchange panes'],
 			when: hasPanes, run: () => { if (!workspace.swapPane(dir)) new Notice(`There is no pane ${NAME[dir]}.`); },
 		});
 	}
-	add({ id: 'app:next-pane', name: 'Go to the next pane', icon: 'arrow-right', aliases: ['Cycle panes'], when: hasPanes, run: () => { workspace.cyclePane(1); } });
-	add({ id: 'app:previous-pane', name: 'Go to the previous pane', icon: 'arrow-left', when: hasPanes, run: () => { workspace.cyclePane(-1); } });
+	add({ id: 'app:next-pane', name: 'Next pane', icon: 'arrow-right', aliases: ['Cycle panes'], when: hasPanes, run: () => { workspace.cyclePane(1); } });
+	add({ id: 'app:previous-pane', name: 'Previous pane', icon: 'arrow-left', when: hasPanes, run: () => { workspace.cyclePane(-1); } });
 	for (let n = 1; n <= 9; n++) {
 		add({ id: `app:focus-pane-${n}`, name: `Go to pane ${n}`, icon: 'square', keywords: ['number'], when: () => workspace.rootTabs().length >= n, run: () => { workspace.focusPaneNumber(n); } });
 	}
-	add({ id: 'app:rotate-split', name: 'Turn the split (side by side ↔ one above the other)', icon: 'rotate-cw', aliases: ['Rotate panes', 'Flip split'], when: hasPanes, run: () => { workspace.rotateSplit(); } });
-	add({ id: 'app:close-pane', name: 'Close this pane', icon: 'x-square', aliases: ['Close all tabs in this pane'], when: hasPanes, run: () => { workspace.closePane(); } });
-	add({ id: 'app:close-other-panes', name: 'Close the other panes', icon: 'square', aliases: ['Only this pane'], when: hasPanes, run: () => { workspace.closeOtherPanes(); } });
-	add({ id: 'app:close-other-tabs', name: 'Close the other tabs in this pane', icon: 'x', aliases: ['Close others'], when: () => (pane()?.parent?.children.length ?? 0) > 1, run: () => { workspace.closeOtherTabs(); } });
-	add({ id: 'app:merge-panes', name: 'Put every tab in one pane', icon: 'combine', aliases: ['Merge panes', 'Unsplit'], when: hasPanes, run: () => { workspace.mergeAllPanes(); } });
+	add({ id: 'app:rotate-split', name: 'Rotate split', icon: 'rotate-cw', aliases: ['Rotate panes', 'Flip split'], when: hasPanes, run: () => { workspace.rotateSplit(); } });
+	add({ id: 'app:close-pane', name: 'Close pane', icon: 'x-square', aliases: ['Close all tabs in this pane'], when: hasPanes, run: () => { workspace.closePane(); } });
+	add({ id: 'app:close-other-panes', name: 'Close other panes', icon: 'square', aliases: ['Only this pane'], when: hasPanes, run: () => { workspace.closeOtherPanes(); } });
+	add({ id: 'app:close-other-tabs', name: 'Close other tabs', icon: 'x', aliases: ['Close others'], when: () => (pane()?.parent?.children.length ?? 0) > 1, run: () => { workspace.closeOtherTabs(); } });
+	add({ id: 'app:merge-panes', name: 'Merge all panes', icon: 'combine', aliases: ['Merge panes', 'Unsplit'], when: hasPanes, run: () => { workspace.mergeAllPanes(); } });
 	add({ id: 'app:reopen-closed-tab', name: 'Reopen closed tab', icon: 'rotate-ccw', hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 't' }], when: () => workspace.closedTabs.length > 0, run: () => workspace.reopenClosed() });
 	// Split right and down get their planned shortcuts (the commands exist already).
 	const split = (id: string, keys: Hotkey[]) => { const c = app.commands.findCommand(id); if (c) c.hotkeys = keys; };
@@ -120,14 +120,14 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 		app.trigger('layout-preset', p.id);
 		new Notice(`Layout: ${p.name}.`);
 	};
-	for (const p of PRESETS) add({ id: `app:layout-${p.id}`, name: `Layout: ${p.name}`, icon: 'layout-panel-left', keywords: [p.description], run: () => applyPreset(p) });
+	for (const p of PRESETS) add({ id: `app:layout-${p.id}`, name: `${p.name} layout`, icon: 'layout-panel-left', keywords: [p.description], run: () => applyPreset(p) });
 
 	const saveLayout = () => new NameModal(app, 'Save layout', '', 'Save', (name) => {
 		const n = name.trim();
 		if (!n) return;
 		void app.setConfig('savedLayouts', { ...(app.config.savedLayouts ?? {}), [n]: workspace.getMainLayout() }).then(() => new Notice(`Saved layout “${n}”.`));
 	}).open();
-	add({ id: 'app:save-layout', name: 'Save this layout…', icon: 'save', run: saveLayout });
+	add({ id: 'app:save-layout', name: 'Save layout…', icon: 'save', run: saveLayout });
 	const applySaved = async (name: string) => {
 		const data = app.config.savedLayouts?.[name];
 		if (data) await workspace.setMainLayout(data);
@@ -138,7 +138,7 @@ export function registerTiling(app: App): { applyPreset(p: Preset): Promise<void
 		for (const id of savedIds) app.commands.removeCommand(id);
 		savedIds = Object.keys(app.config.savedLayouts ?? {}).map((name) => {
 			const id = `app:saved-layout-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'layout'}`;
-			add({ id, name: `Layout: ${name} (saved)`, icon: 'layout-panel-left', run: () => applySaved(name) });
+			add({ id, name: `${name} layout (saved)`, icon: 'layout-panel-left', run: () => applySaved(name) });
 			return id;
 		});
 	};

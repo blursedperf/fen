@@ -191,7 +191,7 @@ final class Channels {
 	 * it goes to needs no access to the homebase. The copy is removed when the sheet closes.
 	 */
 	private func shareLater(_ args: [Any], _ reply: @escaping (Result<Any, Error>) -> Void) {
-		guard let fs = homebases.fs else { reply(.failure(BridgeError("No homebase is open"))); return }
+		guard let fs = homebases.fs else { reply(.failure(BridgeError("No pond is open"))); return }
 		guard let shareFile else { reply(.failure(BridgeError("Sharing is not available"))); return }
 		do {
 			let url = try fs.resolve(args.first)
@@ -229,7 +229,7 @@ final class Channels {
 		let panels = args.count > 2 ? args[2] as? String : nil
 		let folders = (args.count > 3 ? args[3] as? [String] : nil).map(Self.safeFolders) ?? []
 		if let panels, panels.utf8.count > Self.maxPanelsJSON || (try? JSONSerialization.jsonObject(with: Data(panels.utf8))) == nil {
-			reply(.failure(BridgeError("The panels for the new homebase are not valid")))
+			reply(.failure(BridgeError("The panels for the new pond are not valid")))
 			return
 		}
 		// A new homebase goes in the app's iCloud folder ("iCloud Drive › Fen"), on every device signed in to the
@@ -316,7 +316,7 @@ final class Channels {
 
 	/** The fs:* channels, on the open homebase (the desktop's IPC; bytes as base64). */
 	private func fsAnswer(_ channel: String, _ args: [Any]) throws -> Any {
-		guard let fs = homebases.fs else { throw BridgeError("No homebase is open") }
+		guard let fs = homebases.fs else { throw BridgeError("No pond is open") }
 		let path: Any? = args.first
 		let second: Any? = args.count > 1 ? args[1] : nil
 		func text(_ v: Any?) throws -> Data {

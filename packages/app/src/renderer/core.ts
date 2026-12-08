@@ -8,6 +8,7 @@ import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultDocketKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview,
+	commandLabel,
 } from '@fen/api';
 import { registerDocket } from './docket';
 import { WhatsNewModal } from './whats-new';
@@ -78,7 +79,7 @@ class EditorTab extends SettingTab {
 		new Setting(el).setName('Check footnotes').setDesc('Also check footnotes. Off by default: citations (case names, report series, abbreviations) would be marked throughout.')
 			.addToggle((t) => t.setValue(c.spellcheckFootnotes).onChange((v) => { void this.app.setConfig('spellcheckFootnotes', v); }));
 		const words = this.app.spellchecker.personalWords();
-		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this homebase (.fen/dictionary.txt).`)
+		new Setting(el).setName('Your dictionary').setDesc(`Words you added, one per line (${words.length}). Saved in this pond (.fen/dictionary.txt).`)
 			.addTextArea((t) => {
 				t.setValue(words.join('\n'));
 				t.inputEl.rows = 5;
@@ -98,13 +99,13 @@ class FilesTab extends SettingTab {
 		new Setting(el).setName('Open notes from the Docket in a new tab').setDesc('A note chosen in the Docket opens in a new tab (or the tab already showing it), so the note you were in stays where it is. Off: it replaces the note in the tab in use. Back (Alt+←, ⌘[ on a Mac) returns to what a tab showed before either way.')
 			.addToggle((t) => t.setValue(c.docketNewTab !== false).onChange((v) => { void this.app.setConfig('docketNewTab', v); }));
 		new Setting(el).setName('Default location for new notes')
-			.addDropdown((d) => d.addOptions({ root: 'Top of the homebase', current: 'Folder of the open note', folder: 'A folder I choose' })
+			.addDropdown((d) => d.addOptions({ root: 'Top of the pond', current: 'Folder of the open note', folder: 'A folder I choose' })
 				.setValue(c.newFileLocation).onChange((v) => { void this.app.setConfig('newFileLocation', v as typeof c.newFileLocation); this.display(); }));
 		if (c.newFileLocation === 'folder') {
 			new Setting(el).setName('Folder for new notes')
 				.addText((t) => t.setPlaceholder('Notes').setValue(c.newFileFolderPath).onChange((v) => { void this.app.setConfig('newFileFolderPath', v.trim().replace(/^\/+|\/+$/g, '')); }));
 		}
-		new Setting(el).setName('Folder for attachments').setDesc('Where pasted and dropped files go. A folder from the homebase root (eg attachments), ./ for the same folder as the note, or ./name for a folder beside the note.')
+		new Setting(el).setName('Folder for attachments').setDesc('Where pasted and dropped files go. A folder from the pond root (eg attachments), ./ for the same folder as the note, or ./name for a folder beside the note.')
 			.addText((t) => t.setPlaceholder('attachments').setValue(c.attachmentFolder).onChange((v) => { void this.app.setConfig('attachmentFolder', v.trim() || 'attachments'); }));
 		new Setting(el).setName('Update links when renaming').setDesc('When a note is renamed, change [[links]] to it in other notes.')
 			.addToggle((t) => t.setValue(c.alwaysUpdateLinks).onChange((v) => { void this.app.setConfig('alwaysUpdateLinks', v); }));
@@ -399,7 +400,7 @@ class HotkeysTab extends SettingTab {
 		el.empty();
 		new Setting(el).setName('Hotkeys').setHeading();
 		this.renderDocketKey(el.createDiv());
-		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this homebase (.fen/hotkeys.json).')
+		new Setting(el).setName('Find a command').setDesc('Click + and press the keys to add a hotkey; × removes one; the arrow goes back to the default. Saved in this pond (.fen/hotkeys.json).')
 			.addSearch((s) => {
 				s.setPlaceholder('Filter commands…').setValue(this.filter).onChange((v) => { this.filter = v; this.renderList(list); });
 				window.setTimeout(() => s.inputEl.focus(), 0);
@@ -417,7 +418,7 @@ class HotkeysTab extends SettingTab {
 		const keys = cmds.hotkeysFor(cmd);
 		const row = new Setting(box).setName('Docket key').setClass('mod-hotkeys').setClass('mod-docket-key');
 		const clashes = keys.flatMap((k) => cmds.conflicts(k, cmd.id).map((c) => `${formatHotkey(k)} also runs "${c.name}"`));
-		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Docket, in every homebase.');
+		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Docket, in every pond.');
 		if (clashes.length) row.descEl.addClass('mod-warning');
 		for (const k of keys) row.controlEl.createSpan({ cls: 'hotkey-pill', text: formatHotkey(k) });
 		if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'Blank' });
@@ -449,7 +450,8 @@ class HotkeysTab extends SettingTab {
 		}).sort((a, b) => a.name.localeCompare(b.name));
 		if (all.length === 0) list.createDiv({ cls: 'setting-note', text: 'No commands match.' });
 		for (const cmd of all) {
-			const row = new Setting(list).setName(cmd.name).setClass('mod-hotkeys');
+			const row = new Setting(list).setName(commandLabel(cmd)).setClass('mod-hotkeys');
+			if (cmd.section) row.nameEl.createSpan({ cls: 'hotkey-section', text: cmd.section });
 			const keys = cmds.hotkeysFor(cmd);
 			const clashes = keys.flatMap((k) => {
 				const sys = cmds.reservedFor(k);
@@ -490,7 +492,7 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: `Built-in plugins start off in new homebases so you only turn on what you use. Plugins run inside Fen with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this homebase, then reopen this page.`,
+			text: `Built-in plugins start off in new ponds so you only turn on what you use. Plugins run inside Fen with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this pond, then reopen this page.`,
 		});
 		const pm = this.app.plugins;
 		const ids = Object.keys(pm.manifests).sort((a, b) => pm.manifests[a]!.name.localeCompare(pm.manifests[b]!.name));
@@ -498,7 +500,7 @@ class PluginsTab extends SettingTab {
 		for (const id of ids) {
 			const m = pm.manifests[id]!;
 			const s = new Setting(el).setName(`${m.name}`)
-				.setDesc(`${m.version}${m.author ? ` · by ${m.author}` : ''} · ${pm.source(id) === 'builtin' ? 'built in' : 'in this homebase'}${m.description ? `\n${m.description}` : ''}`);
+				.setDesc(`${m.version}${m.author ? ` · by ${m.author}` : ''} · ${pm.source(id) === 'builtin' ? 'built in' : 'in this pond'}${m.description ? `\n${m.description}` : ''}`);
 			s.descEl.addClass('mod-pre-wrap');
 			const err = pm.loadError(id);
 			if (err) s.descEl.createDiv({ cls: 'mod-warning', text: `Failed to load: ${err}` });
@@ -524,9 +526,9 @@ class AboutTab extends SettingTab {
 		new Setting(el).setName('Fen').setHeading();
 		new Setting(el).setName('Version').setDesc(this.app.host.appVersion)
 			.addButton((b) => b.setButtonText("What's new").onClick(() => new WhatsNewModal(this.app).open()));
-		new Setting(el).setName('Homebase').setDesc(this.app.host.vault?.path ?? '');
+		new Setting(el).setName('Pond').setDesc(this.app.host.vault?.path ?? '');
 		new Setting(el).setName('Offline').setDesc('Fen makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
-		if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your homebases and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
+		if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your ponds and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Developer tools').setDesc('F12 or Ctrl+Shift+I opens the developer tools, for plugin authors.');
 		new Setting(el).setName('Licences').setDesc('Fen is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
 			.addButton((b) => b.setButtonText('Show licences').onClick(() => { void showNotices(this.app); }));
@@ -629,8 +631,8 @@ export function registerCore(app: App): { reveal(): void } {
 	const activeMarkdown = () => workspace.getActiveViewOfType(MarkdownView);
 
 	add({ id: 'app:open-settings', name: 'Open settings', icon: 'settings', section: 'App', aliases: ['Preferences', 'Options'], hotkeys: [{ modifiers: ['Mod'], key: ',' }], callback: () => app.setting.open() });
-	add({ id: 'app:open-homebase', name: 'Open a folder as a homebase…', icon: 'folder-open', section: 'Homebase', aliases: ['Open another homebase', 'Open vault'], callback: () => { void app.host.app.chooseVault(false); } });
-	add({ id: 'app:change-docket-key', name: 'Change the Docket key', icon: 'keyboard', section: 'Docket', aliases: ['Docket hotkey', 'Docket shortcut'], callback: () => app.setting.openTabById('hotkeys') });
+	add({ id: 'app:open-homebase', name: 'Open folder as pond…', icon: 'folder-open', section: 'Pond', aliases: ['Open another pond', 'Open vault'], callback: () => { void app.host.app.chooseVault(false); } });
+	add({ id: 'app:change-docket-key', name: 'Change Docket key', icon: 'keyboard', section: 'Docket', aliases: ['Docket hotkey', 'Docket shortcut'], callback: () => app.setting.openTabById('hotkeys') });
 	/** Every note in a folder and the folders inside it. */
 	const notesIn = (folder: TFolder): TFile[] => {
 		const out: TFile[] = [];
@@ -643,7 +645,7 @@ export function registerCore(app: App): { reveal(): void } {
 	const leafArg = (ctx: CommandContext): WorkspaceLeaf | null => (ctx.args.leaf instanceof WorkspaceLeaf ? ctx.args.leaf : workspace.activeLeaf);
 	const report = (e: unknown) => new Notice(e instanceof Error ? e.message : String(e));
 	add({
-		id: 'app:new-note', name: 'Create new note', icon: 'square-pen', section: 'Notes', aliases: ['New note', 'New file'],
+		id: 'app:new-note', name: 'New note', icon: 'square-pen', section: 'Notes', aliases: ['New note', 'New file'],
 		hotkeys: [{ modifiers: ['Mod'], key: 'n' }],
 		// The name first, and where (the open note's folder unless a folder was given): no "Untitled" to rename.
 		run: (ctx) => {
@@ -654,7 +656,7 @@ export function registerCore(app: App): { reveal(): void } {
 		},
 	});
 	add({
-		id: 'app:new-folder', name: 'Create new folder', icon: 'folder-plus', section: 'Notes', aliases: ['New folder', 'New subject', 'New topic'],
+		id: 'app:new-folder', name: 'New folder', icon: 'folder-plus', section: 'Notes', aliases: ['New folder', 'New subject', 'New topic'],
 		run: (ctx) => {
 			const parent = ctx.args.folder instanceof TFolder ? ctx.args.folder : vault.getRoot();
 			new NameModal(app, 'New folder', 'New folder', 'Create', (name) => {
@@ -669,7 +671,7 @@ export function registerCore(app: App): { reveal(): void } {
 		callback: () => { const leaf = workspace.getLeaf('tab'); workspace.setActiveLeaf(leaf, { focus: true }); },
 	});
 	add({
-		id: 'app:close-tab', name: 'Close current tab', section: 'Layout', aliases: ['Close pane'], hotkeys: [{ modifiers: ['Mod'], key: 'w' }],
+		id: 'app:close-tab', name: 'Close tab', section: 'Layout', aliases: ['Close pane'], hotkeys: [{ modifiers: ['Mod'], key: 'w' }],
 		when: (ctx) => !!leafArg(ctx),
 		run: (ctx) => leafArg(ctx)?.detach(),
 	});
@@ -682,8 +684,8 @@ export function registerCore(app: App): { reveal(): void } {
 		}
 		return true;
 	};
-	add({ id: 'app:next-tab', name: 'Go to next tab', section: 'Layout', hotkeys: [{ modifiers: ['Ctrl'], key: 'Tab' }], checkCallback: cycleTab(1) });
-	add({ id: 'app:previous-tab', name: 'Go to previous tab', section: 'Layout', hotkeys: [{ modifiers: ['Ctrl', 'Shift'], key: 'Tab' }], checkCallback: cycleTab(-1) });
+	add({ id: 'app:next-tab', name: 'Next tab', section: 'Layout', hotkeys: [{ modifiers: ['Ctrl'], key: 'Tab' }], checkCallback: cycleTab(1) });
+	add({ id: 'app:previous-tab', name: 'Previous tab', section: 'Layout', hotkeys: [{ modifiers: ['Ctrl', 'Shift'], key: 'Tab' }], checkCallback: cycleTab(-1) });
 	const split = (direction: 'vertical' | 'horizontal', before = false) => ({
 		when: (ctx: CommandContext) => !!leafArg(ctx),
 		run: (ctx: CommandContext) => { void workspace.duplicateLeaf(leafArg(ctx)!, direction, before); },
@@ -697,7 +699,7 @@ export function registerCore(app: App): { reveal(): void } {
 		checkCallback: (checking) => { const v = activeMarkdown(); if (!v) return false; if (!checking) void v.toggleMode(); return true; },
 	});
 	add({
-		id: 'app:toggle-live-preview', name: 'Toggle live preview / source mode', icon: 'eye', section: 'View',
+		id: 'app:toggle-live-preview', name: 'Toggle source mode', icon: 'eye', section: 'View',
 		callback: () => {
 			const on = !app.config.livePreview;
 			void app.setConfig('livePreview', on);
@@ -705,7 +707,7 @@ export function registerCore(app: App): { reveal(): void } {
 		},
 	});
 	add({
-		id: 'app:save', name: 'Save current file', section: 'Notes', hotkeys: [{ modifiers: ['Mod'], key: 's' }],
+		id: 'app:save', name: 'Save', section: 'Notes', hotkeys: [{ modifiers: ['Mod'], key: 's' }],
 		checkCallback: (checking) => { const v = activeMarkdown(); if (!v) return false; if (!checking) void v.save(); return true; },
 	});
 	add({
@@ -732,7 +734,7 @@ export function registerCore(app: App): { reveal(): void } {
 		},
 	});
 	add({
-		id: 'app:move-file', name: 'Move file to another folder', icon: 'folder-input', section: 'Notes',
+		id: 'app:move-file', name: 'Move to folder…', icon: 'folder-input', section: 'Notes',
 		when: (ctx) => { const f = fileArg(ctx); return !!f && !(f instanceof TFolder && f.isRoot()); },
 		run: (ctx) => {
 			const f = fileArg(ctx)!;
@@ -761,7 +763,7 @@ export function registerCore(app: App): { reveal(): void } {
 		run: (ctx) => workspace.getLeaf('split').openFile(ctx.args.file as TFile),
 	});
 	add({
-		id: 'app:show-in-folder', name: 'Show in system file manager', icon: 'folder-open', section: 'Notes',
+		id: 'app:show-in-folder', name: 'Show in file manager', icon: 'folder-open', section: 'Notes',
 		when: (ctx) => !!fileArg(ctx),
 		run: (ctx) => { const f = fileArg(ctx)!; void app.host.app.showItemInFolder(f instanceof TFolder && f.isRoot() ? '' : f.path); },
 	});
@@ -778,9 +780,9 @@ export function registerCore(app: App): { reveal(): void } {
 	const editorCmd = (id: string, name: string, key: string, before: string, after = before) => add({
 		id, name, section: 'Edit', context: 'editor', hotkeys: [{ modifiers: ['Mod'], key }], editorCallback: () => wrapSelection(app, before, after),
 	});
-	editorCmd('editor:toggle-bold', 'Toggle bold', 'b', '**');
-	editorCmd('editor:toggle-italics', 'Toggle italics', 'i', '*');
-	editorCmd('editor:insert-wikilink', 'Insert internal link', 'k', '[[', ']]');
+	editorCmd('editor:toggle-bold', 'Bold', 'b', '**');
+	editorCmd('editor:toggle-italics', 'Italics', 'i', '*');
+	editorCmd('editor:insert-wikilink', 'Insert link', 'k', '[[', ']]');
 	// The keyboard toolbar's buttons (keyboard-toolbar.ts), and the Docket's commands anywhere: no keys of their own.
 	const eachLine = (cm: EditorView, change: (line: string) => string) => {
 		const lines = new Set<number>();
@@ -795,8 +797,8 @@ export function registerCore(app: App): { reveal(): void } {
 	const onLines = (id: string, name: string, icon: string, change: (line: string) => string, aliases: string[] = [], hotkeys?: Hotkey[]) => add({
 		id, name, icon, section: 'Edit', context: hotkeys ? 'editor' : undefined, hotkeys, aliases, editorCallback: (editor: { cm: EditorView }) => eachLine(editor.cm, change),
 	});
-	onLines('editor:toggle-task', 'Make a task, or tick it off', 'check-square', toggleTask, ['Toggle checkbox', 'Checklist', 'To do'], [{ modifiers: ['Mod'], key: 'Enter' }]);
-	onLines('editor:cycle-heading', 'Heading level: none, 1, 2, 3', 'heading', cycleHeading, ['Toggle heading', 'Title']);
+	onLines('editor:toggle-task', 'Make or tick task', 'check-square', toggleTask, ['Toggle checkbox', 'Checklist', 'To do'], [{ modifiers: ['Mod'], key: 'Enter' }]);
+	onLines('editor:cycle-heading', 'Cycle heading level', 'heading', cycleHeading, ['Toggle heading', 'Title']);
 	for (let level = 1; level <= 6; level++) {
 		const hashes = '#'.repeat(level);
 		onLines(`editor:heading-${level}`, `Heading ${level}`, 'heading', (line) => {
@@ -807,7 +809,7 @@ export function registerCore(app: App): { reveal(): void } {
 	add({ id: 'editor:undo', name: 'Undo', icon: 'undo-2', section: 'Edit', editorCallback: (editor: { cm: EditorView }) => { undo(editor.cm); } });
 	add({ id: 'editor:redo', name: 'Redo', icon: 'redo-2', section: 'Edit', editorCallback: (editor: { cm: EditorView }) => { redo(editor.cm); } });
 	add({
-		id: 'editor:slash-menu', name: 'Open the slash menu', icon: 'list', section: 'Edit', aliases: ['Insert', '/'],
+		id: 'editor:slash-menu', name: 'Open slash menu', icon: 'list', section: 'Edit', aliases: ['Insert', '/'],
 		// A "/" where the cursor is (after a space if a word comes before it): the slash menu opens on it.
 		editorCallback: (editor: { cm: EditorView }) => {
 			const cm = editor.cm;
@@ -820,7 +822,7 @@ export function registerCore(app: App): { reveal(): void } {
 	registerTemplates(app, add);
 	registerExportPdf(app, add);
 	add({
-		id: 'editor:add-property', name: 'Add a property', icon: 'list-plus', section: 'Edit', context: 'editor', aliases: ['Add file property', 'Properties'],
+		id: 'editor:add-property', name: 'Add property', icon: 'list-plus', section: 'Edit', context: 'editor', aliases: ['Add file property', 'Properties'],
 		hotkeys: [{ modifiers: ['Mod'], key: ';' }],
 		editorCallback: (editor: { cm: EditorView }) => addProperty(editor.cm),
 	});
@@ -830,21 +832,21 @@ export function registerCore(app: App): { reveal(): void } {
 		when: () => { const v = activeMarkdown(); return !!v && v.getMode() === 'source' && !!tableHere(v.editor.cm.state); },
 		run: () => { const v = activeMarkdown(); if (v) tableOp(v.editor.cm, op); },
 	});
-	tableCmd('editor:table-row-below', 'Table: add a row below', 'row-below', [{ modifiers: ['Alt'], key: 'Enter' }]);
-	tableCmd('editor:table-row-above', 'Table: add a row above', 'row-above');
-	tableCmd('editor:table-duplicate-row', 'Table: duplicate this row', 'duplicate-row');
-	tableCmd('editor:table-column-right', 'Table: add a column to the right', 'column-right', [{ modifiers: ['Alt', 'Shift'], key: 'Enter' }]);
-	tableCmd('editor:table-column-left', 'Table: add a column to the left', 'column-left');
-	tableCmd('editor:table-move-row-up', 'Table: move row up', 'move-row-up');
-	tableCmd('editor:table-move-row-down', 'Table: move row down', 'move-row-down');
-	tableCmd('editor:table-move-column-left', 'Table: move column left', 'move-column-left');
-	tableCmd('editor:table-move-column-right', 'Table: move column right', 'move-column-right');
-	tableCmd('editor:table-sort-asc', 'Table: sort column A→Z', 'sort-asc');
-	tableCmd('editor:table-sort-desc', 'Table: sort column Z→A', 'sort-desc');
-	tableCmd('editor:table-delete-row', 'Table: delete this row', 'delete-row');
-	tableCmd('editor:table-delete-column', 'Table: delete this column', 'delete-column');
-	tableCmd('editor:table-delete', 'Table: delete this table', 'delete-table');
-	tableCmd('editor:table-format', 'Table: line up the columns', 'format');
+	tableCmd('editor:table-row-below', 'Add row below', 'row-below', [{ modifiers: ['Alt'], key: 'Enter' }]);
+	tableCmd('editor:table-row-above', 'Add row above', 'row-above');
+	tableCmd('editor:table-duplicate-row', 'Duplicate row', 'duplicate-row');
+	tableCmd('editor:table-column-right', 'Add column right', 'column-right', [{ modifiers: ['Alt', 'Shift'], key: 'Enter' }]);
+	tableCmd('editor:table-column-left', 'Add column left', 'column-left');
+	tableCmd('editor:table-move-row-up', 'Move row up', 'move-row-up');
+	tableCmd('editor:table-move-row-down', 'Move row down', 'move-row-down');
+	tableCmd('editor:table-move-column-left', 'Move column left', 'move-column-left');
+	tableCmd('editor:table-move-column-right', 'Move column right', 'move-column-right');
+	tableCmd('editor:table-sort-asc', 'Sort A→Z', 'sort-asc');
+	tableCmd('editor:table-sort-desc', 'Sort Z→A', 'sort-desc');
+	tableCmd('editor:table-delete-row', 'Delete row', 'delete-row');
+	tableCmd('editor:table-delete-column', 'Delete column', 'delete-column');
+	tableCmd('editor:table-delete', 'Delete table', 'delete-table');
+	tableCmd('editor:table-format', 'Align columns', 'format');
 	// …and from the right-click menu, in a table.
 	workspace.on('editor-menu', (menu: Menu, editor: { cm: EditorView }) => {
 		if (!tableHere(editor.cm.state)) return;
@@ -856,9 +858,9 @@ export function registerCore(app: App): { reveal(): void } {
 			['Delete table', 'delete-table', 'trash-2'],
 		] as const) menu.addItem((i) => i.setTitle(title).setIcon(icon).onClick(() => { tableOp(editor.cm, op); }));
 	});
-	add({ id: 'editor:toggle-highlight', name: 'Toggle highlight', section: 'Edit', context: 'editor', hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'h' }], editorCallback: () => wrapSelection(app, '==') });
-	add({ id: 'editor:toggle-code', name: 'Toggle inline code', section: 'Edit', context: 'editor', editorCallback: () => wrapSelection(app, '`') });
-	add({ id: 'editor:toggle-strikethrough', name: 'Toggle strikethrough', section: 'Edit', context: 'editor', editorCallback: () => wrapSelection(app, '~~') });
+	add({ id: 'editor:toggle-highlight', name: 'Highlight', section: 'Edit', context: 'editor', hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'h' }], editorCallback: () => wrapSelection(app, '==') });
+	add({ id: 'editor:toggle-code', name: 'Inline code', section: 'Edit', context: 'editor', editorCallback: () => wrapSelection(app, '`') });
+	add({ id: 'editor:toggle-strikethrough', name: 'Strikethrough', section: 'Edit', context: 'editor', editorCallback: () => wrapSelection(app, '~~') });
 
 	// The status bar's Docket button (where the sidebar toggle was).
 	const docketBtn = app.statusBarEl.createDiv({ cls: 'status-bar-item mod-clickable', attr: { 'aria-label': 'Open the Docket' } });

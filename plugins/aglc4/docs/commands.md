@@ -7,18 +7,18 @@ Run commands from the Docket (Super+D: ⌘D on a Mac, Ctrl+P on Windows; type "A
 | Command | What it does |
 | --- | --- |
 | **Insert footnote** (Super+Alt+F, ⌘⌥F) | Adds a footnote at the cursor (after any punctuation) and takes you to it ([writing footnotes](writing-footnotes.md)) |
-| **Return from footnote to its reference** | Goes back from the footnote at the cursor to its number in the text |
-| **Jump between footnote and its reference** | Moves between a footnote and its number within one editor |
+| **Return to footnote reference** | Goes back from the footnote at the cursor to its number in the text |
+| **Jump between footnote and reference** | Moves between a footnote and its number within one editor |
 | **Cite a kind of source** | Choose a kind of source (a case, an Act, a government or inquiry report, a journal article …) and insert its AGLC4 form, with Tab between its placeholders. Outside a footnote, adds a footnote first ([citing a kind of source](next-element.md#citing-a-kind-of-source)) |
 | **Suggest next citation element** | Lists what can come next in the citation at the cursor ([next element](next-element.md)) |
-| **Move footnotes to the bottom and renumber** | Puts every footnote at the bottom in reading order and relabels them 1, 2, 3 … |
+| **Tidy and renumber footnotes** | Puts every footnote at the bottom in reading order and relabels them 1, 2, 3 … |
 
 ## Checking
 
 | Command | What it does |
 | --- | --- |
-| **List AGLC4 problems in this note** | Lists the problems, with jump-to (also: click the status bar) ([checking](checking.md)) |
-| **Fix all automatically fixable problems** | Applies every available fix in the note |
+| **List problems in this note** | Lists the problems, with jump-to (also: click the status bar) ([checking](checking.md)) |
+| **Fix all fixable problems** | Applies every available fix in the note |
 
 ## Output
 
@@ -28,29 +28,29 @@ Run commands from the Docket (Super+D: ⌘D on a Mac, Ctrl+P on Windows; type "A
 | **Export to Word with AGLC4 footnotes** | Writes a `.docx` with real footnotes (also: right-click a note) ([export](export.md)) |
 | **Export to HTML with AGLC4 footnotes** | Writes a standalone web page with the footnotes at the end |
 | **Export to PDF with AGLC4 footnotes** | Prints that web page to a PDF (in Fen): `Note name.pdf`, beside the Word and HTML files |
-| **Insert bibliography of cited sources** | Adds the bibliography at the end of the note, where you can edit it ([bibliography](bibliography.md)) |
+| **Insert bibliography** | Adds the bibliography at the end of the note, where you can edit it ([bibliography](bibliography.md)) |
 | **Import Word document** | Turns a `.docx` into a note with its footnotes (also: right-click a `.docx`) ([import](import.md)) |
 
 ## Paragraph prompts
 
 | Command | What it does |
 | --- | --- |
-| **Choose paragraph prompts for this note** | Turns on prompts for a kind of essay or problem answer (IRAC, ILAC, HIRAC, MIRAT, critical analysis, "discuss", or your own), or off ([paragraph prompts](paragraph-prompts.md)) |
-| **New legal essay or problem answer** | Creates a note with the outline of the kind you choose, and its prompts on |
-| **Copy a prompt set to edit as your own** | Copies a set of prompts to a note, where you can edit it as your own set |
-| **Paragraph guide: next sentence** | Highlights the next sentence of the guide, for a paragraph that skips one ([changing the guide](paragraph-prompts.md#when-the-paragraph-needs-something-else)) |
-| **Paragraph guide: previous sentence** | Highlights the sentence before |
-| **Paragraph guide: another kind of sentence** | Shows another kind of sentence in place of the highlighted one, such as an example, a qualification or a policy argument; run it again for the next |
-| **Paragraph guide: next paragraph guide** | Shows the next of the section's paragraph guides, for a paragraph of another kind than the one expected |
-| **Paragraph guide: previous paragraph guide** | Shows the one before |
+| **Choose paragraph prompts** | Turns on prompts for a kind of essay or problem answer (IRAC, ILAC, HIRAC, MIRAT, critical analysis, "discuss", or your own), or off ([paragraph prompts](paragraph-prompts.md)) |
+| **New essay or problem answer** | Creates a note with the outline of the kind you choose, and its prompts on |
+| **Copy a prompt set to edit** | Copies a set of prompts to a note, where you can edit it as your own set |
+| **Guide: next sentence** | Highlights the next sentence of the guide, for a paragraph that skips one ([changing the guide](paragraph-prompts.md#when-the-paragraph-needs-something-else)) |
+| **Guide: previous sentence** | Highlights the sentence before |
+| **Guide: another kind of sentence** | Shows another kind of sentence in place of the highlighted one, such as an example, a qualification or a policy argument; run it again for the next |
+| **Guide: next paragraph** | Shows the next of the section's paragraph guides, for a paragraph of another kind than the one expected |
+| **Guide: previous paragraph** | Shows the one before |
 
 ## Version history
 
 | Command | What it does |
 | --- | --- |
 | **Show version history** | Opens the history of the active note (also: the clock icon, or right-click a note) ([version history](version-history.md)) |
-| **Save a named version of this note** | Names the current version, such as "Submitted"; named versions are kept forever |
-| **Restore a deleted note from version history** | Brings back a deleted note as last saved |
+| **Save a named version** | Names the current version, such as "Submitted"; named versions are kept forever |
+| **Restore a deleted note** | Brings back a deleted note as last saved |
 
 ## Notes and getting started
 

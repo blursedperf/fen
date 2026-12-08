@@ -186,7 +186,7 @@ function startWatching() {
 		});
 		watcher.on('error', (e) => console.error('Watcher error', e));
 	} catch (e) {
-		console.error('Could not watch the homebase', e);
+		console.error('Could not watch the pond', e);
 	}
 }
 
@@ -270,7 +270,7 @@ function registerIpc() {
 	handle('fs:remove', async (rel: string) => { await fsp.unlink(await resolvePath(rel)); });
 	handle('fs:rmdir', async (rel: string, recursive: boolean) => {
 		const abs = await resolvePath(rel);
-		if (abs === vaultRoot) throw new Error('Cannot remove the homebase');
+		if (abs === vaultRoot) throw new Error('Cannot remove the pond');
 		await fsp.rm(abs, { recursive: !!recursive });
 	});
 	handle('fs:rename', async (from: string, to: string) => {
@@ -286,7 +286,7 @@ function registerIpc() {
 	});
 	handle('fs:trash', async (rel: string) => {
 		const abs = await resolvePath(rel);
-		if (abs === vaultRoot) throw new Error('Cannot remove the homebase');
+		if (abs === vaultRoot) throw new Error('Cannot remove the pond');
 		try { await shell.trashItem(abs); return true; } catch { return false; }
 	});
 
@@ -342,7 +342,7 @@ function registerIpc() {
 	handle('app:chooseVault', async (create: boolean, layout?: unknown) => {
 		// A new homebase: in the iPhone app's iCloud folder first, when there is one, so it is on the iPhone and iPad too.
 		const cloud = create && !IN_SANDBOX ? cloudHomebasesFolder() : null;
-		const r = await dialog.showOpenDialog(win!, { title: create ? 'Create a homebase in a folder' : 'Open a folder as a homebase', properties: ['openDirectory', 'createDirectory'], securityScopedBookmarks: IN_SANDBOX, ...(cloud ? { defaultPath: cloud } : {}) });
+		const r = await dialog.showOpenDialog(win!, { title: create ? 'Create a pond in a folder' : 'Open a folder as a pond', properties: ['openDirectory', 'createDirectory'], securityScopedBookmarks: IN_SANDBOX, ...(cloud ? { defaultPath: cloud } : {}) });
 		const p = r.filePaths[0];
 		if (r.canceled || !p) return false;
 		rememberBookmark(config.bookmarks ??= {}, path.resolve(p), r.bookmarks?.[0]);
@@ -743,8 +743,8 @@ app.whenReady().then(async () => {
 			.catch((e) => { console.error('The version check at launch failed', e); return null; });
 		if (launch?.save) await saveConfig().catch((e) => console.error('Settings not saved', e));
 	}
-	// --homebase=<folder> opens a folder directly (--vault= is accepted too).
-	const arg = process.argv.find((a) => /^--(?:homebase|vault)=/.test(a))?.replace(/^--(?:homebase|vault)=/, '');
+	// --pond=<folder> opens a folder directly (--homebase= and --vault= are accepted too).
+	const arg = process.argv.find((a) => /^--(?:pond|homebase|vault)=/.test(a))?.replace(/^--(?:pond|homebase|vault)=/, '');
 	if (SMOKE) await setVault(arg ?? (await smokeVault()));
 	else await setVault(arg ?? config.last);
 	startupStep('homebase opened');

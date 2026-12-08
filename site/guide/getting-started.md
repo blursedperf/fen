@@ -9,27 +9,27 @@ key, which is **Ctrl+P** on Windows and **Super+D** (the Windows key) on Linux. 
 type `?` in it.
 :::
 
-## 1. Choose a homebase
+## 1. Choose a pond
 
-A **homebase** is the folder your notes live in: plain Markdown (`.md`) files you can open in any other app, back up
+A **pond** is the folder your notes live in: plain Markdown (`.md`) files you can open in any other app, back up
 or sync however you like. The first time Fen opens, it asks for one:
 
-- **Open a folder as a homebase**: use a folder of Markdown notes you already have (brand-new folders start with Generic panels).
-- **Create a new homebase**: make an empty folder, starting with the panels you choose:
-  - **Generic** *(default)*: Files and Folders, Homebase and Layout; any other panel can be shown or built later.
-  - **Legal**: Subjects, Authorities, Outline, Cite, Homebase and Layout, an optional preset for law notes and legal citations.
-- **Try the example homebase**: sample notes (with a recording, a reading and study examples), copied into *Fen example* in your Documents. A quick way to look around.
+- **Open a folder as a pond**: use a folder of Markdown notes you already have (brand-new folders start with Generic panels).
+- **Create a new pond**: make an empty folder, starting with the panels you choose:
+  - **Generic** *(default)*: Files and Folders, Pond and Layout; any other panel can be shown or built later.
+  - **Legal**: Subjects, Authorities, Outline, Cite, Pond and Layout, an optional preset for law notes and legal citations.
+- **Try the example pond**: sample notes (with a recording, a reading and study examples), copied into *Fen example* in your Documents. A quick way to look around.
 
-![The hint shown when Fen first opens a homebase: Super+D for everything](/screenshots/00-first-run-hint.png){.shot}
+![The hint shown when Fen first opens a pond: Super+D for everything](/screenshots/00-first-run-hint.png){.shot}
 
-You can have as many homebases as you like, one per subject or one for everything. **⌘⇧O** switches between
-them, as does the homebase's name at the bottom left.
+You can have as many ponds as you like, one per subject or one for everything. **⌘⇧O** switches between
+them, as does the pond's name at the bottom left.
 
-::: warning Storing your homebase in iCloud Drive?
-Set your homebase folder to **Keep Downloaded** on **every device** — right-click the folder in Finder on macOS, or
+::: warning Storing your pond in iCloud Drive?
+Set your pond folder to **Keep Downloaded** on **every device** — right-click the folder in Finder on macOS, or
 long-press it in the Files app on iPhone and iPad, and choose **Keep Downloaded**. This stops iCloud from offloading
 your notes and settings to the cloud so everything stays fast, indexed, and available offline. See
-[iCloud Drive syncing](./homebases#your-notes-on-your-mac-and-iphone-icloud-drive).
+[iCloud Drive syncing](./ponds#your-notes-on-your-mac-and-iphone-icloud-drive).
 :::
 
 ## 2. Open the Docket
@@ -68,7 +68,7 @@ Start with one of these to search for one kind of thing:
 
 ### Panels
 
-Under the search box are the **panels**: by default **Files and Folders**, **Homebase** and **Layout** — plus any
+Under the search box are the **panels**: by default **Files and Folders**, **Pond** and **Layout** — plus any
 other built-in panels (such as Outline or Subjects), custom panels you build, or plugin panels (Tasks, Study) you turn
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
 **Enter** work in a panel as they do in the results.
@@ -97,7 +97,7 @@ between panes, and **⌘⇧Enter** zooms one pane to fill the window. The **Layo
 
 ## 5. Make it look right
 
-The **gear** at the bottom left, beside the homebase's name, opens Settings. Under **Appearance**: eighteen colour
+The **gear** at the bottom left, beside the pond's name, opens Settings. Under **Appearance**: eighteen colour
 palettes in light and dark, an accent colour, fonts, the **density** (Compact, Comfortable or Spacious), Docket
 position (top tray or left/right sidebar) and the icon set.
 

@@ -51,7 +51,7 @@ final class HomebaseFS {
 
 	init(root: URL) throws {
 		let root = root.standardizedFileURL
-		guard let real = Self.realpath(root.path), Self.isFolder(real) else { throw HomebaseError("The homebase folder is missing") }
+		guard let real = Self.realpath(root.path), Self.isFolder(real) else { throw HomebaseError("The pond folder is missing") }
 		self.root = root
 		self.realRoot = real
 	}
@@ -112,7 +112,7 @@ final class HomebaseFS {
 	}
 
 	private func refuseRoot(_ url: URL) throws {
-		if url.path == root.path { throw HomebaseError("Cannot remove the homebase") }
+		if url.path == root.path { throw HomebaseError("Cannot remove the pond") }
 	}
 
 	// MARK: iCloud downloads

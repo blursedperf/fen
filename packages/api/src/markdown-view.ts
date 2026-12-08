@@ -575,7 +575,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 		const folder = file.parent && !file.parent.isRoot() ? file.parent.path : '';
 		const parts = folder ? folder.split('/') : [];
 		const crumb = (text: string, path: string) => {
-			const el = this._titleEl.createSpan({ cls: 'view-header-crumb', text, attr: { role: 'button', tabindex: '0', title: path ? `Show ${path.replace(/\//g, ' › ')} in Subjects` : 'Show the homebase in Subjects' } });
+			const el = this._titleEl.createSpan({ cls: 'view-header-crumb', text, attr: { role: 'button', tabindex: '0', title: path ? `Show ${path.replace(/\//g, ' › ')} in Subjects` : 'Show the pond in Subjects' } });
 			const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); this.app.workspace.trigger('reveal-folder', path); };
 			el.addEventListener('click', go);
 			el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') go(e); });

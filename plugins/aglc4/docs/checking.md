@@ -15,8 +15,8 @@ The footnote you are typing is not flagged as unfinished until you move on from 
 ## Fixing problems
 
 - **Fix**, in the hover box, fixes one problem.
-- **Fix all automatically fixable problems** fixes every problem in the note that has a fix. It saves a [version](version-history.md) first, and Undo reverses it.
-- **List AGLC4 problems in this note**, or clicking the status bar, lists the problems with their lines; choose one to jump to it.
+- **Fix all fixable problems** fixes every problem in the note that has a fix. It saves a [version](version-history.md) first, and Undo reverses it.
+- **List problems in this note**, or clicking the status bar, lists the problems with their lines; choose one to jump to it.
 
 Nothing is fixed without you asking: [export](export.md) writes your citations as they are, and the export notice says how many errors remain.
 

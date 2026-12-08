@@ -23,7 +23,7 @@ const hasMarker = (dir: string) => [EXAMPLE_MARKER, ...LEGACY_EXAMPLE_MARKERS].s
 
 /** Copy the example from `source` into `parent` (unless a copy is there already); returns its folder. */
 export async function installExample(source: string, parent: string): Promise<string> {
-	if (!hasMarker(source)) throw new Error('The example homebase is missing from this installation');
+	if (!hasMarker(source)) throw new Error('The example pond is missing from this installation');
 	if (!hasMarker(path.join(parent, EXAMPLE_NAME))) {
 		const legacy = LEGACY_EXAMPLE_NAMES.map((n) => path.join(parent, n)).find((d) => hasMarker(d));
 		if (legacy) return legacy;

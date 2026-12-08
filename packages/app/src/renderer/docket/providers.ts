@@ -5,6 +5,7 @@
 import {
 	type App, type Command, type OpenWhere, type SearchResult, MarkdownView, Platform, TFile,
 	consolidateNoteHits, formatHotkey, fuzzyScore, getAllTags, isPluginPrefix, wordMatch, FileView, type WorkspaceLeaf,
+	commandLabel,
 } from '@fen/api';
 import type { Docket } from './docket';
 import { countNotes, revealInSubjects } from './panels/subjects';
@@ -70,7 +71,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 	const many = (only: string | undefined, type: string) => (only === type ? 200 : 12);
 
 	const commandResult = (c: Command, score: number): SearchResult => ({
-		id: c.id, type: 'Commands', title: c.name, detail: c.section, icon: c.icon ?? 'terminal', score, hint: hint(c),
+		id: c.id, type: 'Commands', title: commandLabel(c), detail: c.section, icon: c.icon ?? 'terminal', score, hint: hint(c),
 		open: () => { commands.executeCommand(c); },
 	});
 
@@ -138,6 +139,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 						if (prefix === '>') {
 							const r = commandResult(c, -c.name.toLowerCase().charCodeAt(0) / 1000 - c.name.length / 1e6);
 							r.type = used > 0 ? 'Recently used' : c.section ?? 'Other';
+							if (used === 0) r.detail = undefined; // its group says it
 							if (used > 0) r.score = used;
 							out.push(r);
 						}
@@ -229,7 +231,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 						const inSubjects = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
 						folders.push({
 							id: `folder:${folder.path}`, type: 'Folders', title: folder.name, icon: 'folder',
-							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inSubjects ? 'Subjects' : 'Homebase › Files'}`,
+							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inSubjects ? 'Subjects' : 'Pond › Files'}`,
 							score: s, open: () => {
 								if (inSubjects) { revealInSubjects(folder.path); ui.showPanel('core:subjects'); }
 								else { revealInHomebaseFiles(folder.path); ui.showPanel('core:homebase'); }
@@ -252,7 +254,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				const parent = app.fileManager.getNewFileParent(activePath());
 				const existing = vault.getMarkdownFiles().find((f) => f.basename.toLowerCase() === name.toLowerCase() && !app.isLocked(f));
 				const results: SearchResult[] = [];
-				if (existing) results.push({ ...noteResult(existing, 1e6), detail: `already exists · ${existing.parent && !existing.parent.isRoot() ? placeName(existing.parent) : 'top of the homebase'}` });
+				if (existing) results.push({ ...noteResult(existing, 1e6), detail: `already exists · ${existing.parent && !existing.parent.isRoot() ? placeName(existing.parent) : 'top of the pond'}` });
 				results.push({
 					id: `create:${name}`, type: 'New note', title: `Create note “${name}”`, detail: `in ${placeName(parent)} · → to choose another place`, icon: 'file-plus', score: existing ? 0 : 1e6,
 					open: async (where) => {
@@ -385,7 +387,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 					const s = text ? best(text, [c.name, keys.map(formatHotkey).join(' '), c.section]) : -c.name.charCodeAt(0) / 1000;
 					if (s === null) continue;
 					out.push({
-						id: c.id, type: c.section ?? 'Other', title: c.name, icon: c.icon ?? 'keyboard', score: s,
+						id: c.id, type: c.section ?? 'Other', title: commandLabel(c), icon: c.icon ?? 'keyboard', score: s,
 						hint: keys.map(formatHotkey).join('  '),
 						open: () => { commands.executeCommand(c); },
 					});

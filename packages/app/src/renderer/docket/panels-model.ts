@@ -106,7 +106,7 @@ export function newPanelId(title: string, taken: string[]): string {
 /** What a note-list rule shows, in words ("Notes tagged #week"). */
 export function describeRule(r: NoteRule): string {
 	switch (r.kind) {
-		case 'folder': return r.folder ? `Notes in ${r.folder.replace(/\//g, ' › ')}` : 'Notes at the top of the homebase';
+		case 'folder': return r.folder ? `Notes in ${r.folder.replace(/\//g, ' › ')}` : 'Notes at the top of the pond';
 		case 'tag': return `Notes tagged #${r.tag}`;
 		case 'recent': return 'Recent notes';
 		case 'pinned': return 'Pinned notes';
@@ -129,7 +129,7 @@ export function elementHeading(e: PanelElement, panelTitle: (id: string) => stri
 export function describeElement(e: PanelElement, panelTitle: (id: string) => string | null): string {
 	switch (e.type) {
 		case 'commands': return `Commands: ${e.commands.length} ${e.commands.length === 1 ? 'command' : 'commands'}`;
-		case 'files': return `File tree: ${e.folder ? e.folder.replace(/\//g, ' › ') : 'the whole homebase'}`;
+		case 'files': return `File tree: ${e.folder ? e.folder.replace(/\//g, ' › ') : 'the whole pond'}`;
 		case 'notes': return `Note list: ${describeRule(e.rule)}${e.limit ? ` (up to ${e.limit})` : ''}`;
 		case 'section': return `Section: ${panelTitle(e.panel) ?? e.panel}`;
 	}
@@ -164,7 +164,7 @@ export function genericPanels(): PanelsConfig {
 // Homebase templates: a homebase's panels, saved by name to start new homebases with
 
 /**
- * A panel setup saved from a homebase ("Save this homebase's panels as a template…"), offered after Legal and Generic
+ * A panel setup saved from a homebase ("Save panels as pond template…"), offered after Legal and Generic
  * when a homebase is created. Kept in the app's settings (`homebaseTemplates`), not in any homebase.
  */
 export interface HomebaseTemplate { name: string; panels: PanelsConfig }

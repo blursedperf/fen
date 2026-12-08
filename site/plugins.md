@@ -5,7 +5,7 @@ same API as any other, so they are complete examples of what a plugin can do.
 
 ## A plugin
 
-A plugin is a folder in `<homebase>/.fen/plugins/<id>/` with:
+A plugin is a folder in `<pond>/.fen/plugins/<id>/` with:
 
 - `manifest.json`: its id, name, version and the oldest Fen it needs (`minAppVersion`);
 - `main.js`: an **ES module** whose default export extends `Plugin`;

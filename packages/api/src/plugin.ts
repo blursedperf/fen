@@ -47,7 +47,7 @@ export interface Command {
 	/** Other names and words to match when searching for the command. */
 	aliases?: string[];
 	keywords?: string[];
-	/** Group in the Docket: Notes, Files, Layout, Edit, View, Search, Cite, Homebase, App … */
+	/** Group in the Docket: Notes, Files, Layout, Edit, View, Search, Cite, Pond, App … */
 	section?: string;
 	/** Where its shortcuts work. Global (default), only in the editor, or only with the Docket open. */
 	context?: KeyContext;
@@ -75,6 +75,15 @@ export interface Command {
 }
 
 /** Base class of a plugin. `main.js` exports a subclass as its default export. */
+/**
+ * A command's name where its section is shown beside it (the Docket, Hotkeys): without a "Section: " the name starts
+ * with, so a plugin's commands read "Insert footnote", not "AGLC4 Citations: Insert footnote", next to "AGLC4 Citations".
+ */
+export function commandLabel(c: Pick<Command, 'name' | 'section'>): string {
+	const p = c.section ? `${c.section}: ` : '';
+	return p && c.name.startsWith(p) && c.name.length > p.length ? c.name.slice(p.length) : c.name;
+}
+
 export abstract class Plugin extends Component {
 	app: App;
 	manifest: PluginManifest;

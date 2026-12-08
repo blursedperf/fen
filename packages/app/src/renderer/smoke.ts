@@ -500,8 +500,8 @@ export async function runSmoke(app: App): Promise<void> {
 		if (!opened) return 'the gear did not open settings';
 		bar.click();
 		const text = () => document.querySelector('.docket')?.textContent ?? '';
-		const shown = await until(() => app.docketOpen && text().includes('Open the example homebase'), 3000);
-		const want = ['Switch homebase', 'This homebase', 'Open a folder as a homebase', 'Create a new homebase', 'Open the example homebase', 'Refresh this homebase'];
+		const shown = await until(() => app.docketOpen && text().includes('Open example pond'), 3000);
+		const want = ['Switch pond', 'This pond', 'Open folder as pond', 'New pond', 'Open example pond', 'Refresh pond'];
 		const missing = want.filter((w) => !text().includes(w));
 		(app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
 		return (shown && missing.length === 0) || `missing: ${missing.join(', ')}`;
@@ -2147,9 +2147,9 @@ export async function runSmoke(app: App): Promise<void> {
 			for (const label of ['Footnote', 'Cite a kind of source']) if (!button(label)?.offsetParent) problems.push(`no ${label} button with AGLC4 on`);
 			press('Bold'); await sleep(30);
 			if (v.editor.getValue() !== '**Duty** of care') problems.push(`bold: ${JSON.stringify(v.editor.getValue())}`);
-			press('Make a task'); await sleep(30);
+			press('Make or tick task'); await sleep(30);
 			if (v.editor.getValue() !== '- [ ] **Duty** of care') problems.push(`task: ${JSON.stringify(v.editor.getValue())}`);
-			press('Make a task'); await sleep(30);
+			press('Make or tick task'); await sleep(30);
 			if (v.editor.getValue() !== '- [x] **Duty** of care') problems.push(`done: ${JSON.stringify(v.editor.getValue())}`);
 			v.editor.setValue('Negligence');
 			press('Heading level'); await sleep(30);
@@ -3226,7 +3226,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	await check('docket: "?" lists shortcuts; a plugin panel takes the next number', async () => {
 		pressDocketKey();
 		await type('?new note');
-		const help = titles().includes('Create new note');
+		const help = titles().includes('New note');
 		const remove = app.docket.addPanel({ id: 'test:panel', title: 'Test panel', render: (el) => { el.setText('hello'); } });
 		await type('');
 		// The next free number: after the core's panels and the built-in plugins' (Tasks).
@@ -3659,7 +3659,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		commands.executeCommandById('app:arrange-panels');
 		await sleep(150);
 		const unitsAt = app.docket.allPanels().findIndex((p) => p.id === 'core:subjects');
-		await drag(optEl('Homebase'), optEl('Subjects'));
+		await drag(optEl('Pond'), optEl('Subjects'));
 		if (app.docket.allPanels().findIndex((p) => p.id === 'core:homebase') !== unitsAt) problems.push(`arranged: ${app.docket.allPanels().map((p) => p.id).join(',')}`);
 		// A panel's elements: the second dragged onto the first.
 		await vault.adapter.write('.fen/panels.json', JSON.stringify({ panels: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
@@ -3670,7 +3670,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(150);
 		rowEl('Customise this panel…')?.click();
 		await sleep(250);
-		await drag(optEl('File tree: the whole homebase'), optEl('Commands: 0 commands'));
+		await drag(optEl('File tree: the whole pond'), optEl('Commands: 0 commands'));
 		const saved = await vault.adapter.read('.fen/panels.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
 		// The Generic layout: Files and Folders, Homebase, Layout.
@@ -4910,9 +4910,9 @@ async function tilingChecks(app: App, check: CheckFn): Promise<void> {
 		const bar = workspace.rootTabs()[0]!.headerEl;
 		const spacer = bar.querySelector<HTMLElement>('.workspace-tab-header-spacer') ?? bar;
 		rightClick(spacer);
-		for (const want of ['New tab', 'Split right', 'Looseleaf tabs', 'Close the other panes', 'Close this pane']) if (!titles().includes(want)) problems.push(`tab bar menu lacks ${want}: ${titles().join('|')}`);
+		for (const want of ['New tab', 'Split right', 'Looseleaf tabs', 'Close other panes', 'Close pane']) if (!titles().includes(want)) problems.push(`tab bar menu lacks ${want}: ${titles().join('|')}`);
 		if (titles().includes('Pin')) problems.push('the tab bar showed a tab\'s menu');
-		await click('Close the other panes');
+		await click('Close other panes');
 		if (panes() !== 1) problems.push(`close other panes from the bar: ${panes()}`);
 		document.querySelectorAll('.menu').forEach((m) => m.remove());
 		await single();

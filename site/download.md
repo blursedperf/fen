@@ -9,10 +9,10 @@ own folder, so nothing is locked in, but keep a backup of them, as you would wit
 please [report it on GitHub](https://github.com/blursedperf/fen/issues).
 :::
 
-::: warning Using iCloud Drive for your homebase?
-Set your homebase folder to **Keep Downloaded** on **every device** (Finder on macOS: right-click → **Keep
+::: warning Using iCloud Drive for your pond?
+Set your pond folder to **Keep Downloaded** on **every device** (Finder on macOS: right-click → **Keep
 Downloaded**; Files on iPhone/iPad: long-press → **Keep Downloaded**) so iCloud never offloads your notes or settings
-to the cloud. See the [iCloud Drive guide](./guide/homebases#your-notes-on-your-mac-and-iphone-icloud-drive).
+to the cloud. See the [iCloud Drive guide](./guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive).
 :::
 
 <DownloadButtons />
@@ -42,7 +42,7 @@ to the cloud. See the [iCloud Drive guide](./guide/homebases#your-notes-on-your-
    :::
 
 Fen works on Windows 10 and 11. To remove it: Settings → Apps → Installed apps → Fen → Uninstall. Your
-notes stay in your homebases, and your settings stay in `%APPDATA%\Fen`.
+notes stay in your ponds, and your settings stay in `%APPDATA%\Fen`.
 
 ## Linux
 
@@ -58,8 +58,8 @@ and brings your settings across.
 
 ## Not yet available
 
-- **iPhone and iPad**: coming to the App Store. It opens the same homebases as your Mac, kept in sync by
-  [iCloud Drive](./guide/homebases#your-notes-on-your-mac-and-iphone-icloud-drive).
+- **iPhone and iPad**: coming to the App Store. It opens the same ponds as your Mac, kept in sync by
+  [iCloud Drive](./guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive).
 
 ## Checking a download
 

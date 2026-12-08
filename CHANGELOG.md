@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Homebases are now ponds.** The folder of notes Fen opens is called a *pond* everywhere you read it: the Pond panel
+  in the Docket, the status bar, the welcome screen, commands, settings and the guide. Nothing about your notes
+  changes; shortcuts, saved panels and templates carry on as they were. Plugins can use `app.pond` (and still
+  `app.homebase`), and `--pond=` opens a folder from the command line (`--homebase=` still works).
+- **Shorter command names.** Every command now says what it does in as few words as stay clear: "New note" for
+  "Create new note", "Close other tabs" for "Close the other tabs in this pane", "Add row above" for "Table: add a
+  row above". The section a command belongs to is shown beside it instead of repeated in its name, so a plugin's
+  commands read "Insert footnote", not "AGLC4 Citations: Insert footnote", and Settings › Hotkeys shows each
+  command's section too. When the commands are listed by section (`>`), each row no longer repeats its section.
+  Two plugin commands that appeared twice (Show tasks, and Pomodoro's study view) now appear once. Searching
+  for a section ("table", "pdf") still finds its commands.
 - **Calmer editing of properties and tables.** Editing a property no longer outlines the properties box or draws a
   ring round the field: the row you are editing is lightly tinted. Properties are simpler to
   read, with no shaded name column or heading band. A property's dropdown of earlier values (and names) now looks

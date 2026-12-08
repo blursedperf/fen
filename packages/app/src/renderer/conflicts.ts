@@ -37,8 +37,8 @@ export class ConflictsStore extends Events {
 			const first = fresh[0]!;
 			const name = this.app.vault.getFileByPath(first.path)?.basename ?? first.path;
 			new Notice(fresh.length === 1
-				? `“${name}” has another version, from ${first.from}. Homebase (in the Docket) lets you compare them and choose.`
-				: `${fresh.length} notes have versions from other devices. Homebase (in the Docket) lets you compare them and choose.`, 10000);
+				? `“${name}” has another version, from ${first.from}. Pond (in the Docket) lets you compare them and choose.`
+				: `${fresh.length} notes have versions from other devices. Pond (in the Docket) lets you compare them and choose.`, 10000);
 		}
 		if (changed) this.trigger('change');
 	}

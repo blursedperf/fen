@@ -117,7 +117,7 @@ final class Homebases {
 	@discardableResult
 	func openExample() throws -> String {
 		let fm = FileManager.default
-		guard fm.fileExists(atPath: exampleSource.appendingPathComponent(Self.exampleMarker).path) else { throw HomebaseError("The example homebase is missing from this installation") }
+		guard fm.fileExists(atPath: exampleSource.appendingPathComponent(Self.exampleMarker).path) else { throw HomebaseError("The example pond is missing from this installation") }
 		var folder: String?
 		for n in 1...99 {
 			let name = n == 1 ? Self.exampleName : "\(Self.exampleName) \(n)"
@@ -136,7 +136,7 @@ final class Homebases {
 		let location = "\(deviceStorage)/Fen/\(folder)"
 		let entry = Entry(location: location, name: folder, time: Date().timeIntervalSince1970 * 1000, bookmark: nil, example: true, folder: folder)
 		save([entry] + entries().filter { $0.location != location })
-		guard open(location: location) else { throw HomebaseError("Fen could not open the example homebase") }
+		guard open(location: location) else { throw HomebaseError("Fen could not open the example pond") }
 		return location
 	}
 
@@ -195,7 +195,7 @@ final class Homebases {
 	@discardableResult
 	func createInCloud(name raw: String) throws -> String {
 		guard let docs = cloudFolder() else { throw HomebaseError("iCloud Drive is not available. Turn it on in Settings, or choose another folder.") }
-		guard let base = Self.folderName(raw) else { throw HomebaseError("Give the homebase a name.") }
+		guard let base = Self.folderName(raw) else { throw HomebaseError("Give the pond a name.") }
 		let fm = FileManager.default
 		var folder = base
 		for n in 2...99 where fm.fileExists(atPath: docs.appendingPathComponent(folder).path) { folder = "\(base) \(n)" }

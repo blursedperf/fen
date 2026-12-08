@@ -1,6 +1,6 @@
 # Appearance
 
-Open Settings with the **gear** at the bottom left, beside the homebase's name. Everything about how Fen looks
+Open Settings with the **gear** at the bottom left, beside the pond's name. Everything about how Fen looks
 is under **Appearance**.
 
 ![Settings, Appearance](/screenshots/10-settings-appearance.png){.shot}
@@ -49,11 +49,11 @@ A touch screen has a density of its own (Spacious unless you choose).
 
 ## Your own themes and snippets
 
-Themes and CSS snippets are files in your homebase:
+Themes and CSS snippets are files in your pond:
 
 ```
-<homebase>/.fen/themes/<name>/theme.css
-<homebase>/.fen/snippets/<name>.css
+<pond>/.fen/themes/<name>/theme.css
+<pond>/.fen/snippets/<name>.css
 ```
 
 **Create theme** writes a starter `theme.css` with every colour explained, and selects it; after editing, press

@@ -1,0 +1,102 @@
+# Ponds and subjects
+
+## Ponds
+
+A **pond** is a folder of notes: ordinary `.md` files and their attachments, which any other app can open. Keep
+one for everything, or one per year or subject. Fen keeps its own settings for a pond in a hidden `.fen`
+folder inside it, so a pond can be copied, backed up or synced (iCloud, Syncthing, a USB stick) as one folder.
+
+A folder of Markdown notes you already have opens as a pond as it is.
+
+| | |
+|---|---|
+| **⌘⇧O**, or the pond's name at the bottom left | Switch pond: your recent ones, *Open a folder*, *Create a new pond*, *Open the example pond* |
+| *Remove a pond from this list* | Takes it off the list; the folder is not touched |
+
+### Starting a new pond
+
+**Create a new pond** asks which panels it should start with:
+
+- **Generic** *(default)*: Files and Folders, Pond and Layout. Other built-in panels (such as Outline or Subjects) are hidden, not gone, and can be shown anytime in *Arrange the Docket's panels*.
+- **Legal**: Subjects, Authorities, Outline, Cite, Pond and Layout — an optional preset for law notes and legal citations.
+- **Your own templates**: set up a pond's panels the way you like them, then run **Save this pond's panels as
+  a template…**. Every new pond can then start the same way, with the folders its panels show already made.
+
+### The example pond
+
+**Try the example pond** copies sample notes into *Fen example* in your Documents: structured notes, a recording
+with timestamps, a PDF reading with page links and quotes, and study examples. Change anything; opening it again opens
+your copy.
+
+## Your notes on your Mac and iPhone (iCloud Drive)
+
+::: warning Set your pond folder to Keep Downloaded on every device
+When your pond is saved in iCloud Drive, you **should set the pond folder to Keep Downloaded on every Mac,
+iPhone and iPad** that uses it:
+
+- **macOS (Finder):** right-click your pond folder → **Keep Downloaded**.
+- **iPhone and iPad (Files app):** long-press your pond folder → **Keep Downloaded**.
+
+Otherwise, macOS and iOS may offload files to the cloud to save space, which can cause slow opening, incomplete search
+indexing, or unavailable notes when you are offline (such as on a plane or without signal).
+:::
+
+To have the same notes on your Mac, iPhone and iPad, keep the pond in Fen's own folder in **iCloud Drive**
+(*iCloud Drive › Fen*, with the app's icon in Files and Finder). Apple's iCloud does the syncing, as it does for
+any file there; Fen itself never goes online.
+
+1. **On your iPhone or iPad:** *Create a new pond*, give it a name, and choose **Create**. It is made in
+   *iCloud Drive › Fen*. (*Choose Another Folder…* puts it anywhere else instead.)
+2. **On your Mac:** it appears in the list on the welcome screen, and in *Switch pond* (⌘⇧O), by itself:
+   open it. A pond made on the Mac goes in the same folder: *Create a new pond* opens it first.
+3. **Another iPhone or iPad** signed in to the same iCloud lists it in the same way.
+4. **On every device:** mark that pond folder as **Keep Downloaded** in Finder (Mac) and Files (iPhone/iPad).
+
+iCloud Drive must be on (Settings → your name → iCloud → iCloud Drive; on the Mac, System Settings). Notes you
+already keep elsewhere in iCloud Drive work too: *Open a folder as a pond* and choose them (and set that folder to
+**Keep Downloaded** on each device as well).
+
+What to expect:
+
+- **Changes arrive by themselves.** A note changed on one device appears on the other once iCloud has carried it
+  across, usually within seconds when both are online. Fen notices while it is open, and when you come back
+  to it.
+- **Keep files downloaded locally.** iCloud may otherwise keep some files only in the cloud to save space. Setting the
+  pond folder to **Keep Downloaded** on each device ensures every note, attachment and setting stays ready offline;
+  if any file was still offloaded, Fen asks iCloud for it when it sees it and indexes it once it arrives.
+- **Nothing is lost when a note changes in two places at once.** On iPhone and iPad, if a note changed on another
+  device while you were editing it, Fen saves yours beside it as *Note (conflict date)*; when iCloud has kept
+  two versions of a note, it shows you both and lets you choose which to keep. On the Mac, iCloud itself keeps the
+  other version as a separate file beside the note.
+- **Locked notes stay locked.** They are encrypted before they are saved, so iCloud only ever stores the encrypted
+  file. File and folder names are not encrypted.
+- **Settings travel with the pond**: its panels, templates and themes live in its hidden `.fen` folder, which
+  syncs with the notes. Each kind of device keeps its own arrangement of panes.
+
+Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) work the same way on the Mac.
+
+## Subjects and topics
+
+The **Subjects** panel lists the folders you mark as **subjects** and **topics**, with their notes, so readings
+folders, attachments and scratch notes stay out of the way. Mark a folder with **→** on it, here or in Pond ›
+Files. Marks follow a folder that is renamed or moved, and the folders themselves are not changed.
+
+![The Subjects panel: the Torts subject, its Negligence topic and their notes](/screenshots/37-subjects-locked-note.png){.shot}
+
+In the panel:
+
+| Keys | |
+|---|---|
+| **N** / **T** | New note / new topic in the selected subject |
+| **F2** | Rename |
+| **Delete** (⌘⌫ on a Mac) | Delete (asks first, and says how many notes a folder holds) |
+| **→** | Pin, move, archive, lock and the rest |
+
+Your pinned and recent notes are at the top. The header of each note shows its subject › topic; clicking it opens
+Subjects there.
+
+## Pond › Files
+
+The **Pond** panel shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
+picture). **N** and **F** make a note or folder where you are; drag a file or folder onto another folder to move it,
+and every link to it is updated.

@@ -130,7 +130,7 @@ export const GROUPS: Group[] = [
 	{
 		heading: 'Paragraph prompts',
 		items: [
-			{ name: 'Show paragraph prompts', desc: 'In a note with paragraph prompts (run "Choose paragraph prompts for this note", or "New legal essay or problem answer"), show a guide above the paragraph you are writing: what that paragraph of the essay or answer should do, and how to build its sentences, with the sentence you are on highlighted. It stays while you write the paragraph. IRAC, ILAC, HIRAC or MIRAT for problem questions, or a critical analysis or "discuss" essay. The guide is never written into the note. Turn off to hide it in every note.', control: { type: 'toggle', key: 'paragraphPrompts' } },
+			{ name: 'Show paragraph prompts', desc: 'In a note with paragraph prompts (run "Choose paragraph prompts", or "New essay or problem answer"), show a guide above the paragraph you are writing: what that paragraph of the essay or answer should do, and how to build its sentences, with the sentence you are on highlighted. It stays while you write the paragraph. IRAC, ILAC, HIRAC or MIRAT for problem questions, or a critical analysis or "discuss" essay. The guide is never written into the note. Turn off to hide it in every note.', control: { type: 'toggle', key: 'paragraphPrompts' } },
 			{ name: 'Guide shows', desc: 'Every sentence of the paragraph\'s structure, or only the sentence you are writing.', control: { type: 'dropdown', key: 'promptDetail', options: { full: 'Every sentence', current: 'The current sentence' } } },
 		],
 	},

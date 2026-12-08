@@ -22,7 +22,7 @@ export default class WholeTreeSearchPlugin extends Plugin {
 		this.addSettingTab(new WholeTreeSearchSettingTab(this.app, this));
 		this.addCommand({
 			id: "open",
-			name: "Whole-tree search…",
+			name: "Search whole tree…",
 			icon: "list-tree",
 			section: "Search",
 			aliases: ["Search outlines", "Outline search", "Search lists"],

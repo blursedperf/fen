@@ -1223,11 +1223,11 @@ export class Workspace extends Events {
 		if (several) {
 			menu.addSeparator();
 			menu.addItem((i) => i.setTitle(this.zoomed ? 'Show every pane' : 'Zoom this pane').setIcon('maximize-2').onClick(() => { this.toggleZoom(); }));
-			menu.addItem((i) => i.setTitle('Make all panes the same size').setIcon('columns-3').onClick(() => this.equalisePanes()));
+			menu.addItem((i) => i.setTitle('Equalise panes').setIcon('columns-3').onClick(() => this.equalisePanes()));
 			menu.addItem((i) => i.setTitle('Turn the split').setIcon('rotate-cw').onClick(() => { this.rotateSplit(); }));
-			menu.addItem((i) => i.setTitle('Put every tab in one pane').setIcon('combine').onClick(() => this.mergeAllPanes()));
-			menu.addItem((i) => i.setTitle('Close the other panes').setIcon('square').onClick(() => { this.closeOtherPanes(); }));
-			menu.addItem((i) => i.setTitle('Close this pane').setIcon('x-square').setWarning(true).onClick(() => { this.closePane(); }));
+			menu.addItem((i) => i.setTitle('Merge all panes').setIcon('combine').onClick(() => this.mergeAllPanes()));
+			menu.addItem((i) => i.setTitle('Close other panes').setIcon('square').onClick(() => { this.closeOtherPanes(); }));
+			menu.addItem((i) => i.setTitle('Close pane').setIcon('x-square').setWarning(true).onClick(() => { this.closePane(); }));
 		}
 		menu.showAtMouseEvent(e);
 	}
@@ -1558,7 +1558,7 @@ export class Workspace extends Events {
 		let file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath);
 		if (opensBeside(path)) {
 			if (file) await this.openBeside(file, subpath, newLeaf);
-			else new Notice(`“${path}” is not in this homebase.`);
+			else new Notice(`“${path}” is not in this pond.`);
 			return;
 		}
 		if (!file) {

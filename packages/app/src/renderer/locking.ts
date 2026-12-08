@@ -219,7 +219,7 @@ export function registerLocking(app: App): void {
 	lock.prompt = () => promptUnlock(app);
 	app.setting.addCoreTab(new SecurityTab(app));
 
-	const add = (c: Parameters<typeof commands.addCommand>[0]) => commands.addCommand({ section: 'Homebase', ...c });
+	const add = (c: Parameters<typeof commands.addCommand>[0]) => commands.addCommand({ section: 'Pond', ...c });
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());
 	const folderArg = (args: Record<string, unknown>) => (args.folder instanceof TFolder ? args.folder : null);
 	const report = (e: unknown) => new Notice(e instanceof Error ? e.message : String(e));
@@ -243,7 +243,7 @@ export function registerLocking(app: App): void {
 		},
 	});
 	add({
-		id: 'app:remove-note-lock', name: 'Remove lock from note', icon: 'lock-open', aliases: ['Decrypt note'],
+		id: 'app:remove-note-lock', name: 'Remove note lock', icon: 'lock-open', aliases: ['Decrypt note'],
 		when: (ctx) => { const f = fileArg(ctx.args); return !!f && lock.isEncrypted(f.path); },
 		confirm: (ctx) => `Decrypt “${fileArg(ctx.args)?.basename}” on disk? Other apps will be able to read it again.`, confirmAction: 'Remove lock', danger: true,
 		run: async (ctx) => {
@@ -273,7 +273,7 @@ export function registerLocking(app: App): void {
 		},
 	});
 	add({
-		id: 'app:remove-folder-lock', name: 'Remove lock from folder', icon: 'lock-open',
+		id: 'app:remove-folder-lock', name: 'Remove folder lock', icon: 'lock-open',
 		when: (ctx) => { const f = folderArg(ctx.args); return !!f && lock.isFolderLocked(f) && lock.lockedFolders.includes(f.path); },
 		confirm: (ctx) => `Decrypt every note in “${folderArg(ctx.args)?.name}” on disk? Other apps will be able to read them again.`, confirmAction: 'Remove lock', danger: true,
 		run: async (ctx) => {

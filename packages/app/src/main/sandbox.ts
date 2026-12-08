@@ -38,7 +38,7 @@ export function regainAccess(bookmarks: Bookmarks, folder: string): boolean {
 		stopCurrent = app.startAccessingSecurityScopedResource(bookmark) as () => void;
 		return true;
 	} catch (e) {
-		console.error('Could not use the bookmark of a homebase', e);
+		console.error('Could not use the bookmark of a pond', e);
 		return false;
 	}
 }

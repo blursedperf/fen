@@ -67,11 +67,11 @@ export function subjectsPanel(app: App, docket: Docket): DocketPanel {
 			{ title: `New ${UNIT_LABELS.level2.toLowerCase()} here (T)`, icon: 'folder-plus', run: () => newTopic(folder) },
 			...subjectTagActions(app, folder),
 			cmd('app:lock-folder', 'Lock folder', { folder }),
-			cmd('app:remove-folder-lock', 'Remove lock from folder', { folder }),
+			cmd('app:remove-folder-lock', 'Remove folder lock', { folder }),
 			cmd('app:rename-file', 'Rename…', { file: folder }),
 			cmd('app:move-file', 'Move to…', { file: folder }),
 			cmd('app:delete-file', 'Delete…', { file: folder }),
-			cmd('app:show-in-folder', 'Show in system file manager', { file: folder }),
+			cmd('app:show-in-folder', 'Show in file manager', { file: folder }),
 			...pluginFileActions(app, folder),
 		];
 		return list.filter((a): a is ActionItem => !!a);

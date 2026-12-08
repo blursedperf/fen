@@ -42,7 +42,7 @@ class ExportModal extends Modal {
 	override onOpen(): void {
 		const { contentEl } = this;
 		const where = contentEl.createEl('p', { cls: 'setting-item-description' });
-		const say = () => where.setText(`Writes ${this.target} in this homebase${this.app.vault.getFileByPath(this.target) ? ', replacing the earlier export' : ''}. Nothing leaves this computer.`);
+		const say = () => where.setText(`Writes ${this.target} in this pond${this.app.vault.getFileByPath(this.target) ? ', replacing the earlier export' : ''}. Nothing leaves this computer.`);
 		say();
 		if (this.app.isEncrypted(this.file)) contentEl.createEl('p', { cls: 'lock-error', text: 'This note is locked. The export will not be encrypted: anyone who can open it can read it.' });
 		new Setting(contentEl).setName('Format').addDropdown((d) => d.addOption('md', 'Markdown').addOption('html', 'HTML').setValue(this.format).onChange((v) => { this.format = v as 'md' | 'html'; say(); }));
@@ -172,7 +172,7 @@ export function filesTree(app: App, docket: Docket, parent: HTMLElement, open: S
 	};
 	const common = (f: TFile | TFolder) => [
 		cmd('app:rename-file', 'Rename…', { file: f }), cmd('app:move-file', 'Move to…', { file: f }), cmd('app:delete-file', 'Delete…', { file: f }),
-		cmd('app:show-in-folder', 'Show in system file manager', { file: f }), ...pluginFileActions(app, f),
+		cmd('app:show-in-folder', 'Show in file manager', { file: f }), ...pluginFileActions(app, f),
 	].filter((a): a is ActionItem => !!a);
 	const draw = (folder: TFolder, level: number) => {
 		const folders = folder.children.filter((c): c is TFolder => c instanceof TFolder && !c.name.startsWith('.')).sort(byName);
@@ -227,7 +227,7 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 	const conflicts = conflictsStore(app);
 	conflicts.on('change', () => { if (docket.isOpen) void docket.refreshPanel(); });
 	return {
-		id: 'core:homebase', title: 'Homebase', icon: 'house', order: 5, source: 'core',
+		id: 'core:homebase', title: 'Pond', icon: 'house', order: 5, source: 'core',
 		render: (el) => {
 			const notes = app.vault.getMarkdownFiles().length;
 			const folders = app.vault.getAllFolders().length;
@@ -286,7 +286,7 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 			}
 
 			const file = app.workspace.getActiveFile();
-			const tools = section(el, 'This homebase');
+			const tools = section(el, 'This pond');
 			if (file && file.extension === 'md' && !app.isLocked(file)) {
 				row(tools, docket, `Export “${file.basename}”…`, () => { docket.close(); new ExportModal(app, file).open(); }, { icon: 'file-output', detail: 'Markdown or HTML, with redaction; asks first' });
 			}
@@ -297,8 +297,8 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 			cmd('aglc-citations:show-version-history', 'Version history of this note');
 			cmd('aglc-citations:restore-deleted-note', 'Restore a deleted note');
 			cmd('app:show-in-folder', 'Show this note in the file manager');
-			row(tools, docket, 'Open the homebase folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
-			cmd('app:switch-homebase', 'Switch homebase…', 'Recent homebases, another folder, or the example');
+			row(tools, docket, 'Open the pond folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
+			cmd('app:switch-homebase', 'Switch pond…', 'Recent ponds, another folder, or the example');
 			if (app.host.platform === 'win32') cmd('app:refresh-homebase', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
 			cmd('app:arrange-panels', 'Arrange and customise the Docket\'s panels…', 'Hide, reorder, or build your own from commands, file trees and note lists');
 			cmd('app:open-settings', 'Settings');

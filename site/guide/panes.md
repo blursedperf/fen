@@ -36,5 +36,5 @@ The **Layout** panel (`>layout`) has ready-made layouts and your own:
 - **Revision**: notes side by side, with the Docket pinned open.
 - **Exam**: a wider main pane on the left, scratch notes on the right.
 
-**Save this layout…** keeps the current arrangement under a name. The layout is saved with the homebase and comes back
+**Save layout…** keeps the current arrangement under a name. The layout is saved with the pond and comes back
 when you open it.

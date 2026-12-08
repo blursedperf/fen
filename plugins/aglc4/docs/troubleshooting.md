@@ -18,7 +18,7 @@ The plugin knows the common kinds of source ([what is checked](checking.md#what-
 
 ## The export count of errors does not match the underlines
 
-The export counts errors (red) only. Click the status bar, or run **List AGLC4 problems in this note**, to list them all.
+The export counts errors (red) only. Click the status bar, or run **List problems in this note**, to list them all.
 
 ## My headings are numbered twice, or not at all
 
@@ -36,7 +36,7 @@ The plugin asks before replacing a Word file you changed, and keeps the replaced
 
 ## I deleted a note by mistake
 
-Run **Restore a deleted note from version history** ([version history](version-history.md)).
+Run **Restore a deleted note** ([version history](version-history.md)).
 
 ## The plugin moved my footnotes
 

@@ -36,7 +36,7 @@ export {
 	ButtonComponent, ExtraButtonComponent, ToggleComponent, TextComponent, SearchComponent, TextAreaComponent, SliderComponent, DropdownComponent, ColorComponent,
 	type FuzzyMatch, type Instruction, type SettingDefinitionItem, type SettingDefinition, type SettingDefinitionGroup, type SettingDefinitionControl,
 } from './ui';
-export { Plugin, type Command, type CommandContext, type Hotkey, type Modifier, type PluginManifest } from './plugin';
+export { Plugin, commandLabel, type Command, type CommandContext, type Hotkey, type Modifier, type PluginManifest } from './plugin';
 export { type KeyContext, hotkeyString, eventString, parseHotkey, physicalKey, reservedFor, defaultDocketKey, defaultDocketModeKey } from './keymap';
 export { parsePrefix, isPluginPrefix, caseNameAt, inFootnote, contextPanel, groupResults, mergeResults, consolidateNoteHits, clampHeight, DOCKET_PREFIXES, type ConsolidatedNoteHit, type ConsolidateNoteInput } from './docket-logic';
 export { SearchIndex, tokenize, parseTextQuery, type TextQuery, type TextHit, type NameHit, type HeadingHit, type RankContext, type IndexedHeading } from './search-index';

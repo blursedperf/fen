@@ -179,6 +179,6 @@ export async function open(key: CryptoKey, sealed: string): Promise<string> {
 		const plain = await subtle().decrypt({ name: 'AES-GCM', iv: both.slice(0, 12), additionalData: aad }, key, both.slice(12));
 		return dec.decode(plain);
 	} catch {
-		throw new SealError('This locked note cannot be opened with this homebase\'s key, or it was changed outside Fen.');
+		throw new SealError('This locked note cannot be opened with this pond\'s key, or it was changed outside Fen.');
 	}
 }

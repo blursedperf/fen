@@ -10,18 +10,18 @@
 > with any app, and please [report problems](../../issues).
 
 > [!IMPORTANT]
-> **Using iCloud Drive for your homebase?** Set your homebase folder to **Keep Downloaded** on **every device** so
+> **Using iCloud Drive for your pond?** Set your pond folder to **Keep Downloaded** on **every device** so
 > iCloud never offloads your notes or settings to the cloud:
-> - **macOS (Finder):** right-click your homebase folder → **Keep Downloaded**
-> - **iPhone & iPad (Files app):** long-press your homebase folder → **Keep Downloaded**
+> - **macOS (Finder):** right-click your pond folder → **Keep Downloaded**
+> - **iPhone & iPad (Files app):** long-press your pond folder → **Keep Downloaded**
 >
-> See the [iCloud Drive guide](https://blursedperf.github.io/fen/guide/homebases#your-notes-on-your-mac-and-iphone-icloud-drive) for details.
+> See the [iCloud Drive guide](https://blursedperf.github.io/fen/guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive) for details.
 
 Fen is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/lawfair) or
 support it on [Patreon](https://patreon.com/Blursedperf).
 
 A quiet, keyboard-first Markdown notes app that runs **entirely offline**: notes are plain
-`.md` files in a folder of your own (a **homebase**), and the app cannot reach the network. Every request is blocked
+`.md` files in a folder of your own (a **pond**), and the app cannot reach the network. Every request is blocked
 by the app itself, whatever a plugin tries. Free for macOS, Windows and Linux.
 
 ![Fen: Markdown notes in live preview with tiling panes](test/visual/linux/01-main-crisp-light.png)
@@ -30,7 +30,7 @@ I'm always on my laptop, where sidebars take up too much room, and I wanted a ke
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
 Everything is reached through **the Docket**, a tray that drops from the top of the window — or docks as a collapsible
 left or right sidebar (**⌘D** on macOS, **Ctrl+P** on Windows, **Super+D** on Linux): search across notes, commands,
-and panels. New homebases start with **Generic** panels (*Files and Folders*, *Homebase* and *Layout*), and panels can
+and panels. New ponds start with **Generic** panels (*Files and Folders*, *Pond* and *Layout*), and panels can
 be hidden, reordered, pinned to either window edge, and built from commands, file trees, note lists and built-in
 sections. Notes tile into panes from the keyboard.
 
@@ -42,21 +42,21 @@ sections. Notes tile into panes from the keyboard.
   properties, templates, offline spelling, PDFs with page quotes, audio recordings with timestamps, and export to PDF.
 - **Locking**: lock a note or a whole folder and it is encrypted on disk.
   [Guide](https://blursedperf.github.io/fen/guide/locking)
-- **Homebases**: starts with a clean *Generic* panel layout by default, with an optional *Legal* preset (Subjects,
-  Authorities, Outline, Cite, Homebase and Layout) or templates saved from your own homebases.
+- **Ponds**: starts with a clean *Generic* panel layout by default, with an optional *Legal* preset (Subjects,
+  Authorities, Outline, Cite, Pond and Layout) or templates saved from your own ponds.
 
 Five optional plugins ship built in (turn on only what you want in Settings → Plugins):
 
 | Plugin | What it does |
 |---|---|
-| **Task Docket** (`plugins/task-docket`) | Every checkbox task in your homebase in a Tasks panel in the Docket, grouped by when it is due |
+| **Task Docket** (`plugins/task-docket`) | Every checkbox task in your pond in a Tasks panel in the Docket, grouped by when it is due |
 | **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Docket finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
 | **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study panel in the Docket |
 | **AGLC4 Citations** (`plugins/aglc4`) | Optional legal citations to the *Australian Guide to Legal Citation*, checked as you write; Word, HTML and PDF export with a bibliography; version history |
 | **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
 
-To look around first, choose *Try the example homebase* on the welcome screen (or *Switch homebase* → *Open the
-example homebase*): sample notes with a recording and a reading, copied into "Fen example" in your Documents. Its
+To look around first, choose *Try the example pond* on the welcome screen (or *Switch pond* → *Open the
+example pond*): sample notes with a recording and a reading, copied into "Fen example" in your Documents. Its
 source is in [packages/app/example](packages/app/example).
 
 The [website](https://blursedperf.github.io/fen/) has the full user guide. For the design: [PLAN.md](PLAN.md)
@@ -74,12 +74,12 @@ warns, choose **More info**, then **Run anyway**. iPhone and iPad are in testing
 ## iPhone and iPad
 
 The iPhone app is in testing on **TestFlight**, which only invited testers can install. It is coming to the App
-Store. It needs iOS 17 or later. The iPhone and iPad run the same app as the Mac, so a homebase opens the same way on
+Store. It needs iOS 17 or later. The iPhone and iPad run the same app as the Mac, so a pond opens the same way on
 each.
 
-- **Your homebase:** *Create a new homebase* on the welcome screen makes it in **iCloud Drive › Fen**. Every
+- **Your pond:** *Create a new pond* on the welcome screen makes it in **iCloud Drive › Fen**. Every
   iPhone, iPad and Mac signed in to the same iCloud lists it there. *Choose Another Folder…* opens any folder in
-  Files instead. iCloud does the syncing; Fen itself still never goes online. Set the homebase folder to
+  Files instead. iCloud does the syncing; Fen itself still never goes online. Set the pond folder to
   **Keep Downloaded** (above) on every device.
 - **Made for touch:** the Docket rises from the bottom of the screen; a row of buttons sits above the keyboard; touch
   and hold opens the menus a right-click opens on a computer; exports (Word, HTML, PDF, Markdown) can be passed on
@@ -98,10 +98,10 @@ in [docs/mobile/PLAN.md](docs/mobile/PLAN.md).
 
 ```bash
 npm install
-npm start            # build and open Fen (choose a folder as a homebase)
+npm start            # build and open Fen (choose a folder as a pond)
 ```
 
-Pass `--homebase=/path/to/folder` after `npm start --` to open a folder directly.
+Pass `--pond=/path/to/folder` after `npm start --` to open a folder directly.
 
 ## Develop
 
@@ -111,7 +111,7 @@ To work on a change and try it without publishing anything (from source, test in
 ```bash
 npm run build        # plugins, then the app (packages/app/dist)
 npm test             # typecheck, CSS token lint, unit tests (API, app, every plugin), build, offline audit
-npm run smoke        # boot the app offscreen on a throwaway homebase and drive it end to end
+npm run smoke        # boot the app offscreen on a throwaway pond and drive it end to end
 npm run shots        # screenshots of every surface in several palettes, densities and icon sets
 npm run shots:diff -- <dir>   # compare them with test/visual/<platform>/ (--update to accept)
 npm run audit        # offline audit only
@@ -145,13 +145,13 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 ## Themes
 
 Settings → Appearance has 16 palettes (from DoomEsque), an accent colour, fonts, density and the icon
-set (Phosphor by default). Themes and CSS snippets are files in `<homebase>/.fen/`; see
+set (Phosphor by default). Themes and CSS snippets are files in `<pond>/.fen/`; see
 [docs/theming.md](docs/theming.md) and the [Appearance guide](https://blursedperf.github.io/fen/guide/appearance). Design notes: [icon sets](docs/design/icons.md),
 [polish plan](docs/design/polish-plan.md).
 
 ## Writing a plugin
 
-A plugin is a folder in `<homebase>/.fen/plugins/<id>/` with `manifest.json`, `main.js` and optionally
+A plugin is a folder in `<pond>/.fen/plugins/<id>/` with `manifest.json`, `main.js` and optionally
 `styles.css`. `main.js` is an **ES module** whose default export extends `Plugin`:
 
 ```ts
@@ -167,6 +167,6 @@ export default class Hello extends Plugin {
 Bundle with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` external
 (plugins built against the old name, `@quire/api`, still load):
 the app supplies its own instances at run time through an import map. `plugins/aglc4/esbuild.config.mjs`
-is a working example. Fen calls the folder of notes a *homebase*; in the API it is `app.vault`, with
-`app.homebase` as an alias. More on the
+is a working example. Fen calls the folder of notes a *pond*; in the API it is `app.vault`, with
+`app.pond` as an alias (and `app.homebase`, its earlier name). More on the
 website: [Writing plugins](https://blursedperf.github.io/fen/plugins).

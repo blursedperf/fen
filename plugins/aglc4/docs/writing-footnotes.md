@@ -32,11 +32,11 @@ When you have finished a footnote:
 
 - press **Enter** after its closing full stop, or
 - press **Escape** anywhere in it, or
-- run **Return from footnote to its reference**,
+- run **Return to footnote reference**,
 
 and the cursor goes back to just after the footnote's number in the text (from the pane, back to the main pane). With **Close the footnote pane when done** on (the default), finishing with Enter also closes the pane; Escape goes back without closing it. The next **Insert footnote** opens it again.
 
-Turn this off with **Return after a footnote**. Escape is left alone when Vim key bindings are on. **Jump between footnote and its reference** moves between the two within one editor.
+Turn this off with **Return after a footnote**. Escape is left alone when Vim key bindings are on. **Jump between footnote and reference** moves between the two within one editor.
 
 ## Footnote numbers
 
@@ -44,7 +44,7 @@ Footnotes are numbered the way Markdown numbers them: in the order their referen
 
 ## Keeping footnotes in order
 
-With **Keep footnotes at the bottom** on, when you leave a note the plugin moves every footnote definition to the bottom of the note in reading order, and (with **Renumber footnotes**) relabels them 1, 2, 3 …. **Move footnotes to the bottom and renumber** does the same at any time.
+With **Keep footnotes at the bottom** on, when you leave a note the plugin moves every footnote definition to the bottom of the note in reading order, and (with **Renumber footnotes**) relabels them 1, 2, 3 …. **Tidy and renumber footnotes** does the same at any time.
 
 Only the footnotes are moved and relabelled: the rest of the note is untouched. Before the plugin rewrites a note it checks that the text outside the footnotes, and the text of every footnote, would be unchanged; if not, it leaves the note as it is. A note that is not open is only tidied once its text is safely in the [version history](version-history.md).
 

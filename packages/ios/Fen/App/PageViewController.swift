@@ -207,7 +207,7 @@ final class PageViewController: UIViewController {
 
 	/** A new homebase: its name, for the iCloud folder, or another folder instead. */
 	private func askNewHomebase(_ done: @escaping (Channels.NewHomebase) -> Void) {
-		let alert = UIAlertController(title: "New homebase", message: "It goes in the Fen folder in iCloud Drive, so it is on your Mac, iPhone and iPad.", preferredStyle: .alert)
+		let alert = UIAlertController(title: "New pond", message: "It goes in the Fen folder in iCloud Drive, so it is on your Mac, iPhone and iPad.", preferredStyle: .alert)
 		alert.addTextField { field in
 			field.placeholder = "Name, e.g. Law"
 			field.autocapitalizationType = .words

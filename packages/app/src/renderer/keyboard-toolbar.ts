@@ -20,7 +20,7 @@ interface ToolbarButton {
 export const TOOLBAR: ToolbarButton[] = [
 	{ label: 'Link to a note', icon: 'link', command: 'editor:insert-wikilink' },
 	{ label: 'Bold', icon: 'bold', command: 'editor:toggle-bold' },
-	{ label: 'Make a task, or tick it off', icon: 'check-square', command: 'editor:toggle-task' },
+	{ label: 'Make or tick task', icon: 'check-square', command: 'editor:toggle-task' },
 	{ label: 'Heading level', icon: 'heading', command: 'editor:cycle-heading' },
 	{ label: 'Footnote', icon: 'superscript', command: 'aglc-citations:insert-footnote' },
 	{ label: 'Cite a kind of source (AGLC4)', icon: 'quote', command: 'aglc-citations:cite-kind-of-source' },

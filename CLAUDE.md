@@ -1,6 +1,6 @@
 # Fen (formerly Obiterism, Caselore, Docketeer and Quire): notes for coding agents
 
-A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *homebase*), a
+A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *pond*), a
 CodeMirror 6 editor with live preview, the **Docket** (a keyboard-first tray of search and panels), tiling panes,
 and a plugin API shaped like Obsidian's. GitHub: **blursedperf/fen** (renamed from blursedperf/quire, then
 blursedperf/Docketeer, blursedperf/caselore, and blursedperf/obiterism; GitHub redirects the old URLs, but not the website's, which is
@@ -33,6 +33,13 @@ migration from `.obiterism/`/`.quire/`, `units.json`, and `obiterism.json`/`quir
 `QUIRE_SMOKE_OUT`, decryption of v2 (`obiterism-note-v2`) and v1 (`quire-note-v1`) locked notes (new notes are sealed
 as v3), and the `aglc-citations` plugin id. `AGENTS.md` lists the same rules; `docs/mobile/decisions.md` §1 has the
 history and how each old name keeps working.
+
+Ponds were called *homebases* until 0.32.6. Every word a person reads says *pond*, and so do new APIs (`app.pond`,
+`--pond=`); the code still says `homebase` (`homebases.ts`, `HomebaseFS`, `homebaseTemplates`), and these stay as
+they are because they are stored or public: the `core:homebase` panel id, the `app:*-homebase*` command ids, the
+`homebaseTemplates` setting, `app.homebase`, `--homebase=`, and the iOS `homebases` key. Command names are short;
+the Docket and Hotkeys show a command's section beside it, and `commandLabel()` drops a "Section: " prefix (a
+plugin's name) the name starts with.
 
 ## Commands
 

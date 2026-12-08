@@ -330,7 +330,7 @@ export class FlashcardStudyView extends ItemView {
 		});
 		const newCardBtn = actionsGroup.createEl("button", {
 			cls: "pomo-fc-btn pomo-fc-new-card-btn",
-			attr: { title: "Create new flashcard" },
+			attr: { title: "New flashcard" },
 		});
 		setIconLabel(newCardBtn, "plus", Platform.isMobile ? "Card" : "New card");
 		newCardBtn.addEventListener("click", () => {

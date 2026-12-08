@@ -9,7 +9,7 @@ or finds it in a backup or a synced folder, sees only *This note is encrypted by
 
 Run **Set up locking** (or Settings → Security) once:
 
-1. Choose a **passphrase**. One passphrase unlocks every locked note in the homebase.
+1. Choose a **passphrase**. One passphrase unlocks every locked note in the pond.
 2. Fen shows a **recovery key**, once. Print it or keep it somewhere safe: if you forget the passphrase, it is
    the only way back in. Lose both and no one, including the makers of Fen, can read your locked notes.
 
