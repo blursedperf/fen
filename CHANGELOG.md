@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Square tables, with a bold heading row.** Tables have square corners, and the heading row is shown by bold text
+  alone: the heavier line under it is gone, so every row is divided the same way. In the editor and reading view.
 - **Softer second-level headings.** In Crisp Light and Crisp Dark, H2 is a muted slate-blue beside the teal of H1
   rather than a bright royal blue, with as much contrast as before (6.4:1 and 8.4:1).
 - **Sixth-level headings are no longer in capitals**, so they read smaller than fifth-level ones, as they should.

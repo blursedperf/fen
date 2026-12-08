@@ -658,20 +658,14 @@ body.heading-rules .markdown-rendered h2 { border-bottom: 1px solid var(--fen-ha
 .markdown-rendered table {
 	border-collapse: separate; border-spacing: 0; margin: 1em 0; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-l);
+	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle); border-radius: 0;
 }
 .markdown-rendered th, .markdown-rendered td { padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3)); vertical-align: top; }
-.markdown-rendered th { font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left; border-bottom: var(--border-width) solid var(--fen-border-strong); }
+/* The heading row is told apart by bold alone: the line under it is the same as between any two rows. */
+.markdown-rendered th { font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; border-bottom: var(--border-width) solid var(--fen-hairline); }
 :is(.markdown-rendered, .cm-table-widget) table :is(th, td):not(:last-child) { border-right: var(--border-width) solid var(--fen-hairline); }
 :is(.markdown-rendered, .cm-table-widget) tbody tr:not(:last-child) > td { border-bottom: var(--border-width) solid var(--fen-hairline); }
 :is(.markdown-rendered, .cm-table-widget) thead:has(+ tbody:empty) th { border-bottom: 0; }
-/* Corner cells follow the table's outer radius so fills and inset focus rings curve cleanly. */
-:is(.markdown-rendered, .cm-table-widget) thead tr:first-child > :first-child { border-top-left-radius: calc(var(--radius-l) - var(--border-width)); }
-:is(.markdown-rendered, .cm-table-widget) thead tr:first-child > :last-child { border-top-right-radius: calc(var(--radius-l) - var(--border-width)); }
-:is(.markdown-rendered, .cm-table-widget) tbody tr:last-child > :first-child,
-:is(.markdown-rendered, .cm-table-widget) thead:has(+ tbody:empty) tr:last-child > :first-child { border-bottom-left-radius: calc(var(--radius-l) - var(--border-width)); }
-:is(.markdown-rendered, .cm-table-widget) tbody tr:last-child > :last-child,
-:is(.markdown-rendered, .cm-table-widget) thead:has(+ tbody:empty) tr:last-child > :last-child { border-bottom-right-radius: calc(var(--radius-l) - var(--border-width)); }
 @media (prefers-reduced-motion: no-preference) {
 	:is(.markdown-rendered, .cm-table-widget) :is(th, td), .cm-table-add { transition: background-color 80ms ease-out, border-color 80ms ease-out, color 80ms ease-out, opacity 120ms ease-out; }
 }
@@ -1824,7 +1818,7 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 .cm-table-widget table {
 	border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
-	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-l);
+	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle); border-radius: 0;
 }
 /* Cells keep a usable size when empty and are edited in place: the cell being edited is tinted (no ring), and its
    words wrap only between words; a table too wide for the pane scrolls sideways instead. */
@@ -1833,7 +1827,7 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 	cursor: text; vertical-align: top; outline: none;
 	white-space: pre-wrap; overflow-wrap: normal; word-break: normal; caret-color: var(--table-accent);
 }
-.cm-table-widget th { border-bottom: var(--border-width) solid var(--fen-border-strong); font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left; }
+.cm-table-widget th { border-bottom: var(--border-width) solid var(--fen-hairline); font-weight: var(--font-bold); line-height: var(--line-height-tight); text-align: left; }
 /* No row or cell is highlighted, pointed at or typed in: the caret shows where you are. A block of cells selected
    (dragged across, Shift+click, Shift+arrows) looks like selected text, as it is what copying or deleting takes. */
 .cm-table-widget :is(td, th).is-selected { background: var(--fen-text-selection); }
