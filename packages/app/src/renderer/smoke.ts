@@ -731,6 +731,27 @@ export async function runSmoke(app: App): Promise<void> {
 		await vault.delete(empty);
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('editor: the text does not move sideways as a note grows long enough to scroll', async () => {
+		const note = await vault.create('Steady width.md', '- one\n');
+		const leaf = workspace.getLeaf(false);
+		await leaf.openFile(note);
+		const view = leaf.view as MarkdownView;
+		await sleep(150);
+		const left = () => view.editor.cm.contentDOM.getBoundingClientRect().left;
+		const scroller = view.editor.cm.scrollDOM;
+		const before = left();
+		view.editor.setCursor({ line: 0, ch: 5 });
+		// List items until the note scrolls, as pressing Enter in a list makes them.
+		for (let i = 0; i < 80 && scroller.scrollHeight <= scroller.clientHeight; i++) view.editor.replaceSelection('\n- item');
+		await sleep(150);
+		const scrolls = scroller.scrollHeight > scroller.clientHeight;
+		const after = left();
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(note);
+		return (scrolls && Math.abs(after - before) < 0.5) || `scrolls=${scrolls} left ${before.toFixed(1)} → ${after.toFixed(1)}`;
+	});
+
 	await check('editor like reading view: properties as a table, the header says where the note is, heading rules, list styles', async () => {
 		const problems: string[] = [];
 		await vault.createFolder('Props smoke');

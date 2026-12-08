@@ -566,7 +566,9 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .markdown-source-view, .markdown-reading-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .markdown-source-view .cm-editor { flex: 1; min-height: 0; height: 100%; font-family: var(--font-text); font-size: var(--font-text-size); color: var(--text-normal); background: var(--fen-bg); }
 .markdown-source-view .cm-editor.cm-focused { outline: none; }
-.markdown-source-view .cm-scroller { font-family: inherit; line-height: var(--line-height-normal); padding: var(--space-4) 0 40vh; overflow: auto; }
+/* The scrollbar's room is kept even before the note is long enough to scroll, so the text never moves sideways when
+   it gets there (Fen's scrollbars take space, unlike the system's overlay ones). */
+.markdown-source-view .cm-scroller { font-family: inherit; line-height: var(--line-height-normal); padding: var(--space-4) 0 40vh; overflow: auto; scrollbar-gutter: stable; }
 .markdown-source-view .cm-content { padding: 0 var(--space-6); caret-color: var(--fen-blue); user-select: text; }
 .is-readable-line-width .markdown-source-view .cm-content { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; width: 100%; }
 .markdown-source-view .cm-line { padding: 0; }
@@ -631,7 +633,7 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--fen-hairli
 .cm-tooltip { background: var(--fen-bg-alt); color: var(--text-normal); border: var(--border-width) solid color-mix(in srgb, var(--fen-border-strong) 55%, var(--fen-border-subtle)) !important; border-radius: var(--radius-l); box-shadow: var(--fen-shadow); font-family: var(--font-interface); font-size: var(--text-sm); user-select: text; }
 
 /* ----------------------------------------------------------------------- reading view */
-.markdown-reading-view { overflow: auto; user-select: text; }
+.markdown-reading-view { overflow: auto; scrollbar-gutter: stable; user-select: text; }
 .markdown-preview-sizer { padding: var(--space-4) var(--space-6) 30vh; font-family: var(--font-text); font-size: var(--font-text-size); line-height: var(--line-height-normal); }
 .is-readable-line-width .markdown-preview-sizer { max-width: calc(var(--file-line-width) + 2 * var(--space-6)); margin: 0 auto; }
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6) { line-height: var(--line-height-tight); margin: 1.4em 0 0.45em; font-weight: var(--font-bold); }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The page stays put as a note grows.** When a note became long enough to scroll (pressing Enter for another list
+  item, say), its scrollbar appeared and the text moved a little to the left. The scrollbar's room is now kept from
+  the start, in the editor and reading view.
 - **A dash under a line no longer makes it a heading.** Starting a list on the line under some text (typing `-`)
   turned that text into a big heading until you typed a space. A line of `-` or `=` now underlines a heading only
   when it is at least three long, in the editor and in reading view; `Title` over `---` is still a heading.
