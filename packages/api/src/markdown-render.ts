@@ -186,7 +186,7 @@ export class MarkdownRenderer {
 			});
 			for (const [k, v] of entries) {
 				const row = rows.createDiv({ cls: 'metadata-property' });
-				row.createDiv({ cls: 'metadata-property-key', text: k });
+				row.createDiv({ cls: 'metadata-property-key', text: k, attr: { title: k } });
 				const val = row.createDiv({ cls: 'metadata-property-value' });
 				if (Array.isArray(v)) {
 					const chips = val.createDiv({ cls: 'metadata-chips' });

@@ -6,6 +6,11 @@
   Files tree (in Homebase and in custom panels). Beside the tree's heading, small **N note** and **F folder** hints
   show the keys; press them on a row, or click a hint, to make one where the highlight is (in a highlighted folder,
   beside a highlighted note, or at the top when nothing is highlighted). Drop a file on the heading to move it to the top.
+- **Tidier Docket rows and properties.** Search results, commands and panel rows in the Docket are now one height, with
+  their icons and names lined up, so switching between the list and a panel no longer jumps; rows end at the same
+  edge whether or not the list scrolls. The Shortcuts list drops its repeated keyboard icon. Long property names are
+  cut short with "…" (hover for the full name), and the properties box has the same space below it while editing as
+  in Reading view.
 
 ## v0.32.3
 

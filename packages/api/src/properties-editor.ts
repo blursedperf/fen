@@ -173,7 +173,7 @@ class PropertiesWidget extends WidgetType {
 		const row = parent.createDiv({ cls: 'metadata-property', attr: { 'data-key': key } });
 		const type = propertyType(value);
 		const keyCell = row.createDiv({ cls: 'metadata-property-key' });
-		const keyInput = keyCell.createEl('input', { type: 'text', cls: 'metadata-property-key-input', value: key, attr: { 'aria-label': 'Property name', spellcheck: 'false' } });
+		const keyInput = keyCell.createEl('input', { type: 'text', cls: 'metadata-property-key-input', value: key, attr: { 'aria-label': 'Property name', spellcheck: 'false', title: key } });
 		this.suggestKeys(keyInput, () => commitKey());
 		const commitKey = () => {
 			const to = keyInput.value.trim();

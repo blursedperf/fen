@@ -351,7 +351,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 /* iPhone and iPad (viewport-fit=cover): clear of the home indicator and rounded corners; 0 on desktop. */
 .app-container { display: flex; flex-direction: column; height: 100vh; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
 .is-compact .app-container { padding-bottom: 0; }
-.workspace { flex: 1; display: flex; min-height: 0; }
+.workspace { position: relative; flex: 1; display: flex; min-height: 0; }
 
 .workspace-split { display: flex; min-width: 0; min-height: 0; }
 .workspace-split.mod-vertical { flex-direction: row; }
@@ -684,7 +684,6 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	background: var(--background-primary);
 	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m);
 }
-.metadata-container.cm-properties { margin: 0 0 var(--space-2); }
 .metadata-container.cm-properties:focus-within {
 	border-color: rgba(var(--fen-blue-rgb), 0.45);
 	box-shadow: 0 0 0 1px rgba(var(--fen-blue-rgb), 0.14);
@@ -738,7 +737,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	width: 100%; min-width: 0; height: var(--prop-row); padding: 0 var(--space-1); border: 1px solid transparent; border-radius: var(--radius-s);
 	background: transparent; font: inherit; color: inherit; text-align: left;
 }
-.cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); }
+.cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; }
 .cm-properties .metadata-property:hover > .metadata-property-key input,
 .cm-properties .metadata-property-key input:focus { color: var(--fen-blue-text); }
 .cm-properties input:not([type="checkbox"]):focus { border-color: rgba(var(--fen-blue-rgb), 0.55); background: var(--fen-bg); outline: none; }
@@ -1476,11 +1475,14 @@ input.docket-input:focus { box-shadow: none; }
 /* While the list shows search results (or commands), the panel's tab only marks where clearing the search goes back to. */
 .docket-tabs.is-searching .docket-tab.is-active { color: var(--text-muted); background: transparent; box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.35); }
 .docket-tab-icon { display: flex; }
-.docket-tab-icon svg, .docket-option-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
+.docket-tab-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
+.docket-option-icon svg { width: var(--docket-icon); height: var(--docket-icon); }
 
 .docket-body { flex: 1; min-height: 0; display: flex; }
-.docket-results { flex: 1; overflow-y: auto; padding: var(--space-1) var(--space-2); outline: none; scroll-padding: var(--docket-title-h, 20px) 0 var(--docket-row, 24px); }
-.docket-panel { flex: 1; overflow-y: auto; padding: var(--space-1) var(--space-2); outline: none; scroll-padding: var(--docket-title-h, 20px) 0 var(--docket-panel-row, 20px); }
+.docket-results, .docket-panel {
+	flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--space-1) var(--space-2); outline: none;
+	scroll-padding: var(--docket-title-h, 20px) 0 var(--docket-row, 20px);
+}
 .docket-results[hidden], .docket-panel[hidden] { display: none; }
 /* The foot of a list that scrolls further fades, so a row cut short by the edge reads as "more below". A shade laid
    over the foot (not a mask, which would cost the text its sharpest rendering) follows the scroll: a scroll-driven
@@ -1497,8 +1499,11 @@ input.docket-input:focus { box-shadow: none; }
 }
 @keyframes docket-more { from { opacity: 1; } 90% { opacity: 1; } to { opacity: 0; } }
 .docket-group + .docket-group { margin-top: var(--space-1); }
+/* Group and section titles stay at the top of the list while their rows scroll, the next pushing the last away. */
 .docket-group-title, .docket-section-title {
-	display: flex; justify-content: space-between; padding: var(--space-1) var(--space-2);
+	position: sticky; top: calc(-1 * var(--space-1)); z-index: 1;
+	display: flex; justify-content: space-between; align-items: center; height: var(--docket-title-h); padding: 0 var(--space-2);
+	background: var(--fen-bg-alt);
 	font-family: var(--font-chrome); font-size: var(--text-xs); font-weight: var(--font-bold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint);
 }
 .docket-group-more { font-weight: normal; text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -1512,10 +1517,15 @@ input.docket-input:focus { box-shadow: none; }
 .docket-tree-hint:hover { color: var(--text-muted); background: var(--background-modifier-hover); }
 .docket-tree-hint kbd { line-height: 1.3; }
 .docket-section-title.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+/* Docket rows, one rhythm (see docs/research/docket-rows.md): results and panel rows the same height, icon and name at
+   the same place, the detail on the same line after the name (muted, cut short when long), so ↑/↓ step evenly. A
+   panel row's level indents it. */
 .docket-option, .docket-item {
-	display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--row-h); padding: var(--space-1) var(--space-3);
-	font-size: var(--text-md); text-align: left; color: var(--text-normal); background: transparent; border: none; box-shadow: none;
-	border-radius: var(--radius-m); cursor: var(--cursor); height: auto;
+	position: relative; display: flex; align-items: center; gap: var(--space-1); width: 100%;
+	height: var(--docket-row); min-height: var(--docket-row);
+	padding: 0 var(--tree-pad-x) 0 calc(var(--tree-pad-x) + var(--outline-level, 0) * var(--tree-indent));
+	font-size: var(--text-sm); line-height: 1.2; text-align: left; color: var(--text-normal);
+	background: transparent; border: none; box-shadow: none; border-radius: var(--radius-s); cursor: var(--cursor);
 }
 /* The keyboard's row: luminous pill with crisp text and a subtle accent hairline. Hover lifts gently without
    competing with where ↑/↓ sit, and a panel's "current" row is marked by its title weight and colour. */
@@ -1534,9 +1544,9 @@ input.docket-input:focus { box-shadow: none; }
 }
 .docket-item:hover:not(:focus) .docket-option-icon, .docket-option:hover:not(.is-selected) .docket-option-icon { color: var(--fen-blue-text); }
 .docket-option-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
-.docket-option-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.docket-option-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.docket-option-detail { font-size: var(--text-xs); color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docket-option-text { display: flex; flex: 1; flex-direction: row; align-items: baseline; gap: var(--space-1); min-width: 0; }
+.docket-option-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docket-option-detail { flex: 1 1 0; min-width: 0; font-size: var(--text-xs); color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docket-option-hint { flex-shrink: 0; }
 /* A command's keys follow its name and group, not the far edge of a wide window. */
 .docket-option:has(> .docket-option-hint) > .docket-option-text { flex: 0 1 auto; }
@@ -1544,7 +1554,7 @@ input.docket-input:focus { box-shadow: none; }
 .docket-outline-item { padding-left: calc(var(--tree-pad-x) + var(--outline-level, 0) * var(--tree-indent)); }
 .docket-empty { padding: var(--space-2) var(--space-3); color: var(--text-muted); }
 .docket-selected { display: flex; flex-direction: column; padding: var(--space-1) var(--tree-pad-x); }
-.docket-selected .docket-section-title { padding: 0; }
+.docket-selected .docket-section-title { position: static; height: auto; padding: 0; background: none; }
 .docket-selected-name { font-family: var(--font-text); font-style: italic; font-size: var(--text-lg); color: var(--fen-blue-text); }
 
 .docket-foot { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-1) var(--space-3); font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); background: var(--fen-base0); border-top: var(--border-width) solid var(--fen-border-subtle); }
@@ -1556,17 +1566,6 @@ body.is-resizing-docket { cursor: row-resize; user-select: none; }
 
 /* Docket panels (Phase 4). */
 .docket-section { display: flex; flex-direction: column; margin-bottom: var(--space-1); }
-.docket-item {
-	position: relative;
-	gap: var(--space-1);
-	padding-left: calc(var(--tree-pad-x) + var(--outline-level, 0) * var(--tree-indent));
-	padding-right: var(--tree-pad-x);
-	border-radius: var(--radius-s);
-	font-size: var(--text-sm);
-	line-height: 1.2;
-}
-.docket-item .docket-option-icon svg { width: 13px; height: 13px; }
-.docket-item .docket-option-text { gap: var(--space-1); }
 /* Indentation guides for nested rows in file trees, subjects and outlines. */
 .docket-item[data-level]::before {
 	content: "";
@@ -1699,8 +1698,7 @@ body.is-resizing-docket { cursor: row-resize; user-select: none; }
 .lock-indicator.is-unlocked { color: var(--fen-orange, var(--text-normal)); }
 .markdown-embed.is-locked { opacity: 0.8; }
 
-/* Dragging tabs: where the tab will land. */
-.workspace { position: relative; }
+/* Dragging tabs: where the tab will land (over .workspace, which is position: relative). */
 .workspace-drop-overlay { position: absolute; z-index: 60; pointer-events: none; background: rgba(var(--fen-blue-rgb), 0.14); border: 2px solid var(--fen-blue); border-radius: var(--radius-s); }
 .workspace-drop-overlay.mod-window { background: rgba(var(--fen-blue-rgb), 0.2); }
 .workspace-tab-drop-marker { position: absolute; z-index: 61; pointer-events: none; background: var(--fen-blue); border-radius: 1px; }
@@ -1835,13 +1833,10 @@ body.is-frameless.is-darwin .docket-handle { padding-left: 80px; padding-right: 
 body.is-frameless .docket-handle :is(button, input, a, kbd) { -webkit-app-region: no-drag; }
 body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 auto 0; height: var(--space-8); -webkit-app-region: drag; }
 
-/* Docket rows, one rhythm (see docs/research/docket-rows.md): every row the same height, its detail on the same line
-   after the name (muted, cut short when long), so ↑/↓ step evenly. Full-text matches keep the matching line under the
-   note's name, every row of that group two lines. Group and section titles stay at the top of the list while their
-   rows scroll, the next title pushing the last away, so the group you are in is always named. */
+/* The Docket's row sizes. Full-text matches keep the matching line under the note's name, every row of that group two lines. */
 .docket, .docket-pinned-sidebar {
-	--docket-row: max(22px, calc(var(--row-h) - 2px));
-	--docket-panel-row: max(18px, calc(var(--row-h) - 6px));
+	--docket-row: max(18px, calc(var(--row-h) - 6px));
+	--docket-icon: calc(var(--docket-row) - 7px);
 	--docket-title-h: 20px;
 	--tree-pad-x: var(--space-3);
 	--tree-indent: calc(var(--space-4) + var(--space-1));
@@ -1849,11 +1844,6 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 	--tree-guide-hover: color-mix(in srgb, var(--fen-blue) 45%, var(--fen-border-strong));
 }
 .docket.is-sidebar, .docket-pinned-sidebar { --tree-pad-x: var(--space-2); }
-.docket-option { height: var(--docket-row); min-height: var(--docket-row); padding-top: 0; padding-bottom: 0; }
-.docket-item { height: var(--docket-panel-row); min-height: var(--docket-panel-row); padding-top: 0; padding-bottom: 0; }
-.docket-option-text { flex-direction: row; align-items: baseline; gap: var(--space-2); }
-.docket-option-title { flex: 0 1 auto; min-width: 0; }
-.docket-option-detail { flex: 1 1 0; min-width: 0; }
 .docket-group.mod-two-line .docket-option:not(.is-more), .docket-option.mod-two-line { height: calc(var(--docket-row) * 1.6); }
 .docket-group.mod-two-line .docket-option-text, .docket-option.mod-two-line .docket-option-text { flex-direction: column; align-items: stretch; gap: 0; }
 .docket-group.mod-two-line .docket-option-detail, .docket-option.mod-two-line .docket-option-detail { flex: none; }
@@ -1868,11 +1858,6 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 .docket-tree-line:not(.is-match) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .docket-tree-line.is-match { color: var(--text-normal); }
 .docket-tree-line.is-more { color: var(--text-faint); font-style: italic; }
-.docket-group-title, .docket-section-title {
-	position: sticky; top: calc(-1 * var(--space-1)); z-index: 1;
-	align-items: center; height: var(--docket-title-h); padding-top: 0; padding-bottom: 0; background: var(--fen-bg-alt);
-}
-.docket-selected .docket-section-title { position: static; height: auto; background: none; }
 
 /* ------------------------------------------------------------------ compact layout (compact.ts) */
 /* A narrow window (an iPhone): one pane at a time, the active one; its tabs are behind "Open tabs". */

@@ -373,7 +373,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 					const s = text ? best(text, [title, keys]) : 1000 - i;
 					if (s !== null) {
 						out.push({
-							id: `fixed:${i}`, type, title, icon: 'keyboard', score: s, hint: keys,
+							id: `fixed:${i}`, type, title, score: s, hint: keys, // no icon: the keys say what the row is
 							...(type === 'Prefixes' ? { open: () => { ui.open({ query: keys }); } } : {}),
 						});
 					}
