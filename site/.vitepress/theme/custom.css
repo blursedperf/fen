@@ -17,7 +17,7 @@
 	--vp-home-hero-image-filter: blur(48px);
 	/* Fen's Crisp Light heading colours. */
 	--site-h1: #00747b;
-	--site-h2: #1d4ed8;
+	--site-h2: #2a6584;
 	--site-h3: #6d28d9;
 }
 
@@ -35,7 +35,7 @@
 	--vp-home-hero-image-background-image: radial-gradient(circle, rgba(45, 212, 191, 0.28) 24%, rgba(0, 151, 160, 0.14) 58%, transparent 72%);
 	/* Fen's Crisp Dark heading colours. */
 	--site-h1: #2dd4bf;
-	--site-h2: #60a5fa;
+	--site-h2: #7fb8d4;
 	--site-h3: #c084fc;
 }
 

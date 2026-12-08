@@ -493,9 +493,41 @@ export interface AppConfig {
 	[key: string]: unknown;
 }
 
+/**
+ * Defaults since changed, by setting. Settings files used to hold every setting, chosen or not, so a pond would keep
+ * an old default for ever; one still holding a value listed here has it dropped once (the new default applies).
+ */
+const RETIRED_DEFAULTS: Partial<Record<keyof AppConfig, unknown[]>> = {
+	fontSize: [16],
+	docketHeight: [0.35],
+};
+/** Settings files written since only chosen settings are saved: retired defaults in them were chosen. */
+const SETTINGS_FORMAT = 2;
+
+/** The settings worth saving: those not at their default. */
+export function chosenSettings(config: AppConfig): Partial<AppConfig> & { settingsFormat: number } {
+	const out: Record<string, unknown> = { settingsFormat: SETTINGS_FORMAT };
+	for (const [k, v] of Object.entries(config)) {
+		if (JSON.stringify(v) !== JSON.stringify((DEFAULT_CONFIG as unknown as Record<string, unknown>)[k])) out[k] = v;
+	}
+	return out as Partial<AppConfig> & { settingsFormat: number };
+}
+
+/** Read a settings file's values over the defaults, dropping retired defaults from files of the old format. */
+export function readSettings(saved: Partial<AppConfig> & { settingsFormat?: number }): AppConfig {
+	const { settingsFormat, ...values } = saved;
+	if ((settingsFormat ?? 1) < SETTINGS_FORMAT) {
+		for (const [k, old] of Object.entries(RETIRED_DEFAULTS)) {
+			const v = (values as Record<string, unknown>)[k];
+			if (old?.some((o) => JSON.stringify(o) === JSON.stringify(v))) delete (values as Record<string, unknown>)[k];
+		}
+	}
+	return { ...DEFAULT_CONFIG, ...values };
+}
+
 export const DEFAULT_CONFIG: AppConfig = {
 	theme: 'system',
-	fontSize: 16,
+	fontSize: 15,
 	readableLineLength: true,
 	colouredHeadings: true,
 	headingRules: false,
@@ -668,7 +700,7 @@ export class App extends Events {
 	async loadConfig(): Promise<void> {
 		const path = `${this.vault.configDir}/app.json`;
 		try {
-			if (await this.vault.adapter.exists(path)) this.config = { ...DEFAULT_CONFIG, ...(JSON.parse(await this.vault.adapter.read(path)) as Partial<AppConfig>) };
+			if (await this.vault.adapter.exists(path)) this.config = readSettings(JSON.parse(await this.vault.adapter.read(path)) as Partial<AppConfig>);
 		} catch (e) {
 			console.error('Could not read app settings', e);
 		}
@@ -685,7 +717,7 @@ export class App extends Events {
 		if (key === 'spellcheckFootnotes' || key === 'spellcheckNames') this.spellchecker.refreshEditors();
 		if (key === 'spellcheckLegal' && this.config.spellcheck) void this.spellchecker.load(this.config.spellcheckLanguage, true).catch((e: unknown) => console.error(e));
 		this.trigger('config-changed', key);
-		await this.vault.adapter.write(`${this.vault.configDir}/app.json`, JSON.stringify(this.config, null, '\t'));
+		await this.vault.adapter.write(`${this.vault.configDir}/app.json`, JSON.stringify(chosenSettings(this.config), null, '\t'));
 	}
 
 	applyConfig(): void {

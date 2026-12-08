@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Softer second-level headings.** In Crisp Light and Crisp Dark, H2 is a muted slate-blue beside the teal of H1
+  rather than a bright royal blue, with as much contrast as before (6.4:1 and 8.4:1).
+- **Sixth-level headings are no longer in capitals**, so they read smaller than fifth-level ones, as they should.
+- **Smaller text and headings by default.** Notes start at 15 px (from 16), and headings step up more gently, so a
+  page holds more and reads calmer. Change it under Settings → Appearance → Font size.
+- **New defaults reach you.** A pond's settings file now keeps only what you changed, so later default changes
+  (like this one, or 0.32.7's taller Jetty) apply where you never chose otherwise. A pond still holding the old text
+  size (16) or Jetty height (35%) from before moves to the new default once.
 - **The page stays put as a note grows.** When a note became long enough to scroll (pressing Enter for another list
   item, say), its scrollbar appeared and the text moved a little to the left. The scrollbar's room is now kept from
   the start, in the editor and reading view.

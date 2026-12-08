@@ -90,7 +90,7 @@ export const BUILTIN_PALETTES: Palette[] = [
 			"fen-accent-l": "50.4%",
 			"fen-highlight-bg": "#3d3518",
 			// Headings in clean, luminous tones that pair with the teal accent (H1 is the accent).
-			"h2-color": "#60a5fa",
+			"h2-color": "#7fb8d4",
 			"h3-color": "#c084fc",
 			"h4-color": "#fbbf24",
 			"h5-color": "#4ade80",
@@ -859,7 +859,7 @@ export const BUILTIN_PALETTES: Palette[] = [
 			"fen-accent-l": "31.4%",
 			"fen-highlight-bg": "#fef08a",
 			// Headings in clean, high-contrast ink tones that pair with the teal accent (H1 is the accent).
-			"h2-color": "#1d4ed8",
+			"h2-color": "#2a6584",
 			"h3-color": "#6d28d9",
 			"h4-color": "#b45309",
 			"h5-color": "#15803d",
