@@ -21,6 +21,11 @@
   up at one left edge in every panel. On a wide window the lists keep a readable width. Filters and actions at the
   top of a panel ("All / Cth / Qld", "Open / Done", "Focus session") take the same shape and highlight as the
   panel tabs, and Homebase opens with the homebase's name on one plain line.
+- **One kind of highlight for pointing, one for choosing.** Pointing at a row or tab anywhere in Fen gives the same
+  light tint, and the chosen one (the keyboard's row, the open tab, the selected setting) the same stronger tint
+  with an accent edge. The note you have open is no longer highlighted in the Docket's lists, only its icon; a row
+  clicked with the mouse (a folder opened or closed) no longer stays highlighted, though ↑/↓ carry on from it; and
+  pointing at a property chip's × no longer draws a button box around it.
 - **Cite's buttons are always in view.** The citation preview and **Back** / **Insert citation** now sit together
   at the foot of the Cite panel, where they stay while the fields scroll, instead of below the panel's edge.
 

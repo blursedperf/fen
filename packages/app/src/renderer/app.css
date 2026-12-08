@@ -156,6 +156,12 @@ body.theme-dark, body.theme-light {
 	--background-secondary: var(--fen-bg-alt);
 	--background-secondary-alt: var(--fen-base0);
 	--background-modifier-hover: rgba(var(--fen-blue-rgb), 0.12);
+	/* Highlights, one of each kind everywhere: pointing at a row or tab (a tint, no edge), and the chosen one (the
+	   keyboard's row, the open tab, the selected item: a stronger tint with an accent hairline). Where you already
+	   are (the open note in a list) is not highlighted; its icon is the accent colour. */
+	--fen-hover: rgba(var(--fen-blue-rgb), 0.09);
+	--fen-selected: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.2), rgba(var(--fen-blue-rgb), 0.11));
+	--fen-selected-ring: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.32);
 	--background-modifier-active-hover: rgba(var(--fen-blue-rgb), 0.18);
 	--background-modifier-border: var(--fen-border-subtle);
 	--background-modifier-border-hover: var(--fen-border-strong);
@@ -344,7 +350,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	.view-header { transition: background-color 140ms ease-out, border-bottom-color 140ms ease-out; }
 	.docket-handle-icon { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 	button:not(:disabled, .docket-item, .docket-tab, .docket-pinned-tab, .docket-handle-button, .compact-docket-button, .open-tabs-go, .welcome-layout, .keyboard-toolbar-button, .metadata-toggle):active, .clickable-icon:not(.is-disabled):active, .docket-prefix:active { transform: scale(0.97); }
-	.suggestion-item.is-selected, .docket-option.is-selected, .docket-item:focus, .menu-item:focus { transition: none; }
+	.suggestion-item.is-selected, .docket-option.is-selected, .docket-item:focus-visible, .menu-item:focus { transition: none; }
 }
 
 /* --------------------------------------------------------------------------- layout */
@@ -549,7 +555,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .empty-state-title { font-size: var(--text-lg); font-weight: var(--font-semibold); color: var(--text-muted); margin-bottom: var(--space-2); }
 .empty-state-action-list { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
 .empty-state-action { padding: var(--space-1) var(--space-3); border-radius: var(--radius-m); color: var(--text-accent); cursor: var(--cursor); font-size: var(--text-md); }
-.empty-state-action:hover { background: var(--background-modifier-hover); }
+.empty-state-action:hover { background: var(--fen-hover); }
 .file-info-view { display: flex; align-items: center; justify-content: center; }
 .file-info-image { max-width: 100%; max-height: 100%; object-fit: contain; padding: var(--space-4); }
 
@@ -776,8 +782,13 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	color: var(--fen-blue-text); font-size: var(--text-xs); line-height: 1;
 }
 .metadata-chip:not(:has(.metadata-chip-remove)) { padding: 0 var(--space-2); }
-.metadata-chip-remove { padding: 0 2px; border: none; background: none; color: inherit; opacity: 0.6; cursor: var(--cursor); line-height: 1; }
+/* A chip's ×: a plain mark (none of a button's box, border or hover fill); pointed at, it and its chip darken. */
+.metadata-chip-remove, .metadata-chip-remove:hover {
+	height: auto; min-height: 0; padding: 0 2px; border: none; border-radius: 0; background: none; box-shadow: none;
+	color: inherit; opacity: 0.6; cursor: var(--cursor); line-height: 1;
+}
 .metadata-chip-remove:hover { opacity: 1; }
+.metadata-chip:has(.metadata-chip-remove:hover) { border-color: rgba(var(--fen-blue-rgb), 0.5); }
 .cm-properties .metadata-chips { flex: 1; min-width: 0; padding: 0; }
 .cm-properties .metadata-property-value .metadata-chips input.metadata-chip-input { flex: 1 0 1.5em; width: 1.5em; min-width: 1.5em; height: 18px; padding: 0 2px; }
 /* The ▾ takes no room until it shows, so a list's chips and its field keep to one line where they can. */
@@ -841,11 +852,11 @@ input.prompt-input:focus { box-shadow: none; }
 	border-radius: var(--radius-m);
 	cursor: var(--cursor);
 }
-.suggestion-item:hover:not(.is-selected) { background: color-mix(in srgb, var(--fen-fg) 6%, transparent); }
+.suggestion-item:hover:not(.is-selected) { background: var(--fen-hover); }
 .suggestion-item.is-selected {
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.18), rgba(var(--fen-blue-rgb), 0.1));
+	background: var(--fen-selected);
 	color: var(--text-normal);
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.3);
+	box-shadow: var(--fen-selected-ring);
 }
 /* A property's earlier values (and names): a plain list in the card's own style, under the field's cell. */
 .suggestion-container.mod-property-suggest {
@@ -880,9 +891,9 @@ input.prompt-input:focus { box-shadow: none; }
 	cursor: var(--cursor);
 }
 .menu-item:hover, .menu-item:focus-visible, .menu-item:focus {
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.18), rgba(var(--fen-blue-rgb), 0.1));
+	background: var(--fen-selected);
 	color: var(--text-normal);
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.3);
+	box-shadow: var(--fen-selected-ring);
 	outline: none;
 }
 .menu-item.is-disabled { opacity: 0.5; pointer-events: none; }
@@ -980,11 +991,11 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted);
 	border-radius: var(--radius-m); cursor: var(--cursor);
 }
-.vertical-tab-nav-item:hover { background: color-mix(in srgb, var(--fen-fg) 6%, transparent); color: var(--text-normal); }
+.vertical-tab-nav-item:hover:not(.is-active) { background: var(--fen-hover); color: var(--text-normal); }
 .vertical-tab-nav-item.is-active {
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.2), rgba(var(--fen-blue-rgb), 0.1));
+	background: var(--fen-selected);
 	color: var(--fen-blue-text);
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.3);
+	box-shadow: var(--fen-selected-ring);
 }
 .vertical-tab-content-container { flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--space-2) var(--space-8) var(--space-8); }
 /* A narrow window (an iPhone): settings fill the screen; the pages are a row of tabs along the top, under the
@@ -1097,7 +1108,7 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 .welcome-recent-item:hover .welcome-recent-remove { opacity: 1; }
 .welcome-status { min-height: 1.2em; color: var(--text-muted); font-size: var(--text-sm); }
 .welcome-recent-item:first-child { border-top: none; }
-.welcome-recent-item:hover { background: var(--fen-base2); }
+.welcome-recent-item:hover { background: var(--fen-hover); }
 .welcome-recent-name { font-family: var(--font-chrome); color: var(--fen-blue-text); }
 .welcome-recent-path { font-size: var(--text-xs); color: var(--text-faint); }
 .fatal-error { padding: var(--space-8); user-select: text; }
@@ -1313,9 +1324,9 @@ body.theme-light .docket.is-sidebar .docket-tab.is-active,
 body.theme-light .docket-pinned-tab.is-active,
 body.theme-dark .docket.is-sidebar .docket-tab.is-active,
 body.theme-dark .docket-pinned-tab.is-active {
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.22), rgba(var(--fen-blue-rgb), 0.12));
+	background: var(--fen-selected);
 	color: var(--text-normal);
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.32);
+	box-shadow: var(--fen-selected-ring);
 }
 .docket[hidden] { display: none; }
 .docket.is-peek {
@@ -1399,11 +1410,11 @@ body.theme-dark .docket-pinned-tab.is-active {
 	padding: var(--space-1) 0; overflow-y: auto; scrollbar-width: none;
 }
 .docket-pinned-rail-tabs::-webkit-scrollbar { display: none; }
-.docket-pinned-rail-btn:hover:not(.is-active) { color: var(--text-normal); background: rgba(var(--fen-blue-rgb), 0.1); }
+.docket-pinned-rail-btn:hover:not(.is-active) { color: var(--text-normal); background: var(--fen-hover); }
 .docket-pinned-rail-btn.is-active {
 	color: var(--fen-blue-text);
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.22), rgba(var(--fen-blue-rgb), 0.12));
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.32);
+	background: var(--fen-selected);
+	box-shadow: var(--fen-selected-ring);
 }
 
 .docket-pinned-pane { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
@@ -1423,11 +1434,11 @@ body.theme-dark .docket-pinned-tab.is-active {
 }
 .docket-pinned-tab:not(.is-active):has(.docket-tab-icon) { width: var(--control-h); padding: 0; justify-content: center; }
 .docket-pinned-tab:not(.is-active):has(.docket-tab-icon) .docket-pinned-tab-title { display: none; }
-.docket-pinned-tab:hover:not(.is-active) { color: var(--text-normal); background: rgba(var(--fen-blue-rgb), 0.1); }
+.docket-pinned-tab:hover:not(.is-active) { color: var(--text-normal); background: var(--fen-hover); }
 .docket-pinned-tab.is-active {
 	color: var(--text-normal);
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.22), rgba(var(--fen-blue-rgb), 0.12));
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.32);
+	background: var(--fen-selected);
+	box-shadow: var(--fen-selected-ring);
 }
 .docket-pinned-tab.is-active .docket-tab-icon { color: var(--fen-blue-text); }
 .docket-pinned-tab.is-dragging { opacity: 0.45; }
@@ -1489,17 +1500,17 @@ input.docket-input:focus { box-shadow: none; }
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); background: transparent; border: none; box-shadow: none;
 	border-radius: var(--radius-m); cursor: var(--cursor);
 }
-.docket-tab:hover:not(.is-active) { color: var(--text-normal); background: rgba(var(--fen-blue-rgb), 0.1); }
+.docket-tab:hover:not(.is-active) { color: var(--text-normal); background: var(--fen-hover); }
 .docket-tab.is-active {
 	color: var(--text-normal);
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.22), rgba(var(--fen-blue-rgb), 0.12));
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.32);
+	background: var(--fen-selected);
+	box-shadow: var(--fen-selected-ring);
 }
 .docket-tab.is-active .docket-tab-icon { color: var(--fen-blue-text); }
 .docket.is-sidebar .docket-tab.is-active {
 	color: var(--text-normal);
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.22), rgba(var(--fen-blue-rgb), 0.12));
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.32);
+	background: var(--fen-selected);
+	box-shadow: var(--fen-selected-ring);
 }
 .docket.is-sidebar .docket-tab.is-active .docket-tab-icon { color: var(--fen-blue-text); }
 /* While the list shows search results (or commands), the panel's tab only marks where clearing the search goes back to. */
@@ -1547,7 +1558,7 @@ input.docket-input:focus { box-shadow: none; }
 	font: inherit; font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--text-faint);
 	background: none; border: none; box-shadow: none; border-radius: var(--radius-s); cursor: var(--cursor);
 }
-.docket-tree-hint:hover { color: var(--text-muted); background: var(--background-modifier-hover); }
+.docket-tree-hint:hover { color: var(--text-muted); background: var(--fen-hover); }
 .docket-tree-hint kbd { line-height: 1.3; }
 .docket-section-title.is-drop-target { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
 /* Docket rows, one rhythm (see docs/research/docket-rows.md): results and panel rows the same height, icon and name at
@@ -1560,22 +1571,18 @@ input.docket-input:focus { box-shadow: none; }
 	font-size: var(--text-sm); line-height: 1.2; text-align: left; color: var(--text-normal);
 	background: transparent; border: none; box-shadow: none; border-radius: var(--radius-s); cursor: var(--cursor);
 }
-/* The keyboard's row: luminous pill with crisp text and a subtle accent hairline. Hover lifts gently without
-   competing with where ↑/↓ sit, and a panel's "current" row is marked by its title weight and colour. */
-.docket-option.is-selected, .docket-item:focus-visible, .docket-item:focus {
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.22), rgba(var(--fen-blue-rgb), 0.12));
-	color: var(--text-normal);
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.36);
-	outline: none;
+/* The keyboard's row: the selected highlight. Pointing at a row tints it, without the edge, so it never looks like
+   where ↑/↓ are; the row for where you are (the open note, the active pane) is not highlighted, only its icon. */
+.docket-option.is-selected, .docket-item:focus-visible {
+	background: var(--fen-selected); color: var(--text-normal); box-shadow: var(--fen-selected-ring); outline: none;
 }
-.docket-option.is-selected .docket-option-icon, .docket-item:focus .docket-option-icon { color: var(--fen-blue-text); }
-.docket-option.is-selected .docket-option-detail, .docket-item:focus .docket-option-detail,
-.docket-option.is-selected .docket-badge, .docket-item:focus .docket-badge { color: var(--text-muted); }
-.docket-item:hover:not(:focus), .docket-option:hover:not(.is-selected) {
-	background: rgba(var(--fen-blue-rgb), 0.1);
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.22);
-}
-.docket-item:hover:not(:focus) .docket-option-icon, .docket-option:hover:not(.is-selected) .docket-option-icon { color: var(--fen-blue-text); }
+/* A row clicked with the mouse keeps the keyboard (for ↑/↓ next) but shows no selection: it was only pressed. */
+.docket-item:focus:not(:focus-visible) { outline: none; }
+.docket-option.is-selected .docket-option-icon, .docket-item:focus-visible .docket-option-icon { color: var(--fen-blue-text); }
+.docket-option.is-selected .docket-option-detail, .docket-item:focus-visible .docket-option-detail,
+.docket-option.is-selected .docket-badge, .docket-item:focus-visible .docket-badge { color: var(--text-muted); }
+.docket-item:hover:not(:focus-visible), .docket-option:hover:not(.is-selected) { background: var(--fen-hover); }
+.docket-item:hover:not(:focus-visible) .docket-option-icon, .docket-option:hover:not(.is-selected) .docket-option-icon { color: var(--fen-blue-text); }
 .docket-option-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
 .docket-option-text { display: flex; flex: 0 1 auto; flex-direction: row; align-items: baseline; gap: var(--space-1); min-width: 0; }
 /* A row's badge ("12×", "current", a folder's count) follows its text, not the far edge of a wide window. */
@@ -1633,14 +1640,7 @@ body.is-resizing-docket { cursor: row-resize; user-select: none; }
 .docket-badge { flex-shrink: 0; font-family: var(--font-chrome); font-size: var(--text-xs); color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .docket-item.is-unconfirmed .docket-badge { color: var(--fen-orange, var(--text-muted)); }
 .docket-item.is-missing { color: var(--text-muted); }
-.docket-item.is-focus:not(:focus) {
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.16), rgba(var(--fen-blue-rgb), 0.08));
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.28);
-	color: var(--text-normal);
-}
-.docket-item.is-focus:not(:focus) .docket-option-icon { color: var(--fen-blue-text); }
-.docket-item.is-focus:not(:focus) .docket-option-detail,
-.docket-item.is-focus:not(:focus) .docket-badge { color: var(--text-muted); }
+.docket-item.is-focus .docket-option-icon { color: var(--fen-blue-text); }
 .docket-item.is-command .docket-option-title { color: var(--text-muted); }
 /* A panel's filters and actions ("All / Cth", "Open / Done", "Focus session"): the same shape and highlight as the tabs. */
 .docket-filter { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) calc(var(--tree-pad-x) - var(--space-2)) var(--space-2); }
@@ -1650,8 +1650,8 @@ body.is-resizing-docket { cursor: row-resize; user-select: none; }
 }
 .docket-item.docket-chip.is-active {
 	color: var(--text-normal);
-	background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.22), rgba(var(--fen-blue-rgb), 0.12));
-	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.32);
+	background: var(--fen-selected);
+	box-shadow: var(--fen-selected-ring);
 }
 .docket-form { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--tree-pad-x); }
 .docket-form > .docket-section-title { position: static; padding: 0; background: none; }
@@ -1940,8 +1940,8 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 .modal.mod-open-tabs .modal-content { overflow-x: hidden; }
 .open-tabs-list { min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); }
 .open-tabs-item { display: flex; align-items: center; gap: var(--space-1); border-radius: var(--radius-m); }
-.open-tabs-item:hover:not(.is-active) { background: color-mix(in srgb, var(--fen-fg) 6%, transparent); }
-.open-tabs-item.is-active { background: linear-gradient(90deg, rgba(var(--fen-blue-rgb), 0.18), rgba(var(--fen-blue-rgb), 0.1)); box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.3); }
+.open-tabs-item:hover:not(.is-active) { background: var(--fen-hover); }
+.open-tabs-item.is-active { background: var(--fen-selected); box-shadow: var(--fen-selected-ring); }
 .open-tabs-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-2); text-align: left; background: transparent; border: none; box-shadow: none; }
 .open-tabs-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .open-tabs-close { min-width: 44px; min-height: 44px; }

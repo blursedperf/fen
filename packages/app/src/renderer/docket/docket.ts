@@ -815,6 +815,8 @@ export class Docket {
 		const dropped = !this.el.contains(document.activeElement) && (document.activeElement === document.body || !document.activeElement) && this.lastPanelRow >= 0;
 		const at = focusIndex ?? (now >= 0 ? now : dropped ? this.lastPanelRow : -1);
 		const wasPanel = this.panelEl.contains(document.activeElement) || dropped;
+		// Shown as selected again only if it was before: a row clicked with the mouse stays unhighlighted when redrawn.
+		const shown = (document.activeElement as HTMLElement | null)?.matches(':focus-visible') ?? true;
 		// Drawn again in place: the list keeps its scroll, and the row its focus without the browser scrolling to it.
 		const scroll = this.panelEl.scrollTop;
 		await this.renderPanel();
@@ -822,7 +824,7 @@ export class Docket {
 		const list = rows();
 		if ((wasPanel || focusIndex !== undefined) && list.length) {
 			const row = list[Math.max(0, Math.min(list.length - 1, at))]!;
-			row.focus({ preventScroll: true });
+			row.focus({ preventScroll: true, focusVisible: now >= 0 ? shown : true } as FocusOptions);
 			revealInList(this.panelEl, row);
 		}
 	}
