@@ -15,6 +15,7 @@ import { Annotation, type ChangeDesc, type ChangeSpec, type EditorState, type Te
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType, keymap } from '@codemirror/view';
 import { redo, undo } from '@codemirror/commands';
 import { renderInlineInto } from './markdown-render';
+import { setIcon } from './icons';
 import { type Align, type CellRange, type Table, addColumn, addRow, allTables, cellStart, clearRange, columnAt, deleteColumn, deleteRow, duplicateRow, fillRange, formatTable, moveColumn, moveRow, parseCells, parseTable, rangeBounds, rangeCells, rangeText, sortByColumn } from './tables';
 
 export type TableOp =
@@ -848,23 +849,25 @@ class TableWidget extends WidgetType {
 		});
 	}
 
-	/** Obsidian-style row and column drag handles: hover to reveal, click/right-click to select, drag to reorder. */
+	/**
+	 * Row and column handles: a grip on the table's edge beside the cell under the pointer. Click or right-click one
+	 * to select its row or column; drag it to move them. While dragging, what moves is dimmed and a line shows where
+	 * it will go (no line where dropping changes nothing); Esc cancels, and a wide table scrolls at its edges.
+	 */
 	private wireHandles(view: EditorView, wrap: HTMLElement, cellOf: (e: Event) => HTMLElement | null): void {
-		const colHandle = wrap.appendChild(document.createElement('button'));
-		colHandle.className = 'cm-table-handle cm-table-col-handle';
-		colHandle.type = 'button';
-		colHandle.textContent = '⋯';
-		colHandle.title = 'Drag to reorder column, click to select';
-		colHandle.setAttribute('aria-label', 'Column handle: drag to reorder, click to select');
-		colHandle.tabIndex = -1;
-
-		const rowHandle = wrap.appendChild(document.createElement('button'));
-		rowHandle.className = 'cm-table-handle cm-table-row-handle';
-		rowHandle.type = 'button';
-		rowHandle.textContent = '⋮';
-		rowHandle.title = 'Drag to reorder row, click to select';
-		rowHandle.setAttribute('aria-label', 'Row handle: drag to reorder, click to select');
-		rowHandle.tabIndex = -1;
+		const makeHandle = (axis: 'col' | 'row') => {
+			const h = wrap.appendChild(document.createElement('button'));
+			h.className = `cm-table-handle cm-table-${axis}-handle`;
+			h.type = 'button';
+			h.tabIndex = -1;
+			const what = axis === 'col' ? 'column' : 'row';
+			h.title = `Drag to move this ${what}; click to select it`;
+			h.setAttribute('aria-label', `Move or select this ${what}`);
+			setIcon(h, axis === 'col' ? 'grip-horizontal' : 'grip-vertical');
+			return h;
+		};
+		const colHandle = makeHandle('col');
+		const rowHandle = makeHandle('row');
 
 		const dropLine = wrap.appendChild(document.createElement('div'));
 		dropLine.className = 'cm-table-drop-line';
@@ -881,15 +884,19 @@ class TableWidget extends WidgetType {
 			const table = wrap.querySelector('table');
 			if (!table) return;
 			const wr = wrap.getBoundingClientRect();
+			const tr = table.getBoundingClientRect();
 			const er = el.getBoundingClientRect();
 			if (!er.width && !er.height) return;
 			const { row, col } = cellPos(el);
+			// On the table's own edges, centred on the cell's column and row.
 			colHandle.dataset.handleCol = String(col);
 			colHandle.style.left = `${Math.round((er.left + er.right) / 2 - wr.left)}px`;
+			colHandle.style.top = `${Math.round(tr.top - wr.top)}px`;
 			colHandle.classList.add('is-visible');
 			if (row >= 0) {
 				rowHandle.dataset.handleRow = String(row);
 				rowHandle.style.top = `${Math.round((er.top + er.bottom) / 2 - wr.top)}px`;
+				rowHandle.style.left = `${Math.round(tr.left - wr.left)}px`;
 				rowHandle.classList.add('is-visible');
 			} else {
 				rowHandle.classList.remove('is-visible');
@@ -906,114 +913,110 @@ class TableWidget extends WidgetType {
 		});
 		wrap.querySelector('.cm-table-scroll')?.addEventListener('scroll', hideHandles, { passive: true });
 
-		const selectWholeCol = (col: number) => {
+		const selectWhole = (axis: 'col' | 'row', i: number) => {
 			const t = tableOf(view, wrap);
 			if (!t) return;
-			selectRange(wrap, t.table, { a: { row: -1, col }, b: { row: t.table.rows.length - 1, col } });
-		};
-		const selectWholeRow = (row: number) => {
-			const t = tableOf(view, wrap);
-			if (!t || row < 0 || row >= t.table.rows.length) return;
-			selectRange(wrap, t.table, { a: { row, col: 0 }, b: { row, col: t.table.header.length - 1 } });
+			if (axis === 'col') selectRange(wrap, t.table, { a: { row: -1, col: i }, b: { row: t.table.rows.length - 1, col: i } });
+			else if (i >= 0 && i < t.table.rows.length) selectRange(wrap, t.table, { a: { row: i, col: 0 }, b: { row: i, col: t.table.header.length - 1 } });
 		};
 
-		colHandle.addEventListener('mousedown', (e) => {
-			e.stopPropagation();
-			const srcCol = Number(colHandle.dataset.handleCol);
-			if (Number.isNaN(srcCol)) return;
-			if (e.button === 2) { selectWholeCol(srcCol); return; }
-			if (e.button !== 0) return;
-			e.preventDefault();
-			const startX = e.clientX;
+		const startDrag = (axis: 'col' | 'row', handle: HTMLElement, src: number, e: MouseEvent) => {
+			const horizontal = axis === 'col';
+			const start = horizontal ? e.clientX : e.clientY;
+			const scroller = wrap.querySelector<HTMLElement>('.cm-table-scroll');
+			const items = () => [...wrap.querySelectorAll<HTMLElement>(horizontal ? 'thead th' : 'tbody tr')];
+			const moving = [...wrap.querySelectorAll<HTMLElement>(horizontal ? `[data-col="${src}"]` : `tbody tr:nth-child(${src + 1}) > *`)];
 			let moved = false;
-			let destCol = srcCol;
-			const table = wrap.querySelector('table');
-			const headers = [...wrap.querySelectorAll<HTMLElement>('thead th')];
-			const wr = wrap.getBoundingClientRect();
-			const tr = table?.getBoundingClientRect();
+			/** The gap the pointer is nearest: 0 before the first, n after the last. */
+			let gap = src;
+			const finish = (apply: boolean) => {
+				document.removeEventListener('mousemove', onMove, true);
+				document.removeEventListener('mouseup', onUp, true);
+				document.removeEventListener('keydown', onKey, true);
+				dragging = false;
+				handle.classList.remove('is-dragging');
+				wrap.classList.remove('is-moving-part');
+				document.body.classList.remove('is-dragging-table-part');
+				for (const c of moving) c.classList.remove('is-moving');
+				dropLine.classList.remove('is-visible');
+				if (!apply) return;
+				if (!moved) { selectWhole(axis, src); return; }
+				// Dropping in a gap past the item itself lands one index earlier, once it has left its place.
+				const dest = gap > src ? gap - 1 : gap;
+				const t = tableOf(view, wrap);
+				if (t && dest !== src) replaceTable(view, t, horizontal ? moveColumn(t.table, src, dest) : moveRow(t.table, src, dest));
+			};
 			const onMove = (ev: MouseEvent) => {
-				if (!moved && Math.abs(ev.clientX - startX) < 4) return;
-				moved = true;
-				dragging = true;
-				colHandle.classList.add('is-dragging');
-				destCol = srcCol;
-				let lineX = 0;
-				for (let i = 0; i < headers.length; i++) {
-					const r = headers[i]!.getBoundingClientRect();
-					if (ev.clientX <= (r.left + r.right) / 2) { destCol = i; lineX = r.left - wr.left; break; }
-					destCol = i;
-					lineX = r.right - wr.left;
+				const at = horizontal ? ev.clientX : ev.clientY;
+				if (!moved && Math.abs(at - start) < 4) return;
+				if (!moved) {
+					moved = true;
+					dragging = true;
+					handle.classList.add('is-dragging');
+					wrap.classList.add('is-moving-part');
+					document.body.classList.add('is-dragging-table-part');
+					for (const c of moving) c.classList.add('is-moving');
 				}
-				if (tr) {
-					dropLine.style.left = `${Math.round(lineX - 1)}px`;
+				// A wide table scrolls when a column is dragged to its edge.
+				if (horizontal && scroller) {
+					const sr = scroller.getBoundingClientRect();
+					if (ev.clientX > sr.right - 28) scroller.scrollLeft += 14;
+					else if (ev.clientX < sr.left + 28) scroller.scrollLeft -= 14;
+				}
+				const list = items();
+				gap = list.length;
+				for (let i = 0; i < list.length; i++) {
+					const r = list[i]!.getBoundingClientRect();
+					if (at < (horizontal ? (r.left + r.right) / 2 : (r.top + r.bottom) / 2)) { gap = i; break; }
+				}
+				const table = wrap.querySelector('table');
+				if (!table || gap === src || gap === src + 1) { dropLine.classList.remove('is-visible'); return; }
+				const wr = wrap.getBoundingClientRect();
+				// The part of the table in view: a wide table scrolls, and the line stays within what shows.
+				const full = table.getBoundingClientRect();
+				const sr = scroller?.getBoundingClientRect() ?? full;
+				const tr = { left: Math.max(full.left, sr.left), top: full.top, width: Math.min(full.right, sr.right) - Math.max(full.left, sr.left), height: full.height };
+				const edge = gap === 0
+					? (horizontal ? list[0]!.getBoundingClientRect().left : list[0]!.getBoundingClientRect().top)
+					: (horizontal ? list[gap - 1]!.getBoundingClientRect().right : list[gap - 1]!.getBoundingClientRect().bottom);
+				if (horizontal && (edge < sr.left - 1 || edge > sr.right + 1)) { dropLine.classList.remove('is-visible'); return; }
+				dropLine.classList.toggle('is-vertical', horizontal);
+				if (horizontal) {
+					dropLine.style.left = `${Math.round(edge - wr.left)}px`;
 					dropLine.style.top = `${Math.round(tr.top - wr.top)}px`;
-					dropLine.style.width = '2px';
+					dropLine.style.width = '';
 					dropLine.style.height = `${Math.round(tr.height)}px`;
-					dropLine.classList.add('is-visible');
-				}
-			};
-			const onUp = () => {
-				document.removeEventListener('mousemove', onMove, true);
-				document.removeEventListener('mouseup', onUp, true);
-				dragging = false;
-				colHandle.classList.remove('is-dragging');
-				dropLine.classList.remove('is-visible');
-				if (!moved) { selectWholeCol(srcCol); return; }
-				const t = tableOf(view, wrap);
-				if (t && destCol !== srcCol) replaceTable(view, t, moveColumn(t.table, srcCol, destCol));
-			};
-			document.addEventListener('mousemove', onMove, true);
-			document.addEventListener('mouseup', onUp, true);
-		});
-
-		rowHandle.addEventListener('mousedown', (e) => {
-			e.stopPropagation();
-			const srcRow = Number(rowHandle.dataset.handleRow);
-			if (Number.isNaN(srcRow) || srcRow < 0) return;
-			if (e.button === 2) { selectWholeRow(srcRow); return; }
-			if (e.button !== 0) return;
-			e.preventDefault();
-			const startY = e.clientY;
-			let moved = false;
-			let destRow = srcRow;
-			const table = wrap.querySelector('table');
-			const bodyRows = [...wrap.querySelectorAll<HTMLElement>('tbody tr')];
-			const wr = wrap.getBoundingClientRect();
-			const tr = table?.getBoundingClientRect();
-			const onMove = (ev: MouseEvent) => {
-				if (!moved && Math.abs(ev.clientY - startY) < 4) return;
-				moved = true;
-				dragging = true;
-				rowHandle.classList.add('is-dragging');
-				destRow = srcRow;
-				let lineY = 0;
-				for (let i = 0; i < bodyRows.length; i++) {
-					const r = bodyRows[i]!.getBoundingClientRect();
-					if (ev.clientY <= (r.top + r.bottom) / 2) { destRow = i; lineY = r.top - wr.top; break; }
-					destRow = i;
-					lineY = r.bottom - wr.top;
-				}
-				if (tr) {
+				} else {
 					dropLine.style.left = `${Math.round(tr.left - wr.left)}px`;
-					dropLine.style.top = `${Math.round(lineY - 1)}px`;
+					dropLine.style.top = `${Math.round(edge - wr.top)}px`;
 					dropLine.style.width = `${Math.round(tr.width)}px`;
-					dropLine.style.height = '2px';
-					dropLine.classList.add('is-visible');
+					dropLine.style.height = '';
 				}
+				dropLine.classList.add('is-visible');
 			};
-			const onUp = () => {
-				document.removeEventListener('mousemove', onMove, true);
-				document.removeEventListener('mouseup', onUp, true);
-				dragging = false;
-				rowHandle.classList.remove('is-dragging');
-				dropLine.classList.remove('is-visible');
-				if (!moved) { selectWholeRow(srcRow); return; }
-				const t = tableOf(view, wrap);
-				if (t && destRow !== srcRow) replaceTable(view, t, moveRow(t.table, srcRow, destRow));
+			const onUp = () => finish(true);
+			const onKey = (ev: KeyboardEvent) => {
+				if (ev.key !== 'Escape') return;
+				ev.preventDefault();
+				ev.stopPropagation();
+				finish(false);
 			};
 			document.addEventListener('mousemove', onMove, true);
 			document.addEventListener('mouseup', onUp, true);
-		});
+			document.addEventListener('keydown', onKey, true);
+		};
+
+		for (const [axis, handle] of [['col', colHandle], ['row', rowHandle]] as const) {
+			handle.addEventListener('mousedown', (e) => {
+				e.stopPropagation();
+				const src = Number(axis === 'col' ? handle.dataset.handleCol : handle.dataset.handleRow);
+				if (Number.isNaN(src) || src < 0) return;
+				if (e.button === 2) { selectWhole(axis, src); return; }
+				if (e.button !== 0) return;
+				e.preventDefault();
+				startDrag(axis, handle, src, e);
+			});
+		}
 	}
 
 	/** Blocks of cells: chosen with the mouse, then worked on from the keyboard and the clipboard. */

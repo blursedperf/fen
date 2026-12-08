@@ -1839,22 +1839,36 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 .cm-table-widget .cm-table-add:is(:hover, :focus-visible) { opacity: 1; color: var(--text-accent); border-color: var(--fen-border-subtle); background: var(--fen-base1); }
 .cm-table-add-column { top: 0; right: 0; bottom: var(--space-6); width: var(--space-4); }
 .cm-table-add-row { left: 0; right: var(--space-6); bottom: 0; height: var(--space-4); }
-/* Obsidian-style whisper-quiet row and column grip handles: sit outside the border, appear on hover/focus, drag to reorder. */
+/* Row and column handles: a small square grip on the table's edge, beside the cell under the pointer (tables are
+   square, so are these). Quiet until pointed at; a wider invisible margin makes them easy to catch. */
 .cm-table-handle {
 	position: absolute; display: flex; align-items: center; justify-content: center;
-	padding: 0; border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-s);
-	background: var(--fen-bg-alt); color: var(--text-muted); cursor: grab; opacity: 0; pointer-events: none; z-index: 3;
-	font-size: var(--text-xs); line-height: 1; box-shadow: var(--fen-shadow-sm);
+	padding: 0; border: var(--border-width) solid var(--fen-border-subtle); border-radius: 0;
+	background: var(--background-primary); color: var(--text-faint); cursor: grab; opacity: 0; pointer-events: none; z-index: 3;
+	transition: opacity 100ms ease-out, color 100ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out;
 }
-.cm-table-handle.is-visible { opacity: 0.72; pointer-events: auto; }
-.cm-table-handle:hover, .cm-table-handle.is-dragging { opacity: 1; color: var(--text-accent); border-color: var(--table-accent); background: var(--fen-base1); }
+.cm-table-handle::before { content: ""; position: absolute; inset: -6px; }
+.cm-table-handle .svg-icon { width: 14px; height: 14px; stroke-width: 2.25; }
+.cm-table-handle.is-visible { opacity: 1; pointer-events: auto; }
+.cm-table-handle:hover, .cm-table-handle.is-dragging { color: var(--text-on-accent); border-color: var(--table-accent); background: var(--table-accent); }
 .cm-table-handle.is-dragging { cursor: grabbing; }
-.cm-table-col-handle { top: -11px; height: 12px; width: 24px; transform: translateX(-50%); }
-.cm-table-row-handle { left: -11px; width: 12px; height: 24px; transform: translateY(-50%); }
+/* Centred on the table's top and left borders (tables-editor.ts sets their place). */
+.cm-table-col-handle { height: 14px; width: 28px; transform: translate(-50%, -50%); }
+.cm-table-row-handle { width: 14px; height: 28px; transform: translate(-50%, -50%); }
+/* While a row or column is dragged: it is dimmed where it was, and a line with square ends shows where it goes. */
+.cm-table-widget.is-moving-part :is(th, td).is-moving { opacity: 0.4; }
+body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !important; user-select: none; }
 .cm-table-drop-line {
 	position: absolute; pointer-events: none; z-index: 4; display: none;
-	background: var(--table-accent); border-radius: var(--radius-s);
+	height: 3px; width: 3px; transform: translateY(-50%);
+	background: var(--table-accent);
 }
+.cm-table-drop-line.is-vertical { transform: translateX(-50%); }
+.cm-table-drop-line::before, .cm-table-drop-line::after { content: ""; position: absolute; width: 7px; height: 7px; background: var(--table-accent); }
+.cm-table-drop-line:not(.is-vertical)::before { left: -3px; top: -2px; }
+.cm-table-drop-line:not(.is-vertical)::after { right: -3px; top: -2px; }
+.cm-table-drop-line.is-vertical::before { top: -3px; left: -2px; }
+.cm-table-drop-line.is-vertical::after { bottom: -3px; left: -2px; }
 .cm-table-drop-line.is-visible { display: block; }
 
 /* Stacked tabs (WorkspaceTabs.stacked): side by side at a reading width, scrolling sideways; each tab sticks after the

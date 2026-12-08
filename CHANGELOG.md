@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Better handles for moving table rows and columns.** The handles on a table's top and left edges are clear grip
+  icons, square like the tables, and easier to catch. Dragging one dims the row or column that is moving and shows
+  a line with square ends where it will go (none where dropping would change nothing); it now lands exactly at the
+  line, where a row dragged downwards used to land one place too low. **Esc** cancels a drag, and a wide table
+  scrolls sideways when a column is dragged to its edge.
 - **Square tables, with a bold heading row.** Tables have square corners, and the heading row is shown by bold text
   alone: the heavier line under it is gone, so every row is divided the same way. In the editor and reading view.
 - **Softer second-level headings.** In Crisp Light and Crisp Dark, H2 is a muted slate-blue beside the teal of H1

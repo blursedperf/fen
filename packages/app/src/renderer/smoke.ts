@@ -1912,6 +1912,65 @@ export async function runSmoke(app: App): Promise<void> {
 		await app.setConfig(key, was ?? (key === 'density' ? 'comfortable' : undefined));
 		return compact === '22px' || compact;
 	});
+	await check('table handles: a dragged row lands where the line shows, Esc cancels, the handles are grips', async () => {
+		const problems: string[] = [];
+		const note = await vault.create('Table handles.md', '| Name | N |\n| --- | --- |\n| A | 1 |\n| B | 2 |\n| C | 3 |\n');
+		const leaf = workspace.getLeaf(false);
+		await leaf.openFile(note);
+		await sleep(200);
+		const view = leaf.view as MarkdownView;
+		const wrap = view.contentEl.querySelector<HTMLElement>('.cm-table-widget');
+		const cell = (r: number, c: number) => wrap?.querySelector<HTMLElement>(`[data-row="${r}"][data-col="${c}"]`);
+		const order = () => view.editor.getValue().split('\n').slice(2, 5).map((l) => l.split('|')[1]!.trim()).join('');
+		const mouse = (el: EventTarget, type: string, x: number, y: number) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons: 1 }));
+		/** Drag row `from`'s handle to the vertical middle between rows (or past the last), at `y`. */
+		const dragRow = async (from: number, y: number) => {
+			const c = cell(from, 0)!;
+			c.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+			const h = wrap!.querySelector<HTMLElement>('.cm-table-row-handle')!;
+			const hr = h.getBoundingClientRect();
+			mouse(h, 'mousedown', hr.left + 4, hr.top + 4);
+			mouse(document, 'mousemove', hr.left + 4, hr.top + 20);
+			mouse(document, 'mousemove', hr.left + 4, y);
+			const line = wrap!.querySelector('.cm-table-drop-line.is-visible');
+			const dimmed = wrap!.querySelectorAll('.is-moving').length;
+			mouse(document, 'mouseup', hr.left + 4, y);
+			await sleep(150);
+			return { line: !!line, dimmed };
+		};
+		if (!wrap) problems.push('no table');
+		else {
+			const handleIcon = !!wrap.querySelector('.cm-table-row-handle svg.icon-grip-vertical') && !!wrap.querySelector('.cm-table-col-handle svg.icon-grip-horizontal');
+			if (!handleIcon) problems.push('handles are not grip icons');
+			// A down to the gap between B and C: A lands there (B A C), not below C.
+			const bc = (cell(1, 0)!.getBoundingClientRect().bottom + 2);
+			const first = await dragRow(0, bc);
+			if (order() !== 'BAC') problems.push(`after dragging A between B and C: ${order()}`);
+			if (!first.line) problems.push('no drop line');
+			if (first.dimmed < 2) problems.push('the moving row is not dimmed');
+			// Esc cancels: nothing moves.
+			const wrap2 = view.contentEl.querySelector<HTMLElement>('.cm-table-widget')!;
+			const last = wrap2.querySelector<HTMLElement>('tbody tr:last-child')!.getBoundingClientRect().bottom + 4;
+			const before = order();
+			const c0 = wrap2.querySelector<HTMLElement>('[data-row="0"][data-col="0"]')!;
+			c0.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+			const h = wrap2.querySelector<HTMLElement>('.cm-table-row-handle')!;
+			const hr = h.getBoundingClientRect();
+			mouse(h, 'mousedown', hr.left + 4, hr.top + 4);
+			mouse(document, 'mousemove', hr.left + 4, hr.top + 20);
+			mouse(document, 'mousemove', hr.left + 4, last);
+			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+			mouse(document, 'mouseup', hr.left + 4, last);
+			await sleep(150);
+			if (order() !== before) problems.push(`Esc did not cancel: ${before} → ${order()}`);
+			if (document.body.classList.contains('is-dragging-table-part')) problems.push('still dragging after Esc');
+		}
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(note);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('table density adjusts table cell spacing', async () => {
 		const was = app.config.tableDensity ?? 'compact';
 		await app.setConfig('tableDensity', 'compact');
@@ -2636,6 +2695,24 @@ export async function runShots(app: App): Promise<void> {
 		const cell = v.contentEl.querySelectorAll<HTMLElement>('.cm-table-widget td')[2];
 		cell?.focus();
 		await shot('50-table-editing');
+		// Mid-drag: the first row's grip held and moved below the last row; the row dimmed, the line where it goes.
+		{
+			const wrap = v.contentEl.querySelector<HTMLElement>('.cm-table-widget');
+			const first = wrap?.querySelector<HTMLElement>('[data-row="0"][data-col="0"]');
+			first?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+			const h = wrap?.querySelector<HTMLElement>('.cm-table-row-handle');
+			const lastRow = wrap?.querySelector<HTMLElement>('tbody tr:last-child');
+			if (h && lastRow) {
+				const hr = h.getBoundingClientRect();
+				const at = (type: string, y: number) => (type === 'mousedown' ? h : document).dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: hr.left + 4, clientY: y, button: 0, buttons: 1 }));
+				at('mousedown', hr.top + 4);
+				at('mousemove', hr.top + 20);
+				at('mousemove', lastRow.getBoundingClientRect().bottom + 4);
+				await shot('51-table-row-drag');
+				document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+				at('mouseup', hr.top + 4);
+			}
+		}
 		leaf.detach();
 		await app.vault.delete(note);
 		await app.vault.delete(earlier);
@@ -3130,13 +3207,16 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const r = el.getBoundingClientRect();
 		const narrow = r.width < ws.width - 40 && Math.abs((r.left - ws.left) - (ws.right - r.right)) < 2;
 		commands.executeCommandById('app:docket-width');
-		await sleep(40);
-		const wide = el.classList.contains('is-window-width') && Math.abs(el.getBoundingClientRect().width - ws.width) < 2 && app.config.docketWidth === 'window';
+		await until(() => Math.abs(el.getBoundingClientRect().width - el.parentElement!.getBoundingClientRect().width) < 2, 1500);
+		const wideW = el.getBoundingClientRect().width;
+		const wideCls = el.classList.contains('is-window-width');
+		const wideCfg = app.config.docketWidth;
+		const wide = wideCls && Math.abs(wideW - el.parentElement!.getBoundingClientRect().width) < 2 && wideCfg === 'window';
 		commands.executeCommandById('app:docket-width');
 		await sleep(20);
 		const back = app.config.docketWidth === 'readable';
 		press('Escape');
-		return (narrow && wide && back) || `narrow=${narrow} (${Math.round(r.width)} of ${Math.round(ws.width)}) wide=${wide} back=${back}`;
+		return (narrow && wide && back) || `narrow=${narrow} (${Math.round(r.width)} of ${Math.round(ws.width)}) wide=${wide} (cls=${wideCls} w=${Math.round(wideW)} cfg=${wideCfg}) back=${back}`;
 	});
 
 	await check('docket: pinned mode stays docked, resizes from the keyboard, is remembered', async () => {
