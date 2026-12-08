@@ -2557,6 +2557,30 @@ export async function runShots(app: App): Promise<void> {
 		await app.vault.delete(note);
 		await app.vault.delete(tasks);
 	}
+	// Editing: a property's value with its earlier values listed, and a table's cell.
+	{
+		const earlier = await app.vault.create('Shot earlier.md', '---\ncourse: Contracts\n---\n');
+		const note = await app.vault.create('Editing properties and tables.md', '---\ncourse: Torts\ntopics: [duty, breach]\ndue: 2026-12-01\n---\n\n| Case | Year | Held |\n| --- | --- | --- |\n| Donoghue v Stevenson | 1932 | Duty of care |\n| Wagon Mound | 1961 | Remoteness |\n');
+		await until(() => !!app.metadataCache.getFileCache(earlier)?.frontmatter?.course, 2000);
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		const v = leaf.view as MarkdownView;
+		v.editor.setCursor({ line: v.editor.lineCount() - 1, ch: 0 });
+		await sleep(150);
+		const course = v.contentEl.querySelector<HTMLInputElement>('.cm-properties .metadata-property[data-key="course"] .metadata-property-value input');
+		course?.focus();
+		// The offscreen window may not send focus events: open the list as a focus would.
+		course?.dispatchEvent(new FocusEvent('focus'));
+		await shot('49-properties-editing');
+		v.editor.focus();
+		document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
+		const cell = v.contentEl.querySelectorAll<HTMLElement>('.cm-table-widget td')[2];
+		cell?.focus();
+		await shot('50-table-editing');
+		leaf.detach();
+		await app.vault.delete(note);
+		await app.vault.delete(earlier);
+	}
 	app.setting.openTabById('security');
 	await shot('36-settings-security');
 	app.setting.close();

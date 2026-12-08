@@ -13,6 +13,10 @@ export interface InputSuggestOptions {
 	onChoose(value: string): void;
 	/** At most this many shown. */
 	limit?: number;
+	/** An extra class for the popup, to style it with what it belongs to ("mod-property-suggest"). */
+	cls?: string;
+	/** What the popup lines up under, left edge and width (the field's cell); the field itself if not given. */
+	anchor?: HTMLElement;
 }
 
 export class InputSuggest {
@@ -25,7 +29,7 @@ export class InputSuggest {
 	isOpen = false;
 
 	constructor(readonly input: HTMLInputElement, private opts: InputSuggestOptions) {
-		this.el = createDiv({ cls: 'suggestion-container mod-input-suggest' });
+		this.el = createDiv({ cls: `suggestion-container mod-input-suggest${opts.cls ? ` ${opts.cls}` : ''}` });
 		this.list = this.el.createDiv({ cls: 'suggestion' });
 		// Clicking a suggestion must not take the focus from the field (which would commit it first).
 		this.el.addEventListener('mousedown', (e) => e.preventDefault());
@@ -86,10 +90,11 @@ export class InputSuggest {
 	}
 
 	private position() {
-		const r = this.input.getBoundingClientRect();
+		const r = (this.opts.anchor ?? this.input).getBoundingClientRect();
 		const h = this.el.getBoundingClientRect().height;
-		const top = r.bottom + h + 8 > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4;
-		this.el.setCssStyles({ left: `${Math.max(8, r.left)}px`, top: `${top}px`, minWidth: `${Math.max(180, r.width)}px` });
+		const gap = this.opts.anchor ? 2 : 4;
+		const top = r.bottom + h + 8 > window.innerHeight ? Math.max(8, r.top - h - gap) : r.bottom + gap;
+		this.el.setCssStyles({ left: `${Math.max(8, r.left)}px`, top: `${top}px`, minWidth: `${Math.max(this.opts.anchor ? 120 : 180, r.width)}px` });
 	}
 
 	private select(i: number) {

@@ -677,27 +677,22 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .markdown-rendered .task-list-item.is-checked { color: var(--text-muted); opacity: 0.72; text-decoration: line-through; text-decoration-color: var(--text-faint); }
 .markdown-rendered .footnotes { font-size: 0.88em; color: var(--text-muted); }
 .markdown-rendered .footnote-ref a, .markdown-rendered sup a { font-size: 0.8em; }
+body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .metadata-container {
-	--prop-row: max(24px, calc(var(--row-h) + 2px));
 	display: block; margin: 0 0 var(--space-3); overflow: hidden;
 	font-family: var(--font-chrome); font-size: var(--text-sm); line-height: 1.2; font-variant-numeric: tabular-nums;
 	background: var(--background-primary);
 	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m);
 }
-.metadata-container.cm-properties:focus-within {
-	border-color: rgba(var(--fen-blue-rgb), 0.45);
-	box-shadow: 0 0 0 1px rgba(var(--fen-blue-rgb), 0.14);
-}
 .metadata-header {
 	display: flex; align-items: center; justify-content: space-between; gap: var(--space-1);
 	height: calc(var(--prop-row) - 2px); padding: 0 var(--space-1);
-	background: var(--fen-base1);
 }
 .metadata-toggle {
 	display: flex; align-items: center; gap: var(--space-1); flex: 1; min-width: 0;
 	height: 100%; padding: 0 var(--space-1); border: none; border-radius: var(--radius-s); box-shadow: none;
 	background: transparent; color: var(--text-muted); font-family: var(--font-chrome); font-size: var(--text-xs);
-	font-weight: var(--font-semibold); letter-spacing: 0.04em; text-transform: uppercase; text-align: left; cursor: var(--cursor);
+	font-weight: var(--font-medium); text-align: left; cursor: var(--cursor);
 }
 .metadata-toggle:hover, .metadata-toggle:focus-visible { color: var(--text-normal); outline: none; }
 .metadata-toggle-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
@@ -718,15 +713,10 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .metadata-property:hover { background: var(--table-hover); }
 .metadata-property-key {
 	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
-	background: color-mix(in srgb, var(--fen-base1) 55%, var(--background-primary));
-	border-right: var(--border-width) solid var(--fen-hairline);
 	color: var(--text-muted); font-weight: var(--font-medium);
 	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.metadata-property:hover > .metadata-property-key {
-	background: color-mix(in srgb, var(--table-accent) var(--table-hover-mix, 7%), color-mix(in srgb, var(--fen-base1) 55%, var(--background-primary)));
-	color: var(--fen-blue-text);
-}
+.metadata-property:hover > .metadata-property-key { color: var(--fen-blue-text); }
 .metadata-property-value {
 	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
 	color: var(--text-normal);
@@ -755,8 +745,11 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; }
 .cm-properties .metadata-property:hover > .metadata-property-key input,
 .cm-properties .metadata-property-key input:focus { color: var(--fen-blue-text); }
-.cm-properties input:not([type="checkbox"]):focus { box-shadow: inset 0 0 0 1px rgba(var(--fen-blue-rgb), 0.6); background: var(--fen-bg); outline: none; }
-.cm-properties input.is-invalid { box-shadow: inset 0 0 0 1px var(--fen-red); }
+/* Editing: no ring or border, only the row being edited tinted, the way a table's row is on hover, and the caret. */
+.cm-properties input:not([type="checkbox"]):focus { box-shadow: none; background: transparent; outline: none; }
+.cm-properties .metadata-property:focus-within { background: color-mix(in srgb, var(--table-accent) 9%, transparent); }
+.cm-properties input { caret-color: var(--table-accent); }
+.cm-properties input.is-invalid { color: var(--fen-red-text, var(--fen-red)); }
 .cm-properties .metadata-property-value input[type="date"] { width: auto; color-scheme: dark light; }
 .cm-properties .metadata-property-value input[type="checkbox"] { width: 13px; height: 13px; margin: 0 var(--space-1); accent-color: var(--fen-blue); cursor: var(--cursor); }
 .cm-properties .metadata-property-remove, .cm-properties .metadata-add-button, .cm-properties .metadata-yaml-button {
@@ -778,8 +771,11 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 .metadata-chip:not(:has(.metadata-chip-remove)) { padding: 0 var(--space-2); }
 .metadata-chip-remove { padding: 0 2px; border: none; background: none; color: inherit; opacity: 0.6; cursor: var(--cursor); line-height: 1; }
 .metadata-chip-remove:hover { opacity: 1; }
-.cm-properties .metadata-chips { flex: 1; min-width: 0; }
-.cm-properties .metadata-chips input.metadata-chip-input { flex: 1 1 2em; width: 2em; min-width: 2em; height: 18px; }
+.cm-properties .metadata-chips { flex: 1; min-width: 0; padding: 0; }
+.cm-properties .metadata-property-value .metadata-chips input.metadata-chip-input { flex: 1 0 1.5em; width: 1.5em; min-width: 1.5em; height: 18px; padding: 0 2px; }
+/* The ▾ takes no room until it shows, so a list's chips and its field keep to one line where they can. */
+.cm-properties .metadata-property-value { position: relative; }
+.cm-properties .metadata-property-value.mod-list .metadata-property-dropdown { position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%); background: var(--background-primary); }
 
 /* ---------------------------------------------------------------------------- popups
    Palette, switcher, editor suggestions and menus share one row: --row-h tall, accent edge
@@ -844,6 +840,17 @@ input.prompt-input:focus { box-shadow: none; }
 	color: var(--text-normal);
 	box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.3);
 }
+/* A property's earlier values (and names): a plain list in the card's own style, under the field's cell. */
+.suggestion-container.mod-property-suggest {
+	min-width: 0; max-height: calc(var(--prop-row) * 8 + 2px); font-family: var(--font-chrome); font-size: var(--text-sm);
+	background: var(--background-primary); backdrop-filter: none;
+	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m); box-shadow: var(--fen-shadow-sm);
+}
+.mod-property-suggest .suggestion { padding: 0; }
+.mod-property-suggest .suggestion-item { min-height: var(--prop-row); padding: 0 var(--space-2); font-size: inherit; border-radius: 0; }
+.mod-property-suggest .suggestion-item + .suggestion-item { border-top: var(--border-width) solid var(--fen-hairline); }
+.mod-property-suggest .suggestion-item:hover:not(.is-selected) { background: var(--table-hover); }
+.mod-property-suggest .suggestion-item.is-selected { background: color-mix(in srgb, var(--table-accent) 12%, transparent); color: var(--fen-blue-text); box-shadow: none; }
 .suggestion-item.mod-complex { flex-direction: row; align-items: center; gap: var(--space-2); }
 .suggestion-content { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .suggestion-prefix { color: var(--text-faint); }
@@ -1762,21 +1769,25 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 	padding: 0 var(--space-6) var(--space-6) 0;
 	overflow: visible;
 }
-.cm-table-scroll { overflow-x: auto; max-width: 100%; }
+.cm-table-scroll { overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
+/* Columns as wide as their text up to a limit, then wrapping between words; the table scrolls sideways when wider than the pane. */
+.cm-table-widget table { width: max-content; }
+.cm-table-widget :is(th, td) { max-width: var(--table-cell-max-w, 24em); }
 .cm-table-widget table {
 	border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums;
 	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
 	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-l);
 }
-/* Cells keep a usable size when empty and are edited in place: the focused cell gets a clean inset accent ring. */
+/* Cells keep a usable size when empty and are edited in place: the cell being edited is tinted (no ring), and its
+   words wrap only between words; a table too wide for the pane scrolls sideways instead. */
 .cm-table-widget :is(th, td) {
-	min-width: var(--table-cell-min-w, 5em); height: var(--table-cell-h, 2.2em); padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3));
+	min-width: var(--table-cell-min-w, 4em); height: var(--table-cell-h, 2.2em); padding: var(--table-pad-y, var(--space-2)) var(--table-pad-x, var(--space-3));
 	cursor: text; vertical-align: top; outline: none;
-	white-space: pre-wrap; overflow-wrap: break-word; caret-color: var(--table-accent);
+	white-space: pre-wrap; overflow-wrap: normal; word-break: normal; caret-color: var(--table-accent);
 }
 .cm-table-widget th { background: var(--fen-base1); border-bottom: var(--border-width) solid var(--fen-border-subtle); font-weight: var(--font-semibold); line-height: var(--line-height-tight); text-align: left; }
-.cm-table-widget :is(th, td):focus { background: var(--background-primary); box-shadow: inset 0 0 0 1px var(--background-primary), inset 0 0 0 3px var(--table-accent); }
-.cm-table-widget th:focus { background: var(--fen-base1); box-shadow: inset 0 0 0 1px var(--fen-base1), inset 0 0 0 3px var(--table-accent); }
+.cm-table-widget td:focus { background: color-mix(in srgb, var(--table-accent) 9%, transparent); }
+.cm-table-widget th:focus { background: color-mix(in srgb, var(--table-accent) 9%, var(--fen-base1)); }
 /* A block of cells selected (dragged across, Shift+click, Shift+arrows): uniform accent tint, keyboard in hidden field. */
 .cm-table-widget td.is-selected { background: var(--table-selection); }
 .cm-table-widget th.is-selected { background: color-mix(in srgb, var(--table-accent) var(--table-selection-mix, 18%), var(--fen-base1)); }

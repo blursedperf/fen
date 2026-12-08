@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Calmer editing of properties and tables.** Editing a property no longer outlines the properties box or draws a
+  ring round the field: the row you are editing is tinted, as a table row is on hover. Properties are simpler to
+  read, with no shaded name column or heading band. A property's dropdown of earlier values (and names) now looks
+  like part of the properties box: the same edges, type and row height, lined up under the field. A list's chips
+  and the place to type the next one stay on one line where they fit.
+- **Tables keep words whole.** A table's cell being edited is tinted instead of ringed, columns are as wide as their
+  text (up to a limit, then wrapping between words, never inside one: "1932" no longer splits), and a table wider than
+  its pane scrolls sideways.
+
 ## v0.32.5
 
 - **Roomier properties, with a kind for each.** Property rows are taller with larger text, and a field's focus ring

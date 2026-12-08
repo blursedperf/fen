@@ -322,7 +322,7 @@ class PropertiesWidget extends WidgetType {
 					if (parts.length) set([...items, ...parts], true);
 					input.value = '';
 				};
-				const suggest = new InputSuggest(input, { source: () => (this.source?.values(key) ?? []).filter((v) => !items.includes(v)), onChoose: addItem });
+				const suggest = new InputSuggest(input, { source: () => (this.source?.values(key) ?? []).filter((v) => !items.includes(v)), onChoose: addItem, cls: 'mod-property-suggest', anchor: cell });
 				this.dropdown(cell, suggest, () => (this.source?.values(key) ?? []).some((v) => !items.includes(v)));
 				input.addEventListener('keydown', (e) => {
 					if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addItem(); }
@@ -337,7 +337,7 @@ class PropertiesWidget extends WidgetType {
 				const input = cell.createEl('input', { type: 'text', value: text, attr: { 'aria-label': key } });
 				if (typeof value === 'object' && value !== null) { input.readOnly = true; input.title = 'Edit as YAML to change this value'; return; }
 				const commit = () => { if (input.value !== text) set(input.value === '' ? null : input.value); };
-				const suggest = new InputSuggest(input, { source: () => this.source?.values(key) ?? [], onChoose: commit });
+				const suggest = new InputSuggest(input, { source: () => this.source?.values(key) ?? [], onChoose: commit, cls: 'mod-property-suggest', anchor: cell });
 				this.dropdown(cell, suggest, () => (this.source?.values(key) ?? []).some((v) => v !== text));
 				input.addEventListener('change', commit);
 				input.addEventListener('keydown', (e) => leave(input, e, commit));
@@ -360,6 +360,8 @@ class PropertiesWidget extends WidgetType {
 
 	private suggestKeys(input: HTMLInputElement, onChoose: () => void) {
 		new InputSuggest(input, {
+			cls: 'mod-property-suggest',
+			anchor: input.parentElement ?? undefined,
 			source: () => {
 				const have = new Set(this.entries.map(([k]) => k));
 				return (this.source?.keys() ?? []).map((k) => k.key).filter((k) => !have.has(k));
