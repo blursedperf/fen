@@ -1,6 +1,6 @@
 /**
  * The Docket's commands, and building it. The Docket is the way into everything since the sidebars
- * went (Phase 6): its key (Super+D, ⌘D on macOS, Ctrl+P on Windows) opens it; the old palette, switcher and sidebar commands open it where their
+ * went (Phase 6): its key (Super+J, ⌘J on macOS, Ctrl+P on Windows) opens it; the old palette, switcher and sidebar commands open it where their
  * feature now lives. The `docket` setting exists only so tests can take it down and build it again.
  */
 import { type App, Platform, defaultDocketKey, defaultDocketModeKey } from '@fen/api';

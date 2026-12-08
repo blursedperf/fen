@@ -1,6 +1,6 @@
 # Commands
 
-Run commands from the Docket (Super+D: ⌘D on a Mac, Ctrl+P on Windows; type "AGLC4" to list them). **Insert footnote** has its own key, **Super+Alt+F** (⌘⌥F on a Mac); give the others you use most a hotkey in **Settings → Hotkeys**.
+Run commands from the Jetty (Super+J: ⌘J on a Mac, Ctrl+P on Windows; type "AGLC4" to list them). **Insert footnote** has its own key, **Super+Alt+F** (⌘⌥F on a Mac); give the others you use most a hotkey in **Settings → Hotkeys**.
 
 ## Writing
 

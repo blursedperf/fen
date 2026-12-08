@@ -314,11 +314,11 @@ describe('the Jetty key and the Super key', () => {
 	const linux = { isMacOS: false, isLinux: true };
 	const mac = { isMacOS: true };
 	const win = { isMacOS: false, isWin: true };
-	it('is Super+D (⌘D on macOS), and Ctrl+P on Windows, where Win+D shows the desktop', () => {
-		expect(formatHotkey(defaultDocketKey(linux), linux)).toBe('Super+D');
-		expect(formatHotkey(defaultDocketKey(mac), mac)).toBe('⌘D');
+	it('is Super+J (⌘J on macOS), and Ctrl+P on Windows, which keeps the Win key for itself', () => {
+		expect(formatHotkey(defaultDocketKey(linux), linux)).toBe('Super+J');
+		expect(formatHotkey(defaultDocketKey(mac), mac)).toBe('⌘J');
 		expect(formatHotkey(defaultDocketKey(win), win)).toBe('Ctrl+P');
-		expect(formatHotkey(defaultDocketModeKey(linux), linux)).toBe('Super+Shift+D');
+		expect(formatHotkey(defaultDocketModeKey(linux), linux)).toBe('Super+Shift+J');
 		expect(formatHotkey(defaultDocketModeKey(win), win)).toBe('Ctrl+Shift+P');
 	});
 	it('calls the Meta key Super on Linux and Win on Windows', () => {

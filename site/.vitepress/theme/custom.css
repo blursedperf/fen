@@ -252,3 +252,8 @@
 .vp-doc .shots p { display: contents; }
 .vp-doc .shots img.shot { margin: 0; }
 @media (max-width: 640px) { .vp-doc .shots { grid-template-columns: 1fr; } }
+
+/* The home page's opening words: the idea behind Fen, in a calm, readable column. */
+.fen-intro { max-width: 720px; margin: 8px auto 32px; text-align: center; }
+.fen-intro p { font-size: 18px; line-height: 1.75; color: var(--vp-c-text-2); }
+.fen-intro a { font-weight: 600; white-space: nowrap; }

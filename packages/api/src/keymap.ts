@@ -97,11 +97,11 @@ const RESERVED: { keys: string; what: string; on?: 'mac' | 'other' | 'win' }[] =
 ];
 
 /**
- * The Docket key as it comes: Super+D (⌘D on macOS). Windows keeps Win+D for showing the desktop and never passes it
- * to apps, so there it is Ctrl+P.
+ * The Jetty key as it comes: Super+J (⌘J on macOS). Windows keeps the Win key's letters for itself (Win+J among
+ * them, on some versions) and may never pass them to apps, so there it is Ctrl+P.
  */
 export function defaultDocketKey(p: Platformish): Hotkey {
-	return p.isWin ? { modifiers: ['Mod'], key: 'p' } : { modifiers: ['Meta'], key: 'd' };
+	return p.isWin ? { modifiers: ['Mod'], key: 'p' } : { modifiers: ['Meta'], key: 'j' };
 }
 
 /** Switching the Docket between peek and pinned: the Docket key with Shift. */

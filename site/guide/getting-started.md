@@ -4,8 +4,8 @@ This page takes you from a fresh install to writing, finding and linking notes w
 about ten minutes.
 
 ::: tip Keys on this site
-**⌘** is the Command key on a Mac. On Windows and Linux, read **⌘** as **Ctrl**, except in **⌘D**, the Jetty's
-key, which is **Ctrl+P** on Windows and **Super+D** (the Windows key) on Linux. Every shortcut can be changed in Settings → Hotkeys, and the Jetty always shows the current ones:
+**⌘** is the Command key on a Mac. On Windows and Linux, read **⌘** as **Ctrl**, except in **⌘J**, the Jetty's
+key, which is **Ctrl+P** on Windows and **Super+J** (the Windows key) on Linux. Every shortcut can be changed in Settings → Hotkeys, and the Jetty always shows the current ones:
 type `?` in it.
 :::
 
@@ -20,7 +20,7 @@ or sync however you like. The first time Fen opens, it asks for one:
   - **Legal**: Subjects, Authorities, Outline, Cite, Pond and Layout, an optional preset for law notes and legal citations.
 - **Try the example pond**: sample notes (with a recording, a reading and study examples), copied into *Fen example* in your Documents. A quick way to look around.
 
-![The hint shown when Fen first opens a pond: Super+D for everything](/screenshots/00-first-run-hint.png){.shot}
+![The hint shown when Fen first opens a pond: Super+J for everything](/screenshots/00-first-run-hint.png){.shot}
 
 You can have as many ponds as you like, one per subject or one for everything. **⌘⇧O** switches between
 them, as does the pond's name at the bottom left.
@@ -34,8 +34,8 @@ your notes and settings to the cloud so everything stays fast, indexed, and avai
 
 ## 2. Open the Jetty
 
-Press **⌘D**. The **Jetty** drops from the top of the window with the cursor in its search box. Press **Esc** and
-it goes, leaving your cursor where it was. Almost everything in Fen is in here.
+Press **⌘J**. The **Jetty** comes down from the top of the window, as wide as a line of your note, with the cursor
+in its search box. Press **Esc** and it goes, leaving your cursor where it was. Almost everything in Fen is in here.
 
 ![The Jetty open over a note, searching for Mabo](/screenshots/23-docket-search.png){.shot}
 
@@ -73,7 +73,7 @@ other built-in panels (such as Outline or Subjects), custom panels you build, or
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
 **Enter** work in a panel as they do in the results.
 
-**⌘⇧D** pins the Jetty open above your note, for when you want a panel in view while you write.
+**⌘⇧J** pins the Jetty open above your note, for when you want a panel in view while you write.
 
 ## 3. Write
 
@@ -99,13 +99,13 @@ between panes, and **⌘⇧Enter** zooms one pane to fill the window. The **Layo
 
 The **gear** at the bottom left, beside the pond's name, opens Settings. Under **Appearance**: eighteen colour
 palettes in light and dark, an accent colour, fonts, the **density** (Compact, Comfortable or Spacious), Jetty
-position (top tray or left/right sidebar) and the icon set.
+position (top tray or left/right sidebar), its width (readable or the whole window) and the icon set.
 
 ![Settings, Appearance](/screenshots/10-settings-appearance.png){.shot}
 
 ## Next
 
-- [The Jetty](./docket) in depth: actions, every panel, and making panels of your own.
+- [The Jetty](./jetty) in depth: actions, every panel, and making panels of your own.
 - Optional built-in plugins (turn on in Settings → Plugins): [tasks](./tasks), [flashcards](./study),
   [searching outlines](./outlines), and [AGLC4 citations](./aglc4).
 - [Keyboard shortcuts](./shortcuts), all on one page.

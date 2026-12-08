@@ -1,15 +1,15 @@
 # Keyboard shortcuts
 
-**⌘** is Command on a Mac and **Ctrl** on Windows and Linux, except in the Jetty's key, **⌘D**, which is **Ctrl+P**
-on Windows and **Super+D** on Linux. **⌥** is Option on a Mac and **Alt** on Windows and Linux. Every shortcut can be changed in **Settings → Hotkeys**, and the
+**⌘** is Command on a Mac and **Ctrl** on Windows and Linux, except in the Jetty's key, **⌘J**, which is **Ctrl+P**
+on Windows and **Super+J** on Linux. **⌥** is Option on a Mac and **Alt** on Windows and Linux. Every shortcut can be changed in **Settings → Hotkeys**, and the
 Jetty always lists the current ones: type `?` in it.
 
 ## The Jetty
 
 | Keys | |
 |---|---|
-| **⌘D** | Open or close the Jetty |
-| **⌘⇧D** | Peek or pinned |
+| **⌘J** | Open or close the Jetty |
+| **⌘⇧J** | Peek or pinned |
 | **⌘⇧/** | Show shortcuts available right here (context-aware tooltip) |
 | **⌘1** … **⌘9** | Show a panel |
 | **⌘⌥↓ / ↑** | Taller / shorter |

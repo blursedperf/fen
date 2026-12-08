@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildContextShortcuts } from '../src/renderer/shortcuts-context';
 
 const MOCK_KEYS: Record<string, string> = {
-	'app:docket': '⌘D',
-	'app:docket-toggle-mode': '⌘⇧D',
+	'app:docket': '⌘J',
+	'app:docket-toggle-mode': '⌘⇧J',
 	'app:quick-switcher': '⌘O',
 	'app:new-note': '⌘N',
 	'app:new-tab': '⌘T',
@@ -39,7 +39,7 @@ describe('buildContextShortcuts', () => {
 	it('returns citation shortcuts when caret is on a citation', () => {
 		const res = buildContextShortcuts({ region: 'editor-citation', isMac: true, keyOf });
 		expect(res.heading).toBe('Editing · Citation');
-		expect(res.groups[0]!.items.some((i) => i.keys === '⌘D')).toBe(true);
+		expect(res.groups[0]!.items.some((i) => i.keys === '⌘J')).toBe(true);
 		expect(res.groups[0]!.items.some((i) => i.keys === '⌘I')).toBe(true);
 	});
 
@@ -55,7 +55,7 @@ describe('buildContextShortcuts', () => {
 		expect(outline.heading).toBe('Jetty · Outline');
 		expect(outline.groups[0]!.items.some((i) => i.label.includes('Move section'))).toBe(true);
 		// Peek/pin toggle is omitted when Docket is docked as a sidebar.
-		expect(outline.groups[1]!.items.some((i) => i.keys === '⌘⇧D')).toBe(false);
+		expect(outline.groups[1]!.items.some((i) => i.keys === '⌘⇧J')).toBe(false);
 
 		const subjects = buildContextShortcuts({ region: 'pinned-panel', panelId: 'core:subjects', panelTitle: 'Subjects', isMac: false, keyOf });
 		expect(subjects.heading).toBe('Sidebar · Subjects');

@@ -18,7 +18,7 @@ const assetName = older('0.25.4', version) ? 'Fen' : 'Docketeer';
 
 export default defineConfig({
 	title: 'Fen',
-	description: 'Quiet, offline Markdown notes that stay on your computer: a keyboard-first Jetty, tiling panes, encryption, and optional plugins for tasks, flashcards, outlines and citations. Free for macOS, Windows and Linux.',
+	description: 'A quiet, offline place to keep your notes: plain Markdown in a folder of your own, the Jetty one key away, tiling panes, encryption, and optional plugins for tasks, flashcards, outlines and citations. Free for macOS, Windows and Linux.',
 	lang: 'en-AU',
 	base,
 	cleanUrls: true,
@@ -27,8 +27,8 @@ export default defineConfig({
 		['link', { rel: 'icon', type: 'image/png', href: `${base}favicon.png` }],
 		// On an iPhone's home screen: the app's own full-bleed icon (iOS rounds it).
 		['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
-		['meta', { property: 'og:title', content: 'Fen — quiet, offline Markdown notes' }],
-		['meta', { property: 'og:description', content: 'Plain Markdown notes on your own computer, with a keyboard-first Jetty, tiling panes, local encryption and optional plugins for tasks, flashcards, outlines and citations. Nothing goes online.' }],
+		['meta', { property: 'og:title', content: 'Fen — a quiet, offline place to keep your notes' }],
+		['meta', { property: 'og:description', content: 'Plain Markdown in a folder of your own, the Jetty one key away, tiling panes, local encryption and optional plugins for tasks, flashcards, outlines and citations. Nothing goes online.' }],
 		['meta', { property: 'og:image', content: `https://${owner}.github.io${base}screenshots/01-main-crisp-light.png` }],
 	],
 	vite: {
@@ -37,6 +37,7 @@ export default defineConfig({
 	themeConfig: {
 		logo: '/logo.png',
 		nav: [
+			{ text: 'Why Fen', link: '/why' },
 			{ text: 'Guide', link: '/guide/getting-started' },
 			{ text: 'Privacy', link: '/privacy' },
 			{ text: 'Support', link: '/support' },
@@ -50,6 +51,7 @@ export default defineConfig({
 			{
 				text: 'Start here',
 				items: [
+					{ text: 'Why Fen', link: '/why' },
 					{ text: 'Download and install', link: '/download' },
 					{ text: 'Getting started', link: '/guide/getting-started' },
 					{ text: 'Keyboard shortcuts', link: '/guide/shortcuts' },

@@ -1,8 +1,11 @@
 # The Jetty
 
-The Jetty is the heart of Fen: one tray, dropped from the top of the window (or docked as a collapsible, resizable
-left or right sidebar), that holds search, commands and every panel. Press **⌘D**, do what you came for, press **Esc**,
-and you are back in your note with the cursor where you left it.
+The Jetty is the way out to everything in Fen: one tray of search, commands and panels that comes down from the top
+of the window, as wide as a line of your note (or docks as a collapsible, resizable left or right sidebar). Press
+**⌘J**, do what you came for, press **Esc**, and you are back in your note with the cursor where you left it.
+
+Everything in it is named to be understood at a glance: a command is just its name ("New note", "Zoom PDF in"), and
+when a row has more to say, hovering it shows a tooltip.
 
 ![The Jetty open over an essay](/screenshots/23-docket-search.png){.shot}
 
@@ -10,15 +13,15 @@ and you are back in your note with the cursor where you left it.
 
 | Keys | |
 |---|---|
-| **⌘D** (Ctrl+P on Windows, Super+D on Linux) | Open the Jetty, or close it |
-| **⌘⇧D** (Ctrl+Shift+P on Windows, Super+Shift+D on Linux) | Switch between **peek** (over the note, gone when you are done) and **pinned** (docked above the note) |
+| **⌘J** (Ctrl+P on Windows, Super+J on Linux) | Open the Jetty, or close it |
+| **⌘⇧J** (Ctrl+Shift+P on Windows, Super+Shift+J on Linux) | Switch between **peek** (over the note, gone when you are done) and **pinned** (docked above the note) |
 | **⌘⌥↓ / ⌘⌥↑** | Make it taller or shorter (or drag its lower edge) |
 | **Esc** | Back one step: actions, then results, then clear the search, then close |
 
 Where it opens depends on where you are: it opens on the panel you used last (and in the Legal layout, with the cursor on a citation or footnote, it can open on Authorities or Cite). Its mode, height, width and last panel are remembered.
 
 Pinned, **Esc** gives the keyboard back to your note but leaves the Jetty in view, so a panel (the outline, say)
-can stay beside your writing. **⌘D** takes the keyboard again.
+can stay beside your writing. **⌘J** takes the keyboard again.
 
 Pinnable sidebars and position: click the layout chooser in the Jetty bar (or **Settings → Appearance → Jetty**)
 to move the Jetty between the **top tray**, **left sidebar**, or **right sidebar** (drag the sidebar edge to resize,
@@ -74,7 +77,7 @@ next place, every note citing it, and citing it again; a task offers checking it
 
 ## Panels
 
-The tabs under the search box are panels. New ponds start with **Generic** panels (**Files and Folders**, **Pond** and **Layout**), and any other built-in or plugin panel can be shown in *Arrange the Jetty's panels*. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
+The tabs under the search box are panels. New ponds start with **Generic** panels (**Files and Folders**, **Pond** and **Layout**), and any other built-in or plugin panel can be shown with **Arrange panels**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
 through them. Inside a panel, **↑ ↓** move and **Enter** acts, as with results.
 
 | Panel | What it holds |
@@ -91,7 +94,7 @@ through them. Inside a panel, **↑ ↓** move and **Enter** acts, as with resul
 
 ### Your own panels
 
-Panels can be hidden, put in another order, and made from scratch. Run **Arrange the Jetty's panels** (also in the
+Panels can be hidden, put in another order, and made from scratch. Run **Arrange panels** (also in the
 Pond panel) to show or hide each one and move it earlier or later. **New panel…** makes a panel of your
 own from any mix of:
 

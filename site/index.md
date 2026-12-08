@@ -1,36 +1,39 @@
 ---
 layout: home
 title: Fen
-titleTemplate: Quiet, offline Markdown notes
+titleTemplate: A quiet, offline place for your notes
 
 hero:
   name: Fen
-  text: Quiet, offline Markdown notes that stay on your computer
-  tagline: Plain Markdown files in a folder you own, tiling panes, local encryption, and the Jetty — a keyboard-first tray and dockable sidebar that reaches everything without leaving your work. Optional built-in plugins add tasks, flashcards, outline search and legal citations. Nothing goes online. Currently in beta.
+  text: A quiet place to keep your notes
+  tagline: Plain Markdown in a folder of your own, your pond. Press ⌘J and the Jetty reaches out to everything; press Esc and you are back in the still water of your note. Nothing goes online, nothing gets in the way, and nothing is ever locked in. Free for macOS, Windows and Linux. In beta.
   image:
     src: /logo.png
-    alt: The Fen icon
+    alt: The Fen icon, glowing reeds
   actions:
     - theme: brand
       text: Download
       link: /download
     - theme: alt
+      text: Why Fen
+      link: /why
+    - theme: alt
       text: Get started
       link: /guide/getting-started
 
 features:
+  - icon: 🌾
+    title: Still water
+    details: One accent colour, one way of showing where you are, commands that say what they do in a word or two. The screen is for your writing; everything else comes when called and goes when you are done.
+  - icon: 🪷
+    title: Your pond, your files
+    details: A pond is a folder of ordinary Markdown files. Open them in any editor, sync them however you like, and keep them long after any app. Have one pond for everything or one for each subject.
   - icon: ⌨️
-    title: Keyboard first
-    details: "Press ⌘D (Ctrl+P on Windows, Super+D on Linux) and the Jetty drops down: find a note, run a command, switch panes, open a panel. Your hands stay on the keys."
-  - icon: 🗂️
-    title: Your files, your folder
-    details: Notes are ordinary Markdown files in a folder you choose. Open them in any editor, sync them however you like, keep them forever.
+    title: The Jetty
+    details: "⌘J (Super+J on Linux, Ctrl+P on Windows) and the Jetty comes down over your note, as wide as a line of it: find a note, run a command, open a panel. Your hands never leave the keys."
   - icon: 🔒
-    title: Offline, absolutely
-    details: Fen cannot reach the internet. Every request is refused by the app itself, whatever a plugin tries. No account, no tracking, no cloud.
-  - icon: 🧩
-    title: Clean by default, extensible when you want
-    details: Start with plain Markdown and Generic panels, or turn on built-in plugins for tasks, spaced-repetition flashcards, whole-tree outline search, and optional legal citations.
+    title: Kept safe, kept offline
+    details: Fen cannot reach the internet; the app itself refuses every request, whatever a plugin tries. No account, no tracking, no cloud. Lock the notes that matter with a passphrase only you know.
 ---
 
 <script setup>
@@ -40,33 +43,57 @@ const shot = (name) => withBase(`/screenshots/${name}.png`);
 
 <div class="showcase">
 
+<div class="fen-intro">
+
+People once hid what they valued in the fens: still, quiet places where things were kept safe for a very long time.
+Fen is built on the same idea. Your notes stay in your own folder, in plain text that will outlast the app. The app
+stays still and out of your way while you write. When you need something, one key brings it to you.
+[The ideas behind Fen →](/why)
+
+</div>
+
 ::: warning Using iCloud Drive for your pond?
 If you save your pond in **iCloud Drive**, set the pond folder to **Keep Downloaded** on **every device**
 (Finder on macOS: right-click → **Keep Downloaded**; Files on iPhone/iPad: long-press → **Keep Downloaded**). That
-prevents iCloud from offloading notes or settings to the cloud so your entire pond stays fast, searchable, and ready
+stops iCloud offloading notes or settings to the cloud, so your whole pond stays fast, searchable and ready
 offline. See [iCloud Drive setup](/guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive).
 :::
 
 <div class="showcase-row">
 <div class="showcase-text">
 
-## Everything is one keystroke away
+## The Jetty: everything, one key away
 
-The Jetty drops from the top of the window — or docks cleanly as a collapsible left or right sidebar — and individual panels can be dragged to either window edge. Type to search every note, heading and command at
-once; type `>` for commands, `/` for headings, `~` to search inside structured outlines. Enter opens a result, ⌘Enter opens
-it beside the note you are in, Shift+Enter links to it, and ⌘⇧/ shows the shortcuts available right where you are.
+The Jetty comes down over your note, half the window tall and as wide as a line of writing, then goes again with
+**Esc**. Type to search every note, heading and command at once, or start with `>` for commands, `/` for headings
+and `~` to search inside outlines. **Enter** opens a result, **⌘Enter** opens it beside your note, **Shift+Enter**
+links to it. Pin it above your note, dock it at either side, or stretch it to the full window: it is yours to place.
 
 </div>
-<img :src="shot('23-docket-search')" alt="The Jetty open over a note, searching across notes and headings">
+<img :src="shot('23-docket-search')" alt="The Jetty over a note, searching across notes, authorities and commands">
 </div>
 
 <div class="showcase-row">
 <div class="showcase-text">
 
-## Make it yours
+## Ponds, not databases
 
-Eighteen colour palettes, light and dark — led by Crisp Light (vivid teal with a deep slate-teal sidebar beside a pure white page) and Crisp Dark — plus your own fonts, three densities, two icon sets, tiling panes, custom Jetty panels and saved
-layouts. Plugins can add their own commands, panels and searches.
+A pond is just a folder. Fen reads the Markdown files in it, and that is all it needs: no import, no export, no
+hidden store. The **Pond** panel shows its files and folders, keeps encrypted notes locked until you unlock them,
+and sorts out versions that arrive from your other devices. Switch between ponds with **⌘⇧O**.
+
+</div>
+<img :src="shot('32-docket-homebase')" alt="The Pond panel in the Jetty: the pond's files and folders, and locking">
+</div>
+
+<div class="showcase-row">
+<div class="showcase-text">
+
+## Quiet, and yours
+
+Eighteen colour palettes in light and dark, led by Crisp Light and Crisp Dark, plus your own accent, fonts, three
+densities and two icon sets. Tile notes into panes from the keyboard, save layouts, and build your own Jetty panels
+from commands, file trees and note lists. However you set it, it stays calm.
 
 </div>
 <img :src="shot('02-palette-tokyo-night')" alt="Fen in the Tokyo Night palette">
@@ -77,7 +104,8 @@ layouts. Plugins can add their own commands, panels and searches.
 
 ## Study from your own notes
 
-Turn on the built-in **Pomodoro Flashcards** plugin and write `Question :: Answer`, clozes or `Q:`/`A:` blocks anywhere in your Markdown notes. Review them with spaced repetition beside a focus timer, and see what is due from the **Study** panel.
+Turn on **Pomodoro Flashcards** and write `Question :: Answer`, clozes or `Q:`/`A:` blocks anywhere in your notes.
+Review them with spaced repetition beside a focus timer, and see what is due from the **Study** panel.
 
 </div>
 <img :src="shot('48-study-view')" alt="The study view: a focus timer above a flashcard">
@@ -86,21 +114,23 @@ Turn on the built-in **Pomodoro Flashcards** plugin and write `Question :: Answe
 <div class="showcase-row">
 <div class="showcase-text">
 
-## Search your outlines as outlines
+## Search outlines as outlines
 
-With the **Whole-Tree Search** plugin, type `~` and a few words to search structured notes and outlines: each match is shown with the heading above it, its parent
-points and everything nested under it — the whole branch, not a line out of context.
+With **Whole-Tree Search**, type `~` and a few words: each match comes with the heading above it, its parent points
+and everything nested under it. The whole branch, not a line out of context.
 
 </div>
-<img :src="shot('46-docket-whole-tree')" alt="Whole-tree search showing a match with its parent headings and nested points in context">
+<img :src="shot('46-docket-whole-tree')" alt="Whole-tree search showing a match with its parent headings and nested points">
 </div>
 
 <div class="showcase-row">
 <div class="showcase-text">
 
-## Optional legal citation tools
+## Legal citations, when you want them
 
-If you write legal essays or briefs, opt-in built-in plugins add **AGLC4** and **Bluebook** citation checking, footnote suggestions, an **Authorities** panel, and Word or PDF export with footnotes and a bibliography — all tucked neatly out of the way unless you turn them on.
+For law students and lawyers, opt-in plugins add **AGLC4** and **Bluebook** citation checking, next-element
+suggestions, an **Authorities** panel, and Word or PDF export with real footnotes and a bibliography. Leave them off
+and you will never see them.
 
 </div>
 <img :src="shot('26-docket-authorities')" alt="The optional Authorities panel listing cited cases and statutes">

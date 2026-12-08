@@ -29,7 +29,7 @@ by the app itself, whatever a plugin tries. Free for macOS, Windows and Linux.
 I'm always on my laptop, where sidebars take up too much room, and I wanted a keyboard-first notes app
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
 Everything is reached through **the Jetty**, a tray that drops from the top of the window — or docks as a collapsible
-left or right sidebar (**⌘D** on macOS, **Ctrl+P** on Windows, **Super+D** on Linux): search across notes, commands,
+left or right sidebar (**⌘J** on macOS, **Ctrl+P** on Windows, **Super+J** on Linux): search across notes, commands,
 and panels. New ponds start with **Generic** panels (*Files and Folders*, *Pond* and *Layout*), and panels can
 be hidden, reordered, pinned to either window edge, and built from commands, file trees, note lists and built-in
 sections. Notes tile into panes from the keyboard.

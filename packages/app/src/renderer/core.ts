@@ -130,7 +130,7 @@ function swatch(parent: HTMLElement, palette: Palette | null) {
 
 const ICON_PREVIEW = ['file-text', 'folder-open', 'search', 'history', 'book-open', 'settings', 'square-pen', 'trash-2', 'terminal', 'zoom-in'];
 
-/** A command's first hotkey as shown to people ("Super+Shift+D"), or '' if it has none. */
+/** A command's first hotkey as shown to people ("Super+Shift+J"), or '' if it has none. */
 function keyText(app: App, id: string): string {
 	const cmd = app.commands.findCommand(id);
 	const k = cmd ? app.commands.hotkeysFor(cmd)[0] : undefined;
