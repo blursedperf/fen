@@ -26,6 +26,7 @@
     "shots": "npm run build && npm run shots -w @fen/app",
     "lint:css": "node scripts/css-lint.mjs",
     "shots:diff": "node scripts/shots-diff.mjs",
+    "check:example": "npm run build && node scripts/check-example.mjs",
     "bench": "npm run build && node scripts/bench.mjs"
   },
   "devDependencies": {

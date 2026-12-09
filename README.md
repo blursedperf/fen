@@ -57,8 +57,10 @@ Five optional plugins ship built in (turn on only what you want in Settings → 
 | **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
 
 To look around first, choose *Try the example pond* on the welcome screen (or *Switch pond* → *Open the
-example pond*): sample notes with a recording and a reading, copied into "Fen example" in your Documents. Its
-source is in [packages/app/example](packages/app/example).
+example pond*): law notes with a working example of every part of Fen, copied into "Fen example" in your
+Documents, whose *Start here* note is a tour and a checklist. Its source is in
+[packages/app/example](packages/app/example); `npm run check:example` opens a fresh copy in the app and checks each
+part. Every new pond starts with a *Welcome* note on how to use Fen.
 
 The [website](https://blursedperf.github.io/fen/) has the full user guide. For the design: [PLAN.md](PLAN.md)
 (the architecture, the plugin API and the roadmap) and [docs/docket](docs/docket) (the Jetty's design, its panels

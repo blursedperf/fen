@@ -1,0 +1,31 @@
+filters: note.type == "case-brief" && !file.inFolder("Templates")
+views:
+  - type: table
+    name: By court
+    groupBy:
+      property: note.court
+      direction: ASC
+    order: [file.name, note.year, note.citation, note.briefed]
+    sort:
+      - property: note.year
+        direction: ASC
+  - type: table
+    name: To brief
+    filters: note.briefed == false
+    order: [file.name, note.court, note.review, note.topics]
+    sort:
+      - property: note.review
+        direction: ASC
+  - type: table
+    name: By topic
+    groupBy:
+      property: note.topics
+      direction: ASC
+    order: [file.name, note.court, note.year]
+  - type: table
+    name: Torts
+    filters: file.inFolder("Torts")
+    order: [file.name, note.court, note.year, note.briefed]
+    sort:
+      - property: note.year
+        direction: ASC

@@ -228,6 +228,11 @@ final class Channels {
 		let create = args.first as? Bool ?? false
 		let panels = args.count > 2 ? args[2] as? String : nil
 		let folders = (args.count > 3 ? args[3] as? [String] : nil).map(Self.safeFolders) ?? []
+		let welcome = args.count > 4 ? args[4] as? String : nil
+		if let welcome, welcome.utf8.count > Self.maxPanelsJSON {
+			reply(.failure(BridgeError("The welcome note for the new pond is too long")))
+			return
+		}
 		if let panels, panels.utf8.count > Self.maxPanelsJSON || (try? JSONSerialization.jsonObject(with: Data(panels.utf8))) == nil {
 			reply(.failure(BridgeError("The panels for the new pond are not valid")))
 			return
@@ -239,11 +244,12 @@ final class Channels {
 				guard let self else { return }
 				switch choice {
 				case .cancelled: reply(.success(false))
-				case .elsewhere: self.pickFolder(create: create, panels: panels, folders: folders, reply)
+				case .elsewhere: self.pickFolder(create: create, panels: panels, folders: folders, welcome: welcome, reply)
 				case .inCloud(let name):
 					do {
 						try self.homebases.createInCloud(name: name)
 						try self.startNewHomebase(panels: panels, folders: folders)
+						try self.writeWelcome(welcome)
 						reply(.success(true))
 						self.afterOpening()
 					} catch {
@@ -253,17 +259,17 @@ final class Channels {
 			}
 			return
 		}
-		pickFolder(create: create, panels: panels, folders: folders, reply)
+		pickFolder(create: create, panels: panels, folders: folders, welcome: welcome, reply)
 	}
 
 	/** The folder picker: the folder becomes the open homebase (a new one gets its panels and folders; a fresh plain folder gets Generic panels). */
-	private func pickFolder(create: Bool, panels: String?, folders: [String], _ reply: @escaping (Result<Any, Error>) -> Void) {
+	private func pickFolder(create: Bool, panels: String?, folders: [String], welcome: String?, _ reply: @escaping (Result<Any, Error>) -> Void) {
 		guard let chooseFolder else { reply(.failure(BridgeError("The folder picker is not available"))); return }
 		chooseFolder { [weak self] url in
 			guard let self, let url else { reply(.success(false)); return }
 			do {
 				try self.homebases.add(folder: url)
-				if create { try self.startNewHomebase(panels: panels, folders: folders) }
+				if create { try self.startNewHomebase(panels: panels, folders: folders); try self.writeWelcome(welcome) }
 				else { try self.startFreshHomebase(panels: panels) }
 				reply(.success(true))
 				self.afterOpening()
@@ -278,6 +284,14 @@ final class Channels {
 		guard let panels, let fs = homebases.fs, !(try fs.exists(".fen/panels.json")), !(try fs.exists(".obiterism/panels.json")), !(try fs.exists(".quire/panels.json")) else { return }
 		try fs.write(".fen/panels.json", Data(panels.utf8))
 		for folder in folders where !(try fs.exists(folder)) { try fs.mkdir(folder) }
+	}
+
+	/** A new pond's welcome note (welcome-note.ts on the page), when it has no notes at the top; never over a file. */
+	private func writeWelcome(_ welcome: String?) throws {
+		guard let welcome, let fs = homebases.fs else { return }
+		if try fs.list("").files.contains(where: { $0.lowercased().hasSuffix(".md") }) { return }
+		if try fs.exists("Welcome.md") { return }
+		_ = try fs.write("Welcome.md", Data(welcome.utf8))
 	}
 
 	/** Opening an existing plain folder for the first time (no .fen/.obiterism/.quire yet): start it with Generic panels. */

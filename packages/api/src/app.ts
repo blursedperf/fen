@@ -16,6 +16,7 @@ import { SettingsModal } from './settings-modal';
 import { Modal, Notice, topModal } from './ui';
 import { Platform } from './util';
 import { Vault } from './vault';
+import { EXAMPLE_MARKER_FILE, fillExampleDates, hasExampleDates } from './example-dates';
 import { Workspace, type WorkspaceLeaf, layoutFiles } from './workspace';
 import { CustomCss } from './themes/manager';
 import { Spellchecker } from './spellcheck';
@@ -801,6 +802,20 @@ export class App extends Events {
 	// ---------------------------------------------------------------------------------------------
 	// Start-up
 
+	/** In the example pond, its dates still to fill (example-dates.ts), counted from today. Nowhere else. */
+	private async fillExampleDates(): Promise<void> {
+		if (!(await this.vault.adapter.exists(`${this.vault.configDir}/${EXAMPLE_MARKER_FILE}`))) return;
+		for (const f of this.vault.getFiles()) {
+			if (f.extension !== 'md' && f.extension !== 'base') continue;
+			try {
+				const text = await this.vault.read(f);
+				if (hasExampleDates(text)) await this.vault.modify(f, fillExampleDates(text));
+			} catch (e) {
+				console.error(`Could not fill the dates in ${f.path}`, e);
+			}
+		}
+	}
+
 	/** Load the vault, index it, load plugins, then restore the layout. */
 	async start(): Promise<void> {
 		// Each step's end, as a performance mark (fen:<step>), so test runs can report where start-up goes.
@@ -810,6 +825,7 @@ export class App extends Events {
 		done('settings');
 		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.applyConfig());
 		await this.vault.load();
+		await this.fillExampleDates();
 		done('homebase listed');
 		await this.customCss.load();
 		await this.lock.load();

@@ -6,6 +6,7 @@
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { Vim, getCM } from '@replit/codemirror-vim';
 import { type App, type HostBridge, type HostConflict, type HostFs, MarkdownView, Menu, Platform, canShare, defaultDocketKey, formatHotkey, paneRects, type TFile, type WorkspaceLeaf, saveAttachment, topModal } from '@fen/api';
+import { isExamplePond, runExampleCheck } from './example-check';
 import { docketKeyProblem, setDocketKey } from './core';
 import { subjectsStore } from './subjects-store';
 import { conflictsStore } from './conflicts';
@@ -2477,6 +2478,7 @@ function startupTimes(): Record<string, number> {
  */
 export async function runShots(app: App): Promise<void> {
 	if (app.host.app.isStoreShots) { await runStoreShots(app); return; }
+	if (await isExamplePond(app)) { await runExampleCheck(app); return; }
 	if (Platform.isPhone) { await runPhoneShots(app); return; }
 	const shot = async (name: string) => { await sleep(350); await app.host.app.capture?.(name); };
 	const { workspace, commands } = app;

@@ -1,0 +1,209 @@
+/**
+ * Checking the example pond (npm run check:example): the shots run, opened on a fresh copy of the example, goes
+ * through its tour notes and panels, checks each draws what it should, and captures a screenshot of each to
+ * FEN_SMOKE_OUT. Its report lists the checks, as the smoke run's does.
+ */
+import { type App, MarkdownView, type TFile } from '@fen/api';
+import { todayIso, welcomeNote } from './welcome-note';
+
+interface Check { name: string; ok: boolean; detail?: string; ms: number }
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function until(test: () => boolean, ms: number): Promise<boolean> {
+	const end = Date.now() + ms;
+	while (Date.now() < end) { if (test()) return true; await sleep(50); }
+	return test();
+}
+
+type Docket = { open(o?: { panel?: string; query?: string }): void; close(hide?: boolean): void; dismissHint(): void };
+
+/** Whether the open pond is Fen's example pond. */
+export async function isExamplePond(app: App): Promise<boolean> {
+	return app.vault.adapter.exists(`${app.vault.configDir}/example.json`);
+}
+
+export async function runExampleCheck(app: App): Promise<void> {
+	const { workspace, vault } = app;
+	const docket = (app as unknown as { docketUI: Docket }).docketUI;
+	const checks: Check[] = [];
+	const shot = async (name: string) => { await sleep(400); await app.host.app.capture?.(`example-${name}`); };
+	const check = async (name: string, fn: () => Promise<true | string>) => {
+		const start = performance.now();
+		try {
+			const r = await fn();
+			checks.push({ name, ok: r === true, ...(r === true ? {} : { detail: r }), ms: Math.round(performance.now() - start) });
+		} catch (e) {
+			checks.push({ name, ok: false, detail: e instanceof Error ? e.message : String(e), ms: Math.round(performance.now() - start) });
+		}
+	};
+	docket.dismissHint();
+	await until(() => app.spellchecker.ready, 15000);
+	const file = (path: string) => vault.getFileByPath(path);
+	const leaf = workspace.getLeaf(false);
+	const open = async (path: string) => {
+		const f = file(path);
+		if (!f) throw new Error(`${path} is not in the example`);
+		await leaf.openFile(f);
+		await sleep(300);
+		return leaf.view;
+	};
+	/** A note open in live preview: its databases drawn as tables, none with an error. */
+	const note = async (path: string, name: string, opts: { databases?: number; reading?: boolean } = {}) => {
+		const view = await open(path);
+		if (!(view instanceof MarkdownView)) return `${path} did not open as a note`;
+		const el = view.contentEl;
+		const problems: string[] = [];
+		const want = opts.databases ?? 0;
+		if (want) {
+			// The editor draws what is on screen: bring the last database into view (the cursor stays where it is).
+			const lines = view.editor.getValue().split('\n');
+			let last = -1;
+			lines.forEach((l, i) => { if (l.startsWith('```base') || /!\[\[[^\]]+\.base/.test(l)) last = i; });
+			if (last >= 0) view.editor.scrollIntoView({ from: { line: last, ch: 0 }, to: { line: last, ch: 0 } }, true);
+			await until(() => el.querySelectorAll('.database-table').length >= want, 4000);
+			const n = el.querySelectorAll('.database-table').length;
+			if (n < want) problems.push(`${n} of ${want} databases drawn`);
+		}
+		const err = el.querySelector('.database-error');
+		if (err) problems.push(`database error: ${err.textContent}`);
+		await shot(name);
+		if (opts.reading) {
+			await view.setMode('preview');
+			await sleep(400);
+			if (want && el.querySelectorAll('.markdown-reading-view .database-table').length < want) problems.push('databases missing in reading view');
+			await shot(`${name}-reading`);
+			await view.setMode('source');
+		}
+		return problems.length ? problems.join('; ') : true;
+	};
+
+	await check('every example date is filled in', async () => {
+		const left: string[] = [];
+		for (const f of vault.getFiles()) {
+			if ((f.extension === 'md' || f.extension === 'base') && (await vault.read(f)).includes('{{example-date')) left.push(f.path);
+		}
+		return left.length ? `still to fill: ${left.join(', ')}` : true;
+	});
+	await check('every built-in plugin but Bluebook is on', async () => {
+		const off = ['aglc-citations', 'task-docket', 'pomodoro-flashcards', 'whole-tree-search', 'database'].filter((id) => !app.plugins.getPlugin(id));
+		return off.length ? `off: ${off.join(', ')}` : true;
+	});
+	await check('Start here: the tour and checklist', () => note('Start here.md', 'start-here'));
+	await check('Formatting: every kind of Markdown, with two misspelt words marked', async () => {
+		const r = await note('Fen tour/Formatting.md', 'formatting', { reading: true });
+		if (r !== true) return r;
+		// Spelling is marked where the note is on screen: go to its Spelling section.
+		const view = leaf.view as MarkdownView;
+		const line = view.editor.getValue().split('\n').findIndex((l) => l.startsWith('These two words'));
+		view.editor.setCursor({ line, ch: 0 });
+		view.editor.scrollIntoView({ from: { line, ch: 0 }, to: { line, ch: 0 } }, true);
+		await until(() => leaf.view.containerEl.querySelectorAll('.cm-misspelled').length >= 2, 3000);
+		await shot('spelling');
+		const marked = [...leaf.view.containerEl.querySelectorAll('.cm-misspelled')].map((e) => e.textContent);
+		const wrong = marked.filter((w) => !['recieve', 'negligance'].includes(w ?? ''));
+		if (marked.length < 2) return `misspelt words not marked (${marked.join(', ')})`;
+		return wrong.length ? `also marked: ${wrong.join(', ')}` : true;
+	});
+	await check('Typing shortcuts', () => note('Fen tour/Typing shortcuts.md', 'typing-shortcuts'));
+	await check('Properties: a field for each kind', async () => {
+		const view = await open('Fen tour/Properties.md');
+		const el = view.containerEl;
+		await until(() => el.querySelectorAll('.metadata-property').length >= 9, 3000);
+		const kinds = new Set([...el.querySelectorAll<HTMLElement>('.metadata-property')].map((p) => p.dataset.type ?? ''));
+		await shot('properties');
+		const missing = ['text', 'list', 'number', 'checkbox', 'date'].filter((k) => !kinds.has(k));
+		return missing.length ? `no ${missing.join(', ')} field (saw ${[...kinds].join(', ')})` : true;
+	});
+	await check('Tables', () => note('Fen tour/Tables.md', 'tables'));
+	await check('Links and embeds: a note, a section, a picture, a recording, a database', async () => {
+		const r = await note('Fen tour/Links and embeds.md', 'links-and-embeds', { databases: 1, reading: true });
+		const el = leaf.view.containerEl;
+		if (r !== true) return r;
+		await until(() => !!el.querySelector('img'), 3000);
+		return el.querySelector('img') ? true : 'the picture was not shown';
+	});
+	await check('Databases: an embed and a block', () => note('Fen tour/Databases.md', 'databases', { databases: 2, reading: true }));
+	await check('Cases.base: four views, cases grouped by court', async () => {
+		const view = await open('Cases.base');
+		const el = view.containerEl;
+		await until(() => !!el.querySelector('.database-table'), 4000);
+		const rows = el.querySelectorAll('.database-table tbody tr td[data-col="file.name"]').length;
+		await shot('cases');
+		if (el.querySelector('.database-error')) return `error: ${el.querySelector('.database-error')!.textContent}`;
+		return rows === 6 ? true : `${rows} cases listed, not 6`;
+	});
+	await check('Assessments.base', async () => {
+		const view = await open('Assessments.base');
+		await until(() => !!view.containerEl.querySelector('.database-table'), 4000);
+		await shot('assessments');
+		return view.containerEl.querySelector('.database-table') ? true : 'no table';
+	});
+	await check('Offer and acceptance: a database block of its cases', () => note('Contracts/Formation/Offer and acceptance.md', 'offer-and-acceptance', { databases: 1 }));
+	await check('Duty of care: a topic note embedding its cases', () => note('Torts/Negligence/Duty of care.md', 'duty-of-care', { databases: 1 }));
+	await check('A case brief', () => note('Torts/Negligence/Donoghue v Stevenson.md', 'case-brief'));
+	await check('Week 3 lecture: the recording plays in the note', async () => {
+		const r = await note('Torts/Negligence/Week 3 lecture.md', 'lecture');
+		if (r !== true) return r;
+		return (await until(() => !!leaf.view.containerEl.querySelector('audio, video, .media-embed, .cm-media-embed'), 3000)) ? true : 'no player';
+	});
+	await check('Tasks: the panel lists them, overdue first', async () => {
+		await open('Tasks.md');
+		docket.open({ panel: 'task-docket:tasks' });
+		const ok = await until(() => document.querySelectorAll('.docket-panel .docket-item').length >= 6, 4000);
+		await shot('tasks-panel');
+		const text = document.querySelector('.docket-panel')?.textContent ?? '';
+		docket.close(true);
+		if (!ok) return 'fewer than 6 tasks listed';
+		return /overdue/i.test(text) ? true : 'no overdue group';
+	});
+	await check('Flashcards: the Study panel has the Fen tour deck', async () => {
+		docket.open({ panel: 'pomodoro-flashcards:study' });
+		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('Fen tour'), 4000);
+		await shot('study-panel');
+		docket.close(true);
+		return ok ? true : 'no Fen tour deck';
+	});
+	await check('The Properties panel', async () => {
+		docket.open({ panel: 'database:properties' });
+		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('court'), 4000);
+		await shot('properties-panel');
+		docket.close(true);
+		return ok ? true : 'court is not listed';
+	});
+	await check('Whole-tree search: ~foresee finds the outline', async () => {
+		docket.open({ query: '~foresee' });
+		const ok = await until(() => (document.querySelector('.docket')?.textContent ?? '').includes('Torts outline'), 4000);
+		await shot('outline-search');
+		docket.close(true);
+		return ok ? true : 'Torts outline not found';
+	});
+	await check('Subjects: Torts and Contracts', async () => {
+		docket.open({ panel: 'core:subjects' });
+		const ok = await until(() => { const t = document.querySelector('.docket-panel')?.textContent ?? ''; return t.includes('Torts') && t.includes('Contracts'); }, 4000);
+		await shot('subjects');
+		docket.close(true);
+		return ok ? true : 'subjects not listed';
+	});
+	await check('Contracts essay: AGLC4 finds the mistake made on purpose', async () => {
+		await open('Assessments/Contracts essay.md');
+		const count = () => Number(app.statusBarEl.querySelector('.aglc-status-error-count')?.textContent ?? '0');
+		const ok = await until(() => count() >= 1, 5000);
+		await shot('aglc-essay');
+		return ok ? true : 'no AGLC4 error counted in the status bar';
+	});
+	await check("A new pond's welcome note: properties of each kind and a database", async () => {
+		const welcome = await vault.create('Welcome (check).md', welcomeNote(todayIso()));
+		const r = await note(welcome.path, 'welcome', { databases: 1, reading: true });
+		const view = await open(welcome.path);
+		const top = view.containerEl.querySelector('.cm-scroller');
+		if (top) top.scrollTop = 0;
+		await shot('welcome-top');
+		await workspace.getLeaf(false).openFile(file('Start here.md')!);
+		await sleep(100);
+		await vault.delete(welcome);
+		return r;
+	});
+	const startHere = file('Start here.md') as TFile | null;
+	if (startHere) await leaf.openFile(startHere);
+	app.host.app.smokeReport?.({ ok: checks.every((c) => c.ok), checks, notices: [] });
+}

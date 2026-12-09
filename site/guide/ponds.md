@@ -22,11 +22,20 @@ A folder of Markdown notes you already have opens as a pond as it is.
 - **Your own templates**: set up a pond's panels the way you like them, then run **Save this pond's panels as
   a template…**. Every new pond can then start the same way, with the folders its panels show already made.
 
+Every new pond starts with a **Welcome** note: how to use Fen, with working examples of headings, text, lists, tasks,
+tables, links, properties and a database to edit and try. It is an ordinary note, so change it or delete it. A
+folder that already has notes in it is left as it is.
+
 ### The example pond
 
-**Try the example pond** copies sample notes into *Fen example* in your Documents: structured notes, a recording
-with timestamps, a PDF reading with page links and quotes, and study examples. Change anything; opening it again opens
-your copy.
+**Open example pond** copies a pond of sample law notes into *Fen example* in your Documents, with a working
+example of every part of Fen: Torts and Contracts subjects with case briefs and topic notes, a recording with
+timestamps, a PDF reading with page links and quotes, tasks, flashcards, an outline, templates, assignments, and
+databases of cases and assignments. Its **Start here** note is a tour, and a checklist: a row for each part of Fen,
+saying what to open and what should happen. Its tasks and deadlines are dated from the day you first open it.
+
+Change anything; opening it again opens your copy. To start again from a fresh copy (after an update, say), rename or
+delete your *Fen example* folder, then open the example pond again.
 
 ## Your notes on your Mac and iPhone (iCloud Drive)
 

@@ -1,0 +1,18 @@
+filters: file.inFolder("Assessments")
+views:
+  - type: table
+    name: Due soonest
+    order: [file.name, note.subject, note.due, note.weight, note.status, note.submitted]
+    sort:
+      - property: note.due
+        direction: ASC
+  - type: table
+    name: Not submitted
+    filters: note.submitted == false
+    order: [file.name, note.due, note.status]
+  - type: table
+    name: By subject
+    groupBy:
+      property: note.subject
+      direction: ASC
+    order: [file.name, note.due, note.weight]

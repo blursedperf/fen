@@ -1,9 +1,10 @@
 /**
- * The example homebase: the notes in ./homebase, plus a sample recording and a sample reading made here, so
- * no audio or PDF is kept in the repository. build.mjs writes it to dist/example-homebase; Fen copies it
+ * The example pond: the notes in ./homebase, plus a sample recording, a sample reading and a sample picture made
+ * here, so no audio, PDF or image is kept in the repository. build.mjs writes it to dist/example-homebase; Fen copies it
  * into the user's Documents when they ask for it (src/main/example.ts).
  */
 import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -86,10 +87,49 @@ export function readingPdf(pages = READING, firstLabel = 101) {
 	return Buffer.from(out, 'latin1');
 }
 
+/** CRC-32, as PNG chunks need. */
+function crc32(buf) {
+	let c = ~0;
+	for (const b of buf) {
+		c ^= b;
+		for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+	}
+	return ~c >>> 0;
+}
+
+/** The sample picture: a soft teal-to-blue gradient with three bands, as an RGB PNG. */
+export function samplePng(width = 480, height = 200) {
+	const raw = Buffer.alloc((width * 3 + 1) * height);
+	for (let y = 0; y < height; y++) {
+		const row = y * (width * 3 + 1);
+		raw[row] = 0;
+		for (let x = 0; x < width; x++) {
+			const t = x / (width - 1);
+			const band = Math.floor((y / height) * 3);
+			const shade = 1 - band * 0.12;
+			const i = row + 1 + x * 3;
+			raw[i] = Math.round((40 + 60 * t) * shade);
+			raw[i + 1] = Math.round((140 - 30 * t) * shade + 40);
+			raw[i + 2] = Math.round((150 + 90 * t) * shade);
+		}
+	}
+	const chunk = (type, data) => {
+		const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+		const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+		const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
+		return Buffer.concat([len, body, crc]);
+	};
+	const head = Buffer.alloc(13);
+	head.writeUInt32BE(width, 0); head.writeUInt32BE(height, 4); head[8] = 8; head[9] = 2; head[10] = 0; head[11] = 0; head[12] = 0;
+	return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
 /** Write the whole example homebase to `out` (which must not exist yet, or be empty). */
 export async function buildExample(out) {
 	await mkdir(out, { recursive: true });
 	await cp(EXAMPLE_SOURCE, out, { recursive: true });
 	await writeFile(join(out, 'Torts', 'Negligence', 'Week 3 lecture.wav'), lectureWav());
 	await writeFile(join(out, 'Torts', 'Readings', 'The neighbour principle (sample reading).pdf'), readingPdf());
+	await mkdir(join(out, 'attachments'), { recursive: true });
+	await writeFile(join(out, 'attachments', 'Sample picture.png'), samplePng());
 }

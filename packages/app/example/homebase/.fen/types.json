@@ -1,0 +1,17 @@
+{
+	"types": {
+		"tags": "tags",
+		"topics": "multitext",
+		"year": "number",
+		"week": "number",
+		"weight": "number",
+		"words": "number",
+		"briefed": "checkbox",
+		"submitted": "checkbox",
+		"read": "checkbox",
+		"due": "date",
+		"review": "date",
+		"reviewed": "date",
+		"date": "date"
+	}
+}

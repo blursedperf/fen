@@ -9,6 +9,7 @@ import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 import { type HomebaseLayout, genericPanels, parsePanelsConfig, safeFolders } from '../renderer/docket/panels-model';
+import { WELCOME_NOTE_NAME, todayIso, wantsWelcome, welcomeNote } from '../renderer/welcome-note';
 
 /** A saved template, as the page sends it: its panels file's text, and folders to make. */
 export interface TemplateLayout { panels: unknown; folders?: unknown }
@@ -32,4 +33,16 @@ export async function applyHomebaseLayout(dir: string, layout: HomebaseLayout | 
 		if (abs.startsWith(path.resolve(dir) + path.sep)) await fsp.mkdir(abs, { recursive: true });
 	}
 	return true;
+}
+
+/** A new pond's welcome note (welcome-note.ts), when its folder has no notes at the top; never over a file. */
+export async function writeWelcomeNote(dir: string, today = todayIso()): Promise<boolean> {
+	const entries = await fsp.readdir(dir, { withFileTypes: true });
+	if (!wantsWelcome(entries.filter((e) => e.isFile()).map((e) => e.name))) return false;
+	try {
+		await fsp.writeFile(path.join(dir, WELCOME_NOTE_NAME), welcomeNote(today), { flag: 'wx' });
+		return true;
+	} catch {
+		return false;
+	}
 }

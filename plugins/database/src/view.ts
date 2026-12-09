@@ -401,7 +401,7 @@ export class DatabaseBody extends Component {
 			return;
 		}
 		if (isEmpty(v)) return;
-		if (v instanceof Date) { td.setText(v.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })); return; }
+		if (v instanceof Date) { td.setText(v.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })); return; }
 		switch (kind) {
 			case 'list': {
 				// The properties table's chips, so a list looks the same in both.

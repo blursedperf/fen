@@ -3,6 +3,9 @@ type: case-brief
 citation: "Donoghue v Stevenson [1932] AC 562"
 court: House of Lords
 year: 1932
+topics: [duty of care, manufacturers]
+briefed: true
+review: {{example-date:+14}}
 tags: [torts, negligence, case]
 ---
 

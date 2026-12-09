@@ -56,6 +56,7 @@ npm test          # typecheck, CSS token lint, unit tests (api, app, every plugi
 npm run smoke     # builds, then runs the Electron app headless through every end-to-end check (~1 min)
 npm run shots     # screenshots; set FEN_SMOKE_OUT=<dir> to choose where they go
 node scripts/shots-diff.mjs <dir> --platform linux   # compare with test/visual/linux/
+npm run check:example   # a fresh copy of the example pond, opened in the app: checks its tour and saves screenshots
 ```
 
 - `npm test` and `npm run smoke` must both be green before any commit you call done.
@@ -67,6 +68,11 @@ node scripts/shots-diff.mjs <dir> --platform linux   # compare with test/visual/
   `docs/DEVELOPING.md`. Nothing is published until a version tag is pushed; a tag with a hyphen is a beta.
 - The smoke run has a 180-second guard (`packages/app/src/main/main.ts`); it takes about 100 s on the owner's Mac.
   Stop a dev app started with `npm start` before running it: the two together run past the guard.
+- **The example pond** (`packages/app/example/homebase`) has a working example of every part of the app; its
+  *Start here* note is a checklist of them. Keep it up to date when you add or change a feature, and its check in
+  `packages/app/src/renderer/example-check.ts` with it. Its dates are written `{{example-date:+3}}` and filled in
+  when it is first opened (`packages/api/src/example-dates.ts`). New ponds get `Welcome.md`
+  (`packages/app/src/renderer/welcome-note.ts`), written by the main process on desktop and by native on iOS.
 - In smoke checks, closing a tab (`leaf.detach()`) is asynchronous: wait (`await sleep(80)`) before counting.
   Reopen `Welcome.md` before deleting a note that is open, or later checks break.
 

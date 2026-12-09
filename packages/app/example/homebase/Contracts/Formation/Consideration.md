@@ -16,6 +16,6 @@ A promise is enforceable as a contract only if it is supported by consideration:
 - A promise to accept part payment of a debt.
 - Promises that are illusory.
 
-Compare the structure of the torts notes in [[Duty of care]].
+Compare the structure of the torts notes in [[Duty of care]], and [[Offer and acceptance]] before this.
 
 [^1]: *Australian Woollen Mills Pty Ltd v Commonwealth* (1954) 92 CLR 424; *Beaton v McDivitt* (1987) 13 NSWLR 162.

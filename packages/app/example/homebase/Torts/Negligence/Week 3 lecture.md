@@ -1,5 +1,6 @@
 ---
 tags: [torts, lecture]
+date: {{example-date:-7}}
 ---
 
 Week 3: the duty of care. Notes taken against the recording: each timestamp jumps to that moment.
@@ -10,4 +11,4 @@ Week 3: the duty of care. Notes taken against the recording: each timestamp jump
 - [[Week 3 lecture.wav#t=0:45|0:45]] Australia: no single test for novel cases; the salient features approach. See [[Duty of care]].
 - [[Week 3 lecture.wav#t=1:05|1:05]] For the exam: settled category first; only then the salient features. Added to the [[Exam checklist]].
 
-Try it: play the recording, then press **Alt+T** on a new line to add a timestamp where you are.
+Try it: play the recording, then press **⌥T** (Alt+T) on a new line to add a timestamp where you are. **⌥K** pauses, **⌥J** and **⌥L** skip back and forward, and **⌥,** and **⌥.** slow it down and speed it up.

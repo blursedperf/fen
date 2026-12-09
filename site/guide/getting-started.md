@@ -15,10 +15,10 @@ A **pond** is the folder your notes live in: plain Markdown (`.md`) files you ca
 or sync however you like. The first time Fen opens, it asks for one:
 
 - **Open a folder as a pond**: use a folder of Markdown notes you already have (brand-new folders start with Generic panels).
-- **Create a new pond**: make an empty folder, starting with the panels you choose:
+- **Create a new pond**: make an empty folder, starting with the panels you choose, and a *Welcome* note on how to use Fen:
   - **Generic** *(default)*: Files and Folders, Pond and Layout; any other panel can be shown or built later.
   - **Legal**: Subjects, Authorities, Outline, Cite, Pond and Layout, an optional preset for law notes and legal citations.
-- **Try the example pond**: sample notes (with a recording, a reading and study examples), copied into *Fen example* in your Documents. A quick way to look around.
+- **Try the example pond**: law notes with a working example of every part of Fen (a recording, a reading, tasks, flashcards, databases and more), copied into *Fen example* in your Documents. Its *Start here* note is a tour.
 
 ![The hint shown when Fen first opens a pond: Super+J for everything](/screenshots/00-first-run-hint.png){.shot}
 

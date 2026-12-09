@@ -15,7 +15,7 @@ import { cloudHomebases, cloudHomebasesFolder } from './icloud';
 import { nudgeHomebase } from './sync-nudge';
 import { CONFIG_NAME, LEGACY_APP_NAMES, migrateUserData } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
-import { applyHomebaseLayout, hasHomebaseConfigDir } from './homebase-layout';
+import { applyHomebaseLayout, hasHomebaseConfigDir, writeWelcomeNote } from './homebase-layout';
 import { fontsOnce } from './fonts';
 
 const APP_DIR = __dirname; // dist/
@@ -351,6 +351,8 @@ function registerIpc() {
 		if (create) {
 			const chosen = layout === undefined ? 'generic' : layout;
 			if (chosen === 'generic' || (!!chosen && typeof chosen === 'object')) await applyHomebaseLayout(p, chosen as Parameters<typeof applyHomebaseLayout>[1]);
+			// Every new pond starts with a note on how to use Fen, unless its folder has notes already.
+			await writeWelcomeNote(p).catch((e: unknown) => console.error('Could not write the welcome note', e));
 		} else if (!hasHomebaseConfigDir(p)) {
 			await applyHomebaseLayout(p, 'generic');
 		}

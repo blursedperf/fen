@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { applyHomebaseLayout, hasHomebaseConfigDir } from '../src/main/homebase-layout';
+import { applyHomebaseLayout, hasHomebaseConfigDir, writeWelcomeNote } from '../src/main/homebase-layout';
+import { welcomeNote } from '../src/renderer/welcome-note';
 import { type PanelsConfig, describeTemplate, genericPanels, parsePanelsConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/docket/panels-model';
 import { moveTarget } from '../src/renderer/docket/drag-paths';
 
@@ -43,6 +44,24 @@ const week: PanelsConfig = {
 	order: ['custom:week', 'core:outline'],
 	hidden: ['core:cite', 'core:subjects'],
 };
+
+describe('the welcome note', () => {
+	it('is written into a new pond with no notes, with its date, and never over a note or into a folder of notes', async () => {
+		const fresh = join(tmp, 'fresh');
+		mkdirSync(join(fresh, '.fen'), { recursive: true });
+		expect(await writeWelcomeNote(fresh, '2026-12-09')).toBe(true);
+		const text = readFileSync(join(fresh, 'Welcome.md'), 'utf8');
+		expect(text).toBe(welcomeNote('2026-12-09'));
+		expect(text).toMatch(/^---\ntags:\n {2}- getting-started\n[\s\S]*started: 2026-12-09\n---\n\nThis pond is a folder of plain Markdown notes/);
+		expect(text).toContain('```base\nviews:');
+		expect(await writeWelcomeNote(fresh)).toBe(false);
+		const used = join(tmp, 'used');
+		mkdirSync(used);
+		writeFileSync(join(used, 'Lecture 1.md'), 'mine');
+		expect(await writeWelcomeNote(used)).toBe(false);
+		expect(existsSync(join(used, 'Welcome.md'))).toBe(false);
+	});
+});
 
 describe('homebase templates', () => {
 	it('reads the setting, leaving out what it does not understand and later names that repeat', () => {
