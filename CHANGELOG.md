@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Table handles stay on the table's edge while you drag.** Pressing a row or column handle used to nudge it into
+  the cell beside it; it now stays put on the border.
+
 ## v0.32.8
 
 - **Better handles for moving table rows and columns.** The handles on a table's top and left edges are clear grip

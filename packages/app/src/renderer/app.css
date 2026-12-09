@@ -351,7 +351,7 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
 	}
 	.view-header { transition: background-color 140ms ease-out, border-bottom-color 140ms ease-out; }
 	.docket-handle-icon { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-	button:not(:disabled, .docket-item, .docket-tab, .docket-pinned-tab, .docket-handle-button, .compact-docket-button, .open-tabs-go, .welcome-layout, .keyboard-toolbar-button, .metadata-toggle):active, .clickable-icon:not(.is-disabled):active, .docket-prefix:active { transform: scale(0.97); }
+	button:not(:disabled, .cm-table-handle, .docket-item, .docket-tab, .docket-pinned-tab, .docket-handle-button, .compact-docket-button, .open-tabs-go, .welcome-layout, .keyboard-toolbar-button, .metadata-toggle):active, .clickable-icon:not(.is-disabled):active, .docket-prefix:active { transform: scale(0.97); }
 	.suggestion-item.is-selected, .docket-option.is-selected, .docket-item:focus-visible, .menu-item:focus { transition: none; }
 }
 
@@ -1852,9 +1852,10 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 .cm-table-handle.is-visible { opacity: 1; pointer-events: auto; }
 .cm-table-handle:hover, .cm-table-handle.is-dragging { color: var(--text-on-accent); border-color: var(--table-accent); background: var(--table-accent); }
 .cm-table-handle.is-dragging { cursor: grabbing; }
-/* Centred on the table's top and left borders (tables-editor.ts sets their place). */
-.cm-table-col-handle { height: 14px; width: 28px; transform: translate(-50%, -50%); }
-.cm-table-row-handle { width: 14px; height: 28px; transform: translate(-50%, -50%); }
+/* Centred on the table's top and left borders (tables-editor.ts sets their place). Margins, not a transform: a
+   held button shrinks a touch (its transform), which would undo the centring and drop the handle into the cell. */
+.cm-table-col-handle { height: 14px; width: 28px; margin: -7px 0 0 -14px; }
+.cm-table-row-handle { width: 14px; height: 28px; margin: -14px 0 0 -7px; }
 /* While a row or column is dragged: it is dimmed where it was, and a line with square ends shows where it goes. */
 .cm-table-widget.is-moving-part :is(th, td).is-moving { opacity: 0.4; }
 body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !important; user-select: none; }

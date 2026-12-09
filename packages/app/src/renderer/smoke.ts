@@ -1942,6 +1942,20 @@ export async function runSmoke(app: App): Promise<void> {
 		else {
 			const handleIcon = !!wrap.querySelector('.cm-table-row-handle svg.icon-grip-vertical') && !!wrap.querySelector('.cm-table-col-handle svg.icon-grip-horizontal');
 			if (!handleIcon) problems.push('handles are not grip icons');
+			// The row handle sits centred on the table's left border, placed without a transform (a held button's
+			// shrink would otherwise replace it and drop the handle into the cell), and stays there while dragging.
+			cell(0, 0)!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+			const rh = wrap.querySelector<HTMLElement>('.cm-table-row-handle')!;
+			const tableLeft = wrap.querySelector('table')!.getBoundingClientRect().left;
+			const r0 = rh.getBoundingClientRect();
+			if (Math.abs((r0.left + r0.right) / 2 - tableLeft) > 1.5) problems.push(`row handle not on the border: centre ${((r0.left + r0.right) / 2).toFixed(1)}, border ${tableLeft.toFixed(1)}`);
+			if (getComputedStyle(rh).transform !== 'none') problems.push(`row handle placed by a transform (${getComputedStyle(rh).transform})`);
+			mouse(rh, 'mousedown', r0.left + 4, r0.top + 4);
+			mouse(document, 'mousemove', r0.left + 4, r0.top + 30);
+			const r1 = rh.getBoundingClientRect();
+			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+			mouse(document, 'mouseup', r0.left + 4, r0.top + 30);
+			if (Math.abs(r1.left - r0.left) > 0.5 || Math.abs(r1.top - r0.top) > 0.5) problems.push('the row handle moved when the drag began');
 			// A down to the gap between B and C: A lands there (B A C), not below C.
 			const bc = (cell(1, 0)!.getBoundingClientRect().bottom + 2);
 			const first = await dragRow(0, bc);
