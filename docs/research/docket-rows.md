@@ -20,7 +20,7 @@
 | Row | `--docket-row` = `--row-h` + 4 px: 30 px (26 compact, 34 spacious), the same for results and panel rows | one step, one distance |
 | Detail | on the same line after the name, smaller and muted, cut short with … | keeps every row one line; the name never gives way to it |
 | Full-text matches (*In notes*) | 1.6 rows, every row of the group | the matching line is the point of the result, so it keeps its own line, but the whole group shares one height |
-| Group and section title | 24 px, sticky at the top of the list while its rows scroll | you always see which group you are in; the next title pushes the last away |
+| Group and section title | 28 px, sticky at the top of the list while its rows scroll, 12 px from the group above (0.33.4: rows had shrunk to 20 px, which read as one block of text) | you always see which group you are in; the next title pushes the last away |
 | Gap between groups | 8 px | unchanged |
 | Scrolling | the list only, keeping a fixed margin of one row above (below the sticky title) and below the selection; a group's first row brings its title fully into view | the selection stays at the same place on screen while the list moves under it by the real distance between two rows. A margin of "the next row" (0.17.0) made the selection bounce by a title and gap at every section boundary, which showed most in short sections |
 | Entering a panel | scrolled to the top; ↓ from the search goes to the first row | a panel no longer inherits where another was left |

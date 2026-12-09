@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A roomier Jetty.** Its lists no longer read as one block of text: rows are taller (30 px, or 26 and 34 in
+  the compact and spacious densities), with more space between a row's icon, name and details; groups stand
+  further apart under taller titles; counts such as "12×" sit in their own quiet pill; and the tabs, filters and
+  panels have more room around them.
+- **The Jetty comes down further: 70% of the window's height**, so its roomier lists show more at once. A height
+  you chose by dragging or with Ctrl+Alt+↑/↓ is kept.
+
 - **Cite copies each citation formatted, and lists every source in Authorities.md.** A citation built in the
   Jetty's Cite panel is copied as well as inserted: pasted into a word processor its case names and titles are in
   italics, and into a plain field it is the words without asterisks. **Copy** beside Insert copies it without

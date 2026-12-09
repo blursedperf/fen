@@ -7,7 +7,7 @@ import type { EditorSelection } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import {
 	type App, type DocketPanel, type DocketPanelUI, type OpenWhere, type SearchResult,
-	MarkdownView, Menu, Notice, Platform, TFile, canonicalPanelId, clampHeight, contextPanel, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
+	DEFAULT_CONFIG, MarkdownView, Menu, Notice, Platform, TFile, canonicalPanelId, clampHeight, contextPanel, formatHotkey, groupResults, isPluginPrefix, mergeResults, parsePrefix, pointerMoved, setIcon, topModal,
 } from '@fen/api';
 
 import { noteActions } from './actions';
@@ -517,12 +517,12 @@ export class Docket {
 			this.applySidebarWidth(w);
 			return;
 		}
-		const h = clampHeight(Number(this.app.config.docketHeight || 0.5) + delta);
+		const h = clampHeight(Number(this.app.config.docketHeight || DEFAULT_CONFIG.docketHeight) + delta);
 		void this.app.setConfig('docketHeight', h);
 		this.applyHeight(h);
 	}
 
-	private applyHeight(h = clampHeight(Number(this.app.config.docketHeight || 0.5))): void {
+	private applyHeight(h = clampHeight(Number(this.app.config.docketHeight || DEFAULT_CONFIG.docketHeight))): void {
 		this.el.style.setProperty('--docket-height', `${Math.round(h * 100)}vh`);
 		if (!this.isSidebar) this.resizeEl.setAttribute('aria-valuenow', String(Math.round(h * 100)));
 		this.syncScrollFades();
@@ -613,7 +613,7 @@ export class Docket {
 			return;
 		}
 		const top = rect.top;
-		let h = Number(this.app.config.docketHeight || 0.5);
+		let h = Number(this.app.config.docketHeight || DEFAULT_CONFIG.docketHeight);
 		const move = (ev: PointerEvent) => { h = clampHeight((ev.clientY - top) / window.innerHeight); this.applyHeight(h); };
 		const up = () => {
 			window.removeEventListener('pointermove', move);

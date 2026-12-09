@@ -28,7 +28,7 @@ to move the Jetty between the **top tray**, **left sidebar**, or **right sidebar
 and drag panel tabs to reorder them). When the Jetty is at the top, drag any panel tab to the left or right edge of
 the window to pin that panel as its own collapsible sidebar beside your notes.
 
-At the top, the Jetty comes down half the window's height and as wide as a line of a note, centred over your work.
+At the top, the Jetty comes down 70% of the window's height and as wide as a line of a note, centred over your work.
 For more room, choose **Window width** in the same layout chooser (or **Settings → Appearance → Jetty → Width**, or
 the command "Jetty readable or window width") and it spans the window edge to edge.
 

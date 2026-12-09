@@ -500,7 +500,7 @@ export interface AppConfig {
  */
 const RETIRED_DEFAULTS: Partial<Record<keyof AppConfig, unknown[]>> = {
 	fontSize: [16],
-	docketHeight: [0.35],
+	docketHeight: [0.35, 0.5],
 };
 /** Settings files written since only chosen settings are saved: retired defaults in them were chosen. */
 const SETTINGS_FORMAT = 2;
@@ -570,7 +570,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 		left: { panels: [], active: null, collapsed: false, width: 280 },
 		right: { panels: [], active: null, collapsed: false, width: 280 },
 	},
-	docketHeight: 0.5,
+	docketHeight: 0.7,
 	docketWidth: 'readable',
 	docketPanel: 'core:outline',
 	docketHintSeen: false,

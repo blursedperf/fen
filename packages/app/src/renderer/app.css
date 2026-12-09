@@ -1552,7 +1552,7 @@ body.theme-dark .docket-pinned-tab.is-active {
 input.docket-input { flex: 1; height: 36px; padding: 0; font-family: var(--font-chrome); font-size: var(--text-lg); border: none; background: transparent; box-shadow: none; }
 input.docket-input:focus { box-shadow: none; }
 
-.docket-tabs { display: flex; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-bottom: var(--border-width) solid var(--fen-border-subtle); overflow-x: auto; }
+.docket-tabs { display: flex; gap: var(--space-1); padding: var(--space-2); scrollbar-width: none; border-bottom: var(--border-width) solid var(--fen-border-subtle); overflow-x: auto; }
 .docket-tab {
 	display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); height: auto;
 	font-family: var(--font-chrome); font-size: var(--text-sm); color: var(--text-muted); background: transparent; border: none; box-shadow: none;
@@ -1579,7 +1579,7 @@ input.docket-input:focus { box-shadow: none; }
 
 .docket-body { flex: 1; min-height: 0; display: flex; }
 .docket-results, .docket-panel {
-	flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--space-1) var(--space-2); outline: none;
+	flex: 1; overflow-y: auto; scrollbar-gutter: stable; padding: var(--space-2) var(--space-3); outline: none;
 	scroll-padding: var(--docket-title-h, 20px) 0 var(--docket-row, 20px);
 }
 .docket-results[hidden], .docket-panel[hidden] { display: none; }
@@ -1599,7 +1599,7 @@ input.docket-input:focus { box-shadow: none; }
 	}
 }
 @keyframes docket-more { from { opacity: 1; } 90% { opacity: 1; } to { opacity: 0; } }
-.docket-group + .docket-group, .docket-section-wrap + .docket-section-wrap { margin-top: var(--space-2); }
+.docket-group + .docket-group, .docket-section-wrap + .docket-section-wrap { margin-top: var(--space-3); }
 /* Group and section titles stay at the top of the list while their rows scroll, the next pushing the last away. */
 /* Titles in sentence case, quiet but readable, starting where the rows' icons do; a count follows its title. */
 .docket-group-title, .docket-section-title {
@@ -1623,7 +1623,7 @@ input.docket-input:focus { box-shadow: none; }
    the same place, the detail on the same line after the name (muted, cut short when long), so ↑/↓ step evenly. A
    panel row's level indents it. */
 .docket-option, .docket-item {
-	position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-1); width: 100%;
+	position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); width: 100%;
 	height: var(--docket-row); min-height: var(--docket-row);
 	padding: 0 var(--tree-pad-x) 0 calc(var(--tree-pad-x) + var(--outline-level, 0) * var(--tree-indent));
 	font-size: var(--text-sm); line-height: 1.2; text-align: left; color: var(--text-normal);
@@ -1642,9 +1642,14 @@ input.docket-input:focus { box-shadow: none; }
 .docket-item:hover:not(:focus-visible), .docket-option:hover:not(.is-selected) { background: var(--fen-hover); }
 .docket-item:hover:not(:focus-visible) .docket-option-icon, .docket-option:hover:not(.is-selected) .docket-option-icon { color: var(--fen-blue-text); }
 .docket-option-icon { display: flex; flex-shrink: 0; color: var(--text-faint); }
-.docket-option-text { display: flex; flex: 0 1 auto; flex-direction: row; align-items: baseline; gap: var(--space-1); min-width: 0; }
+.docket-option-text { display: flex; flex: 0 1 auto; flex-direction: row; align-items: baseline; gap: var(--space-2); min-width: 0; }
 /* A row's badge ("12×", "current", a folder's count) follows its text, not the far edge of a wide window. */
 :is(.docket-item, .docket-option) > .docket-badge { margin-left: var(--space-1); }
+/* A count or state beside a row's text: a quiet pill, so it reads as apart from the words. */
+:is(.docket-item, .docket-option) > .docket-badge:not(:empty) {
+	flex-shrink: 0; padding: 0 var(--space-1); border-radius: var(--radius-s); line-height: 1.5;
+	background: color-mix(in srgb, var(--fen-border-subtle) 55%, transparent); font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+}
 .docket-option-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docket-option-detail { flex: 0 1 auto; min-width: 0; font-size: var(--text-xs); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docket-option-hint { flex-shrink: 0; }
@@ -1666,7 +1671,7 @@ body.is-resizing-docket { cursor: row-resize; user-select: none; }
 .docket-option.is-more.is-selected .docket-option-title { color: inherit; }
 
 /* Docket panels (Phase 4). */
-.docket-section { display: flex; flex-direction: column; margin-bottom: var(--space-1); }
+.docket-section { display: flex; flex-direction: column; margin-bottom: var(--space-3); }
 /* Indentation guides for nested rows in file trees, subjects and outlines. */
 .docket-item[data-level]::before {
 	content: "";
@@ -1701,7 +1706,7 @@ body.is-resizing-docket { cursor: row-resize; user-select: none; }
 .docket-item.is-focus .docket-option-icon { color: var(--fen-blue-text); }
 .docket-item.is-command .docket-option-title { color: var(--text-muted); }
 /* A panel's filters and actions ("All / Cth", "Open / Done", "Focus session"): the same shape and highlight as the tabs. */
-.docket-filter { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) calc(var(--tree-pad-x) - var(--space-2)) var(--space-2); }
+.docket-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1) calc(var(--tree-pad-x) - var(--space-2)) var(--space-3); }
 .docket-item.docket-chip {
 	width: auto; min-height: 0; height: auto; padding: 2px var(--space-2); border: none; border-radius: var(--radius-m);
 	font-size: var(--text-sm); color: var(--text-muted); background: rgba(var(--fen-blue-rgb), 0.05);
@@ -1970,9 +1975,11 @@ body.is-frameless .welcome::before { content: ""; position: fixed; inset: 0 0 au
 
 /* The Docket's row sizes. Full-text matches keep the matching line under the note's name, every row of that group two lines. */
 .docket, .docket-pinned-sidebar {
-	--docket-row: max(18px, calc(var(--row-h) - 6px));
-	--docket-icon: calc(var(--docket-row) - 7px);
-	--docket-title-h: 20px;
+	/* Room to read: 30 px rows (26 compact, 34 spacious) with a 15 px icon, as docs/research/docket-rows.md has them,
+	   and titles tall enough to set each group apart from the one above. */
+	--docket-row: calc(var(--row-h) + 4px);
+	--docket-icon: 15px;
+	--docket-title-h: 28px;
 	--tree-pad-x: var(--space-3);
 	--tree-indent: calc(var(--space-4) + var(--space-1));
 	--tree-guide: color-mix(in srgb, var(--fen-border-strong) 48%, transparent);
