@@ -1,5 +1,5 @@
 /**
- * Cite (Mod+4): build a citation and insert it as a footnote at the cursor; it is copied too, formatted for
+ * Cite (Mod+5 in the Legal layout): build a citation and insert it as a footnote at the cursor; it is copied too, formatted for
  * pasting into a word processor, and the source is added to the pond's Authorities.md with the note citing it
  * (Copy does all but the insert). The form follows the style's
  * fields; the preview shows what will go in, and whether it will be the full citation, Ibid, or a later

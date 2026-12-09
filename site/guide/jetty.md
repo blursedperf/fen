@@ -77,7 +77,7 @@ next place, every note citing it, and citing it again; a task offers checking it
 
 ## Panels
 
-The tabs under the search box are panels. New ponds start with **Generic** panels (**Files and Folders**, **Pond** and **Layout**), and any other built-in or plugin panel can be shown with **Arrange panels**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
+The tabs under the search box are panels. New ponds start with **Generic** panels (**Pond**, **Files and Folders** and **Layout**); **Pond** comes first in every layout. Any other built-in or plugin panel can be shown with **Arrange panels**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
 through them. Inside a panel, **↑ ↓** move and **Enter** acts, as with results.
 
 | Panel | What it holds |

@@ -17,8 +17,8 @@ A folder of Markdown notes you already have opens as a pond as it is.
 
 **Create a new pond** asks which panels it should start with:
 
-- **Generic** *(default)*: Files and Folders, Pond and Layout. Other built-in panels (such as Outline or Subjects) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's panels*.
-- **Legal**: Subjects, Authorities, Outline, Cite, Pond and Layout — an optional preset for law notes and legal citations.
+- **Generic** *(default)*: Pond, Files and Folders and Layout. Other built-in panels (such as Outline or Subjects) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's panels*.
+- **Legal**: Pond, Authorities, Outline, Subjects, Cite and Layout — an optional preset for law notes and legal citations.
 - **Your own templates**: set up a pond's panels the way you like them, then run **Save this pond's panels as
   a template…**. Every new pond can then start the same way, with the folders its panels show already made.
 

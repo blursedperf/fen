@@ -16,8 +16,8 @@ or sync however you like. The first time Fen opens, it asks for one:
 
 - **Open a folder as a pond**: use a folder of Markdown notes you already have (brand-new folders start with Generic panels).
 - **Create a new pond**: make an empty folder, starting with the panels you choose, and a *Welcome* note on how to use Fen:
-  - **Generic** *(default)*: Files and Folders, Pond and Layout; any other panel can be shown or built later.
-  - **Legal**: Subjects, Authorities, Outline, Cite, Pond and Layout, an optional preset for law notes and legal citations.
+  - **Generic** *(default)*: Pond, Files and Folders and Layout; any other panel can be shown or built later.
+  - **Legal**: Pond, Authorities, Outline, Subjects, Cite and Layout, an optional preset for law notes and legal citations.
 - **Try the example pond**: a term of study notes with a working example of every part of Fen (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Fen example* in your Documents. Its *Start here* note is a tour.
 
 ![The hint shown when Fen first opens a pond: Super+J for everything](/screenshots/00-first-run-hint.png){.shot}
@@ -68,7 +68,7 @@ Start with one of these to search for one kind of thing:
 
 ### Panels
 
-Under the search box are the **panels**: by default **Files and Folders**, **Pond** and **Layout** — plus any
+Under the search box are the **panels**: by default **Pond**, **Files and Folders** and **Layout** — plus any
 other built-in panels (such as Outline or Subjects), custom panels you build, or plugin panels (Tasks, Study) you turn
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
 **Enter** work in a panel as they do in the results.

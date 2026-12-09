@@ -1,5 +1,5 @@
 /**
- * Outline (Mod+2): the open note's headings. Enter jumps; Alt+↑/↓ moves a section with everything under
+ * Outline (Mod+3 in the Legal layout): the open note's headings. Enter jumps; Alt+↑/↓ moves a section with everything under
  * it; Alt+←/→ promotes or demotes a heading with its subheadings. A case brief also lists its fields
  * (Facts, Issues, Held, Ratio, Obiter), and Enter on a missing one adds it. Links from the note follow.
  */

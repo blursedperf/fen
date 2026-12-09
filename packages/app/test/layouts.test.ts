@@ -11,11 +11,17 @@ const tmp = mkdtempSync(join(tmpdir(), 'fen-layout-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('homebase layouts', () => {
-	it('Generic: Files and Folders, Homebase and Layout, the rest hidden; it reads back as written', () => {
+	it('Generic: Pond first, then Files and Folders and Layout, the rest hidden; it reads back as written', () => {
 		const g = genericPanels();
-		expect(g.order).toEqual(['custom:files-and-folders', 'core:homebase', 'core:layout']);
+		expect(g.order).toEqual(['core:homebase', 'custom:files-and-folders', 'core:layout']);
 		expect(g.hidden.sort()).toEqual(['core:authorities', 'core:cite', 'core:outline', 'core:subjects']);
 		expect(parsePanelsConfig(JSON.stringify(g))).toEqual(g);
+	});
+	it('a pond still in the old Generic order gets Pond first; an order chosen by hand is kept', () => {
+		const old = { ...genericPanels(), order: ['custom:files-and-folders', 'core:homebase', 'core:layout'] };
+		expect(parsePanelsConfig(JSON.stringify(old)).order).toEqual(['core:homebase', 'custom:files-and-folders', 'core:layout']);
+		const mine = { ...genericPanels(), order: ['core:layout', 'custom:files-and-folders', 'core:homebase'] };
+		expect(parsePanelsConfig(JSON.stringify(mine)).order).toEqual(['core:layout', 'custom:files-and-folders', 'core:homebase']);
 	});
 	it('writes the Generic panels into a new homebase, never over panels already there; Legal writes nothing', async () => {
 		const generic = join(tmp, 'generic');

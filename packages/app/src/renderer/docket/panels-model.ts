@@ -91,6 +91,8 @@ export function parsePanelsConfig(json: string): PanelsConfig {
 		});
 	}
 	out.order = Array.isArray(d.order) ? [...new Set(d.order.filter(str).map(normPanelId))] : [];
+	// The Generic layout's order as it was before Pond came first: a pond that never moved its tabs gets the new one.
+	if (out.order.join('|') === OLD_GENERIC_ORDER.join('|')) out.order = genericPanels().order;
 	out.hidden = Array.isArray(d.hidden) ? [...new Set(d.hidden.filter(str).map(normPanelId))] : [];
 	return out;
 }
@@ -145,17 +147,20 @@ export function moveItem<T>(list: T[], i: number, by: number): T[] {
 	return out;
 }
 
+/** The Generic layout's tab order until 0.33.5, when Pond moved to the front. */
+const OLD_GENERIC_ORDER = ['custom:files-and-folders', 'core:homebase', 'core:layout'];
+
 /** Layouts a new homebase can start with: Generic (the default) or Legal (all built-in panels). */
 export type HomebaseLayout = 'generic' | 'legal';
 
 /**
- * The Generic layout: three panels, Files and Folders (the whole homebase as a tree), Homebase and Layout. The
- * others are hidden, not removed: "Arrange the Docket's panels" shows them again.
+ * The Generic layout: three panels, Pond (first, as in every layout), Files and Folders (the whole pond as a tree)
+ * and Layout. The others are hidden, not removed: "Arrange the Docket's panels" shows them again.
  */
 export function genericPanels(): PanelsConfig {
 	return {
 		panels: [{ id: 'files-and-folders', title: 'Files and Folders', icon: 'folder-tree', elements: [{ type: 'files', folder: '' }] }],
-		order: ['custom:files-and-folders', 'core:homebase', 'core:layout'],
+		order: ['core:homebase', 'custom:files-and-folders', 'core:layout'],
 		hidden: ['core:authorities', 'core:outline', 'core:subjects', 'core:cite'],
 	};
 }

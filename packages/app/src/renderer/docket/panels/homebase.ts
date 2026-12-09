@@ -1,5 +1,5 @@
 /**
- * Homebase (Mod+5): the homebase itself: what is in it, its lock status (locking comes in its own phase),
+ * Pond (Mod+1, the first panel in every layout): the homebase itself: what is in it, its lock status (locking comes in its own phase),
  * exporting a note with a confirmation step and redaction, and the homebase-wide tools.
  */
 import { type App, type DocketPanel, MarkdownRenderer, Component, Modal, Notice, Setting, TFile, TFolder, formatHotkey, isMedia, exportedNotice } from '@fen/api';
@@ -227,7 +227,7 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 	const conflicts = conflictsStore(app);
 	conflicts.on('change', () => { if (docket.isOpen) void docket.refreshPanel(); });
 	return {
-		id: 'core:homebase', title: 'Pond', icon: 'house', order: 5, source: 'core',
+		id: 'core:homebase', title: 'Pond', icon: 'house', order: 0, source: 'core',
 		render: (el) => {
 			const notes = app.vault.getMarkdownFiles().length;
 			const folders = app.vault.getAllFolders().length;

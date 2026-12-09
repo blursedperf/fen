@@ -1,5 +1,5 @@
 /**
- * Authorities (Mod+1): the cases, legislation and secondary sources in the open note, by kind, with how
+ * Authorities (Mod+2 in the Legal layout): the cases, legislation and secondary sources in the open note, by kind, with how
  * often each appears. Enter goes to the next place it appears; → offers every note citing it, citing it
  * again, and confirming or merging unsure finds. A jurisdiction filter narrows the list.
  */
