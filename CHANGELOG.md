@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.33.2
 
 - **Edit a note in its hover preview.** Click in a hover preview's text, or its pencil, and the note itself opens
   there, with everything a note's pane has: properties, the / menu, spelling, footnotes. It saves as you type,
