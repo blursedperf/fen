@@ -97,6 +97,14 @@ export class DatabaseBody extends Component {
 	private collapsed = new Set<string>();
 	/** The YAML this view last wrote, so its own save is not read back as a change. */
 	private written: string | null = null;
+	/**
+	 * Saves of this view not finished yet, and the text of each recent one. The file read while a save is on its
+	 * way may still hold an earlier save of ours: that is not an edit from elsewhere, and reading it back would
+	 * undo the change just made (a filter added straight after grouping).
+	 */
+	private saving = 0;
+	private saves = 0;
+	private recentlyWritten: string[] = [];
 	private readonly redraw = debounce(() => { if (this.editing) this.redraw(); else this.render(); }, 150, true);
 
 	constructor(readonly app: App, private readonly contentEl: HTMLElement, private readonly source: BaseSource, private readonly opts: BodyOptions = {}) {
@@ -128,9 +136,13 @@ export class DatabaseBody extends Component {
 	}
 
 	private async reload(first = false): Promise<void> {
+		const savingBefore = this.saving > 0;
+		const savesBefore = this.saves;
 		let data: string;
 		try { data = await this.source.read(); } catch (e) { data = ''; this.readError = (e as Error).message; }
-		if (!first && data === this.written) return;
+		// One of our own saves, read while another was on its way (or overtaken by one since): not a change.
+		const stale = (savingBefore || this.saving > 0 || this.saves !== savesBefore) && this.recentlyWritten.includes(data);
+		if (!first && (data === this.written || stale)) return;
 		this.parse(data);
 		if (first && this.opts.viewName && this.base) {
 			const i = this.base.views.findIndex((v) => v.name.toLowerCase() === this.opts.viewName!.toLowerCase());
@@ -158,8 +170,11 @@ export class DatabaseBody extends Component {
 		this.base.views[this.viewIndex] = next;
 		const yaml = stringifyYaml(this.base);
 		this.written = yaml;
+		this.recentlyWritten = [...this.recentlyWritten.slice(-9), yaml];
 		this.render();
-		try { await this.source.write(yaml); } catch (e) { saveFailed(e); }
+		this.saving++;
+		this.saves++;
+		try { await this.source.write(yaml); } catch (e) { saveFailed(e); } finally { this.saving--; }
 	}
 
 	// ---------------------------------------------------------------------------------------------

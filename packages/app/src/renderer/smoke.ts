@@ -3208,6 +3208,26 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.modify(made[2]!, '---\ncourt: HL\nyear: 1961\ntopics: [remoteness]\n---\nText\n');
 		await until(() => el.querySelector('.database-count')?.textContent === '3 notes', 3000);
 		if (el.querySelector('.database-count')?.textContent !== '3 notes') problems.push(`after a change: ${el.querySelector('.database-count')?.textContent}`);
+		// Two changes in quick succession, the second slow to save: reading back the first save while the second is on
+		// its way does not undo the second.
+		{
+			const original = vault.modify.bind(vault);
+			let saves = 0;
+			(vault as { modify: typeof vault.modify }).modify = async (f, data, ...rest) => {
+				if (f === base && ++saves === 2) await sleep(400);
+				return original(f, data, ...rest);
+			};
+			try {
+				await v.addFilter('note.year >= 1900');
+				await v.addFilter('note.year < 2000');
+				await sleep(700);
+			} finally {
+				(vault as { modify: typeof vault.modify }).modify = original;
+			}
+			const chips = [...el.querySelectorAll('.database-filter')].length;
+			const saved = await vault.read(base);
+			if (chips !== 3 || !saved.includes('note.year < 2000')) problems.push(`a change undone by reading back an earlier save: ${chips} filters shown`);
+		}
 		// A filter that cannot be read is named, and every note still shows.
 		await vault.modify(base, 'filters: "court =="\nviews:\n  - type: table\n    name: T\n');
 		await until(() => !!el.querySelector('.database-problem'), 2000);
