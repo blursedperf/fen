@@ -9,8 +9,8 @@
  * cursor into the block, shows the YAML as written; YAML that does not parse is always shown as written, so the
  * mistake can be seen.
  */
-import { type EditorState, type Extension, StateEffect, StateField } from '@codemirror/state';
-import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
+import { type EditorState, type Extension, Prec, StateEffect, StateField } from '@codemirror/state';
+import { Decoration, type DecorationSet, EditorView, WidgetType, keymap } from '@codemirror/view';
 import { type Document, isMap, isScalar, parseDocument } from 'yaml';
 import { setIcon } from './icons';
 import { InputSuggest } from './input-suggest';
@@ -181,6 +181,7 @@ class PropertiesWidget extends WidgetType {
 			attr: { type: 'button', 'aria-label': 'Add property', title: 'Add property' },
 		});
 		setIcon(add, 'plus');
+		topControlKeys(view, add);
 		const yamlBtn = actions.createEl('button', {
 			cls: 'metadata-yaml-button clickable-icon',
 			attr: { type: 'button', 'aria-label': 'Edit as YAML', title: 'Edit as YAML' },
@@ -418,9 +419,73 @@ function isEditingFrontmatter(state: EditorState, range: { from: number; to: num
 	return state.selection.ranges.some((r) => !(r.empty && r.head === 0) && r.from <= range.to && r.to >= range.from);
 }
 
+/** The button that adds a note's first property, under its title. */
+class AddPropertyWidget extends WidgetType {
+	override eq(other: WidgetType): boolean { return other instanceof AddPropertyWidget; }
+	toDOM(view: EditorView): HTMLElement {
+		const wrap = createDiv({ cls: 'cm-add-property-wrap' });
+		const button = wrap.createEl('button', { cls: 'cm-add-property', attr: { type: 'button', title: 'Add a property to this note' } });
+		setIcon(button.createSpan({ cls: 'cm-add-property-icon' }), 'plus');
+		button.createSpan({ text: 'Add property' });
+		button.addEventListener('click', () => addProperty(view));
+		topControlKeys(view, button);
+		return wrap;
+	}
+	override get estimatedHeight(): number { return 28; }
+	override ignoreEvent(): boolean { return true; }
+}
+
+/** The line ↑ leaves for the top of the note: the first line after the properties, or the note's first line. */
+function firstBodyLine(state: EditorState): number {
+	const range = frontmatterRange(state);
+	return range ? state.doc.lineAt(Math.min(state.doc.length, range.to + 1)).number : 1;
+}
+
+/** Back to the text, at its start. */
+function toBody(view: EditorView): void {
+	view.dispatch({ selection: { anchor: bodyStart(view.state) }, scrollIntoView: true });
+	view.focus();
+}
+
+/** The control at the top of the note that adds a property: the header's + of a note with properties, or the button under the title. */
+function topControl(view: EditorView): HTMLElement | null {
+	return view.dom.querySelector<HTMLElement>('.cm-properties:not(.is-empty) .metadata-add-button, .cm-add-property');
+}
+
+/** Keys on the add-property control: ↑ the title, ↓ or Esc the text. Enter and Space press it, as any button. */
+function topControlKeys(view: EditorView, el: HTMLElement): void {
+	el.addEventListener('keydown', (e) => {
+		if (e.key === 'ArrowUp') {
+			const title = view.dom.querySelector<HTMLTextAreaElement>('textarea.inline-title');
+			if (!title) return;
+			e.preventDefault();
+			title.focus();
+			title.setSelectionRange(title.value.length, title.value.length);
+		} else if (e.key === 'ArrowDown' || e.key === 'Escape') {
+			e.preventDefault();
+			toBody(view);
+		}
+	});
+}
+
+/** ↑ on the first line of the text goes to the add-property control (and from there to the title). */
+const upToTopControl = Prec.highest(keymap.of([{
+	key: 'ArrowUp',
+	run: (view) => {
+		const sel = view.state.selection.main;
+		if (!sel.empty || view.state.doc.lineAt(sel.head).number !== firstBodyLine(view.state)) return false;
+		const el = topControl(view);
+		if (!el) return false;
+		el.focus();
+		return true;
+	},
+}]));
+
 function build(state: EditorState, source: PropertySource | undefined): DecorationSet {
 	const range = frontmatterRange(state);
-	if (!range) return Decoration.none;
+	// A note without properties: a button under the title to add the first (in the editor, not in reading view).
+	// Side 0: still above the first line, but after the note's title (side -1).
+	if (!range) return Decoration.set([Decoration.widget({ widget: new AddPropertyWidget(), block: true, side: 0 }).range(0)]);
 	// Being edited: the YAML as written. A cursor at the very start is where a note opens, not editing.
 	if (isEditingFrontmatter(state, range)) return Decoration.none;
 	const fm = parseFrontMatter(state.doc.sliceString(0, Math.min(state.doc.length, 20000)));
@@ -441,7 +506,7 @@ export function propertiesPreview(source?: PropertySource): Extension {
 			if (isEditingFrontmatter(tr.startState, range) === isEditingFrontmatter(tr.state, range)) return deco;
 			return build(tr.state, source);
 		},
-		provide: (f) => EditorView.decorations.from(f),
+		provide: (f) => [EditorView.decorations.from(f), upToTopControl],
 	});
 }
 

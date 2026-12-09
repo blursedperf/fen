@@ -42,7 +42,10 @@ Properties (subject, due date, tags, a flashcard deck …) sit at the top of a n
 a field to suit its value: chips for a list, a checkbox, a date picker, a number or text. The icon before a name shows
 its kind; click it to choose another (text, list, number, checkbox or date). The choice holds for that name in every
 note and is kept in `.fen/types.json`, the way Obsidian keeps it. Names you have used in other notes are suggested as you
-type, and a value's field lists the values that property has elsewhere (or open the list with its ▾). **⌘;** adds one.
+type, and a value's field lists the values that property has elsewhere (or open the list with its ▾). **⌘;** adds one,
+as does **+ Add property** under the title of a note that has none yet (or the **+** in the Properties heading). From
+the keyboard, **↑** on the note's first line reaches that button and **↓** from the title does too; **Enter** presses it,
+**↓** or **Esc** returns to the text.
 **Edit as YAML** shows them as written. A note opens with the cursor below its properties, or under its first heading
 when one comes straight after them.
 

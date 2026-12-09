@@ -760,6 +760,21 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-properties .metadata-add-button .svg-icon,
 .cm-properties .metadata-yaml-button .svg-icon { width: 12px; height: 12px; }
+/* A note without properties: a quiet "+ Add property" under the title, reached with ↓ from the title or ↑ from the
+   first line (properties-editor.ts). Pointed at or focused, it takes the app's hover and selected look. */
+.cm-add-property-wrap { padding: 0 0 var(--space-2); }
+.cm-add-property {
+	display: inline-flex; align-items: center; gap: var(--space-1); height: auto; min-height: 0;
+	padding: 2px var(--space-2) 2px var(--space-1); margin-left: calc(-1 * var(--space-1));
+	border: none; border-radius: var(--radius-s); background: none; box-shadow: none;
+	font-family: var(--font-interface); font-size: var(--text-sm); color: var(--text-faint); cursor: var(--cursor);
+}
+.cm-add-property-icon { display: flex; }
+.cm-add-property-icon .svg-icon { width: 14px; height: 14px; }
+.cm-add-property:hover { background: var(--fen-hover); color: var(--text-muted); }
+.cm-editor .cm-add-property:focus-visible, .cm-editor .cm-properties .metadata-add-button:focus-visible {
+	background: var(--fen-selected); box-shadow: var(--fen-selected-ring); color: var(--fen-blue-text); outline: none;
+}
 /* The heading's + and </> show while the box is pointed at or being edited (always on touch screens). */
 .cm-properties .metadata-header-actions { opacity: 0; }
 .cm-properties:is(:hover, :focus-within) .metadata-header-actions, .is-touch .cm-properties .metadata-header-actions { opacity: 1; }
@@ -1854,8 +1869,9 @@ textarea.inline-title:focus { border-bottom-color: var(--fen-blue); box-shadow: 
 .cm-table-handle.is-dragging { cursor: grabbing; }
 /* Centred on the table's top and left borders (tables-editor.ts sets their place). Margins, not a transform: a
    held button shrinks a touch (its transform), which would undo the centring and drop the handle into the cell. */
-.cm-table-col-handle { height: 14px; width: 28px; margin: -7px 0 0 -14px; }
-.cm-table-row-handle { width: 14px; height: 28px; margin: -14px 0 0 -7px; }
+.cm-table-col-handle { --handle-w: 28px; --handle-h: 14px; }
+.cm-table-row-handle { --handle-w: 14px; --handle-h: 28px; }
+.cm-table-handle { width: var(--handle-w); height: var(--handle-h); margin: calc(var(--handle-h) / -2) 0 0 calc(var(--handle-w) / -2); }
 /* While a row or column is dragged: it is dimmed where it was, and a line with square ends shows where it goes. */
 .cm-table-widget.is-moving-part :is(th, td).is-moving { opacity: 0.4; }
 body.is-dragging-table-part, body.is-dragging-table-part * { cursor: grabbing !important; user-select: none; }

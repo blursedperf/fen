@@ -752,6 +752,57 @@ export async function runSmoke(app: App): Promise<void> {
 		return (scrolls && Math.abs(after - before) < 0.5) || `scrolls=${scrolls} left ${before.toFixed(1)} → ${after.toFixed(1)}`;
 	});
 
+	await check('properties: "Add property" at the top of a note, reached from the keyboard (↑ from the text, ↓ from the title)', async () => {
+		const problems: string[] = [];
+		const note = await vault.create('Add property keys.md', 'First line\nSecond\n');
+		const leaf = workspace.getLeaf(false);
+		await leaf.openFile(note);
+		await sleep(200);
+		const view = leaf.view as MarkdownView;
+		const cm = view.editor.cm;
+		const key = (el: EventTarget, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+		const add = () => view.contentEl.querySelector<HTMLElement>('.cm-add-property');
+		if (!add()) problems.push('no Add property button in a note without properties');
+		const titleEl = view.contentEl.querySelector('.inline-title');
+		if (titleEl && add() && !(titleEl.compareDocumentPosition(add()!) & Node.DOCUMENT_POSITION_FOLLOWING)) problems.push('Add property is above the title');
+		// ↑ from the first line: the button; ↑ again: the title; ↓: the button; ↓: the text.
+		view.editor.setCursor({ line: 0, ch: 3 });
+		cm.focus();
+		key(cm.contentDOM, 'ArrowUp');
+		await sleep(30);
+		if (document.activeElement !== add()) problems.push(`↑ from the first line went to ${document.activeElement?.className}`);
+		key(document.activeElement!, 'ArrowUp');
+		await sleep(30);
+		const title = view.contentEl.querySelector('textarea.inline-title');
+		if (title && document.activeElement !== title) problems.push('↑ from the button did not reach the title');
+		if (title) {
+			key(title, 'ArrowDown');
+			await sleep(30);
+			if (document.activeElement !== add()) problems.push('↓ from the title did not reach the button');
+		}
+		key(document.activeElement!, 'ArrowDown');
+		await sleep(30);
+		if (document.activeElement !== cm.contentDOM) problems.push('↓ from the button did not return to the text');
+		// Pressing it adds a property: the block, and a name field to type in.
+		add()?.click();
+		await sleep(200);
+		if (!view.editor.getValue().startsWith('---\n---\n')) problems.push(`no properties block: ${JSON.stringify(view.editor.getValue().slice(0, 20))}`);
+		if (!(document.activeElement instanceof HTMLInputElement && document.activeElement.closest('.cm-properties'))) problems.push('no property name field focused');
+		// With properties, the header's + is the control: ↑ from the line after the properties reaches it.
+		view.editor.setValue('---\ncourse: Torts\n---\nBody\n');
+		await until(() => view.editor.getValue().startsWith('---\ncourse') && !!view.contentEl.querySelector('.cm-properties .metadata-add-button'), 2000);
+		view.editor.setCursor({ line: 3, ch: 1 });
+		cm.focus();
+		key(cm.contentDOM, 'ArrowUp');
+		await sleep(30);
+		if (!(document.activeElement as HTMLElement | null)?.matches('.cm-properties .metadata-add-button')) problems.push(`↑ below the properties went to ${(document.activeElement as HTMLElement | null)?.className} (line ${view.editor.getCursor().line}, doc ${JSON.stringify(view.editor.getValue())}, + ${!!view.contentEl.querySelector('.cm-properties .metadata-add-button')})`);
+		if (add()) problems.push('the Add property button shows in a note that has properties');
+		leaf.detach();
+		await sleep(80);
+		await vault.delete(note);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('editor like reading view: properties as a table, the header says where the note is, heading rules, list styles', async () => {
 		const problems: string[] = [];
 		await vault.createFolder('Props smoke');

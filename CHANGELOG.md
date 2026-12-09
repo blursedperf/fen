@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Add property, at the top of every note, from the keyboard.** A note without properties shows a quiet
+  **+ Add property** under its title. **↑** on a note's first line reaches it (or the **+** in the Properties heading,
+  when the note has some), as does **↓** from the title; **Enter** adds a property, **↓** or **Esc** goes back to the
+  text. Both now show clearly when focused.
 - **Table handles stay on the table's edge while you drag.** Pressing a row or column handle used to nudge it into
   the cell beside it; it now stays put on the border.
 
