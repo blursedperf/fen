@@ -24,6 +24,15 @@ Rather fill in a form? The Jetty's **Cite** panel builds the citation for you: c
 the parts (Tab moves between them) and Enter inserts it as a footnote, worked out as a full citation, *Ibid* or a
 short title with "(n X)" from the footnotes already there.
 
+Each citation is also **copied, formatted**: paste it into Word, Pages or Google Docs and the case names and titles
+are in italics; paste it into a plain field and you get the words without Markdown's asterisks. **Copy** (beside
+Insert) copies it without touching the note.
+
+Every source you cite this way is listed in **Authorities.md** at the top of the pond, made the first time you
+cite: Cases, Legislation, Treaties and Secondary sources, each in alphabetical order, with the notes that cite it.
+A source is listed once, however often you cite it; citing it from another note adds that note to its line. It is
+an ordinary note, so add to it or rearrange it as you like: Cite only adds lines.
+
 ![The Cite panel, building a citation for a reported case](/screenshots/30-docket-cite.png){.shot}
 
 It covers cases, legislation, journal articles, books, treaties, government, Productivity Commission and law reform

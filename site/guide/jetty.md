@@ -91,7 +91,7 @@ through them. Inside a panel, **↑ ↓** move and **Enter** acts, as with resul
 | **Study** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
 | **Properties** | Every property your notes use, by kind; open one for its values, a value for its notes (optional Database plugin). See [Databases](./database#the-properties-panel). |
 | **Authorities** | Optional legal panel: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
-| **Cite** | Optional legal panel: build an AGLC4 citation from a form and insert it as a footnote. |
+| **Cite** | Optional legal panel: build an AGLC4 citation from a form, insert it as a footnote and copy it formatted; each source is listed in *Authorities.md*. |
 
 ### Your own panels
 

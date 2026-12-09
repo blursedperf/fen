@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Cite copies each citation formatted, and lists every source in Authorities.md.** A citation built in the
+  Jetty's Cite panel is copied as well as inserted: pasted into a word processor its case names and titles are in
+  italics, and into a plain field it is the words without asterisks. **Copy** beside Insert copies it without
+  changing the note. Every source cited goes in *Authorities.md* at the top of the pond: Cases, Legislation,
+  Treaties and Secondary sources, alphabetical, each once, with the notes citing it. Lines you add yourself are
+  kept. (On iPhone and iPad the citation is copied as plain words for now.)
+
+  For plugins: `addToAuthorities`, `authorityGroup`, `citationHtml`, `citationText` and `AUTHORITIES_FILE` from
+  `@fen/api`; the host's clipboard has an optional `writeRich(html, text)`.
+
 ## v0.33.3
 
 0.33.2 was tagged but never built: its changes are here, with a fix found while releasing it.

@@ -1,11 +1,13 @@
 /**
- * Cite (Mod+4): build a citation and insert it as a footnote at the cursor. The form follows the style's
+ * Cite (Mod+4): build a citation and insert it as a footnote at the cursor; it is copied too, formatted for
+ * pasting into a word processor, and the source is added to the pond's Authorities.md with the note citing it
+ * (Copy does all but the insert). The form follows the style's
  * fields; the preview shows what will go in, and whether it will be the full citation, Ibid, or a later
  * reference with "(n X)", worked out from the footnotes already in the note. Enter in any field inserts;
  * Esc goes back to the list of kinds. The AGLC4 plugin's tools (problems, bibliography, page preview)
  * are listed too.
  */
-import { type App, CITATION_STYLES, type CitationStyle, type DocketPanel, Notice, type Source, type SourceKind, footnoteChanges, planCitation } from '@fen/api';
+import { AUTHORITIES_FILE, type App, CITATION_STYLES, type CitationStyle, type DocketPanel, Notice, type Source, type SourceKind, type TFile, addToAuthorities, citationHtml, citationText, footnoteChanges, planCitation } from '@fen/api';
 import type { Docket } from '../docket';
 import { currentNote, empty, row, section } from './common';
 
@@ -111,6 +113,7 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 			field('pinpoint', `Pinpoint (${def.pinpoint})`, { value: pin, set: (v) => { pin = v; } });
 			const actions = foot.createDiv({ cls: 'docket-form-actions' });
 			const backBtn = actions.createEl('button', { text: 'Back', attr: { type: 'button' } });
+			const copyBtn = note?.cm ? actions.createEl('button', { text: 'Copy', attr: { type: 'button', 'aria-label': 'Copy the citation, formatted, without inserting it' } }) : null;
 			const submitBtn = actions.createEl('button', { cls: 'mod-cta', text: note?.cm ? 'Insert citation' : 'Copy citation', attr: { type: 'submit' } });
 			update();
 
@@ -118,18 +121,23 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 				kind = null;
 				void docket.refreshPanel(0);
 			};
+			const ready = () => {
+				if (!st.missing(source()).length) return true;
+				const elMiss = preview.querySelector<HTMLElement>('.docket-preview-missing');
+				if (elMiss) { elMiss.removeClass('is-flash'); void elMiss.offsetWidth; elMiss.addClass('is-flash'); }
+				return false;
+			};
+			/** Copy it as it would go in, and list the source (with the note, when it goes in one). */
+			const copyAndRecord = (body: string, citing: TFile | null) => {
+				copyCitation(app, body);
+				void recordAuthority(app, kind!, st.full(source(), ''), citing);
+			};
 			const submit = () => {
-				const missing = st.missing(source());
-				if (missing.length) {
-					const elMiss = preview.querySelector<HTMLElement>('.docket-preview-missing');
-					if (elMiss) { elMiss.removeClass('is-flash'); void elMiss.offsetWidth; elMiss.addClass('is-flash'); }
-					return;
-				}
+				if (!ready()) return;
 				const cm = note?.cm;
 				if (!cm) {
-					const body = st.full(source(), pin);
-					void app.host.clipboard.writeText(body);
-					new Notice('Citation copied to clipboard.');
+					copyAndRecord(st.full(source(), pin), null);
+					new Notice(`Citation copied, formatted to paste, and listed in ${AUTHORITIES_FILE.replace(/\.md$/, '')}.`);
 					docket.close();
 					kind = null;
 					return;
@@ -138,11 +146,20 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 				const at = cm.state.selection.main.head;
 				const plan = planCitation(st, text, at, source(), pin);
 				const { label, changes } = footnoteChanges(text, at, plan.body);
+				copyAndRecord(plan.body, note.file);
 				docket.close();
 				cm.dispatch({ changes, selection: { anchor: at + `[^${label}]`.length }, scrollIntoView: true });
 				cm.focus();
 				kind = null;
 			};
+			copyBtn?.addEventListener('click', (e) => {
+				e.preventDefault();
+				if (!ready()) return;
+				const cm = note!.cm!;
+				const plan = planCitation(st, cm.state.doc.toString(), cm.state.selection.main.head, source(), pin);
+				copyAndRecord(plan.body, null);
+				new Notice(`Citation copied, formatted to paste, and listed in ${AUTHORITIES_FILE.replace(/\.md$/, '')}.`);
+			});
 
 			backBtn.addEventListener('click', goBack);
 			submitBtn.addEventListener('click', (e) => { e.preventDefault(); submit(); });
@@ -164,4 +181,25 @@ export function citePanel(app: App, docket: Docket): CitePanel {
 		},
 	};
 	return panel;
+}
+
+/** A citation on the clipboard: formatted (italics) for a word processor, plain words for anything else. */
+export function copyCitation(app: App, markdown: string): void {
+	const clip = app.host.clipboard;
+	if (clip.writeRich) clip.writeRich(citationHtml(markdown), citationText(markdown));
+	else clip.writeText(citationText(markdown));
+}
+
+/** Add a cited source to the pond's Authorities.md (made the first time), with the note citing it. */
+export async function recordAuthority(app: App, kind: SourceKind, citation: string, citing: TFile | null): Promise<void> {
+	try {
+		const note = citing ? app.metadataCache.fileToLinktext(citing, AUTHORITIES_FILE, true) : undefined;
+		// Listed as in a bibliography: without the full stop that ends a footnote.
+		citation = citation.trim().replace(/\.$/, '');
+		const existing = app.vault.getFileByPath(AUTHORITIES_FILE);
+		if (existing) await app.vault.process(existing, (text) => addToAuthorities(text, { kind, citation, note }));
+		else await app.vault.create(AUTHORITIES_FILE, addToAuthorities('', { kind, citation, note }));
+	} catch (e) {
+		new Notice(`Could not add the source to ${AUTHORITIES_FILE}: ${e instanceof Error ? e.message : String(e)}`);
+	}
 }

@@ -4138,6 +4138,45 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return ok || `listed=${listed} p1=${p1} p2=${p2} text=${JSON.stringify(text.slice(-200))}`;
 	});
 
+	await check('cite: each citation is copied formatted and listed once in Authorities.md, by kind, with the notes citing it', async () => {
+		const problems: string[] = [];
+		const list = vault.getFileByPath('Authorities.md');
+		if (!list) return 'no Authorities.md';
+		const text = await vault.read(list);
+		const want = [
+			'## Cases', '', /^- \*Example v Commonwealth\* \(1999\) 200 CLR 10 — \[\[[^\]]+\]\]$/, '',
+			'## Treaties', '', /^- \*Convention on Example Rights\*, opened for signature 1 January 1990, 1999 UNTS 1 \(entered into force 1 July 1991\) — \[\[Treaty cite\]\]$/,
+		];
+		const lines = text.trimEnd().split('\n');
+		if (lines.length !== want.length || want.some((w, i) => (typeof w === 'string' ? lines[i] !== w : !w.test(lines[i]!)))) problems.push(`list: ${JSON.stringify(text)}`);
+		// The last citation on the clipboard: its words without the Markdown asterisks (formatted for a word processor too).
+		const copied = await app.host.clipboard.readText();
+		if (copied !== 'Ibid art 4.') problems.push(`copied: ${JSON.stringify(copied)}`);
+		// Copy, with a note open: on the clipboard and listed, nothing inserted.
+		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
+		const before = ed.state.doc.toString();
+		pressDocketKey();
+		press('4', { mod: true });
+		await sleep(80);
+		focusRow('Legislation');
+		press('Enter');
+		await sleep(80);
+		const set = (name: string, v: string) => { const i = document.querySelector<HTMLInputElement | HTMLSelectElement>(`.docket-form [name="${name}"]`); if (i) { i.value = v; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); } };
+		set('title', 'Example Act'); set('year', '2001'); set('jurisdiction', 'Cth');
+		const copy = [...document.querySelectorAll<HTMLButtonElement>('.docket-form-actions button')].find((b) => b.textContent === 'Copy');
+		if (!copy) problems.push('no Copy button');
+		copy?.click();
+		await sleep(150);
+		(app as unknown as { docketUI: DocketUI }).docketUI.close(true);
+		await sleep(50);
+		if (ed.state.doc.toString() !== before) problems.push('Copy changed the note');
+		if ((await app.host.clipboard.readText()) !== 'Example Act 2001 (Cth).') problems.push(`copied: ${await app.host.clipboard.readText()}`);
+		await until(async () => (await vault.read(list)).includes('Example Act'), 2000);
+		if (!/## Legislation\n\n- \*Example Act 2001\* \(Cth\)\n\n## Treaties/.test(await vault.read(list))) problems.push(`legislation: ${JSON.stringify(await vault.read(list))}`);
+		await vault.delete(list);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('units: only marked folders; existing ones marked in one go; Homebase › Files lists everything and marks', async () => {
 		const problems: string[] = [];
 		const store = subjectsStore(app);

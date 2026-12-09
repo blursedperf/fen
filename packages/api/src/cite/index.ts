@@ -7,6 +7,7 @@ import type { CitationStyle, Source } from './types';
 
 export type { CitationStyle, FieldDef, Source, SourceKind, SourceKindDef } from './types';
 export { AGLC4 } from './aglc4';
+export { AUTHORITIES_FILE, type AuthorityGroup, addToAuthorities, authorityGroup, citationHtml, citationText } from './register';
 
 export const CITATION_STYLES: Record<string, CitationStyle> = { aglc4: AGLC4 };
 

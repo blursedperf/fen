@@ -3,7 +3,7 @@
  * offline guarantees — every network request is cancelled, navigation and new windows are refused, and
  * no permission is ever granted.
  */
-import { BrowserWindow, app, dialog, ipcMain, powerMonitor, protocol, session, shell, clipboard, type WebContents } from 'electron';
+import { BrowserWindow, app, dialog, ipcMain, powerMonitor, protocol, session, shell, clipboard, ClipboardItem, type WebContents } from 'electron';
 import { existsSync, watch, type FSWatcher } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as os from 'node:os';
@@ -382,6 +382,8 @@ function registerIpc() {
 	handle('app:showItemInFolder', async (rel: string) => { shell.showItemInFolder(await resolvePath(rel)); });
 	handle('clipboard:writeText', (text: string) => { clipboard.writeText(String(text)); });
 	handle('clipboard:readText', () => clipboard.readText());
+	// Both forms in one item, so a word processor takes the HTML and a plain field the text.
+	handle('clipboard:writeRich', (html: string, text: string) => clipboard.write([new ClipboardItem({ 'text/html': String(html), 'text/plain': String(text) })]));
 	// Fonts and character maps the PDF viewer ships (pdf.js asks for them by name; nothing else is read).
 	handle('pdf:asset', async (kind: string, name: string) => {
 		if (!['standard_fonts', 'cmaps'].includes(kind) || typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) throw new Error('Not a PDF asset');

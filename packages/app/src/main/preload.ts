@@ -77,6 +77,7 @@ const bridge = {
 	clipboard: {
 		writeText: (text: string) => { void call('clipboard:writeText', text); },
 		readText: () => call('clipboard:readText'),
+		writeRich: (html: string, text: string) => { void call('clipboard:writeRich', html, text); },
 	},
 };
 

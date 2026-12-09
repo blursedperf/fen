@@ -197,7 +197,12 @@ export interface HostBridge {
 		 */
 		onBackground?(cb: () => Promise<void>): void;
 	};
-	clipboard: { writeText(text: string): void; readText(): Promise<string> };
+	clipboard: {
+		writeText(text: string): void;
+		readText(): Promise<string>;
+		/** Formatted text and its plain words together, for pasting into a word processor. A host without it gets writeText. */
+		writeRich?(html: string, text: string): void;
+	};
 }
 
 export function getHost(): HostBridge {
