@@ -147,6 +147,21 @@ export async function runExampleCheck(app: App): Promise<void> {
 		if (r !== true) return r;
 		return (await until(() => !!leaf.view.containerEl.querySelector('audio, video, .media-embed, .cm-media-embed'), 3000)) ? true : 'no player';
 	});
+	await check('Reading notes: the reading opens beside them, at its page', async () => {
+		const r = await note('History/Industrial Revolution/Reading notes.md', 'reading-notes');
+		if (r !== true) return r;
+		await workspace.openLinkText('Steam and the factory (sample reading).pdf#page=2', 'History/Industrial Revolution/Reading notes.md');
+		const ok = await until(() => !!document.querySelector('.workspace-leaf .pdf-page canvas, .workspace-leaf canvas'), 6000);
+		await sleep(800);
+		await shot('reading-pdf');
+		return ok ? true : 'the PDF did not draw';
+	});
+	await check('Week 3 lecture: the recording opens in a tab of its own', async () => {
+		await workspace.openLinkText('Week 3 lecture.wav', 'Biology/Cells/Week 3 lecture.md');
+		const ok = await until(() => !!document.querySelector('.workspace-leaf audio, .workspace-leaf video'), 3000);
+		await shot('lecture-tab');
+		return ok ? true : 'no player';
+	});
 	await check('Tasks: the panel lists them, overdue first', async () => {
 		await open('Tasks.md');
 		docket.open({ panel: 'task-docket:tasks' });

@@ -11,6 +11,7 @@ import { DocketRegistry } from './docket-registry';
 import { SearchService } from './search-service';
 import { LockService } from './lock/service';
 import { MediaPlayers } from './media';
+import { Positions } from './positions';
 import type { TFile } from './files';
 import { SettingsModal } from './settings-modal';
 import { Modal, Notice, topModal } from './ui';
@@ -600,6 +601,8 @@ export class App extends Events {
 	docket: DocketRegistry;
 	/** Audio and video players on screen, and the one in use. */
 	readonly media = new MediaPlayers();
+	/** Where you were in each recording and PDF (.fen/positions.json). */
+	readonly positions = new Positions(this);
 	/** The in-memory search index and the record of what is used (for ranking). */
 	search: SearchService;
 	/** True while the Docket is open (for shortcuts that only work there). */
@@ -826,6 +829,9 @@ export class App extends Events {
 		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.applyConfig());
 		await this.vault.load();
 		await this.fillExampleDates();
+		await this.positions.load();
+		this.vault.on('rename', (f, old) => this.positions.rename(old, f.path));
+		this.vault.on('delete', (f) => this.positions.remove(f.path));
 		done('homebase listed');
 		await this.customCss.load();
 		await this.lock.load();
@@ -853,10 +859,11 @@ export class App extends Events {
 		// The dictionary loads in the background; editors are marked when it is ready.
 		if (this.config.spellcheck) void this.spellchecker.load(this.config.spellcheckLanguage).catch((e: unknown) => console.error('Spellcheck', e));
 		// Leaving the screen (iOS): save everything, keep everything running for when the app comes back.
-		this.host.app.onBackground?.(async () => { await this.workspace.saveAll(); });
+		this.host.app.onBackground?.(async () => { await this.workspace.saveAll(); await this.positions.save(); });
 		this.host.app.onBeforeQuit(async () => {
 			this.workspace.trigger('quit');
 			await this.workspace.saveAll();
+			await this.positions.save();
 			for (const p of Object.values(this.plugins.plugins)) { try { p.unload(); } catch { /* closing */ } }
 			await this.workspace.saveAll();
 		});

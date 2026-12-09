@@ -5,7 +5,7 @@
  *
  * pdf.js lives in its own module (engine.ts), loaded the first time a PDF opens.
  */
-import { type App, FileView, MarkdownView, Menu, Notice, Platform, type TFile, type ViewStateResult, type WorkspaceLeaf, setIcon } from '@fen/api';
+import { type App, FileView, MarkdownView, Menu, Notice, Platform, formatHotkey, type TFile, type ViewStateResult, type WorkspaceLeaf, setIcon } from '@fen/api';
 import type * as Engine from './engine';
 import { cleanSelection, pageFromSubpath, paragraphFromSelection } from './text';
 
@@ -23,6 +23,7 @@ export class PdfView extends FileView {
 	private handle: Engine.PdfHandle | null = null;
 	private pending: { page?: number; scale?: number | 'fit' } = {};
 	private bodyEl: HTMLElement;
+	private quoteEl: HTMLButtonElement;
 	private toolbarEl: HTMLElement;
 	private findEl: HTMLElement;
 	private findInput: HTMLInputElement;
@@ -87,6 +88,17 @@ export class PdfView extends FileView {
 		this.bodyEl = this.contentEl.createDiv({ cls: 'pdf-body', attr: { tabindex: '0' } });
 		this.applyInvert();
 		this.bodyEl.addEventListener('contextmenu', (e) => this.onContextMenu(e));
+		// Select text and a Quote button appears above it (the same as Alt+Q).
+		this.quoteEl = this.contentEl.createEl('button', { cls: 'pdf-quote-chip', attr: { type: 'button', hidden: '' } });
+		setIcon(this.quoteEl.createSpan({ cls: 'pdf-quote-chip-icon' }), 'quote');
+		const qAlt = formatHotkey({ modifiers: ['Alt'], key: 'q' });
+		this.quoteEl.createSpan({ text: 'Quote into note' });
+		this.quoteEl.createSpan({ cls: 'pdf-quote-chip-key', text: qAlt });
+		this.quoteEl.setAttribute('title', `Quote the selection into your note, with a link to its page (${qAlt})`);
+		this.quoteEl.addEventListener('pointerdown', (e) => e.preventDefault());
+		this.quoteEl.addEventListener('click', () => { if (quoteSelection(this.app, this)) { window.getSelection()?.removeAllRanges(); this.placeQuote(); } });
+		this.registerDomEvent(document, 'selectionchange', () => this.placeQuote());
+		this.bodyEl.addEventListener('scroll', () => this.placeQuote(), { passive: true });
 		this.contentEl.addEventListener('keydown', (e) => {
 			if ((Platform.isMacOS ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f') {
 				e.preventDefault();
@@ -124,10 +136,12 @@ export class PdfView extends FileView {
 			const readAsset = this.app.host.app.pdfAsset;
 			if (!readAsset) throw new Error('No PDF assets');
 			this.bodyEl.replaceChildren();
+			// Opened without a page (a link to one goes there after): where it was left, at its zoom (app.positions).
+			const saved = this.app.positions.get(file.path);
 			this.handle = await mod.openPdf(this.bodyEl, new Uint8Array(bytes), {
 				readAsset: (kind, name) => readAsset(kind, name),
-				page: this.pending.page,
-				scale: this.pending.scale ?? 'fit',
+				page: this.pending.page ?? saved?.page,
+				scale: this.pending.scale ?? saved?.scale ?? 'fit',
 				onPageChange: () => this.showPage(),
 			});
 			if (token !== this.loadToken) { this.handle.destroy(); this.handle = null; return; }
@@ -146,6 +160,7 @@ export class PdfView extends FileView {
 	}
 
 	override async onUnloadFile(_file: TFile): Promise<void> {
+		this.remember();
 		this.loadToken++;
 		this.pageTexts = null;
 		this.closeFind();
@@ -154,6 +169,7 @@ export class PdfView extends FileView {
 	}
 
 	override async onClose(): Promise<void> {
+		this.remember();
 		this.loadToken++;
 		this.pageTexts = null;
 		if (this.resizeTimer) { clearTimeout(this.resizeTimer); this.resizeTimer = null; }
@@ -217,6 +233,31 @@ export class PdfView extends FileView {
 		this.countEl.setText(label === String(h.page) ? `of ${h.pageCount}` : `(${h.page} of ${h.pageCount})`);
 		this.zoomEl.setText(`${Math.round(h.scale * 100)}%`);
 		this.app.workspace.requestSaveLayout();
+		this.remember();
+	}
+
+	/** Keep the page and zoom, to open there next time. */
+	private remember(): void {
+		const h = this.handle;
+		if (h && this.file) this.app.positions.set(this.file.path, { page: h.page, scale: h.fit ? 'fit' : h.scale });
+	}
+
+	/** Show the Quote button just above the selection in this PDF, or hide it. */
+	private placeQuote(): void {
+		const sel = window.getSelection();
+		const ok = !!sel && !sel.isCollapsed && sel.rangeCount > 0 && this.bodyEl.contains(sel.anchorNode) && !!this.selection();
+		if (!ok) { this.quoteEl.setAttribute('hidden', ''); return; }
+		const r = sel!.getRangeAt(0).getBoundingClientRect();
+		const box = this.contentEl.getBoundingClientRect();
+		const body = this.bodyEl.getBoundingClientRect();
+		this.quoteEl.removeAttribute('hidden');
+		const w = this.quoteEl.offsetWidth, h = this.quoteEl.offsetHeight;
+		const left = Math.min(Math.max(r.left + r.width / 2 - w / 2, box.left + 8), box.right - w - 8) - box.left;
+		// Above the selection, or below it when that would cover the toolbar.
+		const above = r.top - h - 8;
+		const top = (above < body.top ? Math.min(r.bottom + 8, body.bottom - h - 8) : above) - box.top;
+		this.quoteEl.style.left = `${left}px`;
+		this.quoteEl.style.top = `${top}px`;
 	}
 
 	/** The text selected in this PDF and the page it starts on, or null. */

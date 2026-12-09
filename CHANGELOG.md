@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+- **Readings and recordings open beside your note, not on top of it.** A link to a PDF or lecture recording opens
+  it as a tab in the pane next to your note (or a new pane, if the note is on its own), so the note keeps its full
+  width while you read or listen.
+- **PDFs and recordings open where you left them.** A PDF goes back to its page and zoom, a recording to its time
+  and speed, even after Fen is closed (kept per pond in `.fen/positions.json`). A link to a page or time still goes
+  there, and a recording finished or barely started begins again from the start.
+- **A cleaner player for lectures.** Recordings have Fen's own controls on one quiet row: play, back and forward
+  5 seconds, a time bar, the speed (click to pick from 0.5× to 3×), captions, and a clock button that puts a
+  timestamp link in your note, even from the recording's own tab. A recording in its own tab shows its name and the
+  keys that work from your note.
+- **Quote into note, right by the selection.** Select text in a PDF and a *Quote into note* button appears just
+  above it; it does what ⌥Q does, quoting into your note with a link to the printed page.
+
+  For plugins: `app.positions` (`get`, `set`) keeps where each file was left. `createPlayer()` now returns the whole
+  player as `el` and the `<audio>`/`<video>` element as `media`; `app.media.use(el)` marks a player as the one in use.
+
+- **Pond is the Jetty's first panel, in every layout.** It comes before Files and Folders in the Generic layout and
+  before Authorities in the Legal one, so ⌘1 opens it (the other panels' numbers move up one). A pond whose tabs were
+  never rearranged gets the new order; tabs you arranged yourself stay where you put them.
+- **The Properties heading lights evenly on hover.** Pointing at it tints the whole heading, edge to edge with its
+  + and </> buttons, where a grey box used to stop short of them on the right.
+
 ## v0.33.4
 
 - **A roomier Jetty.** Its lists no longer read as one block of text: rows are taller (30 px, or 26 and 34 in

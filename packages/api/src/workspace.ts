@@ -1620,13 +1620,30 @@ export class Workspace extends Events {
 		}
 		let open: WorkspaceLeaf | null = null;
 		if (!newLeaf) this.iterateAllLeaves((l) => { if (!open && l.view instanceof FileView && l.view.file === file && l.view.getViewType() !== 'markdown') open = l; });
-		const leaf: WorkspaceLeaf = open ?? this.getLeaf(newLeaf || (this.activeLeaf?.view instanceof MarkdownView ? 'split' : false));
+		const leaf: WorkspaceLeaf = open ?? this.besideLeaf(newLeaf);
 		if (open) {
 			if (subpath) leaf.view.setEphemeralState({ subpath });
 		} else {
 			await leaf.openFile(file, subpath ? { eState: { subpath } } : {});
 		}
 		leaf.parent?.selectTab(leaf);
+	}
+
+	/**
+	 * Where a source opened from a note goes: a new tab in the pane beside the note (the next one along, else the one
+	 * before) when there is one, so the note keeps its width and the source gets a whole pane; a new split beside the
+	 * note when it is alone; the pane in use when the active pane is not a note. An explicit `newLeaf` wins.
+	 */
+	private besideLeaf(newLeaf?: boolean | PaneType): WorkspaceLeaf {
+		if (newLeaf) return this.getLeaf(newLeaf);
+		// From a hover preview being edited: beside the pane it was opened over.
+		const from = this.activeLeaf && this.floatingLeaves.has(this.activeLeaf) ? this.getMostRecentLeaf() : this.activeLeaf;
+		if (!(from?.view instanceof MarkdownView)) return this.getLeaf(false);
+		const groups = this.rootTabs();
+		const at = from.parent ? groups.indexOf(from.parent) : -1;
+		const next = at === -1 ? null : groups[at + 1] ?? groups[at - 1] ?? null;
+		if (next && !this.singlePane) return this.createLeafInTabs(next);
+		return this.getLeaf('split');
 	}
 
 	onLayoutReady(cb: () => unknown): void {

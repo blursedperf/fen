@@ -355,6 +355,25 @@ export async function runSmoke(app: App): Promise<void> {
 		if (!view.editor.getValue().includes('[[Week 3 smoke.wav#t=0:45|0:45]]')) problems.push(`no timestamp inserted: ${JSON.stringify(view.editor.getValue())}`);
 		commands.executeCommandById('media:faster');
 		if (first.playbackRate !== 1.25) problems.push(`speed ${first.playbackRate}`);
+		// Fen's controls: the play button plays and pauses; the speed and time show.
+		const player = first.closest<HTMLElement>('.fen-player');
+		const playBtn = player?.querySelector<HTMLButtonElement>('.fen-player-play');
+		if (!player || !playBtn) problems.push('no player controls');
+		else {
+			const speedText = () => player.querySelector('.fen-player-speed')?.textContent;
+			const timeText = () => player.querySelector('.fen-player-time')?.textContent;
+			await until(() => speedText() === '1.25×' && timeText() === '0:45', 1000);
+			if (player.querySelector('.fen-player-speed')?.textContent !== '1.25×') problems.push(`speed shows ${player.querySelector('.fen-player-speed')?.textContent}`);
+			if (player.querySelector('.fen-player-time')?.textContent !== '0:45') problems.push(`time shows ${player.querySelector('.fen-player-time')?.textContent}`);
+			playBtn.click();
+			await until(() => !first.paused, 1000);
+			playBtn.click();
+			if (!first.paused) problems.push('the play button did not pause');
+		}
+		// Where it was left, and its speed, are kept for next time.
+		await until(() => app.positions.get(rec.path)?.speed === 1.25, 1000);
+		const kept = app.positions.get(rec.path);
+		if (!kept || Math.abs((kept.time ?? 0) - first.currentTime) > 2 || kept.speed !== 1.25) problems.push(`kept ${JSON.stringify(kept)}`);
 		// Reading view shows a player too.
 		await view.setMode('preview');
 		if (!(await until(() => !!view.contentEl.querySelector('.markdown-rendered audio.media-embed')))) problems.push('no player in reading view');
@@ -417,8 +436,12 @@ export async function runSmoke(app: App): Promise<void> {
 		const sel = window.getSelection()!;
 		sel.removeAllRanges();
 		sel.addRange(range);
+		// A Quote button appears by the selection.
+		const chip = () => view.contentEl.querySelector<HTMLElement>('.pdf-quote-chip');
+		if (!(await until(() => !!chip() && !chip()!.hidden, 1000))) problems.push('no Quote button by the selection');
 		commands.executeCommandById('pdf:quote-selection');
 		sel.removeAllRanges();
+		if (!(await until(() => !!chip()?.hidden, 1000))) problems.push('the Quote button stayed without a selection');
 		const quoted = noteView.editor.getValue();
 		if (!quoted.includes('> The duty of care is owed to the neighbour ([[Smoke v Case.pdf#page=2|p 12]])')) problems.push(`quote: ${JSON.stringify(quoted)}`);
 		// Another page link reuses the tab and goes to that page.
@@ -449,7 +472,16 @@ export async function runSmoke(app: App): Promise<void> {
 		// A link to a PDF that is not there does not make a note called "….pdf.md".
 		await workspace.openLinkText('Missing case.pdf#page=1', note.path, false);
 		if (vault.getFileByPath('Missing case.pdf.md')) problems.push('a missing PDF link made a note');
+		const zoomed = doc.scale;
 		leaf.detach();
+		await sleep(80);
+		// Opened again without a page: where it was left, at the same zoom.
+		const again = workspace.getLeaf('tab');
+		await again.openFile(pdf);
+		const back = again.view as unknown as PdfLike;
+		await until(() => !!back.pdf, 8000);
+		if (back.pdf?.page !== 3 || Math.abs((back.pdf?.scale ?? 0) - zoomed) > 0.01) problems.push(`reopened at page ${back.pdf?.page}, zoom ${back.pdf?.scale} (left at 3, ${zoomed})`);
+		again.detach();
 		await noteView.save();
 		await vault.delete(note);
 		await vault.delete(pdf);
@@ -3727,7 +3759,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	await check('docket: Mod+2 shows the outline; Tab moves between input, panel and tabs', async () => {
 		cm.focus();
 		pressDocketKey();
-		press('2', { mod: true });
+		press('3', { mod: true });
 		await sleep(50);
 		const outline = document.querySelectorAll('.docket-outline-item').length > 3;
 		const tabActive = document.querySelector('.docket-tab.is-active')?.textContent?.includes('Outline');
@@ -3940,7 +3972,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const plugin = n <= 9 && n === app.docket.orderedPanels().length && document.querySelector('.docket-panel')?.textContent === 'hello';
 		await app.plugins.enablePlugin('database');
 		remove();
-		press('1', { mod: true });
+		press('2', { mod: true });
 		press('Escape');
 		return (help && plugin) || `help=${help} plugin=${plugin}`;
 	});
@@ -4013,7 +4045,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		ed.dispatch({ selection: { anchor: 0 } });
 		ed.focus();
 		pressDocketKey();
-		press('1', { mod: true });
+		press('2', { mod: true });
 		await sleep(150);
 		const groups = [...document.querySelectorAll('.docket-panel .docket-section-title')].map((e) => e.firstChild?.textContent);
 		const r = focusRow(rowsText().find((t) => t.startsWith('Mabo v Queensland')) ?? '');
@@ -4027,7 +4059,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	await check('authorities: → lists every note citing it; "@" searches them', async () => {
 		await openEssay();
 		pressDocketKey();
-		press('1', { mod: true });
+		press('2', { mod: true });
 		await sleep(150);
 		focusRow(rowsText().find((t) => t.startsWith('Mabo v Queensland')) ?? '');
 		press('ArrowRight');
@@ -4052,7 +4084,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		ed.focus();
 		pressDocketKey();
-		press('2', { mod: true });
+		press('3', { mod: true });
 		await sleep(100);
 		const fields = rowsText().slice(0, 5).join('|');
 		focusRow('Facts');
@@ -4079,7 +4111,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		ed.focus();
 		const fill = async () => {
 			pressDocketKey();
-			press('4', { mod: true });
+			press('5', { mod: true });
 			await sleep(80);
 			focusRow('Case (reported)');
 			press('Enter');
@@ -4104,7 +4136,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 
 	await check('cite: reports, web pages and treaties are listed; a treaty goes in as a footnote, then Ibid with an article', async () => {
 		pressDocketKey();
-		press('4', { mod: true });
+		press('5', { mod: true });
 		await sleep(80);
 		const kinds = [...document.querySelectorAll('.docket-panel .docket-item')].map((r) => r.textContent ?? '');
 		const listed = ['Government report', 'Productivity Commission report', 'Law reform commission', 'Web page', 'Treaty'].every((k) => kinds.some((t) => t.includes(k)));
@@ -4117,7 +4149,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			ed.dispatch({ selection: { anchor: at() } });
 			ed.focus();
 			pressDocketKey();
-			press('4', { mod: true });
+			press('5', { mod: true });
 			await sleep(80);
 			focusRow('Treaty');
 			press('Enter');
@@ -4156,7 +4188,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		const before = ed.state.doc.toString();
 		pressDocketKey();
-		press('4', { mod: true });
+		press('5', { mod: true });
 		await sleep(80);
 		focusRow('Legislation');
 		press('Enter');
@@ -4182,7 +4214,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const store = subjectsStore(app);
 		await until(() => store.loaded, 3000);
 		pressDocketKey();
-		press('3', { mod: true });
+		press('4', { mod: true });
 		await sleep(120);
 		if (rowsText().includes('Folder')) problems.push('an unmarked folder is in Units');
 		const offer = rowsText().find((t) => t.startsWith('Mark my folders'));
@@ -4194,7 +4226,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const saved = await vault.adapter.read('.fen/subjects.json').catch(() => '');
 		if (!saved.includes('"Folder": "subject"')) problems.push(`units.json: ${saved}`);
 		// Homebase › Files: everything, attachments and other files too; a folder marked there joins Units.
-		press('5', { mod: true });
+		press('1', { mod: true });
 		await sleep(120);
 		const files = rowsText();
 		if (!files.includes('attachments') || !files.includes('Welcome') || !files.includes('Folder')) problems.push(`Files: ${files.slice(0, 12).join(' | ')}`);
@@ -4223,7 +4255,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	await check('homebase files: N and F make a note or folder where you are; hints beside the heading make them where the highlight is', async () => {
 		const problems: string[] = [];
 		pressDocketKey();
-		press('5', { mod: true });
+		press('1', { mod: true });
 		await sleep(150);
 		const hints = Array.from(document.querySelectorAll<HTMLElement>('.docket-panel .docket-tree-hint'));
 		if (hints.map((h) => h.textContent).join(' ') !== 'Nnote Ffolder') problems.push(`hints beside Files: ${hints.map((h) => h.textContent).join(' | ')}`);
@@ -4430,7 +4462,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await drag(optEl('File tree: the whole pond'), optEl('Commands: 0 commands'));
 		const saved = await vault.adapter.read('.fen/panels.json');
 		if (!(saved.indexOf('"files"') >= 0 && saved.indexOf('"files"') < saved.indexOf('"commands"'))) problems.push(`elements: ${saved.slice(0, 160)}`);
-		// The Generic layout: Files and Folders, Homebase, Layout.
+		// The Generic layout: Pond, Files and Folders, Layout.
 		await vault.adapter.write('.fen/panels.json', JSON.stringify(genericPanels()));
 		await app.setConfig('docket', false);
 		await app.setConfig('docket', true);
@@ -4438,7 +4470,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// Built-in plugins' panels (Tasks) come after the layout's own.
 		const own = () => app.docket.orderedPanels().filter((p) => !p.source?.startsWith('plugin:'));
 		const tabs = own().map((p) => p.id).join(',');
-		if (tabs !== 'custom:files-and-folders,core:homebase,core:layout') problems.push(`generic tabs: ${tabs}`);
+		if (tabs !== 'core:homebase,custom:files-and-folders,core:layout') problems.push(`generic tabs: ${tabs}`);
 		ui.showPanel('custom:files-and-folders');
 		await sleep(150);
 		if (!rowEl('Folder')) problems.push('Files and Folders shows no tree');
@@ -4786,7 +4818,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		commands.executeCommandById('app:toggle-pin-note', { file: brief });
 		await sleep(50);
 		pressDocketKey();
-		press('3', { mod: true });
+		press('4', { mod: true });
 		await sleep(100);
 		const sections = [...document.querySelectorAll('.docket-panel .docket-section-title')].map((e) => e.firstChild?.textContent);
 		const folder = focusRow('Folder');
@@ -4805,7 +4837,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 	await check('homebase: export asks first and redacts', async () => {
 		await openEssay();
 		pressDocketKey();
-		press('5', { mod: true });
+		press('1', { mod: true });
 		await sleep(80);
 		const lock = rowsText().includes('Set up locking…');
 		// A command row says what it does in a tooltip, not beside its name.
@@ -4911,7 +4943,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		view.editor.setValue('Held in *Unsaved v Example* (2001) 210 CLR 1, 5.');
 		const saved = await vault.adapter.read('Unsaved cite.md');
 		pressDocketKey();
-		press('1', { mod: true });
+		press('2', { mod: true });
 		await sleep(120);
 		focusRow('Unsaved v Example');
 		press('ArrowRight');
@@ -4938,7 +4970,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(200);
 		typeInEditor('---\ntype: case-brief\n---\n# Example v Commonwealth\n\n## Facts\n\nA duty question.\n');
 		pressDocketKey();
-		press('2', { mod: true });
+		press('3', { mod: true });
 		await sleep(80);
 		if (!focusRow('Held')) steps.push('brief fields');
 		press('Enter');
@@ -4951,7 +4983,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(200);
 		const essayEd = typeInEditor('The duty was settled.');
 		pressDocketKey();
-		press('4', { mod: true });
+		press('5', { mod: true });
 		await sleep(80);
 		focusRow('Case (reported)');
 		press('Enter');
@@ -4975,7 +5007,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		ed.dispatch({ selection: { anchor: 0 } });
 		pressDocketKey();
-		press('1', { mod: true });
+		press('2', { mod: true });
 		await sleep(120);
 		focusRow('Example v Commonwealth');
 		press('ArrowRight');
@@ -4999,10 +5031,10 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		pressDocketKey();
 		await sleep(30);
 		const tabs = () => [...document.querySelectorAll<HTMLElement>('.docket-tab')];
-		await click(tabs()[2]); // Units
+		await click(tabs()[3]); // Subjects
 		const afterTab = docketOpen() && !!document.querySelector('.docket-tab.is-active')?.textContent?.includes('Subjects');
-		await click(tabs()[0]); // Authorities
-		await click(tabs()[2]); // Units again
+		await click(tabs()[1]); // Authorities
+		await click(tabs()[3]); // Subjects again
 		const afterTabs = docketOpen();
 		const folder = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.querySelector('.docket-option-title')?.textContent === 'Folder');
 		await click(folder); // redraws the panel
@@ -5047,7 +5079,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.create('Torts/Week 2.md', '');
 		await subjectsStore(app).set('Torts', 'subject');
 		pressDocketKey();
-		press('3', { mod: true });
+		press('4', { mod: true });
 		await sleep(100);
 		const noInlineHelp = !document.querySelector('.docket-panel .docket-help');
 		const rows = rowsText();
@@ -5063,7 +5095,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(200);
 		const topic = !!vault.getFolderByPath('Torts/Negligence');
 		pressDocketKey();
-		press('3', { mod: true });
+		press('4', { mod: true });
 		await sleep(100);
 		focusRow('Negligence')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true, cancelable: true }));
 		await sleep(80);
@@ -5071,7 +5103,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		topModal()?.close();
 		// An opened subject ends with "+ New topic" (a topic does not); Enter on it asks for the name and marks it.
 		pressDocketKey();
-		press('3', { mod: true });
+		press('4', { mod: true });
 		await sleep(100);
 		const rows2 = rowsText();
 		// The + rows show only what they make; the folder is in their indent (and their label, for screen readers).
@@ -5248,7 +5280,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		press('ArrowUp');
 		const fromResults = document.activeElement === input();
 		await type('');
-		press('3', { mod: true }); // Units always has rows
+		press('4', { mod: true }); // Units always has rows
 		await sleep(80);
 		press('ArrowDown');
 		const inRow = !!document.activeElement?.closest('.docket-panel');
@@ -5266,7 +5298,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.create('Old subject/Rename me.md', 'y').catch(() => undefined);
 		await subjectsStore(app).set('Old subject', 'subject');
 		await subjectsStore(app).set('Old subject/Old topic', 'topic');
-		press('3', { mod: true });
+		press('4', { mod: true });
 		await sleep(150);
 		const appeared = rowsText().includes('Old subject');
 		focusRow('Old subject');
@@ -5322,7 +5354,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 				press('Escape'); press('Escape');
 			}
 			pressDocketKey();
-			press('3', { mod: true });
+			press('4', { mod: true });
 			await sleep(80);
 			// Units lists a locked note by name only, with a lock and no actions.
 			const lockedRow = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((r) => r.querySelector('.docket-option-title')?.textContent === 'AGLC4 example essay');

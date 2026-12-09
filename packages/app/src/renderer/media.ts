@@ -15,14 +15,24 @@ export function registerMedia(app: App): void {
 	const add = (c: Parameters<App['commands']['addCommand']>[0]) => app.commands.addCommand({ section: 'Recordings', when: hasPlayer, ...c });
 	const alt = (key: string) => [{ modifiers: ['Alt' as const], key }];
 
+	/** The note a timestamp goes in: the one being edited, else (from the recording's own tab) the note used last. */
+	const noteForStamp = (): MarkdownView | null => {
+		const active = workspace.getActiveViewOfType(MarkdownView);
+		if (active) return active.getMode() === 'source' ? active : null;
+		let best: { view: MarkdownView; at: number } | null = null;
+		workspace.iterateAllLeaves((l) => {
+			if (l.view instanceof MarkdownView && l.view.file && l.view.getMode() === 'source' && (!best || l.activeTime > best.at)) best = { view: l.view, at: l.activeTime };
+		});
+		return (best as { view: MarkdownView } | null)?.view ?? null;
+	};
 	add({
 		id: 'media:insert-timestamp', name: 'Insert timestamp link', icon: 'clock', hotkeys: alt('t'),
 		aliases: ['Timestamp', 'Lecture time'], keywords: ['video', 'audio', 'lecture'],
-		when: () => hasPlayer() && workspace.getActiveViewOfType(MarkdownView)?.getMode() === 'source',
+		when: () => hasPlayer() && !!noteForStamp(),
 		run: () => {
 			const p = player();
-			const view = workspace.getActiveViewOfType(MarkdownView);
-			if (!p || !view?.file) return;
+			const view = noteForStamp();
+			if (!p || !view?.file) { new Notice('Open a note to put the timestamp in.'); return; }
 			const rewind = Math.max(0, Number(app.config.mediaTimestampRewind ?? 0) || 0);
 			const at = Math.max(0, p.el.currentTime - rewind);
 			const cursor = view.editor.getCursor();

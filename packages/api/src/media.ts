@@ -5,6 +5,11 @@
  * insert a timestamp) work from the note being written.
  */
 import type { App } from './app';
+import { setIcon } from './icons';
+import { formatHotkey } from './keymap';
+import { Platform } from './util';
+import { resumeTime } from './positions';
+import { Menu } from './ui';
 import type { TFile } from './files';
 import { FileView, type ViewStateResult } from './view';
 
@@ -70,17 +75,23 @@ export function captionsFor(app: App, file: TFile): TFile | null {
 }
 
 /**
- * Make the element for `file`: <video> or <audio> with controls, captions from a sidecar .vtt, starting at
- * `start` seconds. It is registered with `app.media`; call the returned function when it goes away.
+ * Make the player for `file`: <video> or <audio> with Fen's controls (play, skip, a time bar, speed, captions from a
+ * sidecar .vtt, and a button that puts a timestamp link in your note), starting at `start` seconds, or where it was
+ * left. `el` is the whole player, to put in the page; `media` the element playing. It is registered with
+ * `app.media`; call `dispose` when it goes away.
  */
-export function createPlayer(app: App, file: TFile, opts: { start?: number | null; width?: number | null } = {}): { el: HTMLMediaElement; dispose: () => void } {
+export function createPlayer(app: App, file: TFile, opts: { start?: number | null; width?: number | null } = {}): { el: HTMLElement; media: HTMLMediaElement; dispose: () => void } {
 	const kind = mediaKind(file.name) ?? 'audio';
 	const el = document.createElement(kind);
 	el.className = `media-embed media-embed-${kind}`;
-	el.controls = true;
+	el.controls = false;
 	el.preload = 'metadata';
 	el.dataset.path = file.path;
-	if (opts.width) el.style.width = `${opts.width}px`;
+	const root = document.createElement('div');
+	root.className = `fen-player fen-player-${kind}`;
+	root.dataset.path = file.path;
+	if (opts.width) root.style.width = `${opts.width}px`;
+	root.appendChild(el);
 	const captions = captionsFor(app, file);
 	if (captions) {
 		const track = document.createElement('track');
@@ -90,18 +101,119 @@ export function createPlayer(app: App, file: TFile, opts: { start?: number | nul
 		track.default = true;
 		el.appendChild(track);
 	}
+	// Opened without a time: where it was left, at the speed it was played (app.positions).
+	const saved = opts.start == null ? app.positions.get(file.path) : undefined;
+	const start = opts.start ?? (saved?.time && saved.time >= 5 ? saved.time : null);
 	// A media fragment starts it there without loading anything first.
-	el.src = app.vault.getResourcePath(file) + (opts.start ? `#t=${opts.start}` : '');
+	el.src = app.vault.getResourcePath(file) + (start ? `#t=${start}` : '');
+	const listening = new AbortController();
+	const on = (type: string, fn: () => void) => el.addEventListener(type, fn, { signal: listening.signal });
+	on('loadedmetadata', () => {
+		if (saved?.speed && saved.speed !== 1) { el.defaultPlaybackRate = saved.speed; el.playbackRate = saved.speed; }
+		// Left by the end: from the start this time.
+		if (opts.start == null && saved?.time && resumeTime(saved.time, el.duration) === 0 && el.currentTime > 0) el.currentTime = 0;
+	});
+	let lastKept = start ?? 0;
+	const remember = () => {
+		if (el.readyState === 0) return;
+		app.positions.set(file.path, { time: Math.floor(el.currentTime), speed: el.playbackRate });
+	};
+	on('timeupdate', () => { if (Math.abs(el.currentTime - lastKept) >= 5) { lastKept = el.currentTime; remember(); } });
+	on('pause', remember);
+	on('ratechange', remember);
+	on('seeked', remember);
 	const unregister = app.media.register(el, file);
+	playerControls(app, root, el, file, on);
 	return {
-		el,
+		el: root,
+		media: el,
 		dispose: () => {
+			remember();
+			listening.abort();
 			unregister();
 			el.pause();
 			el.removeAttribute('src');
 			el.load();
 		},
 	};
+}
+
+/**
+ * Fen's controls under a player: one row of plain buttons, the time bar between the times. A click on a video plays
+ * or pauses it; Space does too while the player has the keyboard.
+ */
+function playerControls(app: App, root: HTMLElement, el: HTMLMediaElement, file: TFile, on: (type: string, fn: () => void) => void): void {
+	const alt = (key: string) => formatHotkey({ modifiers: ['Alt'], key }, Platform);
+	const bar = root.createDiv({ cls: 'fen-player-bar' });
+	const button = (icon: string, label: string, cls: string, run: (e: MouseEvent) => void) => {
+		const b = bar.createEl('button', { cls: `clickable-icon fen-player-button ${cls}`, attr: { type: 'button', 'aria-label': label, title: label } });
+		setIcon(b, icon);
+		b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); app.media.use(el); run(e); });
+		return b;
+	};
+	const play = button('play', `Play (${alt('k')})`, 'fen-player-play', () => { if (el.paused) void el.play().catch(() => {}); else el.pause(); });
+	button('rewind', `Back 5 seconds (${alt('j')})`, 'fen-player-back', () => { el.currentTime = Math.max(0, el.currentTime - 5); });
+	button('fast-forward', `Forward 5 seconds (${alt('l')})`, 'fen-player-forward', () => { el.currentTime = Math.min(el.duration || Infinity, el.currentTime + 5); });
+	const now = bar.createSpan({ cls: 'fen-player-time', text: '0:00' });
+	const track = bar.createEl('input', { cls: 'fen-player-track', attr: { type: 'range', min: '0', max: '0', step: '0.1', value: '0', 'aria-label': 'Position' } });
+	const total = bar.createSpan({ cls: 'fen-player-time fen-player-total', text: '–:––' });
+	const speed = bar.createEl('button', { cls: 'fen-player-speed', text: '1×', attr: { type: 'button', 'aria-label': 'Speed', title: `Speed (${alt(',')} slower, ${alt('.')} faster)` } });
+	speed.addEventListener('click', (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		const menu = new Menu();
+		for (const s of SPEEDS) menu.addItem((i) => i.setTitle(`${s}×`).setChecked(Math.abs(el.playbackRate - s) < 1e-9).onClick(() => { el.playbackRate = s; }));
+		const r = speed.getBoundingClientRect();
+		menu.showAtPosition({ x: r.left, y: r.bottom + 4 });
+	});
+	if (el.querySelector('track')) {
+		const cc = button('captions', 'Captions', 'fen-player-captions', () => {
+			const t = el.textTracks[0];
+			if (!t) return;
+			t.mode = t.mode === 'showing' ? 'hidden' : 'showing';
+			cc.toggleClass('is-active', t.mode === 'showing');
+		});
+		cc.addClass('is-active');
+	}
+	button('clock', `Timestamp in your note (${alt('t')})`, 'fen-player-stamp', () => { app.commands.executeCommandById('media:insert-timestamp'); });
+	if (el instanceof HTMLVideoElement) {
+		button('maximize', 'Full screen', 'fen-player-full', () => { void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); });
+		el.addEventListener('click', () => { app.media.use(el); if (el.paused) void el.play().catch(() => {}); else el.pause(); });
+	}
+	let dragging = false;
+	const showTime = () => {
+		now.setText(formatTimestamp(el.currentTime));
+		if (!dragging) track.value = String(el.currentTime);
+		const pct = el.duration ? (el.currentTime / el.duration) * 100 : 0;
+		track.style.setProperty('--fen-player-done', `${pct}%`);
+	};
+	const showState = () => {
+		play.empty();
+		setIcon(play, el.paused ? 'play' : 'pause');
+		const label = `${el.paused ? 'Play' : 'Pause'} (${alt('k')})`;
+		play.setAttribute('aria-label', label);
+		play.title = label;
+		root.toggleClass('is-playing', !el.paused);
+	};
+	on('loadedmetadata', () => { track.max = String(el.duration || 0); total.setText(formatTimestamp(el.duration)); showTime(); });
+	on('durationchange', () => { track.max = String(el.duration || 0); total.setText(formatTimestamp(el.duration)); });
+	on('timeupdate', showTime);
+	on('seeked', showTime);
+	on('play', showState);
+	on('pause', showState);
+	on('ended', showState);
+	on('ratechange', () => speed.setText(`${el.playbackRate}×`));
+	track.addEventListener('input', () => { dragging = true; el.currentTime = Number(track.value); showTime(); });
+	track.addEventListener('change', () => { dragging = false; app.media.use(el); });
+	root.tabIndex = -1;
+	root.addEventListener('keydown', (e) => {
+		if (e.key !== ' ' || (e.target as HTMLElement).closest('input, button')) return;
+		e.preventDefault();
+		if (el.paused) void el.play().catch(() => {}); else el.pause();
+	});
+	root.addEventListener('pointerdown', () => app.media.use(el));
+	showState();
+	void file;
 }
 
 interface Player { el: HTMLMediaElement; file: TFile; }
@@ -125,6 +237,12 @@ export class MediaPlayers {
 			this.players = this.players.filter((x) => x !== p);
 			if (this.activePlayer === p) this.activePlayer = null;
 		};
+	}
+
+	/** Make `el` the player in use (its own controls were touched). */
+	use(el: HTMLMediaElement): void {
+		const p = this.players.find((x) => x.el === el);
+		if (p) this.activePlayer = p;
 	}
 
 	/** The player in use: the last one played or touched, else the only one still on screen. */
@@ -155,13 +273,13 @@ export class MediaPlayers {
 
 /** A tab with one recording: video or audio, with captions from a sidecar .vtt. */
 export class MediaView extends FileView {
-	private player: { el: HTMLMediaElement; dispose: () => void } | null = null;
+	private player: { el: HTMLElement; media: HTMLMediaElement; dispose: () => void } | null = null;
 	private pendingTime: number | null = null;
 
 	getViewType(): string { return 'media'; }
 	override getIcon(): string { return this.file && mediaKind(this.file.name) === 'audio' ? 'music' : 'video'; }
 
-	get mediaEl(): HTMLMediaElement | null { return this.player?.el ?? null; }
+	get mediaEl(): HTMLMediaElement | null { return this.player?.media ?? null; }
 
 	override async onLoadFile(file: TFile): Promise<void> {
 		this.player?.dispose();
@@ -170,8 +288,12 @@ export class MediaView extends FileView {
 		this.player = createPlayer(this.app, file, { start: this.pendingTime });
 		this.pendingTime = null;
 		// Where it was paused is kept with the layout, for the next time the tab is shown.
-		this.player.el.addEventListener('pause', () => this.app.workspace.requestSaveLayout());
+		this.player.media.addEventListener('pause', () => this.app.workspace.requestSaveLayout());
+		// The recording's name above its player, and the keys that work from the note beside it.
+		this.contentEl.createDiv({ cls: 'media-view-title', text: file.basename });
 		this.contentEl.appendChild(this.player.el);
+		const alt = (key: string) => formatHotkey({ modifiers: ['Alt'], key }, Platform);
+		this.contentEl.createDiv({ cls: 'media-view-keys', text: `Works from your note too: ${alt('k')} play · ${alt('j')} ${alt('l')} skip 5 s · ${alt(',')} ${alt('.')} speed · ${alt('t')} timestamp` });
 	}
 
 	override async onUnloadFile(_file: TFile): Promise<void> {
@@ -185,7 +307,7 @@ export class MediaView extends FileView {
 	}
 
 	override getState(): Record<string, unknown> {
-		const time = this.player?.el.currentTime;
+		const time = this.player?.media.currentTime;
 		return { ...super.getState(), ...(time ? { time: Math.floor(time) } : {}) };
 	}
 
@@ -199,8 +321,8 @@ export class MediaView extends FileView {
 		const subpath = (state as { subpath?: unknown } | null)?.subpath;
 		const t = typeof subpath === 'string' ? timeFromSubpath(subpath) : null;
 		if (t === null || !this.player) return;
-		this.player.el.currentTime = t;
-		void this.player.el.play().catch(() => {});
+		this.player.media.currentTime = t;
+		void this.player.media.play().catch(() => {});
 	}
 
 	override canAcceptExtension(extension: string): boolean { return isMedia(`x.${extension}`); }
