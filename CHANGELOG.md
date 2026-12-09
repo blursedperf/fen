@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.33.2
+## v0.33.3
+
+0.33.2 was tagged but never built: its changes are here, with a fix found while releasing it.
+
+- **A database keeps a change made straight after another.** Grouping a table and then adding a filter (or any two
+  changes in quick succession) could lose the second: reading back the first save while the second was still being
+  written undid it. The view now knows its own saves and ignores them.
 
 - **Edit a note in its hover preview.** Click in a hover preview's text, or its pencil, and the note itself opens
   there, with everything a note's pane has: properties, the / menu, spelling, footnotes. It saves as you type,
