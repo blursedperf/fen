@@ -6,6 +6,7 @@ import type { Editor, MarkdownFileInfo } from './editor';
 import type { EditorSuggest } from './editor-suggest';
 import type { PluginManifestData } from './host';
 import { registerPostProcessor, type MarkdownPostProcessor } from './markdown-render';
+import { type CodeBlockProcessor, type EmbedCreator, addCodeBlockProcessor, addEmbedCreator, codeBlockWidgets } from './code-blocks';
 import type { MarkdownView } from './markdown-view';
 import type { PluginSettingTab } from './ui';
 import type { ViewCreator } from './workspace';
@@ -190,6 +191,24 @@ export abstract class Plugin extends Component {
 	registerMarkdownPostProcessor(p: MarkdownPostProcessor): MarkdownPostProcessor {
 		this.register(registerPostProcessor(p));
 		return p;
+	}
+
+	/**
+	 * Draw fenced code blocks in `language` (```language) yourself: in the reading view, and in live preview while
+	 * the cursor is not in the block (its text shows as written when it is). `el` takes the block's place.
+	 */
+	registerMarkdownCodeBlockProcessor(language: string, handler: CodeBlockProcessor): void {
+		this.register(addCodeBlockProcessor(language, handler));
+		this.registerEditorExtension(codeBlockWidgets(language));
+	}
+
+	/**
+	 * Draw `![[file]]` embeds of these file types yourself, in the reading view and in live preview (below the
+	 * embed's line). `create` gets the file, what followed `#` in the link, and the note it is in.
+	 */
+	registerEmbed(extensions: string[], create: EmbedCreator): void {
+		this.register(addEmbedCreator(extensions, create));
+		this.app.workspace.updateOptions();
 	}
 
 	private _dataPath(): string {

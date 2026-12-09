@@ -1,5 +1,6 @@
 import * as assert from 'node:assert';
 import { type Row, ExprError, parse, test } from '../src/expr';
+import { findBlock, replaceBlock } from '../src/blocks';
 import { type Base, describeFilter, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter } from '../src/base';
 
 let passed = 0;
@@ -99,6 +100,16 @@ it('keeps settings it does not know, and gives a file without views a table', ()
 	assert.throws(() => readBase(['a']), /settings/);
 	const withFormula = run(base, { type: 'table', name: 'T', order: ['file.name', 'formula.age'], filters: 'formula.age > 100' }, notes);
 	assert.deepStrictEqual(withFormula.groups[0]!.rows.map((r) => r.name), ['Carlill']);
+});
+
+it('finds a ```base block by its settings and rewrites only it', () => {
+	const note = 'Intro\n\n```base\nviews:\n  - type: table\n    name: A\n```\n\n```js\nviews\n```\n\n~~~~ base\nfilters: x\n~~~~\nEnd\n';
+	assert.deepStrictEqual(note.slice(findBlock(note, 'filters: x')!.from, findBlock(note, 'filters: x')!.to), 'filters: x\n');
+	assert.strictEqual(findBlock(note, 'views'), null, 'a block in another language is not it');
+	const next = replaceBlock(note, 'views:\n  - type: table\n    name: A\n', 'views:\n  - type: table\n    name: B');
+	assert.strictEqual(next, note.replace('name: A', 'name: B'));
+	assert.strictEqual(replaceBlock(note, 'nothing', 'x'), null);
+	assert.strictEqual(replaceBlock('```base\n```\n', '', 'views: []'), '```base\nviews: []\n```\n', 'an empty block');
 });
 
 console.log(`Database tests passed (${passed}).`);

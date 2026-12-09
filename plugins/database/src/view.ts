@@ -4,7 +4,7 @@
  * from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, FileView, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, type PropertyType, type TFile, type WorkspaceLeaf,
+	type App, Component, FileView, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, type PropertyType, type TAbstractFile, type TFile,
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@fen/api';
 import {
@@ -67,7 +67,30 @@ class ChoiceModal<T> extends FuzzySuggestModal<T> {
 	onChooseItem(t: T): void { this.chosen(t); }
 }
 
-export class DatabaseView extends FileView {
+/** Where a database's settings come from and go: its `.base` file, or a ```base block in a note. */
+export interface BaseSource {
+	/** What it is called (the file's name), for the table's label. */
+	name: string;
+	read(): Promise<string>;
+	write(yaml: string): Promise<void>;
+	/** Whether a change to `file` is a change to these settings (to read them again). */
+	watches?(file: TAbstractFile): boolean;
+}
+
+export interface BodyOptions {
+	/** Shown inside a note (an embed or a block): a compact frame, at most so tall. */
+	embedded?: boolean;
+	/** The view to show first, by name ("Cases" from ![[Cases.base#Cases]]). */
+	viewName?: string;
+	/** Open the database in a pane (an embed's Open button). */
+	open?: () => void;
+}
+
+/**
+ * A database drawn into an element: the toolbar, the table, its menus and editing. The pane view, an embed and a
+ * ```base block each host one, with the source it reads its settings from and saves them to.
+ */
+export class DatabaseBody extends Component {
 	private base: Base | null = null;
 	private readError: string | null = null;
 	private viewIndex = 0;
@@ -76,47 +99,43 @@ export class DatabaseView extends FileView {
 	private written: string | null = null;
 	private readonly redraw = debounce(() => { if (this.editing) this.redraw(); else this.render(); }, 150, true);
 
-	constructor(leaf: WorkspaceLeaf) {
-		super(leaf);
-		this.contentEl.addClass('database-view');
+	constructor(readonly app: App, private readonly contentEl: HTMLElement, private readonly source: BaseSource, private readonly opts: BodyOptions = {}) {
+		super();
+		contentEl.addClass('database-view');
+		if (opts.embedded) contentEl.addClass('is-embedded');
 	}
 
-	getViewType(): string { return DATABASE_VIEW; }
-	override getIcon(): string { return 'table'; }
-	override canAcceptExtension(ext: string): boolean { return ext === 'base'; }
-
-	override async onOpen(): Promise<void> {
+	override onload(): void {
 		const cache = this.app.metadataCache;
 		this.registerEvent(cache.on('changed', () => this.redraw()));
 		this.registerEvent(cache.on('deleted', () => this.redraw()));
 		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
-		this.contentEl.addEventListener('keydown', (e) => {
+		this.registerDomEvent(this.contentEl, 'keydown', (e) => {
 			if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).closest('input')) {
 				e.preventDefault();
+				e.stopPropagation();
 				void this.undoLast();
 			}
 		});
 		this.registerEvent(this.app.vault.on('modify', (f) => {
-			if (f === this.file) void this.reload();
+			if (this.source.watches?.(f)) void this.reload();
 		}));
+		void this.reload(true);
 	}
 
-	protected override async readFileContent(file: TFile): Promise<unknown> {
-		return this.app.vault.read(file);
+	override onunload(): void {
+		this.contentEl.empty();
 	}
 
-	override async onLoadFile(_file: TFile, content?: unknown): Promise<void> {
-		this.viewIndex = 0;
-		this.collapsed.clear();
-		this.parse(String(content ?? ''));
-		this.render();
-	}
-
-	private async reload(): Promise<void> {
-		if (!this.file) return;
-		const data = await this.app.vault.read(this.file);
-		if (data === this.written) return;
+	private async reload(first = false): Promise<void> {
+		let data: string;
+		try { data = await this.source.read(); } catch (e) { data = ''; this.readError = (e as Error).message; }
+		if (!first && data === this.written) return;
 		this.parse(data);
+		if (first && this.opts.viewName && this.base) {
+			const i = this.base.views.findIndex((v) => v.name.toLowerCase() === this.opts.viewName!.toLowerCase());
+			if (i !== -1) this.viewIndex = i;
+		}
 		this.render();
 	}
 
@@ -135,12 +154,12 @@ export class DatabaseView extends FileView {
 
 	/** Change the current view and save the file. */
 	private async change(next: ViewSpec): Promise<void> {
-		if (!this.base || !this.file) return;
+		if (!this.base) return;
 		this.base.views[this.viewIndex] = next;
 		const yaml = stringifyYaml(this.base);
 		this.written = yaml;
 		this.render();
-		try { await this.app.vault.modify(this.file, yaml); } catch (e) { saveFailed(e); }
+		try { await this.source.write(yaml); } catch (e) { saveFailed(e); }
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -152,7 +171,8 @@ export class DatabaseView extends FileView {
 		const scroller = el.querySelector('.database-scroll');
 		const top = scroller?.scrollTop ?? 0;
 		const left = scroller?.scrollLeft ?? 0;
-		const focusKey = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.database-view [data-focus-key]')?.dataset.focusKey;
+		const active = document.activeElement as HTMLElement | null;
+		const focusKey = active && el.contains(active) ? active.closest<HTMLElement>('[data-focus-key]')?.dataset.focusKey : undefined;
 		el.empty();
 		if (!this.base) {
 			const box = el.createDiv({ cls: 'database-problem' });
@@ -205,6 +225,7 @@ export class DatabaseView extends FileView {
 		this.button(bar, 'Columns', 'columns-3', 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
 		const shown = result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`;
 		bar.createDiv({ cls: 'database-count', text: shown, attr: { 'aria-live': 'polite' } });
+		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
 		if (filters.length) {
 			const chips = el.createDiv({ cls: 'database-filters', attr: { 'aria-label': 'Filters' } });
 			filters.forEach((f, i) => {
@@ -218,7 +239,7 @@ export class DatabaseView extends FileView {
 
 	private table(parent: HTMLElement, result: Result): void {
 		const base = this.base!;
-		const table = parent.createEl('table', { cls: 'database-table', attr: { role: 'grid', 'aria-label': this.file?.basename ?? 'Database', 'aria-rowcount': String(result.total + 1) } });
+		const table = parent.createEl('table', { cls: 'database-table', attr: { role: 'grid', 'aria-label': this.source.name, 'aria-rowcount': String(result.total + 1) } });
 		const head = table.createEl('thead').createEl('tr');
 		const sort = this.view.sort?.[0];
 		for (const col of result.columns) {
@@ -659,7 +680,7 @@ export class DatabaseView extends FileView {
 		new ChoiceModal(this.app, `${key} is…`, choices, label, (c) => void this.addFilter(valueFilter(key, c?.value ?? null, type === 'list'))).open();
 	}
 
-	private async addFilter(f: string): Promise<void> {
+	async addFilter(f: string): Promise<void> {
 		if (viewFilterList(this.view).includes(f)) return;
 		await this.change(toggleFilter(this.view, f));
 	}
@@ -729,6 +750,38 @@ export class DatabaseView extends FileView {
 		}
 		menu.showAtPosition(at);
 	}
+}
+
+/** A `.base` file open in a pane. */
+export class DatabaseView extends FileView {
+	private body: DatabaseBody | null = null;
+
+	getViewType(): string { return DATABASE_VIEW; }
+	override getIcon(): string { return 'table'; }
+	override canAcceptExtension(ext: string): boolean { return ext === 'base'; }
+
+	override async onLoadFile(file: TFile): Promise<void> {
+		this.contentEl.empty();
+		this.body = this.addChild(new DatabaseBody(this.app, this.contentEl, fileSource(this.app, file)));
+	}
+
+	override async onUnloadFile(): Promise<void> {
+		if (this.body) this.removeChild(this.body);
+		this.body = null;
+	}
+
+	/** Add a filter to the database shown (for checks). */
+	async addFilter(f: string): Promise<void> { await this.body?.addFilter(f); }
+}
+
+/** A `.base` file as a database's source. */
+export function fileSource(app: App, file: TFile): BaseSource {
+	return {
+		get name() { return file.basename; },
+		read: () => app.vault.read(file),
+		write: (yaml) => app.vault.modify(file, yaml),
+		watches: (f) => f === file,
+	};
 }
 
 /** "[[Torts/Duty|duty of care]]" → "duty of care"; "[[Caparo]]" → "Caparo"; other text as it is. */

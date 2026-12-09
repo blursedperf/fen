@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Databases in notes.** `![[Cases.base]]` shows a database in a note (`![[Cases.base#View]]` a view of it, with an
+  Open button), and a ```` ```base ```` block holds a database written in the note itself, as in Obsidian. Both
+  filter, group, sort and edit values as a database in a pane does, in live preview and the reading view; a change to
+  the view is saved to the file, or into the block.
+  For plugins: `registerMarkdownCodeBlockProcessor(language, handler)` draws fenced blocks in a language of yours (in
+  the reading view, and in live preview while the cursor is outside the block), and `registerEmbed(extensions,
+  create)` draws `![[file]]` embeds of your file types in both views.
 - **The Properties panel in the Jetty.** With the Database plugin on, a **Properties** panel lists every property your
   notes use, by kind, with how many notes use each. Open a property for its values and their counts, a value for its
   notes and their folders; → on a property makes a database of it, grouped by its values.

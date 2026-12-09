@@ -46,6 +46,28 @@ Change a note's properties right in the table, without opening it:
 Only the property you change is rewritten: the note's other properties keep their order, quoting and comments.
 Names, folders and dates of the file itself are shown but not edited here.
 
+## Databases in notes
+
+A database can sit in a note, between your paragraphs:
+
+- **`![[Cases.base]]`** shows that database (its first view); **`![[Cases.base#To review]]`** shows the view named
+  *To review*. Its **Open** button opens the database in a pane.
+- A **```` ```base ```` block** holds a database of its own, written in the note in the same YAML as a `.base` file:
+
+  ````markdown
+  ```base
+  filters: file.inFolder("Torts") && briefed == false
+  views:
+    - type: table
+      name: To brief
+      order: [file.name, note.court]
+  ```
+  ````
+
+Both work as a database in a pane does: filter, group, sort and edit values in the table. A change to the view is
+saved where it is written: in the `.base` file for an embed, in the block for a block. In live preview, put the
+cursor in the block (or choose the **</>** button on it) to see and edit its text.
+
 ## The Properties panel
 
 The Database plugin also adds a **Properties** panel to the Jetty: every property your notes use, under its kind

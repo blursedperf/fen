@@ -2,15 +2,32 @@
  * Database: the pond's notes in a table, by their properties. A database is a `.base` file (the same YAML as
  * Obsidian's Bases) saying which notes to show, the columns, the sort and the grouping; it opens in a pane.
  */
-import { type OpenWhere, Plugin, type SearchResult, TFile, debounce, normalizePath, stringifyYaml } from '@fen/api';
+import { Notice, type OpenWhere, Plugin, type SearchResult, TFile, debounce, normalizePath, stringifyYaml } from '@fen/api';
+import { replaceBlock } from './blocks';
 import { type Base, newBase } from './base';
 import { type PanelState, propertiesPanel } from './panel';
-import { DATABASE_VIEW, DatabaseView } from './view';
+import { type BaseSource, DATABASE_VIEW, DatabaseBody, DatabaseView, fileSource } from './view';
 
 export default class DatabasePlugin extends Plugin {
 	override async onload(): Promise<void> {
 		this.registerView(DATABASE_VIEW, (leaf) => new DatabaseView(leaf));
 		this.registerExtensions(['base'], DATABASE_VIEW);
+
+		// In notes: ![[Cases.base]] (or ![[Cases.base#View]]) shows that database; a ```base block, one written there.
+		this.registerEmbed(['base'], ({ file, subpath }) => {
+			const el = createDiv({ cls: 'database-embed' });
+			const body = new DatabaseBody(this.app, el, fileSource(this.app, file), {
+				embedded: true,
+				viewName: subpath.replace(/^#/, '') || undefined,
+				open: () => void this.open(file, 'current'),
+			});
+			body.load();
+			return { el, dispose: () => body.unload() };
+		});
+		this.registerMarkdownCodeBlockProcessor('base', (source, el, ctx) => {
+			const box = el.createDiv({ cls: 'database-embed' });
+			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source), { embedded: true }));
+		});
 
 		// The Properties panel in the Jetty, drawn again as notes' properties change.
 		const state: PanelState = { expanded: new Set() };
@@ -72,6 +89,28 @@ export default class DatabasePlugin extends Plugin {
 		while (this.app.vault.getAbstractFileByPath(at(n))) n++;
 		const file = await this.app.vault.create(at(n), stringifyYaml(base));
 		await this.open(file, 'current');
+	}
+
+	/** A ```base block in the note at `path` as a database's source: a change to the view is saved into the block. */
+	private blockSource(path: string, source: string): BaseSource {
+		let current = source;
+		const app = this.app;
+		return {
+			name: `Database in ${path.replace(/^.*\//, '').replace(/\.md$/, '')}`,
+			read: async () => current,
+			write: async (yaml) => {
+				const f = app.vault.getFileByPath(path);
+				if (!f) return;
+				const editor = app.workspace.editorForFile(f);
+				const text = editor ? editor.getValue() : await app.vault.read(f);
+				const next = replaceBlock(text, current, yaml);
+				if (next === null) { new Notice('The database block was not found in the note, so the change was not saved.'); return; }
+				current = yaml;
+				// Open in an editor: only what differs changes, as one edit (undone with the note's own undo).
+				if (editor) editor.replaceWhole(next);
+				else await app.vault.modify(f, next);
+			},
+		};
 	}
 
 	async open(file: TFile, where: OpenWhere): Promise<void> {

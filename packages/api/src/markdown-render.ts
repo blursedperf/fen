@@ -9,6 +9,7 @@ import { TFile } from './files';
 import { formatPropertyDate, parseFrontMatter, parseMetadata, propertyType, splitFrontMatter } from './metadata';
 import { isImage } from './attachments';
 import { createPlayer, isMedia, timeFromSubpath } from './media';
+import { codeBlockProcessor, embedCreator } from './code-blocks';
 import { setIcon } from './icons';
 
 export interface MarkdownPostProcessorContext {
@@ -242,6 +243,16 @@ export class MarkdownRenderer {
 			else { a.addClass('internal-link'); a.dataset.href = decodeURIComponent(href); }
 		}
 		const ctx: MarkdownPostProcessorContext = { sourcePath, frontmatter, docId: String(Math.random()), addChild: (c) => component.addChild(c) };
+		// Code blocks a plugin draws: the block's text to the plugin, its element in the block's place.
+		for (const code of Array.from(wrap.querySelectorAll<HTMLElement>('pre > code[class*="language-"]'))) {
+			const lang = /language-(\S+)/.exec(code.className)?.[1] ?? '';
+			const p = codeBlockProcessor(lang);
+			if (!p) continue;
+			const div = document.createElement('div');
+			div.className = `block-language-${lang.toLowerCase()}`;
+			code.parentElement!.replaceWith(div);
+			try { await p(code.textContent?.replace(/\n$/, '') ?? '', div, ctx); } catch (e) { console.error('Code block processor failed', e); }
+		}
 		for (const p of postProcessors) {
 			try { await p(wrap, ctx); } catch (e) { console.error('Markdown post-processor failed', e); }
 		}
@@ -292,6 +303,16 @@ async function renderEmbed(app: App, a: HTMLAnchorElement, dest: TFile, target: 
 	if (isMedia(dest.name)) {
 		const size = /^(\d+)(?:x\d+)?$/.exec(alias.trim());
 		const { el, dispose } = createPlayer(app, dest, { start: timeFromSubpath(target.slice(target.search(/[#^]|$/))), width: size ? Number(size[1]) : null });
+		component.register(dispose);
+		a.replaceWith(el);
+		return;
+	}
+	// A file type a plugin draws (a database).
+	const create = embedCreator(dest.extension);
+	if (create) {
+		const size = /^(\d+)(?:x\d+)?$/.exec(alias.trim());
+		const hash = target.search(/[#^]/);
+		const { el, dispose } = create({ file: dest, subpath: hash === -1 ? '' : target.slice(hash), sourcePath, width: size ? Number(size[1]) : null });
 		component.register(dispose);
 		a.replaceWith(el);
 		return;

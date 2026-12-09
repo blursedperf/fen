@@ -30,6 +30,7 @@ export {
 export { Editor, editorInfoField, minimalChange, type EditorPosition, type EditorRange, type EditorSelectionRange, type MarkdownFileInfo } from './editor';
 export { MarkdownView, type MarkdownViewModeType } from './markdown-view';
 export { MarkdownRenderer, type MarkdownPostProcessor, type MarkdownPostProcessorContext } from './markdown-render';
+export { type CodeBlockProcessor, type EmbedContext, type EmbedCreator } from './code-blocks';
 export { EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo } from './editor-suggest';
 export {
 	Notice, Modal, topModal, SuggestModal, FuzzySuggestModal, Menu, MenuItem, Setting, SettingTab, PluginSettingTab,

@@ -104,3 +104,19 @@
 	border: none; border-radius: 0; background: none; box-shadow: none; font: inherit; font-size: var(--text-sm); color: var(--text-normal);
 }
 .database-table .database-chip-input:focus { outline: none; box-shadow: none; }
+
+/* A database in a note (![[Cases.base]] or a ```base block): framed, no taller than a screenful, scrolling inside. */
+.database-view.is-embedded {
+	max-height: 28em; margin: var(--space-2) 0; overflow: hidden;
+	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m);
+	background: var(--background-primary); font-family: var(--font-interface); font-size: var(--text-sm); line-height: 1.45;
+}
+.database-view.is-embedded .database-toolbar { padding: var(--space-1) var(--space-2); }
+.database-view.is-embedded .database-filters { padding: var(--space-1) var(--space-2); }
+.database-view.is-embedded .database-scroll { min-height: 0; padding: var(--space-2); }
+.database-view.is-embedded .database-table { border: none; }
+.database-view.is-embedded .database-table thead th { top: calc(-1 * var(--space-2)); }
+.database-view.is-embedded .database-table :is(td, th)[data-col="file.name"],
+.database-view.is-embedded .database-group .database-group-toggle { left: calc(-1 * var(--space-2)); }
+/* The editor's "show the text" button sits clear of the toolbar's buttons. */
+.cm-code-block-widget.block-language-base .cm-embed-edit, .cm-media-embed:has(> .database-embed) .cm-embed-edit { top: auto; bottom: var(--space-3); }

@@ -1247,11 +1247,11 @@ pre.notices-text { margin: 0; max-height: 65vh; overflow: auto; white-space: pre
 .hover-popover .markdown-embed-title { margin-bottom: var(--space-2); font-weight: var(--font-bold); }
 .hover-popover img { max-width: 100%; }
 .hover-popover-empty { color: var(--text-muted); }
-.cm-media-embed { padding: var(--space-2) 0; }
+.cm-media-embed, .cm-code-block-widget { padding: var(--space-2) 0; }
 /* A picture's or player's button that shows its embed text (embeds-editor.ts): on hover, or when reached by Tab. */
-.cm-image-embed, .cm-media-embed { position: relative; }
+.cm-image-embed, .cm-media-embed, .cm-code-block-widget { position: relative; }
 .cm-embed-edit { position: absolute; top: var(--space-3); right: var(--space-2); opacity: 0; background: var(--fen-bg-alt); border: 1px solid var(--fen-border-subtle); border-radius: var(--radius-s); }
-.cm-image-embed:hover .cm-embed-edit, .cm-media-embed:hover .cm-embed-edit, .cm-embed-edit:focus-visible, .is-touch .cm-embed-edit { opacity: 1; }
+.cm-image-embed:hover .cm-embed-edit, .cm-media-embed:hover .cm-embed-edit, .cm-code-block-widget:hover .cm-embed-edit, .cm-embed-edit:focus-visible, .is-touch .cm-embed-edit { opacity: 1; }
 .media-embed { display: block; max-width: 100%; border-radius: var(--radius-s); }
 .media-embed-video { max-height: 60vh; background: #000; }
 .media-embed-audio { width: 100%; max-width: 40em; }

@@ -14,6 +14,7 @@ import { type TitleHandlers, destroyTitleElement, inlineTitle, setTitle, titleEl
 import { spellcheckExtension, wordAt } from './spellcheck';
 import { Menu } from './ui';
 import { bodyStart } from './properties-editor';
+import { embedCreator } from './code-blocks';
 import { type TableCells, tableCellsAt } from './tables-editor';
 import { Editor, editorInfoField, type MarkdownFileInfo } from './editor';
 import { TFile, type TAbstractFile } from './files';
@@ -102,6 +103,15 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			fileEmbeds((target, wiki) => {
 				const source = this.file?.path ?? '';
 				const bare = target.replace(/[#^].*$/, '');
+				// A file type a plugin draws (a database): below the embed's line, as a player is.
+				const ext = /\.([^./]+)$/.exec(bare)?.[1] ?? '';
+				const create = ext ? embedCreator(ext) : undefined;
+				if (create) {
+					const f = wiki ? app.metadataCache.getFirstLinkpathDest(bare, source) : app.vault.getFileByPath(resolveRelative(source, bare));
+					if (!f) return null;
+					const subpath = target.slice(bare.length);
+					return { kind: 'media', key: `${f.path}|${subpath}`, create: (width) => create({ file: f, subpath, sourcePath: source, width }) };
+				}
 				if (!isImage(bare) && !isMedia(bare)) return null;
 				const f = wiki ? app.metadataCache.getFirstLinkpathDest(bare, source) : app.vault.getFileByPath(resolveRelative(source, bare));
 				if (!f) return null;

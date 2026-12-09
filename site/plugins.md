@@ -32,6 +32,8 @@ supplies its own copies when the plugin runs. Turn it on under **Settings → Pl
 - **Jetty panels**: rows, sections and actions that move and behave like the Jetty's own (`registerDocketPanel`).
 - **Search providers**: results of its own in the Jetty's search, on a prefix of its own, as `~` is (`registerSearchProvider`).
 - Read and write notes through the vault, and their links, tags, headings and properties through the metadata cache.
+- **Code blocks and embeds of its own**: draw ```` ```lang ```` blocks (`registerMarkdownCodeBlockProcessor`, as in
+  Obsidian) and `![[file]]` embeds of its file types (`registerEmbed`), in the reading view and in live preview.
 - Palettes, through `registerPalette`.
 
 ## The rules

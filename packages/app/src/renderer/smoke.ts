@@ -2864,6 +2864,13 @@ export async function runShots(app: App): Promise<void> {
 		await sleep(150);
 		await shot('55-docket-properties');
 		docket.close(true);
+		// A database in a note: the file's "To review" view embedded, and a block of its own.
+		const page = await app.vault.create('Torts cases/Reading list.md', '# Reading list\n\nCases still to brief:\n\n```base\nfilters: file.inFolder("Torts cases") && briefed == false\nviews:\n  - type: table\n    name: To brief\n    order: [file.name, note.court, note.review]\n    sort:\n      - property: note.review\n        direction: ASC\n```\n');
+		const pageLeaf = app.workspace.getLeaf('tab');
+		await pageLeaf.openFile(page);
+		await until(() => !!pageLeaf.view.containerEl.querySelector('.cm-code-block-widget .database-table'), 3000);
+		await shot('56-database-in-note');
+		pageLeaf.detach();
 		leaf.detach();
 		const folder = app.vault.getAbstractFileByPath('Torts cases');
 		if (folder) await app.vault.delete(folder, true);
@@ -3255,6 +3262,67 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		await sleep(100);
 		const folder = vault.getAbstractFileByPath('DB edit');
+		if (folder) await vault.delete(folder, true);
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; changes saved to the file or the block', async () => {
+		const problems: string[] = [];
+		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
+		const a = await vault.create('DB embed/Alpha.md', '---\ncourt: HL\nyear: 1932\n---\n');
+		const b = await vault.create('DB embed/Beta.md', '---\ncourt: PC\nyear: 1961\n---\n');
+		await until(() => [a, b].every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		await vault.create('DB embed/Cases.base', 'filters: file.inFolder("DB embed")\nviews:\n  - type: table\n    name: All\n  - type: table\n    name: Only HL\n    filters: court == "HL"\n    order: [file.name, note.court]\n');
+		const block = 'filters: file.inFolder("DB embed") && file.hasProperty("court")\nviews:\n  - type: table\n    name: Inline\n    order: [file.name, note.court, note.year]\n';
+		const note = await vault.create('DB embed/Embeds.md', `# Embeds\n\n![[Cases.base#Only HL]]\n\n\`\`\`base\n${block}\`\`\`\n\nAfter\n`);
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(note);
+		const view = leaf.view as MarkdownView;
+		const el = view.contentEl;
+		await until(() => !!el.querySelector('.cm-media-embed .database-table') && !!el.querySelector('.cm-code-block-widget .database-table'), 3000);
+		const names = (root: Element | null) => [...root?.querySelectorAll('.database-note') ?? []].map((n) => n.textContent).join('|');
+		// The file's view named after #, and the block's own view.
+		const embed = () => el.querySelector('.cm-media-embed .database-view');
+		const inline = () => el.querySelector('.cm-code-block-widget .database-view');
+		if (names(embed()) !== 'Alpha') problems.push(`embed (Only HL): ${names(embed())}`);
+		if (!embed()?.querySelector('[data-focus-key="open"]')) problems.push('no Open button on the embed');
+		if (names(inline()) !== 'Alpha|Beta') problems.push(`block: ${names(inline())}`);
+		// A heading in the block sorts, and the sort is saved into the block (the rest of the note as it was).
+		inline()?.querySelector<HTMLElement>('[data-focus-key="col-note.year"]')?.click();
+		await until(() => view.editor.getValue().includes('property: note.year'), 2000);
+		const text = view.editor.getValue();
+		if (!/```base\n[\s\S]*property: note\.year[\s\S]*\n```\n\nAfter\n$/.test(text) || !text.startsWith('# Embeds\n\n![[Cases.base#Only HL]]\n')) problems.push(`block saved: ${JSON.stringify(text)}`);
+		// A value edited in the embed changes the note it belongs to.
+		await until(() => !!embed()?.querySelector('td[data-col="note.court"]'), 2000);
+		const cell = embed()?.querySelector<HTMLElement>('td[data-col="note.court"]');
+		cell?.focus();
+		cell?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		const field = embed()?.querySelector<HTMLInputElement>('.database-input');
+		if (!field) problems.push('no field in the embed');
+		else {
+			field.value = 'UKSC';
+			field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			await until(() => app.metadataCache.getFileCache(a)?.frontmatter?.court === 'UKSC', 2000);
+			if (app.metadataCache.getFileCache(a)?.frontmatter?.court !== 'UKSC') problems.push('the embed did not change Alpha');
+			if (view.editor.getValue().includes('UKSC')) problems.push('the edit went into the note holding the embed');
+		}
+		// The cursor in the block shows its text.
+		const at = view.editor.getValue().indexOf('```base');
+		view.editor.setCursor(view.editor.offsetToPos(at + 9));
+		await sleep(100);
+		if (el.querySelector('.cm-code-block-widget')) problems.push('the block stayed drawn with the cursor in it');
+		view.editor.setCursor({ line: 0, ch: 0 });
+		await sleep(100);
+		// The reading view draws both.
+		await view.setMode('preview');
+		await until(() => !!el.querySelector('.markdown-reading-view .block-language-base .database-table') && !!el.querySelector('.markdown-reading-view .database-embed .database-table'), 3000);
+		if (!el.querySelector('.markdown-reading-view .block-language-base .database-table')) problems.push('no block in the reading view');
+		if (!el.querySelector('.markdown-reading-view .database-embed .database-table')) problems.push('no embed in the reading view');
+		await view.setMode('source');
+		leaf.detach();
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(100);
+		const folder = vault.getAbstractFileByPath('DB embed');
 		if (folder) await vault.delete(folder, true);
 		return problems.length === 0 || problems.join('; ');
 	});

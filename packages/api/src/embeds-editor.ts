@@ -129,7 +129,8 @@ function decodeURIComponentSafe(s: string): string {
 export function fileEmbeds(resolve: EmbedResolver, menu?: EmbedMenu): Extension {
 	return StateField.define<DecorationSet>({
 		create: (state) => build(state, resolve, menu),
-		update: (deco, tr) => (tr.docChanged ? build(tr.state, resolve, menu) : deco),
+		// Again when the editor is reconfigured: a plugin may have added a file type it draws.
+		update: (deco, tr) => (tr.docChanged || tr.reconfigured ? build(tr.state, resolve, menu) : deco),
 		provide: (f) => EditorView.decorations.from(f),
 	});
 }

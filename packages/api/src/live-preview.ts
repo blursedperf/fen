@@ -17,6 +17,7 @@ import { isImage } from './attachments';
 import { isMedia } from './media';
 import { type PropertySource, propertiesPreview } from './properties-editor';
 import { tablePreview } from './tables-editor';
+import { livePreviewActive } from './code-blocks';
 
 export interface LivePreviewOptions {
 	/** Open a link clicked in the formatted text. */
@@ -335,5 +336,5 @@ export function livePreview(opts: LivePreviewOptions): Extension {
 		},
 	});
 
-	return [plugin, clicks, propertiesPreview(opts.properties), tablePreview(opts.onOpenLink), EditorView.editorAttributes.of({ class: 'is-live-preview' })];
+	return [plugin, clicks, propertiesPreview(opts.properties), tablePreview(opts.onOpenLink), livePreviewActive.of(true), EditorView.editorAttributes.of({ class: 'is-live-preview' })];
 }
