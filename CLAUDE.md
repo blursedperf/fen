@@ -105,7 +105,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **0.33.0** (the Database plugin: `.base` tables of notes by their properties, edited in place, the Jetty's Properties panel, databases in notes; Add property under every title, choosing a new property's kind; steady table handles; plugin API for code blocks and embeds). Ask the owner before pushing tags or releasing.
+Latest release: **0.33.1** (a Welcome note in every new pond; a new, general example pond with a Law section, checked by `npm run check:example`; /database and /embed a database in the slash menu; AGLC4 brackets for the NSWLR by year). Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 

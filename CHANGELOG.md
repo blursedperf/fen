@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.33.1
 
 - **AGLC4 checks the New South Wales Law Reports' brackets by year.** The NSWLR ran by year until 1981 and by
   volume from 1982, so `[1976] 2 NSWLR 72` and `(1987) 13 NSWLR 162` are right, and `[1987] 13 NSWLR 162` is now
