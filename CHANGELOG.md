@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Edit a note in its hover preview.** Click in a hover preview's text, or its pencil, and the note itself opens
+  there, with everything a note's pane has: properties, the / menu, spelling, footnotes. It saves as you type,
+  stays in step with the note if it is open in a pane, and stays open until Esc or a click elsewhere; then the pane
+  you were in is active again. Drag its header to move it, drag its corner to resize it, or open the note in a pane.
+  A link's section is named in the header.
+
+  For plugins: `workspace.createFloatingLeaf()` makes a pane outside the layout (the caller puts its `containerEl`
+  in the page; it goes when detached). `workspace.floatingLeaves` lists them; `iterateAllLeaves` and
+  `getLeavesOfType` include them after the layout's own, and they are never saved in the layout or chosen to open
+  a note in.
+
 - **A database's names stay put from the first pixel.** Scrolling a table sideways no longer nudges the Name column
   to the left before it holds still: it stays exactly where it starts, and the cells pass under it.
 

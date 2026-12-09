@@ -1247,6 +1247,25 @@ pre.notices-text { margin: 0; max-height: 65vh; overflow: auto; white-space: pre
 .hover-popover .markdown-embed-title { margin-bottom: var(--space-2); font-weight: var(--font-bold); }
 .hover-popover img { max-width: 100%; }
 .hover-popover-empty { color: var(--text-muted); }
+/* A note's popup: a header with its name (drag to move), Edit, Open and Close. */
+.hover-popover-header {
+	position: sticky; top: calc(-1 * var(--space-3)); z-index: 2; display: flex; align-items: center; gap: var(--space-1);
+	margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-4)) var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+	background: inherit; border-bottom: var(--border-width) solid var(--fen-border-subtle); cursor: grab; user-select: none;
+}
+.hover-popover-header.is-dragging { cursor: grabbing; }
+.hover-popover-header ~ .markdown-preview-view .markdown-embed-title { display: none; }
+.hover-popover-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--text-xs); }
+.hover-popover-header .clickable-icon { padding: var(--space-1); }
+/* Being edited: the note's own pane, in a larger popup that stays put. */
+.hover-popover.is-editing {
+	display: flex; flex-direction: column; width: min(620px, 92vw); height: min(460px, 72vh); max-height: none;
+	overflow: hidden; padding: 0; resize: both; min-width: 280px; min-height: 160px;
+}
+.hover-popover.is-editing .hover-popover-header { position: static; margin: 0; }
+.hover-popover-body { position: relative; flex: 1; min-height: 0; }
+.hover-popover .workspace-leaf .view-header { display: none; }
+.hover-popover .workspace-leaf .view-content { background: var(--background-primary); }
 .cm-media-embed, .cm-code-block-widget { padding: var(--space-2) 0; }
 /* A picture's or player's button that shows its embed text (embeds-editor.ts): on hover, or when reached by Tab. */
 .cm-image-embed, .cm-media-embed, .cm-code-block-widget { position: relative; }

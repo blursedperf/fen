@@ -23,7 +23,7 @@ Each row is one part of Fen: open the note and try what it says. After an update
 | Spelling | [[Formatting#Spelling]] | Two words spelt wrong are underlined |
 | Properties | [[Properties]] | A field for each kind: text, list, number, checkbox, date |
 | Tables | [[Tables]] | Tab moves between cells; handles at the edge move or add rows and columns |
-| Links and embeds | [[Links and embeds]] | Hover previews, another note and a section of one shown inline, a picture, a footnote |
+| Links and embeds | [[Links and embeds]] | Hover previews (click in one to edit the note there), another note and a section of one shown inline, a picture, a footnote |
 | Databases | [[Databases]] and [[Books.base]] | Tables of notes by their properties: filter, group, sort, edit values |
 | The Properties panel | The Jetty's **Properties** panel | Every property by kind, then its values, then the notes with each |
 | Tasks | [[Tasks]] | The Jetty's **Tasks** panel lists them overdue first; Space ticks one off |

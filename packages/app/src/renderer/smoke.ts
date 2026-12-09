@@ -1200,6 +1200,79 @@ export async function runSmoke(app: App): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('hover preview: edited in place, in step with the note\'s pane, saved on Escape or a click elsewhere', async () => {
+		const problems: string[] = [];
+		const target = await vault.create('Hover edit target.md', '# First\n\nAlpha text.\n\n# Second\n\nBeta text.\n');
+		const note = await vault.create('Hover edit smoke.md', 'See [[Hover edit target#Second]] here.\n\nEnd\n');
+		const home = workspace.getLeaf(false);
+		await home.openFile(note);
+		const beside = workspace.createLeafBySplit(home);
+		await beside.openFile(target, { active: false });
+		workspace.setActiveLeaf(home, { focus: true });
+		const view = home.view as MarkdownView;
+		view.editor.setCursor({ line: 2, ch: 0 });
+		await sleep(80);
+		const pop = () => document.querySelector<HTMLElement>('.hover-popover');
+		const editor = () => pop()?.querySelector<HTMLElement>('.workspace-leaf .cm-content') ?? null;
+		const hover = async () => {
+			const link = view.contentEl.querySelector<HTMLElement>('.cm-lp-wikilink');
+			link?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, ctrlKey: true }));
+			return until(() => !!pop()?.textContent?.includes('Beta'), 2000);
+		};
+		if (!(await hover())) problems.push('no popup');
+		else {
+			pop()!.querySelector<HTMLElement>('.hover-popover-edit')?.click();
+			if (!(await until(() => !!editor(), 2000))) problems.push('Edit did not put the note in the popup');
+			else {
+				const floating = workspace.activeLeaf;
+				if (!floating || !workspace.floatingLeaves.has(floating)) problems.push('the popup\'s pane is not the active one');
+				const cm = (floating!.view as MarkdownView).editor.cm;
+				if (!cm.state.doc.toString().includes('Alpha')) problems.push('the popup does not hold the whole note');
+				cm.dispatch({ changes: { from: cm.state.doc.length, insert: 'Gamma added.\n' }, userEvent: 'input' });
+				await sleep(30);
+				if (!(beside.view as MarkdownView).editor.getValue().includes('Gamma added.')) problems.push('the note\'s pane did not follow the edit');
+				pop()!.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+				document.body.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+				await sleep(450);
+				if (!pop()) problems.push('leaving it with the mouse closed it while editing');
+				// Typing in the note's pane shows in the popup.
+				const other = (beside.view as MarkdownView).editor.cm;
+				other.dispatch({ changes: { from: 0, insert: 'Top. ' }, userEvent: 'input' });
+				await sleep(30);
+				if (!cm.state.doc.toString().startsWith('Top. ')) problems.push('the popup did not follow the note\'s pane');
+				editor()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+				if (!(await until(() => !pop(), 1000))) problems.push('Escape left it');
+				await until(async () => (await vault.read(target)).includes('Gamma added.'), 2000);
+				if (!(await vault.read(target)).includes('Gamma added.')) problems.push('not saved');
+				await sleep(80);
+				if (workspace.floatingLeaves.size) problems.push('its pane stayed');
+				if (workspace.activeLeaf !== home) problems.push('the pane used before is not active again');
+				if (document.querySelector('.workspace-leaf.is-floating')) problems.push('its pane is still in the page');
+				if (JSON.stringify(workspace.getLayout()).includes('is-floating')) problems.push('saved in the layout');
+			}
+		}
+		// A click in the text edits it too; a click elsewhere saves and closes.
+		if (!(await hover())) problems.push('no popup the second time');
+		else {
+			pop()!.querySelector<HTMLElement>('.markdown-preview-view p')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			if (!(await until(() => !!editor(), 2000))) problems.push('a click in the text did not edit it');
+			else {
+				const cm = (workspace.activeLeaf!.view as MarkdownView).editor.cm;
+				cm.dispatch({ changes: { from: cm.state.doc.length, insert: 'Delta.\n' }, userEvent: 'input' });
+				document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+				if (!(await until(() => !pop(), 1000))) problems.push('a click elsewhere left it');
+				if (!(await until(async () => (await vault.read(target)).includes('Delta.'), 2000))) problems.push('not saved after a click elsewhere');
+			}
+		}
+		await sleep(80);
+		beside.detach();
+		await sleep(80);
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await vault.delete(note);
+		await vault.delete(target);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('AGLC4: the next element pops up after each element, with or without the space, and offers what can follow', async () => {
 		const problems: string[] = [];
 		const note = await vault.create('Cite smoke.md', '---\naglc: true\n---\nA claim.[^1]\n\n[^1]: ');
@@ -2747,6 +2820,13 @@ export async function runShots(app: App): Promise<void> {
 		link?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, ctrlKey: true }));
 		await until(() => !!document.querySelector('.hover-popover'), 2000);
 		await shot('43-hover-preview');
+		// The same note, edited in the popup.
+		document.querySelector<HTMLElement>('.hover-popover .hover-popover-edit')?.click();
+		await until(() => !!document.querySelector('.hover-popover .workspace-leaf .cm-content'), 2000);
+		await sleep(150);
+		await shot('43-hover-preview-editing');
+		document.querySelector<HTMLElement>('.hover-popover .hover-popover-close')?.click();
+		await sleep(100);
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 		app.commands.executeCommandById('task-docket:open');
 		await sleep(300);

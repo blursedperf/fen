@@ -4,7 +4,7 @@ tags: [tour]
 
 ## Links
 
-- To a note: [[Photosynthesis]]. Rest the mouse on it for a preview (hold ⌘ to see it at once).
+- To a note: [[Photosynthesis]]. Rest the mouse on it for a preview (hold ⌘ to see it at once). Click in the preview to edit the note there; Esc closes it.
 - To a heading: [[Photosynthesis#Two stages]].
 - With other words shown: [[Mitochondria|the powerhouse of the cell]].
 - To a page of a PDF: [[Steam and the factory (sample reading).pdf#page=2|p 102]].

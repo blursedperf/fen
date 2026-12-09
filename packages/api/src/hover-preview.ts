@@ -5,16 +5,27 @@
  * mouse is over it, so it can be scrolled and its links followed; it goes when the mouse leaves both, on Escape,
  * or on a click elsewhere.
  *
+ * A note's popup can be edited: Edit (or a click in its text) puts the note itself in the popup, in a pane outside
+ * the layout (Workspace.createFloatingLeaf), with everything a note's pane has. It then stays until Escape, a click
+ * elsewhere or a link followed, and saves as it goes; the pane used before becomes the active one again. Its header
+ * moves it, and Open opens the note in a pane.
+ *
  * Plugins hear about it through the workspace's "hover-link" event, as in Obsidian.
  */
 import type { App } from './app';
 import { Component } from './component';
+import { setIcon } from './icons';
 import { MarkdownRenderer } from './markdown-render';
+import { MarkdownView } from './markdown-view';
+import type { TFile } from './files';
+import type { WorkspaceLeaf } from './workspace';
 
 /** Links that can be previewed: live preview's links, source mode's [[links]], reading view's internal links. */
 const LINKS = '.cm-lp-wikilink, .cm-lp-link[data-kind="wiki"], .cm-wikilink, .markdown-rendered a.internal-link, [data-hover-link]';
 const DELAY = 450;
 const GRACE = 300;
+/** Popups and dialogs a note's pane opens outside itself (menus, suggestions, the passphrase): a click there is not elsewhere. */
+const OWN_LAYERS = '.menu, .suggestion-container, .modal-container, .modal-bg, .notice-container, .docket-hint';
 
 export type HoverMode = 'hover' | 'mod' | 'off';
 
@@ -33,6 +44,9 @@ export class HoverPreview {
 	private hideTimer = 0;
 	private over: { el: HTMLElement; linktext: string } | null = null;
 	private shownFor: HTMLElement | null = null;
+	/** The note's pane while the popup is being edited. */
+	private editing: WorkspaceLeaf | null = null;
+	private stopWatching: (() => void) | null = null;
 
 	constructor(private app: App, private mode: () => HoverMode) {}
 
@@ -41,7 +55,12 @@ export class HoverPreview {
 		const over = (e: MouseEvent) => this.onOver(e);
 		const out = (e: MouseEvent) => this.onOut(e);
 		const key = (e: KeyboardEvent) => this.onKey(e);
-		const down = (e: MouseEvent) => { if (this.popover && !this.popover.contains(e.target as Node)) this.hide(); };
+		const down = (e: MouseEvent) => {
+			const target = e.target as HTMLElement;
+			if (!this.popover || this.popover.contains(target)) return;
+			if (this.editing && target.closest?.(OWN_LAYERS)) return;
+			this.hide();
+		};
 		document.addEventListener('mouseover', over);
 		document.addEventListener('mouseout', out);
 		window.addEventListener('keydown', key, true);
@@ -57,11 +76,14 @@ export class HoverPreview {
 	}
 
 	get isShown(): boolean { return !!this.popover; }
+	get isEditing(): boolean { return !!this.editing; }
 
 	private onOver(e: MouseEvent) {
 		const target = e.target as HTMLElement | null;
 		if (!target?.closest) return;
 		if (this.popover?.contains(target)) { window.clearTimeout(this.hideTimer); return; }
+		// While a popup is being edited, no other opens over it.
+		if (this.editing) return;
 		const el = target.closest<HTMLElement>(LINKS);
 		if (!el) return;
 		if (el === this.shownFor) { window.clearTimeout(this.hideTimer); return; }
@@ -76,6 +98,7 @@ export class HoverPreview {
 	}
 
 	private onOut(e: MouseEvent) {
+		if (this.editing) return;
 		const to = e.relatedTarget as Node | null;
 		const from = e.target as HTMLElement;
 		const leftLink = this.over && from.closest?.(LINKS) === this.over.el && !(to && this.over.el.contains(to));
@@ -90,6 +113,8 @@ export class HoverPreview {
 	}
 
 	private onKey(e: KeyboardEvent) {
+		// While editing, Escape is the note's first (a suggestion or Vim may want it): see edit().
+		if (this.editing) return;
 		if (e.key === 'Escape' && this.popover) { this.hide(); return; }
 		// Ctrl/Cmd pressed while resting on a link: show it now.
 		if ((e.key === 'Control' || e.key === 'Meta') && this.over && this.mode() !== 'off' && this.shownFor !== this.over.el) {
@@ -115,6 +140,8 @@ export class HoverPreview {
 		const dest = bare ? this.app.metadataCache.getFirstLinkpathDest(bare, sourcePath) : this.app.vault.getFileByPath(sourcePath);
 		this.app.workspace.trigger('hover-link', { event, source: 'editor', hoverParent: this, targetEl: el, linktext, sourcePath });
 		const pop = document.body.createDiv({ cls: 'hover-popover popover', attr: { role: 'tooltip' } });
+		const editable = dest?.extension === 'md' ? dest : null;
+		if (editable) this.header(pop, editable, linktext, sourcePath);
 		const inner = pop.createDiv({ cls: 'markdown-preview-view markdown-rendered' });
 		this.popover = pop;
 		this.shownFor = el;
@@ -131,15 +158,21 @@ export class HoverPreview {
 		}
 		this.position(pop, el);
 		pop.addEventListener('mouseleave', (e) => {
+			if (this.editing) return;
 			if (e.relatedTarget && this.shownFor?.contains(e.relatedTarget as Node)) return;
 			window.clearTimeout(this.hideTimer);
 			this.hideTimer = window.setTimeout(() => this.hide(), GRACE);
 		});
 		pop.addEventListener('mouseenter', () => window.clearTimeout(this.hideTimer));
-		// A link in the popup opens its note, like one in the text.
-		pop.addEventListener('click', (e) => {
-			const a = (e.target as HTMLElement).closest<HTMLElement>('a.internal-link');
-			if (!a) return;
+		// A link in the popup opens its note, like one in the text; a click elsewhere in a note's text edits it there.
+		inner.addEventListener('click', (e) => {
+			const target = e.target as HTMLElement;
+			const a = target.closest<HTMLElement>('a.internal-link');
+			if (!a) {
+				const interactive = target.closest('a, button, input, select, textarea, audio, video, [contenteditable], .database-view, .cm-embed-edit');
+				if (editable && !interactive && (window.getSelection()?.isCollapsed ?? true)) void this.edit(editable, linktext.slice(linktext.replace(/[#^].*$/, '').length));
+				return;
+			}
 			e.preventDefault();
 			void this.app.workspace.openLinkText(a.dataset.href ?? '', dest?.path ?? sourcePath, e.ctrlKey || e.metaKey ? 'tab' : false);
 			this.hide();
@@ -157,9 +190,98 @@ export class HoverPreview {
 		pop.setCssStyles({ top: `${Math.max(8, top)}px`, left: `${left}px` });
 	}
 
+	/** A note's popup header: its name (drag to move the popup), Edit, and Open in a pane. */
+	private header(pop: HTMLElement, file: TFile, linktext: string, sourcePath: string): void {
+		const bar = pop.createDiv({ cls: 'hover-popover-header' });
+		// The note, and the section or block the link points to.
+		const part = linktext.slice(linktext.replace(/[#^].*$/, '').length).replace(/^#\^?|^\^/, '').split('#').filter(Boolean).join(' › ');
+		bar.createDiv({ cls: 'hover-popover-title', text: part ? `${file.basename} › ${part}` : file.basename });
+		const button = (icon: string, label: string, cls: string, run: () => void) => {
+			const b = bar.createEl('button', { cls: `clickable-icon ${cls}`, attr: { 'aria-label': label, type: 'button' } });
+			setIcon(b, icon);
+			b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); run(); });
+		};
+		button('pencil', 'Edit here', 'hover-popover-edit', () => { void this.edit(file, linktext.slice(linktext.replace(/[#^].*$/, '').length)); });
+		button('maximize-2', 'Open in a pane', 'hover-popover-open', () => {
+			this.hide();
+			void this.app.workspace.openLinkText(linktext, sourcePath, false);
+		});
+		button('x', 'Close (Esc)', 'hover-popover-close', () => this.hide());
+		// Drag the header to move the popup.
+		bar.addEventListener('pointerdown', (e) => {
+			if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+			e.preventDefault();
+			const r = pop.getBoundingClientRect();
+			const dx = e.clientX - r.left;
+			const dy = e.clientY - r.top;
+			const move = (m: PointerEvent) => {
+				const left = Math.max(8 - r.width + 80, Math.min(window.innerWidth - 80, m.clientX - dx));
+				const top = Math.max(8, Math.min(window.innerHeight - 40, m.clientY - dy));
+				pop.setCssStyles({ left: `${left}px`, top: `${top}px` });
+			};
+			const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); bar.removeClass('is-dragging'); };
+			bar.addClass('is-dragging');
+			window.addEventListener('pointermove', move);
+			window.addEventListener('pointerup', up);
+		});
+	}
+
+	/**
+	 * Edit the note in the popup: its own pane, outside the layout, opened at the section the link points to. The
+	 * popup stays until Escape, a click elsewhere, or a link followed from it.
+	 */
+	async edit(file: TFile, subpath = ''): Promise<void> {
+		const pop = this.popover;
+		if (!pop || this.editing) return;
+		window.clearTimeout(this.hideTimer);
+		const ws = this.app.workspace;
+		const leaf = ws.createFloatingLeaf();
+		this.editing = leaf;
+		pop.addClass('is-editing');
+		pop.setAttribute('role', 'dialog');
+		pop.setAttribute('aria-label', `Editing ${file.basename}`);
+		pop.querySelector('.hover-popover-edit')?.remove();
+		const body = pop.createDiv({ cls: 'hover-popover-body' });
+		body.appendChild(leaf.containerEl);
+		await leaf.openFile(file, { active: false });
+		// A locked note whose passphrase was not given opens nothing.
+		if (this.editing !== leaf || !(leaf.view instanceof MarkdownView) || leaf.view.file !== file) {
+			if (this.editing === leaf) this.hide();
+			return;
+		}
+		pop.querySelector(':scope > .markdown-preview-view')?.remove();
+		this.component?.unload();
+		this.component = null;
+		this.keepInWindow(pop);
+		const view = leaf.view;
+		if (subpath) view.scrollToSubpath(subpath);
+		ws.setActiveLeaf(leaf, { focus: true });
+		// Escape closes it, once the note has had its chance (a suggestion, Vim's insert mode).
+		pop.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); this.hide(); } });
+		// Another pane made active (a link followed, a note opened from the Jetty) or the pane closed: the popup goes.
+		const changed = ws.on('active-leaf-change', (l) => { if (this.editing === leaf && l && l !== leaf) this.hide(); });
+		const closed = () => { if (this.editing === leaf) { this.editing = null; this.hide(); } };
+		leaf.on('detach', closed);
+		this.stopWatching = () => { ws.offref(changed); leaf.off('detach', closed); };
+	}
+
+	/** Inside the window, as it grows for editing. */
+	private keepInWindow(pop: HTMLElement) {
+		const p = pop.getBoundingClientRect();
+		const left = Math.max(8, Math.min(p.left, window.innerWidth - p.width - 8));
+		const top = Math.max(8, Math.min(p.top, window.innerHeight - p.height - 8));
+		pop.setCssStyles({ top: `${top}px`, left: `${left}px` });
+	}
+
 	hide(): void {
 		window.clearTimeout(this.hideTimer);
 		window.clearTimeout(this.showTimer);
+		this.stopWatching?.();
+		this.stopWatching = null;
+		// The edited note's pane saves as it closes, and the pane used before becomes the active one again.
+		const leaf = this.editing;
+		this.editing = null;
+		leaf?.detach();
 		this.popover?.remove();
 		this.popover = null;
 		this.shownFor = null;

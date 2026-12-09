@@ -900,7 +900,18 @@ export class Workspace extends Events {
 	/** Remove a leaf from the layout, tidying empty groups and single-child splits. */
 	removeLeaf(leaf: WorkspaceLeaf): void {
 		const tabs = leaf.parent;
-		if (!tabs) return;
+		if (!tabs) {
+			// A floating pane: the layout is unchanged; the pane used last before it becomes the active one again.
+			if (!this.floatingLeaves.delete(leaf)) return;
+			leaf.containerEl.remove();
+			if (this.activeLeaf === leaf) {
+				this.activeLeaf = null;
+				const next = this.getMostRecentLeaf() ?? this.rootTabs()[0]?.activeLeaf ?? null;
+				if (next) this.setActiveLeaf(next, { focus: true });
+				else this.trigger('active-leaf-change', null);
+			}
+			return;
+		}
 		// Remember closed notes (main area) for "Reopen closed tab".
 		{
 			const st = leaf.getViewState();
@@ -1461,6 +1472,27 @@ export class Workspace extends Events {
 
 	iterateAllLeaves(cb: (leaf: WorkspaceLeaf) => unknown): void {
 		this.iterateLeaves(this.rootSplit, cb);
+		for (const leaf of [...this.floatingLeaves]) cb(leaf);
+	}
+
+	/**
+	 * Panes outside the layout, such as a hover preview being edited. They are listed by iterateAllLeaves after the
+	 * layout's own (so a note open in both is found in the layout first), are never saved in the layout, and are
+	 * never chosen to open a note in.
+	 */
+	readonly floatingLeaves = new Set<WorkspaceLeaf>();
+
+	/** The active pane as the layout saves it: while a floating pane is active, the layout's pane used last. */
+	private get layoutActiveLeaf(): WorkspaceLeaf | null {
+		return this.activeLeaf && this.floatingLeaves.has(this.activeLeaf) ? this.getMostRecentLeaf() : this.activeLeaf;
+	}
+
+	/** A pane outside the layout, for the caller to put in the page; it goes when detached. */
+	createFloatingLeaf(): WorkspaceLeaf {
+		const leaf = new WorkspaceLeaf(this);
+		leaf.containerEl.addClass('is-floating');
+		this.floatingLeaves.add(leaf);
+		return leaf;
 	}
 
 	getLeavesOfType(type: string): WorkspaceLeaf[] {
@@ -1485,7 +1517,7 @@ export class Workspace extends Events {
 		if (this.activeLeaf !== leaf) {
 			this.activeLeaf = leaf;
 			leaf.activeTime = Date.now();
-			if (leaf.view instanceof FileView && leaf.view.file) this.lastFileLeaf = leaf;
+			if (leaf.view instanceof FileView && leaf.view.file && !this.floatingLeaves.has(leaf)) this.lastFileLeaf = leaf;
 			// Let editor extensions see that their editor is now the active one (as a focus change would).
 			if (leaf.view instanceof MarkdownView) leaf.view.editor.cm.dispatch({ selection: leaf.view.editor.cm.state.selection });
 			this.trigger('active-leaf-change', leaf);
@@ -1507,7 +1539,7 @@ export class Workspace extends Events {
 	/** Called by FileView when a file is loaded into a leaf. */
 	onFileLoaded(leaf: WorkspaceLeaf, file: TFile): void {
 		if (leaf === this.activeLeaf) {
-			this.lastFileLeaf = leaf;
+			if (!this.floatingLeaves.has(leaf)) this.lastFileLeaf = leaf;
 			this.trigger('file-open', file);
 		}
 		this.requestSaveLayout();
@@ -1621,7 +1653,7 @@ export class Workspace extends Events {
 
 	private serialize(x: WorkspaceItem): unknown {
 		if (x instanceof WorkspaceTabs) {
-			return { type: 'tabs', weight: x.weight, current: x.currentTab, ...(x.stacked ? { stacked: true } : {}), children: x.children.map((l) => ({ ...l.getViewState(), active: l === this.activeLeaf })) };
+			return { type: 'tabs', weight: x.weight, current: x.currentTab, ...(x.stacked ? { stacked: true } : {}), children: x.children.map((l) => ({ ...l.getViewState(), active: l === this.layoutActiveLeaf })) };
 		}
 		const s = x as WorkspaceSplit;
 		return { type: 'split', direction: s.direction, weight: s.weight, children: s.children.map((c) => this.serialize(c)) };
