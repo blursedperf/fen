@@ -1,0 +1,104 @@
+import * as assert from 'node:assert';
+import { type Row, ExprError, parse, test } from '../src/expr';
+import { type Base, describeFilter, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter } from '../src/base';
+
+let passed = 0;
+function it(name: string, fn: () => void) {
+	try { fn(); passed++; } catch (e) { console.error(`✗ ${name}`); throw e; }
+}
+
+const row = (path: string, props: Record<string, unknown>, tags: string[] = []): Row => {
+	const name = path.slice(path.lastIndexOf('/') + 1).replace(/\.md$/, '');
+	const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+	return { path, name, folder, ext: 'md', mtime: 0, ctime: 0, size: 10, tags, links: [], props };
+};
+
+const notes: Row[] = [
+	row('Torts/Donoghue v Stevenson.md', { court: 'HL', year: 1932, topics: ['duty', 'neighbour'], done: true }, ['case']),
+	row('Torts/Wagon Mound.md', { court: 'PC', year: 1961, topics: ['remoteness'], due: '2026-03-01' }, ['case']),
+	row('Torts/Caparo.md', { court: 'HL', year: 1990, topics: ['duty'] }, ['case', 'case/uk']),
+	row('Contract/Carlill.md', { court: 'CA', year: 1893, topics: [] }),
+	row('Inbox.md', {}),
+];
+
+it('reads comparisons, logic, methods and functions', () => {
+	const [d, w] = notes;
+	assert.ok(test('court == "HL"', d!));
+	assert.ok(test("court == 'hl'", d!), 'text compares regardless of case');
+	assert.ok(test('note.year >= 1932 && year < 1933', d!));
+	assert.ok(test('!done', w!));
+	assert.ok(test('topics.contains("duty")', d!));
+	assert.ok(!test('topics.contains("duty")', w!));
+	assert.ok(test('note["court"] != "HL"', w!));
+	assert.ok(test('file.inFolder("Torts") && file.hasTag("case")', w!));
+	assert.ok(test('file.hasTag("case")', notes[2]!), 'a nested tag counts as its parent');
+	assert.ok(test('due < date("2026-04-01")', w!));
+	assert.ok(test('date("2026-03-01") + "1 week" > due', w!));
+	assert.ok(test('file.name.startsWith("wagon")', w!));
+	assert.ok(test('missing.isEmpty()', w!), 'a property a note lacks is empty');
+	assert.ok(test('(year - 1900) * 2 == 122', w!));
+	assert.ok(test('if(done, "yes", "no") == "no"', w!));
+});
+
+it('names what it cannot read, with where', () => {
+	assert.throws(() => parse('court == '), ExprError);
+	assert.throws(() => parse('court === "HL"'), ExprError);
+	assert.throws(() => parse('"open'), /quote/);
+	assert.throws(() => test('court.nope()', notes[0]!), /nope/);
+});
+
+it('runs a view: filters, sorts, groups by a list item, and picks columns', () => {
+	const base: Base = readBase({
+		filters: { and: ['file.inFolder("Torts")'] },
+		views: [{ type: 'table', name: 'Cases', sort: [{ property: 'year', direction: 'DESC' }], groupBy: { property: 'note.topics', direction: 'ASC' } }],
+	});
+	const r = run(base, base.views[0]!, notes);
+	assert.strictEqual(r.total, 3);
+	assert.deepStrictEqual(r.groups.map((g) => `${g.label}:${g.rows.map((x) => x.name).join('+')}`), [
+		'duty:Caparo+Donoghue v Stevenson', 'neighbour:Donoghue v Stevenson', 'remoteness:Wagon Mound',
+	]);
+	assert.deepStrictEqual(r.columns.slice(0, 4), ['file.name', 'note.court', 'note.topics', 'note.year']);
+	assert.strictEqual(r.error, undefined);
+});
+
+it('puts notes without a value last, in their own group', () => {
+	const base = readBase({ views: [{ type: 'table', name: 'T', groupBy: { property: 'court', direction: 'DESC' }, sort: [{ property: 'due', direction: 'ASC' }] }] });
+	const r = run(base, base.views[0]!, notes);
+	assert.deepStrictEqual(r.groups.map((g) => g.label), ['PC', 'HL', 'CA', '']);
+	const flat = run(readBase({ views: [{ type: 'table', name: 'T', sort: [{ property: 'due', direction: 'DESC' }] }] }), { type: 'table', name: 'T', sort: [{ property: 'due', direction: 'DESC' }] }, notes);
+	assert.strictEqual(flat.groups[0]!.rows[0]!.name, 'Wagon Mound');
+});
+
+it('shows every note, and the problem, when a filter cannot be read', () => {
+	const base = readBase({ filters: 'court ==', views: [] });
+	const r = run(base, base.views[0]!, notes);
+	assert.strictEqual(r.total, notes.length);
+	assert.match(r.error ?? '', /not understood/);
+});
+
+it('builds filters from choices, reads them back, and changes sorting', () => {
+	const base = readBase({});
+	let v = base.views[0]!;
+	v = toggleFilter(v, valueFilter('note.court', 'HL', false));
+	v = toggleFilter(v, valueFilter('topics', 'duty', true));
+	v = toggleFilter(v, folderFilter('Torts'));
+	assert.deepStrictEqual(run(base, v, notes).groups[0]!.rows.map((r) => r.name), ['Caparo', 'Donoghue v Stevenson']);
+	assert.deepStrictEqual((v.filters as { and: string[] }).and.map((f) => describeFilter(base, f)), ['court is HL', 'topics has duty', 'in Torts']);
+	v = toggleFilter(v, folderFilter('Torts'));
+	assert.strictEqual((v.filters as { and: string[] }).and.length, 2);
+	assert.strictEqual(describeFilter(base, valueFilter('due', null, false)), 'due is empty');
+	assert.deepStrictEqual(nextSort(v, 'year').sort, [{ property: 'year', direction: 'ASC' }]);
+	assert.deepStrictEqual(nextSort(nextSort(v, 'year'), 'note.year').sort, [{ property: 'note.year', direction: 'DESC' }]);
+	assert.strictEqual(nextSort(nextSort(nextSort(v, 'year'), 'year'), 'year').sort, undefined);
+});
+
+it('keeps settings it does not know, and gives a file without views a table', () => {
+	const base = readBase({ formulas: { age: '2026 - year' }, views: [{ type: 'cards', name: 'Board', cardSize: 200 }] });
+	assert.strictEqual(base.views[0]!.cardSize, 200);
+	assert.strictEqual(readBase(null).views[0]!.type, 'table');
+	assert.throws(() => readBase(['a']), /settings/);
+	const withFormula = run(base, { type: 'table', name: 'T', order: ['file.name', 'formula.age'], filters: 'formula.age > 100' }, notes);
+	assert.deepStrictEqual(withFormula.groups[0]!.rows.map((r) => r.name), ['Carlill']);
+});
+
+console.log(`Database tests passed (${passed}).`);

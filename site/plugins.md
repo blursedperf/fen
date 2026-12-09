@@ -45,6 +45,7 @@ says when that changes, so a plugin can avoid keeping a copy of what is in one.
 - The built-in plugins are complete examples:
   [AGLC4](https://github.com/blursedperf/fen/tree/master/plugins/aglc4),
   [Task Docket](https://github.com/blursedperf/fen/tree/master/plugins/task-docket),
-  [Whole-Tree Search](https://github.com/blursedperf/fen/tree/master/plugins/whole-tree-search) and
-  [Pomodoro Flashcards](https://github.com/blursedperf/fen/tree/master/plugins/pomodoro-flashcards).
+  [Whole-Tree Search](https://github.com/blursedperf/fen/tree/master/plugins/whole-tree-search),
+  [Pomodoro Flashcards](https://github.com/blursedperf/fen/tree/master/plugins/pomodoro-flashcards) and
+  [Database](https://github.com/blursedperf/fen/tree/master/plugins/database) (a view for a file type of its own).
 - The API itself: [`packages/api`](https://github.com/blursedperf/fen/tree/master/packages/api).

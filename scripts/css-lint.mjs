@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The stylesheets checked: the app's, and each built-in plugin's that is written on the tokens. */
-const FILES = ['packages/app/src/renderer/app.css', 'plugins/pomodoro-flashcards/styles.css'];
+const FILES = ['packages/app/src/renderer/app.css', 'plugins/pomodoro-flashcards/styles.css', 'plugins/database/styles.css'];
 /** Selector fragments allowed a raw value, with why. */
 const ALLOW = [
 	['body.is-frameless', 'padding', 'room for the window buttons: sized by the system (env) or the macOS traffic lights'],

@@ -1,0 +1,441 @@
+/**
+ * A database open in a pane: its notes in a table, filtered, sorted and grouped as its `.base` file says.
+ * The toolbar and the column headings change the view and save it to the file; the notes themselves are read
+ * from the metadata cache, so the table follows them as they change.
+ */
+import {
+	type App, FileView, FuzzySuggestModal, Menu, Notice, PROPERTY_TYPES, type PropertyType, type TFile, type WorkspaceLeaf,
+	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
+} from '@fen/api';
+import {
+	type Base, type Filter, type Result, type ViewSpec, FILE_PROPERTIES, describeFilter, folderFilter, nextSort, propertyId,
+	propertyName, readBase, run, toggleFilter, valueFilter, valueOf, viewFilterList,
+} from './base';
+import { type Row, isEmpty, text } from './expr';
+
+export const DATABASE_VIEW = 'database';
+
+/** Notes drawn at most in one table; more say how many are left out. */
+const MAX_ROWS = 2000;
+
+/** Every note in the pond as a row (locked notes are left out: their properties are not to be read). */
+export function pondRows(app: App): Row[] {
+	const rows: Row[] = [];
+	for (const f of app.vault.getMarkdownFiles()) {
+		if (app.isLocked(f)) continue;
+		const cache = app.metadataCache.getFileCache(f);
+		rows.push({
+			path: f.path,
+			name: f.basename,
+			folder: f.parent && f.parent.path !== '/' ? f.parent.path : '',
+			ext: f.extension,
+			mtime: f.stat.mtime,
+			ctime: f.stat.ctime,
+			size: f.stat.size,
+			tags: (cache ? getAllTags(cache) ?? [] : []).map((t) => t.replace(/^#/, '')),
+			links: (cache?.links ?? []).map((l) => l.link),
+			props: { ...(cache?.frontmatter ?? {}) },
+		});
+	}
+	return rows;
+}
+
+/** A list to choose one thing from, typed to narrow it. */
+class ChoiceModal<T> extends FuzzySuggestModal<T> {
+	constructor(app: App, placeholder: string, private items: T[], private label: (t: T) => string, private chosen: (t: T) => void) {
+		super(app);
+		this.setPlaceholder(placeholder);
+	}
+	getItems(): T[] { return this.items; }
+	getItemText(t: T): string { return this.label(t); }
+	onChooseItem(t: T): void { this.chosen(t); }
+}
+
+export class DatabaseView extends FileView {
+	private base: Base | null = null;
+	private readError: string | null = null;
+	private viewIndex = 0;
+	private collapsed = new Set<string>();
+	/** The YAML this view last wrote, so its own save is not read back as a change. */
+	private written: string | null = null;
+	private readonly redraw = debounce(() => this.render(), 150, true);
+
+	constructor(leaf: WorkspaceLeaf) {
+		super(leaf);
+		this.contentEl.addClass('database-view');
+	}
+
+	getViewType(): string { return DATABASE_VIEW; }
+	override getIcon(): string { return 'table'; }
+	override canAcceptExtension(ext: string): boolean { return ext === 'base'; }
+
+	override async onOpen(): Promise<void> {
+		const cache = this.app.metadataCache;
+		this.registerEvent(cache.on('changed', () => this.redraw()));
+		this.registerEvent(cache.on('deleted', () => this.redraw()));
+		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
+		this.registerEvent(this.app.vault.on('modify', (f) => {
+			if (f === this.file) void this.reload();
+		}));
+	}
+
+	protected override async readFileContent(file: TFile): Promise<unknown> {
+		return this.app.vault.read(file);
+	}
+
+	override async onLoadFile(_file: TFile, content?: unknown): Promise<void> {
+		this.viewIndex = 0;
+		this.collapsed.clear();
+		this.parse(String(content ?? ''));
+		this.render();
+	}
+
+	private async reload(): Promise<void> {
+		if (!this.file) return;
+		const data = await this.app.vault.read(this.file);
+		if (data === this.written) return;
+		this.parse(data);
+		this.render();
+	}
+
+	private parse(data: string): void {
+		try {
+			this.base = readBase(data.trim() ? parseYaml(data) : null);
+			this.readError = null;
+			this.viewIndex = Math.min(this.viewIndex, this.base.views.length - 1);
+		} catch (e) {
+			this.base = null;
+			this.readError = (e as Error).message;
+		}
+	}
+
+	private get view(): ViewSpec { return this.base!.views[this.viewIndex]!; }
+
+	/** Change the current view and save the file. */
+	private async change(next: ViewSpec): Promise<void> {
+		if (!this.base || !this.file) return;
+		this.base.views[this.viewIndex] = next;
+		const yaml = stringifyYaml(this.base);
+		this.written = yaml;
+		this.render();
+		try { await this.app.vault.modify(this.file, yaml); } catch (e) { saveFailed(e); }
+	}
+
+	// ---------------------------------------------------------------------------------------------
+	// Drawing
+
+	private render(): void {
+		const el = this.contentEl;
+		// Keep the place: the focused control (by its role in the table) and the scroll.
+		const scroller = el.querySelector('.database-scroll');
+		const top = scroller?.scrollTop ?? 0;
+		const left = scroller?.scrollLeft ?? 0;
+		const focusKey = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.database-view [data-focus-key]')?.dataset.focusKey;
+		el.empty();
+		if (!this.base) {
+			const box = el.createDiv({ cls: 'database-problem' });
+			box.createDiv({ text: 'This database cannot be read.' });
+			if (this.readError) box.createDiv({ cls: 'database-problem-detail', text: this.readError });
+			return;
+		}
+		const result = run(this.base, this.view, pondRows(this.app));
+		this.toolbar(el, result);
+		if (result.error) el.createDiv({ cls: 'database-problem', text: `${result.error} Every note is shown until it is fixed in the file.` });
+		const scroll = el.createDiv({ cls: 'database-scroll' });
+		if (result.total === 0) {
+			const empty = scroll.createDiv({ cls: 'database-empty' });
+			empty.createDiv({ text: viewFilterList(this.view).length ? 'No notes match these filters.' : 'No notes yet.' });
+			if (viewFilterList(this.view).length) {
+				const b = empty.createEl('button', { text: 'Clear filters', attr: { type: 'button', 'data-focus-key': 'clear-filters' } });
+				b.addEventListener('click', () => this.clearFilters());
+			}
+		} else this.table(scroll, result);
+		scroll.scrollTop = top;
+		scroll.scrollLeft = left;
+		if (focusKey) el.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(focusKey)}"]`)?.focus();
+	}
+
+	private button(parent: HTMLElement, label: string, icon: string, tip: string, key: string, run: (b: HTMLElement) => void): HTMLElement {
+		const b = parent.createEl('button', { cls: 'database-tool', attr: { type: 'button', title: tip, 'aria-label': tip, 'data-focus-key': key } });
+		setIcon(b.createSpan({ cls: 'database-tool-icon' }), icon);
+		if (label) b.createSpan({ text: label });
+		b.addEventListener('click', () => run(b));
+		return b;
+	}
+
+	private toolbar(el: HTMLElement, result: Result): void {
+		const bar = el.createDiv({ cls: 'database-toolbar', attr: { role: 'toolbar', 'aria-label': 'Database' } });
+		const views = this.base!.views;
+		if (views.length > 1) {
+			const tabs = bar.createDiv({ cls: 'database-views', attr: { role: 'tablist' } });
+			views.forEach((v, i) => {
+				const t = tabs.createEl('button', { cls: 'database-view-tab', text: v.name, attr: { type: 'button', role: 'tab', 'aria-selected': String(i === this.viewIndex), 'data-focus-key': `view-${i}` } });
+				t.addEventListener('click', () => { this.viewIndex = i; this.collapsed.clear(); this.render(); });
+			});
+		}
+		const filters = viewFilterList(this.view);
+		this.button(bar, filters.length ? `Filter · ${filters.length}` : 'Filter', 'filter', 'Show only some notes: by folder or by a property’s value', 'filter', (b) => this.filterMenu(b));
+		const by = this.view.groupBy?.property;
+		this.button(bar, by ? `Group · ${propertyName(this.base!, by)}` : 'Group', 'rows-3', 'Group the notes by a property’s value, or by folder', 'group', (b) => this.groupMenu(b));
+		this.button(bar, 'Columns', 'columns-3', 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
+		const shown = result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`;
+		bar.createDiv({ cls: 'database-count', text: shown, attr: { 'aria-live': 'polite' } });
+		if (filters.length) {
+			const chips = el.createDiv({ cls: 'database-filters', attr: { 'aria-label': 'Filters' } });
+			filters.forEach((f, i) => {
+				const chip = chips.createEl('button', { cls: 'database-filter', attr: { type: 'button', title: `Remove this filter: ${typeof f === 'string' ? f : JSON.stringify(f)}`, 'data-focus-key': `filter-${i}` } });
+				chip.createSpan({ text: describeFilter(this.base!, f) });
+				setIcon(chip.createSpan({ cls: 'database-filter-remove' }), 'x');
+				chip.addEventListener('click', () => void this.removeFilter(f));
+			});
+		}
+	}
+
+	private table(parent: HTMLElement, result: Result): void {
+		const base = this.base!;
+		const table = parent.createEl('table', { cls: 'database-table' });
+		const head = table.createEl('thead').createEl('tr');
+		const sort = this.view.sort?.[0];
+		for (const col of result.columns) {
+			const th = head.createEl('th', { attr: { scope: 'col' } });
+			const sorted = sort && propertyId(sort.property) === propertyId(col) ? sort.direction : null;
+			if (sorted) th.setAttribute('aria-sort', sorted === 'ASC' ? 'ascending' : 'descending');
+			const b = th.createEl('button', { cls: 'database-heading', attr: { type: 'button', title: 'Sort by this column (again to reverse, a third time to stop); right-click for more', 'data-focus-key': `col-${col}` } });
+			b.createSpan({ text: propertyName(base, col) });
+			if (sorted) setIcon(b.createSpan({ cls: 'database-sort' }), sorted === 'ASC' ? 'arrow-up' : 'arrow-down');
+			b.addEventListener('click', () => void this.change(nextSort(this.view, col)));
+			b.addEventListener('contextmenu', (e) => { e.preventDefault(); this.headingMenu(col, e); });
+			b.addEventListener('keydown', (e) => {
+				if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+					e.preventDefault();
+					const r = b.getBoundingClientRect();
+					this.headingMenu(col, { x: r.left, y: r.bottom });
+				}
+			});
+		}
+		const grouped = !!this.view.groupBy?.property;
+		let drawn = 0;
+		for (const g of result.groups) {
+			const body = table.createEl('tbody');
+			const id = g.label.toLowerCase();
+			if (grouped) {
+				const open = !this.collapsed.has(id);
+				const th = body.createEl('tr', { cls: 'database-group' }).createEl('th', { attr: { colspan: String(result.columns.length), scope: 'rowgroup' } });
+				const b = th.createEl('button', { cls: 'database-group-toggle', attr: { type: 'button', 'aria-expanded': String(open), 'data-focus-key': `group-${id}` } });
+				setIcon(b.createSpan({ cls: 'database-group-chevron' }), open ? 'chevron-down' : 'chevron-right');
+				b.createSpan({ cls: g.key === null ? 'database-group-label is-none' : 'database-group-label', text: g.key === null ? 'No value' : this.groupLabel(g.key) });
+				b.createSpan({ cls: 'database-group-count', text: String(g.rows.length) });
+				b.addEventListener('click', () => { if (open) this.collapsed.add(id); else this.collapsed.delete(id); this.render(); });
+				if (!open) continue;
+			}
+			for (const r of g.rows) {
+				if (drawn++ >= MAX_ROWS) break;
+				const tr = body.createEl('tr');
+				for (const col of result.columns) this.cell(tr.createEl('td'), r, col, g.label);
+			}
+		}
+		if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} rows are shown: filter to see the rest.` });
+	}
+
+	private groupLabel(v: unknown): string {
+		const s = text(v);
+		return /^\d{4}-\d{2}-\d{2}$/.test(s) ? formatPropertyDate(s) : linkText(s);
+	}
+
+	private cell(td: HTMLElement, r: Row, col: string, group: string): void {
+		const pid = propertyId(col);
+		if (pid === 'file.name') {
+			const b = td.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', title: r.path, 'data-focus-key': `note-${group}-${r.path}` } });
+			b.addEventListener('click', (e) => void this.openNote(r.path, e.metaKey || e.ctrlKey));
+			b.addEventListener('auxclick', (e) => { if (e.button === 1) void this.openNote(r.path, true); });
+			return;
+		}
+		let v: unknown;
+		try { v = valueOf(this.base!, r, col); } catch { td.addClass('is-error'); td.setText('?'); return; }
+		if (isEmpty(v)) return;
+		const kind = this.kindOf(pid, v);
+		td.addClass(`is-${kind}`);
+		if (v instanceof Date) { td.setText(v.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })); return; }
+		switch (kind) {
+			case 'list':
+			{
+				// The properties table's chips, so a list looks the same in both.
+				const chips = td.createDiv({ cls: 'metadata-chips' });
+				for (const item of Array.isArray(v) ? v : [v]) if (!isEmpty(item)) chips.createSpan({ cls: 'metadata-chip', text: linkText(text(item)) });
+				return;
+			}
+			case 'checkbox':
+				if (v === true) { setIcon(td.createSpan({ cls: 'database-check', attr: { 'aria-label': 'Yes', role: 'img' } }), 'check'); }
+				return;
+			case 'date': td.setText(formatPropertyDate(v)); return;
+			default: td.setText(pid === 'file.size' ? `${Math.max(1, Math.round(Number(v) / 1024))} KB` : linkText(text(v)));
+		}
+	}
+
+	/** The kind of value a column holds: as chosen for the property (Properties), else as the value looks. */
+	private kindOf(pid: string, v: unknown): PropertyType {
+		if (pid.startsWith('note.')) {
+			const chosen = this.app.metadataCache.getPropertyKind(pid.slice(5));
+			if (chosen && (chosen !== 'list' || Array.isArray(v))) return chosen;
+		}
+		return propertyType(v);
+	}
+
+	private async openNote(path: string, newTab: boolean): Promise<void> {
+		const f = this.app.vault.getFileByPath(path);
+		if (f) await this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(f);
+	}
+
+	// ---------------------------------------------------------------------------------------------
+	// Menus
+
+	/** The pond's properties, most used first, each with its kind. */
+	private properties(): { key: string; type: PropertyType; count: number }[] {
+		return this.app.metadataCache.getPropertyKeys();
+	}
+
+	/** Items for every property, in sections by kind ("Text", "List" …), then the file's own (Name, Folder …). */
+	private propertyItems(menu: Menu, checked: (id: string) => boolean, choose: (id: string) => void, withFile = true): void {
+		const props = this.properties();
+		for (const kind of PROPERTY_TYPES) {
+			const of = props.filter((p) => p.type === kind.type);
+			if (!of.length) continue;
+			menu.addItem((i) => i.setTitle(kind.name).setIsLabel(true));
+			for (const p of of) menu.addItem((i) => i.setTitle(p.key).setIcon(kind.icon).setChecked(checked(`note.${p.key}`)).onClick(() => choose(`note.${p.key}`)));
+		}
+		if (!withFile) return;
+		menu.addItem((i) => i.setTitle('File').setIsLabel(true));
+		for (const id of FILE_PROPERTIES) menu.addItem((i) => i.setTitle(propertyName(this.base!, id)).setIcon('file').setChecked(checked(id)).onClick(() => choose(id)));
+	}
+
+	private show(menu: Menu, at: HTMLElement | { x: number; y: number }): void {
+		if (at instanceof HTMLElement) { const r = at.getBoundingClientRect(); menu.showAtPosition({ x: r.left, y: r.bottom + 2 }); } else menu.showAtPosition(at);
+	}
+
+	private filterMenu(at: HTMLElement): void {
+		const menu = new Menu();
+		menu.addItem((i) => i.setTitle('In a folder…').setIcon('folder').onClick(() => this.chooseFolder()));
+		menu.addItem((i) => i.setTitle('Where a property is…').setIcon('list-filter').onClick(() => this.chooseProperty()));
+		const filters = viewFilterList(this.view);
+		if (filters.length) {
+			menu.addSeparator();
+			menu.addItem((i) => i.setTitle('Showing only (choose one to remove it)').setIsLabel(true));
+			for (const f of filters) menu.addItem((i) => i.setTitle(describeFilter(this.base!, f)).setChecked(true).onClick(() => void this.removeFilter(f)));
+			menu.addItem((i) => i.setTitle('Clear filters').setIcon('x').onClick(() => this.clearFilters()));
+		}
+		this.show(menu, at);
+	}
+
+	private chooseFolder(): void {
+		const folders = this.app.vault.getAllFolders(false).map((f) => f.path).sort((a, b) => a.localeCompare(b));
+		new ChoiceModal(this.app, 'Show notes in the folder…', folders, (f) => f, (f) => void this.addFilter(folderFilter(f))).open();
+	}
+
+	private chooseProperty(): void {
+		const props = this.properties();
+		const kindName = (t: PropertyType) => PROPERTY_TYPES.find((k) => k.type === t)?.name ?? t;
+		new ChoiceModal(this.app, 'Show notes where the property…', props, (p) => `${p.key} (${kindName(p.type).toLowerCase()}, ${p.count} ${p.count === 1 ? 'note' : 'notes'})`, (p) => this.chooseValue(p.key, p.type)).open();
+	}
+
+	/** The values `key` has across the pond, most used first, and "is empty". */
+	private chooseValue(key: string, type: PropertyType): void {
+		const counts = new Map<string, { value: unknown; n: number }>();
+		for (const r of pondRows(this.app)) {
+			const v = r.props[key];
+			for (const x of Array.isArray(v) ? v : [v]) {
+				if (isEmpty(x)) continue;
+				const k = text(x).toLowerCase();
+				const e = counts.get(k) ?? { value: x, n: 0 };
+				e.n++;
+				counts.set(k, e);
+			}
+		}
+		const values = [...counts.values()].sort((a, b) => b.n - a.n || text(a.value).localeCompare(text(b.value)));
+		const choices: ({ value: unknown; n: number } | null)[] = [...values, null];
+		const label = (c: { value: unknown; n: number } | null) => (c === null ? `${key} is empty` : `${this.groupLabel(c.value)} (${c.n})`);
+		new ChoiceModal(this.app, `${key} is…`, choices, label, (c) => void this.addFilter(valueFilter(key, c?.value ?? null, type === 'list'))).open();
+	}
+
+	private async addFilter(f: string): Promise<void> {
+		if (viewFilterList(this.view).includes(f)) return;
+		await this.change(toggleFilter(this.view, f));
+	}
+
+	private async removeFilter(f: Filter): Promise<void> {
+		const list = viewFilterList(this.view).filter((x) => x !== f);
+		const next: ViewSpec = { ...this.view, filters: { and: list } };
+		if (!list.length) delete next.filters;
+		await this.change(next);
+		this.contentEl.querySelector<HTMLElement>('[data-focus-key="filter"]')?.focus();
+	}
+
+	private clearFilters(): void {
+		const next = { ...this.view };
+		delete next.filters;
+		void this.change(next).then(() => this.contentEl.querySelector<HTMLElement>('[data-focus-key="filter"]')?.focus());
+	}
+
+	private groupMenu(at: HTMLElement): void {
+		const menu = new Menu();
+		const by = this.view.groupBy?.property;
+		const set = (id: string | null) => {
+			const next = { ...this.view };
+			if (id) next.groupBy = { property: id, direction: 'ASC' }; else delete next.groupBy;
+			this.collapsed.clear();
+			void this.change(next);
+		};
+		menu.addItem((i) => i.setTitle('Not grouped').setChecked(!by).onClick(() => set(null)));
+		menu.addItem((i) => i.setTitle('Folder').setIcon('folder').setChecked(by === 'file.folder').onClick(() => set('file.folder')));
+		if (by) {
+			const dir = this.view.groupBy!.direction;
+			menu.addItem((i) => i.setTitle(dir === 'DESC' ? 'Groups A to Z' : 'Groups Z to A').setIcon('arrow-up-down').onClick(() => void this.change({ ...this.view, groupBy: { property: by, direction: dir === 'DESC' ? 'ASC' : 'DESC' } })));
+		}
+		menu.addSeparator();
+		this.propertyItems(menu, (id) => !!by && propertyId(by) === id, (id) => set(id), false);
+		this.show(menu, at);
+	}
+
+	private columnMenu(at: HTMLElement, columns: string[]): void {
+		const menu = new Menu();
+		const shown = columns.map(propertyId);
+		this.propertyItems(menu, (id) => shown.includes(id), (id) => {
+			const next = shown.includes(id) ? columns.filter((c) => propertyId(c) !== id) : [...columns, id];
+			void this.change({ ...this.view, order: next.length ? next : ['file.name'] });
+		});
+		this.show(menu, at);
+	}
+
+	private headingMenu(col: string, at: { x: number; y: number }): void {
+		const menu = new Menu();
+		const sortBy = (direction: 'ASC' | 'DESC') => void this.change({ ...this.view, sort: [{ property: col, direction }] });
+		menu.addItem((i) => i.setTitle('Sort ascending').setIcon('arrow-up').onClick(() => sortBy('ASC')));
+		menu.addItem((i) => i.setTitle('Sort descending').setIcon('arrow-down').onClick(() => sortBy('DESC')));
+		menu.addItem((i) => i.setTitle('Group by this').setIcon('rows-3').onClick(() => { this.collapsed.clear(); void this.change({ ...this.view, groupBy: { property: col, direction: 'ASC' } }); }));
+		if (propertyId(col).startsWith('note.')) {
+			const key = propertyId(col).slice(5);
+			const type = this.properties().find((p) => p.key === key)?.type ?? 'text';
+			menu.addItem((i) => i.setTitle('Filter by a value…').setIcon('filter').onClick(() => this.chooseValue(key, type)));
+		}
+		const order = this.contentEl.querySelectorAll('.database-table thead th').length;
+		if (order > 1) {
+			menu.addSeparator();
+			menu.addItem((i) => i.setTitle('Hide column').setIcon('eye-off').onClick(() => {
+				const cols = [...this.contentEl.querySelectorAll<HTMLElement>('.database-heading')].map((b) => b.dataset.focusKey!.slice(4));
+				void this.change({ ...this.view, order: cols.filter((c) => c !== col) });
+			}));
+		}
+		menu.showAtPosition(at);
+	}
+}
+
+/** "[[Torts/Duty|duty of care]]" → "duty of care"; "[[Caparo]]" → "Caparo"; other text as it is. */
+function linkText(s: string): string {
+	const m = /^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]$/.exec(s.trim());
+	if (!m) return s;
+	return m[2] ?? m[1]!.slice(m[1]!.lastIndexOf('/') + 1);
+}
+
+/** Say why a database was not saved, rather than lose the change quietly. */
+export function saveFailed(e: unknown): void {
+	new Notice(`The database could not be saved: ${(e as Error).message}`);
+}

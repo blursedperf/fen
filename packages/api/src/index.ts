@@ -18,7 +18,7 @@ export { TAbstractFile, TFile, TFolder, type FileStats } from './files';
 export { Vault, DataAdapter, conflictCopyPath } from './vault';
 export {
 	MetadataCache, FileManager, parseFrontMatter, splitFrontMatter, parseMetadata, getAllTags, parseLinktext, withFrontMatter,
-	parseYamlSafe as parseYaml, stringifyYaml,
+	parseYamlSafe as parseYaml, stringifyYaml, propertyType, formatPropertyDate, type PropertyType,
 	type CachedMetadata, type FrontMatterCache, type HeadingCache, type LinkCache, type EmbedCache, type FootnoteCache,
 	type FootnoteRefCache, type TagCache, type ListItemCache, type Pos, type Loc,
 } from './metadata';
@@ -52,7 +52,7 @@ export { App, Commands, PluginManager, DEFAULT_CONFIG, formatHotkey, type AppCon
 export { SettingsModal } from './settings-modal';
 export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, type HostStat, type HostEntry, type HostFsEvent, type HostConflict, type HostRefreshResult, type NewHomebaseLayout, type HostPluginInfo, type PluginManifestData } from './host';
 export { baseExtensions, fenHighlight, obiterismHighlight, quireHighlight, linkAt } from './cm-setup';
-export { addProperty, editFrontmatter } from './properties-editor';
+export { addProperty, editFrontmatter, PROPERTY_TYPES } from './properties-editor';
 export { InputSuggest } from './input-suggest';
 export { HoverPreview, type HoverMode } from './hover-preview';
 export { Spellchecker, SPELL_LANGUAGES, spellRefresh } from './spellcheck';

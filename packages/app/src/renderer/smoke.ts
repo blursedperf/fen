@@ -111,7 +111,7 @@ function tinyPdf(pages: string[], firstLabel: number): ArrayBuffer {
 }
 
 /** Built-in plugins exercised by the smoke and screenshot suites (new homebases start with them off). */
-const SUITE_PLUGINS = ['aglc-citations', 'task-docket', 'whole-tree-search', 'pomodoro-flashcards'] as const;
+const SUITE_PLUGINS = ['aglc-citations', 'task-docket', 'whole-tree-search', 'pomodoro-flashcards', 'database'] as const;
 
 async function enableSuitePlugins(app: App): Promise<void> {
 	for (const id of SUITE_PLUGINS) await app.plugins.enablePlugin(id);
@@ -2825,6 +2825,30 @@ export async function runShots(app: App): Promise<void> {
 		await app.vault.delete(note);
 		await app.vault.delete(earlier);
 	}
+	// A database: cases by their properties, grouped by topic, sorted by year, filtered to a folder.
+	if (app.plugins.getPlugin('database')) {
+		const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+		const cases = [
+			['Donoghue v Stevenson', 'HL', 1932, '[duty, neighbour]', 'true', -20],
+			['Caparo Industries v Dickman', 'HL', 1990, '[duty]', 'true', -12],
+			['Sullivan v Moody', 'HCA', 2001, '[duty]', 'false', 3],
+			['Overseas Tankship v Morts Dock', 'PC', 1961, '[remoteness]', 'true', -5],
+			['Wyong Shire Council v Shirt', 'HCA', 1980, '[breach]', 'false', 9],
+			['Rogers v Whitaker', 'HCA', 1992, '[breach, disclosure]', 'false', 14],
+		] as const;
+		const made: TFile[] = [];
+		for (const [name, court, year, topics, briefed, due] of cases) {
+			made.push(await app.vault.create(`Torts cases/${name}.md`, `---\ncourt: ${court}\nyear: ${year}\ntopics: ${topics}\nbriefed: ${briefed}\nreview: ${day(due)}\n---\n`));
+		}
+		await until(() => made.every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		const db = await app.vault.create('Torts cases/Cases.base', 'filters:\n  and:\n    - file.inFolder("Torts cases")\nviews:\n  - type: table\n    name: By topic\n    order: [file.name, note.court, note.year, note.briefed, note.review]\n    sort:\n      - property: note.year\n        direction: ASC\n    groupBy:\n      property: note.topics\n      direction: ASC\n  - type: table\n    name: To review\n    order: [file.name, note.review]\n');
+		const leaf = app.workspace.getLeaf('tab');
+		await leaf.openFile(db);
+		await shot('53-database');
+		leaf.detach();
+		const folder = app.vault.getAbstractFileByPath('Torts cases');
+		if (folder) await app.vault.delete(folder, true);
+	}
 	app.setting.openTabById('security');
 	await shot('36-settings-security');
 	app.setting.close();
@@ -3006,6 +3030,82 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.delete(other);
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('Database: a .base file shows notes by their properties; filter, group and sort are saved to it; it follows notes as they change', async () => {
+		const problems: string[] = [];
+		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
+		const made = [
+			await vault.create('DB smoke/Donoghue.md', '---\ncourt: HL\nyear: 1932\ntopics: [duty, neighbour]\n---\nText\n'),
+			await vault.create('DB smoke/Caparo.md', '---\ncourt: HL\nyear: 1990\ntopics: [duty]\n---\nText\n'),
+			await vault.create('DB smoke/Wagon Mound.md', '---\ncourt: PC\nyear: 1961\ntopics: [remoteness]\n---\nText\n'),
+			await vault.create('DB smoke other/Carlill.md', '---\ncourt: CA\nyear: 1893\n---\nText\n'),
+		];
+		await until(() => made.every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		const base = await vault.create('DB smoke/Cases.base', 'filters:\n  and:\n    - file.inFolder("DB smoke")\nviews:\n  - type: table\n    name: Cases\n    order: [file.name, note.court, note.year, note.topics]\n    sort:\n      - property: note.year\n        direction: DESC\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(base);
+		await sleep(250);
+		const el = leaf.view.containerEl;
+		const names = () => [...el.querySelectorAll('.database-note')].map((b) => b.textContent).join('|');
+		if (leaf.view.getViewType() !== 'database') problems.push(`opened as ${leaf.view.getViewType()}`);
+		if (names() !== 'Caparo|Wagon Mound|Donoghue') problems.push(`rows: ${names()}`);
+		const heads = [...el.querySelectorAll('.database-heading')].map((h) => h.textContent).join('|');
+		if (heads !== 'Name|court|year|topics') problems.push(`columns: ${heads}`);
+		if (el.querySelectorAll('td .metadata-chip').length !== 4) problems.push(`list chips: ${el.querySelectorAll('td .metadata-chip').length}`);
+		// A heading sorts by its column, and the sort is saved in the file.
+		el.querySelector<HTMLElement>('[data-focus-key="col-note.court"]')?.focus();
+		el.querySelector<HTMLElement>('[data-focus-key="col-note.court"]')?.click();
+		await until(async () => (await vault.read(base)).includes('property: note.court'), 2000);
+		// Equal courts keep the notes' names in order.
+		if (names() !== 'Caparo|Donoghue|Wagon Mound') problems.push(`sorted by court: ${names()}`);
+		if (document.activeElement !== el.querySelector('[data-focus-key="col-note.court"]')) problems.push('the heading lost focus when sorted');
+		// Group by a list: a note under each of its items.
+		el.querySelector<HTMLElement>('[data-focus-key="group"]')?.click();
+		await sleep(80);
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent === 'topics')?.click();
+		await until(() => !!el.querySelector('.database-group'), 2000);
+		const groups = [...el.querySelectorAll('.database-group-toggle')].map((g) => g.textContent).join('|');
+		if (groups !== 'duty2|neighbour1|remoteness1') problems.push(`groups: ${groups}`);
+		// Collapsing a group from the keyboard keeps focus on it.
+		const duty = el.querySelector<HTMLElement>('.database-group-toggle');
+		duty?.focus();
+		duty?.click();
+		await sleep(50);
+		if (el.querySelector('.database-group-toggle')?.getAttribute('aria-expanded') !== 'false' || !(document.activeElement as HTMLElement | null)?.matches('.database-group-toggle')) problems.push('collapsing a group');
+		// A filter by value, from the column heading's menu, shown as a chip and saved.
+		const v = leaf.view as unknown as { addFilter(f: string): Promise<void> };
+		await v.addFilter('note["court"] == "HL"');
+		await sleep(80);
+		const chip = el.querySelector('.database-filter')?.textContent;
+		if (chip !== 'court is HL') problems.push(`filter chip: ${chip}`);
+		if (!(await vault.read(base)).includes('note["court"] == "HL"')) problems.push('the filter is not saved');
+		if (el.querySelector('.database-count')?.textContent !== '2 notes') problems.push(`count: ${el.querySelector('.database-count')?.textContent}`);
+		// The table follows a note's properties as they change.
+		await vault.modify(made[2]!, '---\ncourt: HL\nyear: 1961\ntopics: [remoteness]\n---\nText\n');
+		await until(() => el.querySelector('.database-count')?.textContent === '3 notes', 3000);
+		if (el.querySelector('.database-count')?.textContent !== '3 notes') problems.push(`after a change: ${el.querySelector('.database-count')?.textContent}`);
+		// A filter that cannot be read is named, and every note still shows.
+		await vault.modify(base, 'filters: "court =="\nviews:\n  - type: table\n    name: T\n');
+		await until(() => !!el.querySelector('.database-problem'), 2000);
+		if (!/not understood/.test(el.querySelector('.database-problem')?.textContent ?? '')) problems.push(`problem: ${el.querySelector('.database-problem')?.textContent}`);
+		// Found from the Jetty's search.
+		const provider = app.docket.providers.get('database:databases');
+		const found = provider ? await provider.search({ text: 'cases', prefix: '' }) : [];
+		const list = Array.isArray(found) ? found : found.results;
+		if (!list.some((r) => r.title === 'Cases' && r.type === 'Databases')) problems.push(`search: ${JSON.stringify(list.map((r) => r.title))}`);
+		// New database: made in the open note's folder.
+		await workspace.getLeaf(false).openFile(made[3]!);
+		await sleep(100);
+		app.commands.executeCommandById('database:new');
+		await until(() => !!vault.getFileByPath('DB smoke other/Untitled database.base'), 2000);
+		if (!vault.getFileByPath('DB smoke other/Untitled database.base')) problems.push('New database did not make a file in the note\'s folder');
+		else if (workspace.activeLeaf?.view.getViewType() !== 'database') problems.push('the new database did not open');
+		for (const l of workspace.getLeavesOfType('database')) l.detach();
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(100);
+		for (const p of ['DB smoke', 'DB smoke other']) { const f = vault.getAbstractFileByPath(p); if (f) await vault.delete(f, true); }
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Pomodoro Flashcards: a case brief makes cards; the Study panel lists decks with what is due; the status bar has icons', async () => {
 		const problems: string[] = [];
 		type Fc = { cards: { question: string; deck: string }[] };

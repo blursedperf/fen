@@ -52,6 +52,7 @@ Five optional plugins ship built in (turn on only what you want in Settings → 
 | **Task Docket** (`plugins/task-docket`) | Every checkbox task in your pond in a Tasks panel in the Jetty, grouped by when it is due |
 | **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Jetty finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
 | **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study panel in the Jetty |
+| **Database** (`plugins/database`) | The pond's notes in a table by their properties: filter by folder or value, group by a value or folder, sort by any column; saved as `.base` files, the same as Obsidian's Bases |
 | **AGLC4 Citations** (`plugins/aglc4`) | Optional legal citations to the *Australian Guide to Legal Citation*, checked as you write; Word, HTML and PDF export with a bibliography; version history |
 | **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
 
@@ -138,6 +139,7 @@ workflow publishes it to GitHub Pages on every release tag, so its download link
 | `plugins/task-docket` | Task Docket: the Tasks panel |
 | `plugins/whole-tree-search` | Whole-Tree Search: `~` in the Jetty searches outlines |
 | `plugins/pomodoro-flashcards` | Pomodoro Flashcards: flashcards, spaced repetition, a focus timer and the Study panel |
+| `plugins/database` | Database: `.base` files shown as tables of notes by their properties |
 | `packages/ios` | the iPhone and iPad app (a Swift shell around the same page), in testing |
 | `site` | the website: user guide and downloads |
 | `scripts/offline-audit.mjs` | fails the build if anything shipped could reach the network or run generated code |

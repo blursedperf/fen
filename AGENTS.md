@@ -32,6 +32,7 @@ npm run bench       # Build and run scripts/bench.mjs
 - `plugins/task-docket/src/` — Built-in Tasks panel in the Docket.
 - `plugins/pomodoro-flashcards/src/` — Built-in SM-2 flashcards, Pomodoro timer, and Study panel.
 - `plugins/whole-tree-search/src/` — Built-in `~` outline search in the Docket.
+- `plugins/database/src/` — Built-in Database: `.base` files (Obsidian Bases' format) shown as tables of notes by their properties.
 - `scripts/` — `offline-audit.mjs`, `css-lint.mjs`, `shots-diff.mjs`, `set-version.mjs`, `bench.mjs`.
 - `test/visual/` — Screenshot baselines (`linux/`, `ios/`); `docs/` — design & platform plans (`DEVELOPING.md`, `docket/`, `mobile/`); `site/` — static docs site.
 

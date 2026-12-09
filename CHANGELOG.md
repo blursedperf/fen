@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Databases: your notes in a table, by their properties.** The new built-in **Database** plugin (turn it on in
+  Settings › Plugins) opens `.base` files as a table of notes, a column per property. **Filter** to a folder or to a
+  property's value, **Group** by folder or by any property (a list's items each get a group), choose **Columns** by
+  kind, and choose a heading to sort. Every change is saved to the file, which is the same format as Obsidian's
+  Bases; filters can be written by hand (`court == "HCA"`, `topics.contains("duty")`, `due < today()`). **New
+  database** in the Jetty makes one, and databases are found in the Jetty's search. Reading only for now: editing
+  values in the table comes next.
+  For plugins: `propertyType`, `formatPropertyDate`, `PropertyType` and `PROPERTY_TYPES` are exported from `@fen/api`.
 - **Choose a new property's kind as you add it.** After naming a property no note uses yet, a row of kinds (text,
   list, number, checkbox, date) follows the name, with a guess from the name already chosen ("due" a date, "tags" a
   list, "word count" a number). **← →** move, **Enter** or a click takes it, **Esc** returns to the name. A name other
