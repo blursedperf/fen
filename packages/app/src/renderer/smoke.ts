@@ -3102,7 +3102,8 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// A filter by value, from the column heading's menu, shown as a chip and saved.
 		const v = leaf.view as unknown as { addFilter(f: string): Promise<void> };
 		await v.addFilter('note["court"] == "HL"');
-		await sleep(80);
+		// The view redraws after the file is saved: wait for the chip rather than a fixed time (slow CI runners).
+		await until(() => el.querySelector('.database-filter')?.textContent === 'court is HL', 3000);
 		const chip = el.querySelector('.database-filter')?.textContent;
 		if (chip !== 'court is HL') problems.push(`filter chip: ${chip}`);
 		if (!(await vault.read(base)).includes('note["court"] == "HL"')) problems.push('the filter is not saved');
