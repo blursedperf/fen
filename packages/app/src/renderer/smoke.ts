@@ -3086,6 +3086,22 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// Equal courts keep the notes' names in order.
 		if (names() !== 'Caparo|Donoghue|Wagon Mound') problems.push(`sorted by court: ${names()}`);
 		if (document.activeElement !== el.querySelector('[data-focus-key="col-note.court"]')) problems.push('the heading lost focus when sorted');
+		// Scrolled sideways, the names stay exactly where they started, from the first pixel.
+		{
+			const scroller = el.querySelector<HTMLElement>('.database-scroll')!;
+			const width = scroller.style.width;
+			scroller.style.width = '260px';
+			scroller.scrollLeft = 0;
+			await sleep(30);
+			const cell = () => el.querySelector<HTMLElement>('td[data-col="file.name"]')!.getBoundingClientRect().left;
+			const start = cell();
+			const moved: number[] = [];
+			for (const x of [4, 12, 40]) { scroller.scrollLeft = x; await sleep(20); moved.push(Math.round(cell() - start)); }
+			if (scroller.scrollLeft === 0) problems.push('the table did not scroll sideways');
+			else if (moved.some((d) => d !== 0)) problems.push(`the names moved as the table scrolled: ${moved.join(', ')}px`);
+			scroller.scrollLeft = 0;
+			scroller.style.width = width;
+		}
 		// Group by a list: a note under each of its items.
 		el.querySelector<HTMLElement>('[data-focus-key="group"]')?.click();
 		await sleep(80);

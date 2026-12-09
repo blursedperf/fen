@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A database's names stay put from the first pixel.** Scrolling a table sideways no longer nudges the Name column
+  to the left before it holds still: it stays exactly where it starts, and the cells pass under it.
+
 ## v0.33.1
 
 - **AGLC4 checks the New South Wales Law Reports' brackets by year.** The NSWLR ran by year until 1981 and by

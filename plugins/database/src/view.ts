@@ -194,7 +194,7 @@ export class DatabaseBody extends Component {
 		} else this.table(scroll, result);
 		// A cell scrolled into view stops clear of the names, which stay put at the left.
 		const names = scroll.querySelector<HTMLElement>('th[data-col="file.name"]');
-		if (names) scroll.style.scrollPaddingLeft = `${names.getBoundingClientRect().width}px`;
+		if (names) scroll.style.scrollPaddingLeft = `${names.getBoundingClientRect().width + (parseFloat(getComputedStyle(scroll).paddingLeft) || 0)}px`;
 		scroll.scrollTop = top;
 		scroll.scrollLeft = left;
 		if (focusKey) el.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(focusKey)}"]`)?.focus();
