@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.33.4
 
 - **A roomier Jetty.** Its lists no longer read as one block of text: rows are taller (30 px, or 26 and 34 in
   the compact and spacious densities), with more space between a row's icon, name and details; groups stand
