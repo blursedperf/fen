@@ -26,13 +26,13 @@
 					{
 						"type": "database",
 						"state": {
-							"file": "Cases.base"
+							"file": "Reading list/Books.base"
 						}
 					},
 					{
 						"type": "markdown",
 						"state": {
-							"file": "Torts/Negligence/Duty of care.md"
+							"file": "Biology/Cells/Photosynthesis.md"
 						}
 					}
 				]

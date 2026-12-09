@@ -6,7 +6,7 @@ year: 1932
 topics: [duty of care, manufacturers]
 briefed: true
 review: {{example-date:+14}}
-tags: [torts, negligence, case]
+tags: [law, case]
 ---
 
 *Donoghue v Stevenson* [1932] AC 562.
@@ -29,9 +29,8 @@ A manufacturer of products sold in a form showing that they are meant to reach t
 
 ## Obiter
 
-Lord Atkin's **neighbour principle**: 'You must take reasonable care to avoid acts or omissions which you can reasonably foresee would be likely to injure your neighbour.'[^1] Your neighbours are 'persons who are so closely and directly affected by my act that I ought reasonably to have them in contemplation'.[^2]
+Lord Atkin's **neighbour principle**: 'You must take reasonable care to avoid acts or omissions which you can reasonably foresee would be likely to injure your neighbour.'[^1]
 
-Lecture: [[Week 3 lecture.wav#t=0:20|0:20]]. Summary of the principle: [[Duty of care]].
+Summary of the principle: [[Duty of care]].
 
 [^1]: *Donoghue v Stevenson* [1932] AC 562, 580 (Lord Atkin).
-[^2]: Ibid.

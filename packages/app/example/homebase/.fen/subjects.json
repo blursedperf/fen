@@ -1,7 +1,8 @@
 {
-	"Contracts": "subject",
-	"Contracts/Formation": "topic",
-	"Torts": "subject",
-	"Torts/Negligence": "topic",
-	"Torts/Readings": "topic"
+	"Biology": "subject",
+	"Biology/Cells": "topic",
+	"History": "subject",
+	"History/Industrial Revolution": "topic",
+	"Law": "subject",
+	"Law/Torts": "topic"
 }

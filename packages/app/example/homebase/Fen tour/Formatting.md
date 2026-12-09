@@ -52,24 +52,24 @@ That line above is a divider (`---` on a line of its own).
 Inline `code` keeps its text. A block keeps its lines:
 
 ```
-Donoghue v Stevenson [1932] AC 562
+6CO2 + 6H2O -> C6H12O6 + 6O2
   a block keeps    its spacing
 ```
 
 ```js
 // With a language named, it is coloured.
-const duty = foreseeable && proximate;
+const rate = bubbles / minutes;
 ```
 
 ## Links and footnotes
 
-A link to another note: [[Duty of care]]. A link to a heading: [[Duty of care#Novel cases]]. With other words shown: [[Donoghue v Stevenson|the snail case]].
+A link to another note: [[Photosynthesis]]. A link to a heading: [[Photosynthesis#Two stages]]. With other words shown: [[Mitochondria|the powerhouse of the cell]].
 
 A footnote.[^1] Another.[^2]
 
 ## Spelling
 
-These two words are spelt wrong on purpose: recieve, negligance. These are not underlined, though a general dictionary would mark them: estoppel, justiciable, obiter dicta, ratio decidendi, ibid, mens rea.
+These two words are spelt wrong on purpose: recieve, seperate. Names, links and `code` are not checked. With **Legal terms** on (Settings › Editor › Spelling), legal words such as estoppel, obiter dicta and ibid are not marked either.
 
 [^1]: Footnotes are numbered in reading view and exports.
-[^2]: With AGLC4 on and `aglc: true` in a note's properties, they are checked as citations: see [[Contracts essay]].
+[^2]: For legal writing, the AGLC4 plugin checks footnotes as citations: see [[Negligence essay]].

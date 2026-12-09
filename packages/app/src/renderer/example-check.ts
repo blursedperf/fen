@@ -89,7 +89,7 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return off.length ? `off: ${off.join(', ')}` : true;
 	});
 	await check('Start here: the tour and checklist', () => note('Start here.md', 'start-here'));
-	await check('Formatting: every kind of Markdown, with two misspelt words marked', async () => {
+	await check('Formatting: every kind of Markdown, with two words spelt wrong marked', async () => {
 		const r = await note('Fen tour/Formatting.md', 'formatting', { reading: true });
 		if (r !== true) return r;
 		// Spelling is marked where the note is on screen: go to its Spelling section.
@@ -100,8 +100,8 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await until(() => leaf.view.containerEl.querySelectorAll('.cm-misspelled').length >= 2, 3000);
 		await shot('spelling');
 		const marked = [...leaf.view.containerEl.querySelectorAll('.cm-misspelled')].map((e) => e.textContent);
-		const wrong = marked.filter((w) => !['recieve', 'negligance'].includes(w ?? ''));
-		if (marked.length < 2) return `misspelt words not marked (${marked.join(', ')})`;
+		const wrong = marked.filter((w) => !['recieve', 'seperate'].includes(w ?? ''));
+		if (marked.length < 2) return `words spelt wrong not marked (${marked.join(', ')})`;
 		return wrong.length ? `also marked: ${wrong.join(', ')}` : true;
 	});
 	await check('Typing shortcuts', () => note('Fen tour/Typing shortcuts.md', 'typing-shortcuts'));
@@ -123,26 +123,27 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return el.querySelector('img') ? true : 'the picture was not shown';
 	});
 	await check('Databases: an embed and a block', () => note('Fen tour/Databases.md', 'databases', { databases: 2, reading: true }));
-	await check('Cases.base: four views, cases grouped by court', async () => {
-		const view = await open('Cases.base');
+	await check('Books.base: four views, books grouped by status', async () => {
+		const view = await open('Reading list/Books.base');
 		const el = view.containerEl;
 		await until(() => !!el.querySelector('.database-table'), 4000);
 		const rows = el.querySelectorAll('.database-table tbody tr td[data-col="file.name"]').length;
-		await shot('cases');
+		await shot('books');
 		if (el.querySelector('.database-error')) return `error: ${el.querySelector('.database-error')!.textContent}`;
-		return rows === 6 ? true : `${rows} cases listed, not 6`;
+		return rows === 6 ? true : `${rows} books listed, not 6`;
 	});
-	await check('Assessments.base', async () => {
-		const view = await open('Assessments.base');
+	await check('Assignments.base', async () => {
+		const view = await open('Assignments/Assignments.base');
 		await until(() => !!view.containerEl.querySelector('.database-table'), 4000);
-		await shot('assessments');
+		await shot('assignments');
 		return view.containerEl.querySelector('.database-table') ? true : 'no table';
 	});
-	await check('Offer and acceptance: a database block of its cases', () => note('Contracts/Formation/Offer and acceptance.md', 'offer-and-acceptance', { databases: 1 }));
-	await check('Duty of care: a topic note embedding its cases', () => note('Torts/Negligence/Duty of care.md', 'duty-of-care', { databases: 1 }));
-	await check('A case brief', () => note('Torts/Negligence/Donoghue v Stevenson.md', 'case-brief'));
+	await check('Cell structure: a topic note with a table and cards', () => note('Biology/Cells/Cell structure.md', 'cell-structure'));
+	await check('Steam power: a timeline and a page link', () => note('History/Industrial Revolution/Steam power.md', 'steam-power'));
+	await check('Law: a topic note embedding its cases', () => note('Law/Torts/Duty of care.md', 'duty-of-care', { databases: 1 }));
+	await check('Law: a case brief', () => note('Law/Torts/Donoghue v Stevenson.md', 'case-brief'));
 	await check('Week 3 lecture: the recording plays in the note', async () => {
-		const r = await note('Torts/Negligence/Week 3 lecture.md', 'lecture');
+		const r = await note('Biology/Cells/Week 3 lecture.md', 'lecture');
 		if (r !== true) return r;
 		return (await until(() => !!leaf.view.containerEl.querySelector('audio, video, .media-embed, .cm-media-embed'), 3000)) ? true : 'no player';
 	});
@@ -165,27 +166,27 @@ export async function runExampleCheck(app: App): Promise<void> {
 	});
 	await check('The Properties panel', async () => {
 		docket.open({ panel: 'database:properties' });
-		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('court'), 4000);
+		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('genres'), 4000);
 		await shot('properties-panel');
 		docket.close(true);
-		return ok ? true : 'court is not listed';
+		return ok ? true : 'genres is not listed';
 	});
-	await check('Whole-tree search: ~foresee finds the outline', async () => {
-		docket.open({ query: '~foresee' });
-		const ok = await until(() => (document.querySelector('.docket')?.textContent ?? '').includes('Torts outline'), 4000);
+	await check('Whole-tree search: ~membrane finds the outline', async () => {
+		docket.open({ query: '~membrane' });
+		const ok = await until(() => (document.querySelector('.docket')?.textContent ?? '').includes('Biology outline'), 4000);
 		await shot('outline-search');
 		docket.close(true);
-		return ok ? true : 'Torts outline not found';
+		return ok ? true : 'Biology outline not found';
 	});
-	await check('Subjects: Torts and Contracts', async () => {
+	await check('Subjects: Biology, History and Law', async () => {
 		docket.open({ panel: 'core:subjects' });
-		const ok = await until(() => { const t = document.querySelector('.docket-panel')?.textContent ?? ''; return t.includes('Torts') && t.includes('Contracts'); }, 4000);
+		const ok = await until(() => { const t = document.querySelector('.docket-panel')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
 		await shot('subjects');
 		docket.close(true);
 		return ok ? true : 'subjects not listed';
 	});
-	await check('Contracts essay: AGLC4 finds the mistake made on purpose', async () => {
-		await open('Assessments/Contracts essay.md');
+	await check('Law: AGLC4 finds the mistake made on purpose in the essay', async () => {
+		await open('Law/Negligence essay.md');
 		const count = () => Number(app.statusBarEl.querySelector('.aglc-status-error-count')?.textContent ?? '0');
 		const ok = await until(() => count() >= 1, 5000);
 		await shot('aglc-essay');

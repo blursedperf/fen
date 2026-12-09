@@ -4,11 +4,11 @@ tags: [tour]
 
 ## A plain table
 
-| Case | Court | Year |
+| Book | Author | Year |
 |---|---|---|
-| [[Donoghue v Stevenson]] | House of Lords | 1932 |
-| [[Caparo Industries v Dickman]] | House of Lords | 1990 |
-| [[Sullivan v Moody]] | High Court of Australia | 2001 |
+| [[Pride and Prejudice]] | Jane Austen | 1813 |
+| [[Frankenstein]] | Mary Shelley | 1818 |
+| [[On the Origin of Species]] | Charles Darwin | 1859 |
 
 - Click a cell to type in it; **Tab** and **⇧Tab** move between cells, and Tab in the last cell adds a row.
 - The handles at a row's left and a column's top drag it somewhere else; right-click a cell for more.
@@ -18,23 +18,23 @@ tags: [tour]
 
 | Left | Centre | Right |
 |:---|:---:|---:|
-| Duty | Breach | 1 |
-| Causation | Remoteness | 22 |
-| Damage | Defences | 333 |
+| Nucleus | DNA | 1 |
+| Ribosome | Protein | 22 |
+| Mitochondrion | ATP | 333 |
 
 ## Formatting in cells
 
-| Element | Authority | Note |
+| Part | Note | More |
 |---|---|---|
-| **Duty** | *Donoghue v Stevenson* [1932] AC 562 | ==Start here== |
-| **Breach** | `Civil Liability Act 2002 (NSW) s 5B` | ~~Old test~~ the new one |
+| **Membrane** | *phospholipid bilayer* | ==Exam topic== |
+| **Chloroplast** | `6CO2 + 6H2O` | ~~Mitochondrion~~ Chloroplast |
 
 ## A wide table
 
-| Week | Topic | Reading | Lecture | Tutorial | Problem | Due | Done |
+| Week | Biology | History | Reading | Practical | Problem set | Due | Done |
 |---|---|---|---|---|---|---|---|
-| 1 | Introduction to negligence | Chapter 1 | Recorded | Yes | Q1 | — | Yes |
-| 2 | Duty of care: settled categories | Chapter 2 | Recorded | Yes | Q2, Q3 | — | Yes |
-| 3 | Duty of care: novel cases | Chapter 3 and the sample reading | [[Week 3 lecture]] | Yes | Q4 | Problem question | No |
+| 1 | Kinds of cell | Before the factory | Chapter 1 | Microscopes | Set 1 | — | Yes |
+| 2 | Membranes | The spinning jenny | Chapter 2 | Osmosis | Set 2 | — | Yes |
+| 3 | [[Mitochondria]] | [[Steam power]] | Chapter 3 and the sample reading | Respiration | Set 3 | Lab report | No |
 
 Wide tables scroll sideways rather than squashing their columns.

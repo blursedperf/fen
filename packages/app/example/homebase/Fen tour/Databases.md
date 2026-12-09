@@ -6,28 +6,28 @@ A database is a table of notes, a row for each note and a column for each proper
 
 ## A database file
 
-[[Cases.base]] gathers every case brief in the pond. Open it, then try:
+[[Books.base]] gathers the reading list. Open it, then try:
 
-- Its views: **By court** (grouped), **To brief** (filtered to `briefed` unticked, soonest review first), **By topic** (a note with two topics is under both) and **Torts** (one folder).
+- Its views: **By status** (grouped), **To read** (filtered), **By genre** (a book with two genres is under both) and **Five stars** (by rating, newest first).
 - **Filter**, **Group** and **Columns** in its toolbar; click a column's heading to sort by it.
 - Edit a value in a cell: **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
 
-[[Assessments.base]] gathers the assignments by due date.
+[[Assignments.base]] gathers the assignments by due date, and [[Cases.base]] the law section's case briefs.
 
 ## A database in a note
 
-The file's **To brief** view, shown here (its Open button opens the file):
+The file's **To read** view, shown here (its Open button opens the file):
 
-![[Cases.base#To brief]]
+![[Books.base#To read]]
 
 A database written in this note itself, as a `base` block. Put the cursor in it to see its text:
 
 ```base
-filters: file.inFolder("Contracts")
+filters: file.inFolder("Biology")
 views:
   - type: table
-    name: Contracts notes
-    order: [file.name, file.folder, type, court, year]
+    name: Biology notes
+    order: [file.name, file.folder, tags]
     sort:
       - property: file.name
         direction: ASC

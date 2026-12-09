@@ -513,6 +513,20 @@ final class HomebasesTests: XCTestCase {
 		XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("Documents/Fen example 2/Mine.md").path))
 	}
 
+	func testAnOlderExampleIsLeftAloneAndTheNewOneCopiedBesideIt() throws {
+		try #"{"version": 3}"#.write(to: root.appendingPathComponent("example/.fen/example.json"), atomically: true, encoding: .utf8)
+		let old = root.appendingPathComponent("Documents/Fen example")
+		try FileManager.default.createDirectory(at: old.appendingPathComponent(".fen"), withIntermediateDirectories: true)
+		try "{}".write(to: old.appendingPathComponent(".fen/example.json"), atomically: true, encoding: .utf8)
+		try "old".write(to: old.appendingPathComponent("Start here.md"), atomically: true, encoding: .utf8)
+		let hb = make()
+		let location = try hb.openExample()
+		XCTAssertEqual(location, "On My iPhone/Fen/Fen example 2", "the older copy is not reused")
+		XCTAssertEqual(try String(contentsOf: old.appendingPathComponent("Start here.md"), encoding: .utf8), "old")
+		XCTAssertEqual(Homebases.exampleVersion(root.appendingPathComponent("Documents/Fen example 2")), 3)
+		XCTAssertEqual(try make().openExample(), location, "the new copy is opened again")
+	}
+
 	func testTheListKeepsTwelve() throws {
 		let hb = make()
 		for n in 1...14 {

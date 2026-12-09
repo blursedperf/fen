@@ -2,16 +2,20 @@
 	"types": {
 		"tags": "tags",
 		"topics": "multitext",
+		"genres": "multitext",
 		"year": "number",
 		"week": "number",
 		"weight": "number",
 		"words": "number",
+		"rating": "number",
 		"briefed": "checkbox",
 		"submitted": "checkbox",
-		"read": "checkbox",
+		"started": "checkbox",
+		"owned": "checkbox",
 		"due": "date",
 		"review": "date",
 		"reviewed": "date",
+		"finished": "date",
 		"date": "date"
 	}
 }

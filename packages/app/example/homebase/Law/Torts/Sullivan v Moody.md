@@ -6,7 +6,7 @@ year: 2001
 topics: [duty of care, novel cases]
 briefed: true
 review: {{example-date:+5}}
-tags: [torts, negligence, case]
+tags: [law, case]
 ---
 
 *Sullivan v Moody* (2001) 207 CLR 562.
@@ -25,4 +25,4 @@ No. The High Court unanimously held there was no duty.
 
 ## Ratio
 
-A duty of care to the suspected parent would be incoherent with the investigators' duty to protect the child. In a novel case the question is not decided by foreseeability alone, or by a single formula: the salient features of the relationship are weighed. See [[Duty of care#Novel cases]].
+A duty of care to the suspected parent would be incoherent with the investigators' duty to protect the child. In a novel case the question is not decided by foreseeability alone, or by a single formula: the salient features of the relationship are weighed.

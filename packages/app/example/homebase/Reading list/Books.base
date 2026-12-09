@@ -1,0 +1,28 @@
+filters: file.inFolder("Reading list")
+views:
+  - type: table
+    name: By status
+    groupBy:
+      property: note.status
+      direction: ASC
+    order: [file.name, note.author, note.year, note.rating, note.genres]
+    sort:
+      - property: note.year
+        direction: ASC
+  - type: table
+    name: To read
+    filters: note.status == "To read"
+    order: [file.name, note.author, note.owned]
+  - type: table
+    name: By genre
+    groupBy:
+      property: note.genres
+      direction: ASC
+    order: [file.name, note.author, note.status]
+  - type: table
+    name: Five stars
+    filters: note.rating >= 5
+    order: [file.name, note.author, note.finished]
+    sort:
+      - property: note.finished
+        direction: DESC

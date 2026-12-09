@@ -1,4 +1,4 @@
-filters: file.inFolder("Assessments")
+filters: file.inFolder("Assignments") || note.tags.contains("assignment")
 views:
   - type: table
     name: Due soonest

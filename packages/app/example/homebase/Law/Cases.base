@@ -16,16 +16,3 @@ views:
     sort:
       - property: note.review
         direction: ASC
-  - type: table
-    name: By topic
-    groupBy:
-      property: note.topics
-      direction: ASC
-    order: [file.name, note.court, note.year]
-  - type: table
-    name: Torts
-    filters: file.inFolder("Torts")
-    order: [file.name, note.court, note.year, note.briefed]
-    sort:
-      - property: note.year
-        direction: ASC

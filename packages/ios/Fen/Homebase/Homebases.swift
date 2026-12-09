@@ -113,18 +113,33 @@ final class Homebases {
 		return location
 	}
 
-	/** Copy the example homebase into Documents the first time, then open it. Returns where it is, in words. */
+	/** The version of the example in `folder`: its marker's `version`, 1 for a marker without one, 0 for no example. */
+	static func exampleVersion(_ folder: URL) -> Int {
+		for marker in [exampleMarker] + legacyExampleMarkers {
+			guard let data = FileManager.default.contents(atPath: folder.appendingPathComponent(marker).path) else { continue }
+			let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+			if let v = json?["version"] as? Int, v >= 1 { return v }
+			return 1
+		}
+		return 0
+	}
+
+	/**
+	 * Copy the example homebase into Documents the first time, then open it. Returns where it is, in words. A copy is
+	 * opened again as it is, unless the app has a newer version of the example: then it is left alone and the new
+	 * one copied beside it, under the next free name (as installExample does on desktop).
+	 */
 	@discardableResult
 	func openExample() throws -> String {
 		let fm = FileManager.default
 		guard fm.fileExists(atPath: exampleSource.appendingPathComponent(Self.exampleMarker).path) else { throw HomebaseError("The example pond is missing from this installation") }
 		var folder: String?
+		let current = Self.exampleVersion(exampleSource)
 		for n in 1...99 {
 			let name = n == 1 ? Self.exampleName : "\(Self.exampleName) \(n)"
 			let dest = documents.appendingPathComponent(name, isDirectory: true)
 			if fm.fileExists(atPath: dest.path) {
-				if fm.fileExists(atPath: dest.appendingPathComponent(Self.exampleMarker).path)
-					|| Self.legacyExampleMarkers.contains(where: { fm.fileExists(atPath: dest.appendingPathComponent($0).path) }) { folder = name; break }
+				if Self.exampleVersion(dest) >= current { folder = name; break }
 				continue
 			}
 			try fm.createDirectory(at: documents, withIntermediateDirectories: true)

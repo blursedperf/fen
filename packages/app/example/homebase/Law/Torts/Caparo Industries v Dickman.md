@@ -6,10 +6,10 @@ year: 1990
 topics: [duty of care, economic loss]
 briefed: false
 review: {{example-date:0}}
-tags: [torts, negligence, case]
+tags: [law, case]
 ---
 
-*Caparo Industries plc v Dickman* [1990] 2 AC 605. A brief still being written: the Tasks panel has it due today, and the **To brief** view of [[Cases.base]] lists it first.
+*Caparo Industries plc v Dickman* [1990] 2 AC 605. A brief still being written: the Tasks panel has it due today, and the **To brief** view of [[Cases.base]] lists it.
 
 ## Facts
 

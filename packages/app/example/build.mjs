@@ -32,34 +32,34 @@ export function lectureWav(seconds = 80, chimes = [20, 45, 65]) {
 	return buf;
 }
 
-/** Text for the sample reading, page by page: an explanation written for the example, not a real report. */
+/** Text for the sample reading, page by page: an explanation written for the example, not a published work. */
 export const READING = [
 	[
-		'Sample reading for the Fen example homebase',
-		'The neighbour principle',
+		'Sample reading for the Fen example pond',
+		'Steam and the factory',
 		'',
-		'[1] The neighbour principle states a reason for a duty of care rather than a rule',
-		'that decides each case. It asks whether harm to the plaintiff was reasonably',
-		'foreseeable, and whether the parties were so closely and directly connected that',
-		'the defendant ought to have had the plaintiff in mind.',
+		'[1] Steam power did not sweep the country at once. For decades after Watt',
+		'improved the engine, most mills were still driven by water wheels, and',
+		'many owners saw no reason to change.',
 		'',
-		'[2] Its first use was to explain why a manufacturer owes a duty to the person who',
-		'ends up using its product, even without a contract between them.',
+		'[2] The first engines were used where water could not do the work: pumping',
+		'water out of mines, where coal to burn them lay close at hand.',
 	],
 	[
-		'[3] Later courts tried to turn the principle into a general test for every new',
-		'kind of case. Each attempt was criticised as too broad or too vague.',
+		'[3] Where coal was cheap, steam was adopted early; where water was',
+		'plentiful, mills kept their wheels for decades.',
 		'',
-		'[4] Australian courts have declined to adopt a single test for novel cases.',
-		'Instead they look at the salient features of the relationship: foreseeability,',
-		'control, vulnerability, and coherence with the rest of the law.',
+		'[4] What steam changed most was where a factory could be. A mill no longer',
+		'had to stand beside a fast river: it could be built in a town, near its',
+		'workers, its coal and, later, the railway.',
 	],
 	[
-		'[5] In a problem question, begin with the settled categories. Only where the',
-		'facts fall outside them is it necessary to weigh the salient features.',
+		'[5] In an essay on the factory system, begin with the machines and the',
+		'power that drove them, then ask what they changed for those who worked',
+		'them.',
 		'',
-		'[6] Whatever the approach, foreseeability of harm remains necessary, though it',
-		'is never enough on its own.',
+		'[6] Whatever the answer, the change was gradual: the revolution took a',
+		'lifetime, not a decade.',
 	],
 ];
 
@@ -124,12 +124,12 @@ export function samplePng(width = 480, height = 200) {
 	return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-/** Write the whole example homebase to `out` (which must not exist yet, or be empty). */
+/** Write the whole example pond to `out` (which must not exist yet, or be empty). */
 export async function buildExample(out) {
 	await mkdir(out, { recursive: true });
 	await cp(EXAMPLE_SOURCE, out, { recursive: true });
-	await writeFile(join(out, 'Torts', 'Negligence', 'Week 3 lecture.wav'), lectureWav());
-	await writeFile(join(out, 'Torts', 'Readings', 'The neighbour principle (sample reading).pdf'), readingPdf());
+	await writeFile(join(out, 'Biology', 'Cells', 'Week 3 lecture.wav'), lectureWav());
+	await writeFile(join(out, 'History', 'Industrial Revolution', 'Steam and the factory (sample reading).pdf'), readingPdf());
 	await mkdir(join(out, 'attachments'), { recursive: true });
 	await writeFile(join(out, 'attachments', 'Sample picture.png'), samplePng());
 }

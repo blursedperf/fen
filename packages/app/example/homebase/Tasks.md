@@ -6,18 +6,18 @@ Every checkbox in every note is a task, listed in the Jetty's **Tasks** panel, m
 
 ## This week
 
-- [ ] Return the library's copy of the casebook 📅 {{example-date:-2}}
-- [ ] Brief [[Caparo Industries v Dickman]] 📅 {{example-date:0}} ⏫ #torts
+- [ ] Return the library's copy of Middlemarch 📅 {{example-date:-2}}
+- [ ] Brief [[Caparo Industries v Dickman]] 📅 {{example-date:0}} ⏫ #law
 - [ ] Read pages 101 to 103 of the [[Reading notes|sample reading]] 📅 {{example-date:+1}}
-- [ ] Tutorial problem question 📅 {{example-date:+2}} 14:00 🔼 #torts
-- [ ] Draft the [[Contracts essay]] [due:: {{example-date:+6}}] [priority:: high]
-- [/] Exam outline for negligence 📅 {{example-date:+10}}
+- [ ] Biology practical 📅 {{example-date:+2}} 14:00 🔼 #biology
+- [ ] Results table for the [[Biology lab report]] [due:: {{example-date:+6}}] [priority:: high]
+- [/] Revision outline for cells 📅 {{example-date:+10}}
 
 ## Later
 
-- [ ] Moot submissions 📅 {{example-date:+21}} 🔽
-- [ ] Plan the readings for week 6
+- [ ] Plan the [[History essay]] 📅 {{example-date:+14}} 🔽
+- [ ] Choose the next book from the [[Books.base|reading list]]
 - [-] Study group on Friday (cancelled)
-- [x] Brief [[Donoghue v Stevenson]] ✅ {{example-date:-3}}
+- [x] Finish [[Frankenstein]] ✅ {{example-date:-12}}
 
 Dates and priorities work in either common form: the Tasks plugin's emoji (📅 ⏫ 🔼 🔽) or Dataview's `[due:: ]` fields. `[/]` is in progress and `[-]` cancelled. In the Tasks panel, **Space** ticks a task off and **→** changes its date or priority; the change is written to the task's own line.

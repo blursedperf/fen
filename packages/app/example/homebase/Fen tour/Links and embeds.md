@@ -4,10 +4,10 @@ tags: [tour]
 
 ## Links
 
-- To a note: [[Duty of care]]. Rest the mouse on it for a preview (hold ⌘ to see it at once).
-- To a heading: [[Duty of care#Novel cases]].
-- With other words shown: [[Donoghue v Stevenson|the snail case]].
-- To a page of a PDF: [[The neighbour principle (sample reading).pdf#page=2|p 102]].
+- To a note: [[Photosynthesis]]. Rest the mouse on it for a preview (hold ⌘ to see it at once).
+- To a heading: [[Photosynthesis#Two stages]].
+- With other words shown: [[Mitochondria|the powerhouse of the cell]].
+- To a page of a PDF: [[Steam and the factory (sample reading).pdf#page=2|p 102]].
 - To a moment in a recording: [[Week 3 lecture.wav#t=0:45|0:45]].
 - To a note that does not exist yet: [[A note to write later]]. Clicking it makes the note.
 
@@ -15,11 +15,11 @@ Type `[[` for names as you type. Renaming or moving a note updates every link to
 
 ## A note inside this one
 
-![[Consideration]]
+![[Mitochondria]]
 
 ## A section of a note
 
-![[Duty of care#Novel cases]]
+![[Photosynthesis#Two stages]]
 
 ## A picture
 
@@ -33,7 +33,7 @@ Type `[[` for names as you type. Renaming or moving a note updates every link to
 
 ## A database
 
-![[Cases.base#To brief]]
+![[Books.base#To read]]
 
 ## A footnote
 

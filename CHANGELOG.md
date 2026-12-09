@@ -8,12 +8,14 @@
 - **A welcome note in every new pond.** A new pond starts with *Welcome*, a note on how to use Fen with working
   examples to edit and try: the Jetty and its prefixes, headings, text, lists, tasks, tables, links, footnotes, the
   / menu, properties of every kind, and a database. A folder that already has notes is left as it is.
-- **A new example pond.** **Open example pond** now has a working example of every part of Fen: case briefs, topic
-  notes and an outline in Torts and Contracts, assignments, tasks, flashcards, templates, a locked-note trial, and
-  databases of cases and assignments (also embedded in notes). Its **Start here** note is a tour and a checklist, a
-  row for each part of Fen with what should happen, for trying it out or checking it after an update. Its dates
-  are set from the day you first open it. An example pond you already have keeps its notes: rename or delete the
-  *Fen example* folder to get the new one.
+- **A new example pond.** **Open example pond** now has a working example of every part of Fen, in a term of study
+  notes rather than law alone: Biology and History subjects with topic notes, a lecture recording, a PDF reading and
+  a revision outline; a reading list of books; assignments; tasks; flashcards; templates; a note to try locking; and
+  databases of books and assignments, also embedded in notes. A **Law** section shows the legal tools: case briefs
+  that make their own flashcards, a database of cases, and an essay whose AGLC4 citations are checked. Its **Start
+  here** note is a tour and a checklist, a row for each part of Fen with what should happen, for trying it out or
+  checking it after an update. Its dates are set from the day you first open it. An example you already have (such
+  as a *Quire example* from before the rename) is left as it is, and the new one is copied beside it.
 - **Database tables keep list chips whole**, wrapping whole chips rather than the words inside one, and show dates
   the same way everywhere (9 Dec 2026).
 - **Databases from the slash menu.** With the Database plugin on, type **/database** in a note to insert a

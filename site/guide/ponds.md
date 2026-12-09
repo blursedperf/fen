@@ -28,14 +28,16 @@ folder that already has notes in it is left as it is.
 
 ### The example pond
 
-**Open example pond** copies a pond of sample law notes into *Fen example* in your Documents, with a working
-example of every part of Fen: Torts and Contracts subjects with case briefs and topic notes, a recording with
-timestamps, a PDF reading with page links and quotes, tasks, flashcards, an outline, templates, assignments, and
-databases of cases and assignments. Its **Start here** note is a tour, and a checklist: a row for each part of Fen,
-saying what to open and what should happen. Its tasks and deadlines are dated from the day you first open it.
+**Open example pond** copies a term of sample study notes into *Fen example* in your Documents, with a working
+example of every part of Fen: Biology and History subjects with topic notes, a lecture recording with timestamps, a
+PDF reading with page links and quotes, and a revision outline; a reading list and assignments, each gathered in a
+database; tasks, flashcards and templates. A **Law** section has case briefs, a database of cases and an essay with
+AGLC4 citations, for Fen's legal tools. Its **Start here** note is a tour, and a checklist: a row for each part of
+Fen, saying what to open and what should happen. Its tasks and deadlines are dated from the day you first open it.
 
-Change anything; opening it again opens your copy. To start again from a fresh copy (after an update, say), rename or
-delete your *Fen example* folder, then open the example pond again.
+Change anything; opening it again opens your copy. When an update brings a new version of the example, your copy is
+left as it is and the new one is copied beside it. To start again from a fresh copy, rename or delete your *Fen
+example* folder, then open the example pond again.
 
 ## Your notes on your Mac and iPhone (iCloud Drive)
 
