@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.33.5
 
 - **Readings and recordings open beside your note, not on top of it.** A link to a PDF or lecture recording opens
   it as a tab in the pane next to your note (or a new pane, if the note is on its own), so the note keeps its full
