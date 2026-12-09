@@ -750,7 +750,7 @@ app.whenReady().then(async () => {
 	startupStep('homebase opened');
 	createWindow();
 	startupStep('window made');
-	if (SMOKE) setTimeout(() => { console.error('Smoke test timed out'); app.exit(2); }, BENCH ? 180_000 : 120_000);
+	if (SMOKE) setTimeout(() => { console.error('Smoke test timed out'); app.exit(2); }, BENCH ? 240_000 : 180_000);
 }).catch((e) => {
 	console.error(e);
 	app.exit(1);

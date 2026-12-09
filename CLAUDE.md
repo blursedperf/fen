@@ -65,7 +65,8 @@ node scripts/shots-diff.mjs <dir> --platform linux   # compare with test/visual/
   changed. Never write a settings file from tests.
 - **How the owner works on changes** (from source, test installers of a branch, betas, releases) is in
   `docs/DEVELOPING.md`. Nothing is published until a version tag is pushed; a tag with a hyphen is a beta.
-- The smoke run has a 120-second guard (`packages/app/src/main/main.ts`); it takes about 60 s on a fast machine.
+- The smoke run has a 180-second guard (`packages/app/src/main/main.ts`); it takes about 100 s on the owner's Mac.
+  Stop a dev app started with `npm start` before running it: the two together run past the guard.
 - In smoke checks, closing a tab (`leaf.detach()`) is asynchronous: wait (`await sleep(80)`) before counting.
   Reopen `Welcome.md` before deleting a note that is open, or later checks break.
 
