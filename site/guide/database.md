@@ -4,6 +4,8 @@ The built-in **Database** plugin shows the pond's notes in a table, one row per 
 every case with its court and year, every reading with its week, every assignment with its due date. Turn it on in
 **Settings › Plugins**.
 
+![A database of cases grouped by topic](/screenshots/53-database.png){.shot}
+
 ## Making one
 
 Run **New database** from the Jetty. It makes `Untitled database.base` in the folder of the note you have open and
@@ -50,6 +52,8 @@ Names, folders and dates of the file itself are shown but not edited here.
 
 A database can sit in a note, between your paragraphs:
 
+![A database written in a note, listing cases still to brief](/screenshots/56-database-in-note.png){.shot}
+
 - **`![[Cases.base]]`** shows that database (its first view); **`![[Cases.base#To review]]`** shows the view named
   *To review*. Its **Open** button opens the database in a pane.
 - A **```` ```base ```` block** holds a database of its own, written in the note in the same YAML as a `.base` file:
@@ -69,6 +73,8 @@ saved where it is written: in the `.base` file for an embed, in the block for a 
 cursor in the block (or choose the **</>** button on it) to see and edit its text.
 
 ## The Properties panel
+
+![The Properties panel: court opened to its values, and HCA to its cases](/screenshots/55-docket-properties.png){.shot}
 
 The Database plugin also adds a **Properties** panel to the Jetty: every property your notes use, under its kind
 (text, list, number, checkbox, date), with how many notes use it. **Enter** on a property shows its values, each with

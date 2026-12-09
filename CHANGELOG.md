@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.33.0
 
 - **Databases in notes.** `![[Cases.base]]` shows a database in a note (`![[Cases.base#View]]` a view of it, with an
   Open button), and a ```` ```base ```` block holds a database written in the note itself, as in Obsidian. Both
