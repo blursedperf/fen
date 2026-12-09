@@ -96,6 +96,16 @@ export function convertValue(value: unknown, to: PropertyType): unknown {
 	}
 }
 
+/** The kind a new property's name suggests: dates for "due", "date", "deadline"…, lists for "tags", "aliases"…, numbers for counts. */
+export function guessKind(name: string): PropertyType {
+	const n = name.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+	if (/\b(date|due|deadline|created|modified|updated|day|when|start|end)\b/.test(n)) return 'date';
+	if (/\b(tags|aliases|topics|authors|cases|categories|keywords|links|related|people|sources)\b/.test(n)) return 'list';
+	if (/\b(count|number|pages|words|weight|score|mark|marks|grade|rating|year|priority|week)\b/.test(n)) return 'number';
+	if (/^(done|draft|complete|completed|published|archived|read|reviewed|is |has )/.test(n)) return 'checkbox';
+	return 'text';
+}
+
 /**
  * Kinds chosen with the type menu, by property name, where the source does not keep them (it saves them for the
  * homebase): an empty value shows the chosen kind (an empty date stays a date field), and so does a value that fits
@@ -375,30 +385,87 @@ class PropertiesWidget extends WidgetType {
 	}
 
 	/** A row for a new property: its name first; its value's field comes once it has one. */
+	/**
+	 * A new property: its name, then, for a name no note uses yet, the kind of value it holds (chosen from a row of
+	 * kinds: ← → and Enter, or a click; Esc goes back to the name). A name already in use keeps the kind it has.
+	 */
 	private newRow(view: EditorView, rows: HTMLElement) {
 		rows.closest('.cm-properties')?.removeClass('is-empty');
-		const existing = rows.querySelector<HTMLInputElement>('.metadata-property.is-new input');
+		const existing = rows.querySelector<HTMLElement>('.metadata-property.is-new input:not([readonly]), .metadata-property.is-new .metadata-kind[aria-checked="true"]');
 		if (existing) { existing.focus(); return; }
 		const row = rows.createDiv({ cls: 'metadata-property is-new' });
 		const keyInput = row.createDiv({ cls: 'metadata-property-key' }).createEl('input', { type: 'text', attr: { 'aria-label': 'New property name', placeholder: 'Name', spellcheck: 'false' } });
-		row.createDiv({ cls: 'metadata-property-value' });
+		const valueCell = row.createDiv({ cls: 'metadata-property-value' });
 		let done = false;
-		const commit = () => {
-			if (done) return;
-			const key = keyInput.value.trim();
-			if (!key) { done = true; row.remove(); return; }
-			if (this.entries.some(([k]) => k === key)) { keyInput.addClass('is-invalid'); return; }
+		let choosing = false;
+		const add = (key: string, type: PropertyType) => {
 			done = true;
-			const type = this.source?.keys().find((k) => k.key === key)?.type ?? 'text';
 			pendingFocus = { key, part: 'value' };
 			if (!apply(view, { op: 'set', key, value: emptyValue(type) })) { pendingFocus = null; row.remove(); }
 		};
+		const chooseKind = (key: string) => {
+			choosing = true;
+			keyInput.readOnly = true;
+			const group = valueCell.createDiv({ cls: 'metadata-kind-choice', attr: { role: 'radiogroup', 'aria-label': `Kind of value for ${key}` } });
+			const guess = guessKind(key);
+			const buttons = PROPERTY_TYPES.map((t) => {
+				const b = group.createEl('button', { cls: 'metadata-kind', attr: { type: 'button', role: 'radio', 'aria-checked': String(t.type === guess), tabindex: t.type === guess ? '0' : '-1', title: t.name, 'aria-label': t.name } });
+				setIcon(b.createSpan({ cls: 'metadata-kind-icon' }), t.icon);
+				b.createSpan({ text: t.name });
+				return b;
+			});
+			const pick = (t: PropertyType) => {
+				chosenTypes.set(key, t);
+				this.source?.setKind?.(key, t);
+				add(key, t);
+			};
+			const back = () => {
+				choosing = false;
+				group.remove();
+				keyInput.readOnly = false;
+				keyInput.focus();
+			};
+			buttons.forEach((b, i) => {
+				const t = PROPERTY_TYPES[i]!.type;
+				b.addEventListener('click', () => pick(t));
+				b.addEventListener('keydown', (e) => {
+					const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+					if (step) {
+						e.preventDefault();
+						const next = buttons[(i + step + buttons.length) % buttons.length]!;
+						for (const x of buttons) { x.setAttribute('aria-checked', String(x === next)); x.tabIndex = x === next ? 0 : -1; }
+						next.focus();
+					} else if (e.key === 'Escape') { e.preventDefault(); back(); }
+				});
+			});
+			// Leaving the row while choosing takes the kind shown as chosen, so the name typed is not lost.
+			row.addEventListener('focusout', (e) => {
+				if (!choosing || done || row.contains(e.relatedTarget as Node | null)) return;
+				const at = buttons.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+				pick(PROPERTY_TYPES[Math.max(0, at)]!.type);
+			});
+			buttons[PROPERTY_TYPES.findIndex((t) => t.type === guess)]?.focus();
+		};
+		const commit = () => {
+			if (done || choosing) return;
+			const key = keyInput.value.trim();
+			if (!key) { done = true; row.remove(); return; }
+			if (this.entries.some(([k]) => k === key)) { keyInput.addClass('is-invalid'); return; }
+			// A name other notes use keeps its kind; a new one asks.
+			const known = this.source?.kind?.(key) ?? chosenTypes.get(key) ?? this.source?.keys().find((k) => k.key === key)?.type;
+			if (known) add(key, known);
+			else chooseKind(key);
+		};
 		this.suggestKeys(keyInput, commit);
 		keyInput.addEventListener('keydown', (e) => {
+			if (choosing) return;
 			if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); commit(); }
 			else if (e.key === 'Escape') { done = true; row.remove(); view.focus(); }
 		});
-		keyInput.addEventListener('blur', () => { if (!keyInput.value.trim()) { done = true; row.remove(); } else commit(); });
+		keyInput.addEventListener('blur', (e) => {
+			if (choosing || row.contains(e.relatedTarget as Node | null)) return;
+			if (!keyInput.value.trim()) { done = true; row.remove(); } else commit();
+		});
 		keyInput.focus();
 	}
 

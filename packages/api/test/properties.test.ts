@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { guessKind } from '../src/properties-editor';
 import { EditorState } from '@codemirror/state';
 import { bodyStart, convertValue, editFrontmatter } from '../src/properties-editor';
 import { propertyType } from '../src/metadata';
@@ -66,5 +67,17 @@ describe('a note opens with the cursor after its properties', () => {
 	it('the start, without properties or with nothing after them', () => {
 		expect(at('# Title')).toBe(0);
 		expect(at('---\ntype: brief\n---')).toBe(0);
+	});
+});
+
+describe('a new property\'s kind, guessed from its name', () => {
+	it('suggests dates, lists, numbers and checkboxes by name, and text otherwise', () => {
+		expect(guessKind('due')).toBe('date');
+		expect(guessKind('Hearing date')).toBe('date');
+		expect(guessKind('tags')).toBe('list');
+		expect(guessKind('related_cases')).toBe('list');
+		expect(guessKind('word count')).toBe('number');
+		expect(guessKind('done')).toBe('checkbox');
+		expect(guessKind('court')).toBe('text');
 	});
 });

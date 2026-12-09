@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Choose a new property's kind as you add it.** After naming a property no note uses yet, a row of kinds (text,
+  list, number, checkbox, date) follows the name, with a guess from the name already chosen ("due" a date, "tags" a
+  list, "word count" a number). **← →** move, **Enter** or a click takes it, **Esc** returns to the name. A name other
+  notes already use keeps its kind and skips the step.
 - **Add property, at the top of every note, from the keyboard.** A note without properties shows a quiet
   **+ Add property** under its title. **↑** on a note's first line reaches it (or the **+** in the Properties heading,
   when the note has some), as does **↓** from the title; **Enter** adds a property, **↓** or **Esc** goes back to the

@@ -760,6 +760,24 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .cm-properties .metadata-add-button .svg-icon,
 .cm-properties .metadata-yaml-button .svg-icon { width: 12px; height: 12px; }
+/* A new property's kind, chosen after its name: a row of kinds, the one chosen in the selected look (← → move). */
+.cm-properties .metadata-kind-choice { display: flex; align-items: center; gap: 2px; height: var(--prop-row); flex-wrap: wrap; }
+.cm-properties .metadata-kind {
+	display: inline-flex; align-items: center; gap: var(--space-1); height: calc(var(--prop-row) - var(--space-1)); min-height: 0;
+	padding: 0 var(--space-2) 0 var(--space-1); border: none; border-radius: var(--radius-s); background: none; box-shadow: none;
+	font-family: var(--font-interface); font-size: var(--text-xs); color: var(--text-muted); cursor: var(--cursor);
+}
+.cm-properties .metadata-kind-icon { display: flex; }
+/* Icons, with the name of the kind chosen only, so the row fits a narrow pane; each says its name as its tooltip. */
+.cm-properties .metadata-kind:not([aria-checked="true"]) > span:not(.metadata-kind-icon) { display: none; }
+.cm-properties .metadata-kind:not([aria-checked="true"]) { padding: 0 var(--space-1); }
+.cm-properties .metadata-kind-choice { flex-wrap: nowrap; }
+.cm-properties .metadata-kind-icon .svg-icon { width: 12px; height: 12px; }
+.cm-properties .metadata-kind:hover { background: var(--fen-hover); color: var(--text-normal); }
+.cm-properties .metadata-kind[aria-checked="true"] { color: var(--fen-blue-text); }
+.cm-editor .cm-properties .metadata-kind[aria-checked="true"]:focus-visible, .cm-editor .cm-properties .metadata-kind[aria-checked="true"]:focus {
+	background: var(--fen-selected); box-shadow: var(--fen-selected-ring); outline: none;
+}
 /* A note without properties: a quiet "+ Add property" under the title, reached with ↓ from the title or ↑ from the
    first line (properties-editor.ts). Pointed at or focused, it takes the app's hover and selected look. */
 .cm-add-property-wrap { padding: 0 0 var(--space-2); }

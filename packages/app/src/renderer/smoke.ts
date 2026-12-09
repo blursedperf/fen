@@ -687,6 +687,31 @@ export async function runSmoke(app: App): Promise<void> {
 		await kind('heading', 'Remove property');
 		if (yaml().includes('heading')) problems.push(`remove: ${JSON.stringify(yaml())}`);
 		// A note without properties gets a block for its first one.
+		// A name no note uses: its kind is chosen next (the name's guess first; → moves, Enter takes it).
+		{
+			document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
+			app.commands.executeCommandById('editor:add-property');
+			await sleep(80);
+			const fresh = view.contentEl.querySelector<HTMLInputElement>('.metadata-property.is-new input');
+			if (!fresh) problems.push('no name field for a second new property');
+			else {
+				await typeInto(fresh, 'Bench');
+				document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
+				await press(fresh, 'Enter');
+				const kinds = [...view.contentEl.querySelectorAll<HTMLElement>('.metadata-property.is-new .metadata-kind')];
+				const checked = () => kinds.find((k) => k.getAttribute('aria-checked') === 'true');
+				if (kinds.length !== 5) problems.push(`kinds offered: ${kinds.length}`);
+				else if (checked()?.textContent !== 'Text' || document.activeElement !== checked()) problems.push(`first kind: ${checked()?.textContent}, focused ${document.activeElement === checked()}`);
+				else {
+					await press(checked()!, 'ArrowRight');
+					if (checked()?.textContent !== 'List' || document.activeElement !== checked()) problems.push(`→ chose ${checked()?.textContent}`);
+					checked()!.click();
+					await sleep(120);
+					if (!/\nBench: \[\]\s*$/m.test(`${yaml()}\n`)) problems.push(`Bench as a list: ${JSON.stringify(yaml())}`);
+					if (row('Bench')?.dataset.type !== 'list') problems.push(`Bench's field: ${row('Bench')?.dataset.type}`);
+				}
+			}
+		}
 		view.editor.setValue('Just text\n');
 		view.editor.setCursor({ line: 1, ch: 0 });
 		app.commands.executeCommandById('editor:add-property');
@@ -2755,6 +2780,24 @@ export async function runShots(app: App): Promise<void> {
 		// The offscreen window may not send focus events: open the list as a focus would.
 		course?.dispatchEvent(new FocusEvent('focus'));
 		await shot('49-properties-editing');
+		// A new property with a name no note uses: its kind chosen next.
+		{
+			document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
+			app.commands.executeCommandById('editor:add-property');
+			await sleep(100);
+			const fresh = v.contentEl.querySelector<HTMLInputElement>('.metadata-property.is-new input');
+			if (fresh) {
+				fresh.value = 'Hearing date';
+				fresh.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+				document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
+				await sleep(80);
+				await shot('52-property-kind');
+				document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+				const back = v.contentEl.querySelector<HTMLInputElement>('.metadata-property.is-new input');
+				back?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+				await sleep(80);
+			}
+		}
 		v.editor.focus();
 		document.querySelectorAll('.mod-input-suggest').forEach((e) => e.remove());
 		const cell = v.contentEl.querySelectorAll<HTMLElement>('.cm-table-widget td')[2];
