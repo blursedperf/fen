@@ -27,6 +27,33 @@ opens it, showing every note. Rename it as you would a note. Databases are found
 Every change is saved in the database's file at once. The table follows your notes: change a note's properties and
 its row changes with them.
 
+## Editing values
+
+Change a note's properties right in the table, without opening it:
+
+- **Arrow keys** move between cells (Tab goes into the table and out again; Home and End go to the ends of a row).
+- **Enter** (or F2, or a double-click) edits the cell in a field: **Enter** keeps it, **Tab** keeps it and moves to
+  the next cell, **Esc** puts it back. Or just start typing on a cell to replace its value.
+- A **list** is edited as chips, as in a note's properties: type an item and press **Enter** (or a comma) to add it,
+  or choose one your notes already use from the suggestions; **Backspace** in the empty field removes the last chip,
+  **×** removes any. **Enter** in the empty field keeps the list.
+- A **date** gets a date picker; a **number** must be a number.
+- A **checkbox** ticks with **Space** or a click.
+- **Delete** clears a value.
+- **⌘Z** (Ctrl+Z) in the table undoes the last change made in it.
+- On a note's name, **Enter** opens the note (**⌘Enter** in a new tab).
+
+Only the property you change is rewritten: the note's other properties keep their order, quoting and comments.
+Names, folders and dates of the file itself are shown but not edited here.
+
+## The Properties panel
+
+The Database plugin also adds a **Properties** panel to the Jetty: every property your notes use, under its kind
+(text, list, number, checkbox, date), with how many notes use it. **Enter** on a property shows its values, each with
+how many notes have it (a list's items each count); **Enter** on a value shows those notes with their folders, and
+**Enter** on a note opens it (**⌘Enter** to the right). **→** on a property offers **New database grouped by** it,
+which makes a database of the notes that have it, grouped by its values.
+
 ## The file
 
 A database is a small YAML file in your pond, the same format as Obsidian's Bases, so one made in either app opens
@@ -52,5 +79,3 @@ Filters can also be written by hand: `court == "HCA"`, `year >= 1990 && year < 2
 `file.hasTag("case")`, `review < today() + "1 week"`, combined under `and`, `or` and `not`. A property whose name
 has spaces or dashes is written `note["hearing date"]`. A file with several `views` shows them as tabs. A filter Fen
 cannot read is named above the table, and every note is shown until it is fixed.
-
-Databases only read your notes in this step; editing values from the table is coming.

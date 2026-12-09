@@ -18,7 +18,7 @@ export { TAbstractFile, TFile, TFolder, type FileStats } from './files';
 export { Vault, DataAdapter, conflictCopyPath } from './vault';
 export {
 	MetadataCache, FileManager, parseFrontMatter, splitFrontMatter, parseMetadata, getAllTags, parseLinktext, withFrontMatter,
-	parseYamlSafe as parseYaml, stringifyYaml, propertyType, formatPropertyDate, type PropertyType,
+	parseYamlSafe as parseYaml, stringifyYaml, updateFrontMatter, propertyType, formatPropertyDate, type PropertyType,
 	type CachedMetadata, type FrontMatterCache, type HeadingCache, type LinkCache, type EmbedCache, type FootnoteCache,
 	type FootnoteRefCache, type TagCache, type ListItemCache, type Pos, type Loc,
 } from './metadata';

@@ -2845,6 +2845,25 @@ export async function runShots(app: App): Promise<void> {
 		const leaf = app.workspace.getLeaf('tab');
 		await leaf.openFile(db);
 		await shot('53-database');
+		// Editing: a court being changed in place.
+		const court = leaf.view.containerEl.querySelector<HTMLElement>('td[data-col="note.court"]');
+		court?.focus();
+		court?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		const field = leaf.view.containerEl.querySelector<HTMLInputElement>('.database-input');
+		if (field) field.value = 'HCA';
+		await shot('54-database-editing');
+		field?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+		await sleep(100);
+		// The Properties panel in the Jetty: court opened to its values, HCA to its notes.
+		docket.open({ panel: 'database:properties' });
+		await sleep(200);
+		const item = (t: string) => [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((o) => o.querySelector('.docket-option-title')?.textContent === t);
+		item('court')?.click();
+		await sleep(150);
+		item('HCA')?.click();
+		await sleep(150);
+		await shot('55-docket-properties');
+		docket.close(true);
 		leaf.detach();
 		const folder = app.vault.getAbstractFileByPath('Torts cases');
 		if (folder) await app.vault.delete(folder, true);
@@ -3087,6 +3106,33 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await vault.modify(base, 'filters: "court =="\nviews:\n  - type: table\n    name: T\n');
 		await until(() => !!el.querySelector('.database-problem'), 2000);
 		if (!/not understood/.test(el.querySelector('.database-problem')?.textContent ?? '')) problems.push(`problem: ${el.querySelector('.database-problem')?.textContent}`);
+		// The Properties panel: properties by kind; Enter on one shows its values with counts, on a value its notes.
+		ui()?.open({ panel: 'database:properties' });
+		await sleep(200);
+		const optRow = (title: string) => [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-item')].find((o) => o.querySelector('.docket-option-title')?.textContent === title);
+		const sectionOf = (o: HTMLElement | undefined) => o?.closest('.docket-section-wrap')?.querySelector('.docket-section-title')?.textContent ?? '';
+		if (!optRow('court') || !/^Text/.test(sectionOf(optRow('court')))) problems.push(`panel: court in "${sectionOf(optRow('court'))}"`);
+		if (!/^Number/.test(sectionOf(optRow('year')))) problems.push(`panel: year in "${sectionOf(optRow('year'))}"`);
+		if (!/^List/.test(sectionOf(optRow('topics')))) problems.push(`panel: topics in "${sectionOf(optRow('topics'))}"`);
+		optRow('court')?.click();
+		await until(() => !!optRow('PC') || !!optRow('HL'), 2000);
+		const hl = optRow('HL');
+		const pondHL = app.vault.getMarkdownFiles().filter((f) => app.metadataCache.getFileCache(f)?.frontmatter?.court === 'HL').length;
+		if (hl?.querySelector('.docket-badge')?.textContent !== String(pondHL)) problems.push(`HL badge: ${hl?.querySelector('.docket-badge')?.textContent} (pond ${pondHL})`);
+		hl?.click();
+		await until(() => !!optRow('Donoghue'), 2000);
+		if (!optRow('Donoghue') || !(optRow('Donoghue')?.textContent ?? '').includes('DB smoke')) problems.push(`HL notes: ${optRow('Donoghue')?.textContent}`);
+		optRow('Donoghue')?.click();
+		await until(() => workspace.getActiveFile()?.path === 'DB smoke/Donoghue.md', 2000);
+		if (workspace.getActiveFile()?.path !== 'DB smoke/Donoghue.md') problems.push(`the note did not open: ${workspace.getActiveFile()?.path}`);
+		ui()?.close();
+		// A database of one property, from the panel's → action: its notes grouped by its values.
+		await (app.plugins.getPlugin('database') as unknown as { databaseFor(k: string): Promise<void> }).databaseFor('court');
+		await until(() => !!vault.getFileByPath('DB smoke/court.base'), 2000);
+		const byCourt = workspace.activeLeaf?.view.containerEl;
+		await until(() => !!byCourt?.querySelector('.database-group'), 2000);
+		const courtGroups = [...byCourt?.querySelectorAll('.database-group-label') ?? []].map((g) => g.textContent);
+		if (!vault.getFileByPath('DB smoke/court.base') || !courtGroups.includes('HL') || !courtGroups.includes('CA')) problems.push(`database for court: ${courtGroups.join('|')}`);
 		// Found from the Jetty's search.
 		const provider = app.docket.providers.get('database:databases');
 		const found = provider ? await provider.search({ text: 'cases', prefix: '' }) : [];
@@ -3103,6 +3149,113 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		await sleep(100);
 		for (const p of ['DB smoke', 'DB smoke other']) { const f = vault.getAbstractFileByPath(p); if (f) await vault.delete(f, true); }
+		return problems.length === 0 || problems.join('; ');
+	});
+
+	await check('Database: values edited in the table, from the keyboard (arrows, Enter, typing, Space, Delete, Mod+Z), change only that property in the note', async () => {
+		const problems: string[] = [];
+		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
+		const a = await vault.create('DB edit/Alpha.md', '---\n# kept\ncourt: HL   # the Lords\nyear: 1932\ntopics: [duty]\nbriefed: false\n---\nBody\n');
+		const b = await vault.create('DB edit/Beta.md', '---\ncourt: PC\nyear: 1961\n---\nBody\n');
+		await until(() => [a, b].every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		const base = await vault.create('DB edit/Edit.base', 'filters: file.inFolder("DB edit")\nviews:\n  - type: table\n    name: T\n    order: [file.name, note.court, note.year, note.topics, note.briefed]\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(base);
+		await sleep(250);
+		const el = leaf.view.containerEl;
+		const key = async (k: string, opts: KeyboardEventInit = {}) => {
+			(document.activeElement ?? el).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...opts }));
+			await sleep(40);
+		};
+		const cellOf = (path: string, col: string) => el.querySelector<HTMLElement>(`tr[data-path="${path}"] td[data-col="${col}"]`);
+		const focusedCol = () => (document.activeElement as HTMLElement | null)?.dataset.col;
+		const fm = (f: TFile) => app.metadataCache.getFileCache(f)?.frontmatter ?? {};
+		// One Tab stop in the table; arrows move between cells.
+		if (el.querySelectorAll('.database-table td[tabindex="0"]').length !== 1) problems.push(`tab stops: ${el.querySelectorAll('.database-table td[tabindex="0"]').length}`);
+		cellOf('DB edit/Alpha.md', 'file.name')?.focus();
+		await key('ArrowRight');
+		if (focusedCol() !== 'note.court') problems.push(`→ went to ${focusedCol()}`);
+		// Enter edits; Enter keeps it; only that line of the YAML changes.
+		await key('Enter');
+		const input = el.querySelector<HTMLInputElement>('.database-input');
+		if (!input || document.activeElement !== input || input.value !== 'HL') problems.push(`editing court: ${input?.value}`);
+		else {
+			input.value = 'HCA';
+			await key('Enter');
+			await until(() => fm(a).court === 'HCA', 2000);
+			const text = await vault.read(a);
+			if (!text.includes('# kept\ncourt: HCA # the Lords\nyear: 1932')) problems.push(`YAML: ${JSON.stringify(text)}`);
+			if (focusedCol() !== 'note.court' || (document.activeElement as HTMLElement).closest('tr')?.dataset.path !== 'DB edit/Alpha.md') problems.push('focus did not come back to the cell');
+		}
+		// Typing on a number cell starts editing with what was typed; Tab keeps it and moves on.
+		await key('ArrowRight');
+		await key('2');
+		const year = el.querySelector<HTMLInputElement>('.database-input');
+		if (year?.value !== '2') problems.push(`typed into year: ${year?.value}`);
+		if (year) { year.value = '2001'; await key('Tab'); }
+		await until(() => fm(a).year === 2001, 2000);
+		if (fm(a).year !== 2001) problems.push(`year: ${JSON.stringify(fm(a).year)}`);
+		if (focusedCol() !== 'note.topics') problems.push(`Tab moved to ${focusedCol()}`);
+		// A list is edited as chips: its items shown, a field for the next; Esc puts it all back.
+		await key('Enter');
+		const chipField = () => el.querySelector<HTMLInputElement>('.database-chip-input');
+		const chipTexts = () => [...el.querySelectorAll('.database-chips-editor .metadata-chip')].map((c) => c.firstChild?.textContent).join('|');
+		if (!chipField() || document.activeElement !== chipField() || chipTexts() !== 'duty') problems.push(`list editor: ${chipTexts()}`);
+		else {
+			chipField()!.value = 'nothing';
+			await key('Enter');
+			if (chipTexts() !== 'duty|nothing') problems.push(`chip added: ${chipTexts()}`);
+			await key('Escape');
+			await sleep(150);
+			if (JSON.stringify(fm(a).topics) !== '["duty"]') problems.push(`Esc changed topics: ${JSON.stringify(fm(a).topics)}`);
+			// Enter or a comma adds an item, Backspace in the empty field removes the last, Enter in the empty field keeps the list.
+			await key('Enter');
+			chipField()!.value = 'breach';
+			await key(',');
+			chipField()!.value = 'oops';
+			await key('Enter');
+			await key('Backspace');
+			if (chipTexts() !== 'duty|breach') problems.push(`chips after Backspace: ${chipTexts()}`);
+			el.querySelector<HTMLElement>('.database-chips-editor .metadata-chip-remove')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+			el.querySelector<HTMLElement>('.database-chips-editor .metadata-chip-remove')?.click();
+			await sleep(30);
+			if (chipTexts() !== 'breach' || document.activeElement !== chipField()) problems.push(`× removed: ${chipTexts()}, field focused ${document.activeElement === chipField()}`);
+			chipField()!.value = 'duty';
+			await key('Enter');
+			await key('Enter');
+			await until(() => JSON.stringify(fm(a).topics) === '["breach","duty"]', 2000);
+			if (JSON.stringify(fm(a).topics) !== '["breach","duty"]') problems.push(`topics: ${JSON.stringify(fm(a).topics)}`);
+			if (focusedCol() !== 'note.topics') problems.push(`after the list, focus on ${focusedCol()}`);
+		}
+		// Space ticks a checkbox.
+		await key('ArrowRight');
+		await key(' ');
+		await until(() => fm(a).briefed === true, 2000);
+		if (fm(a).briefed !== true) problems.push(`briefed: ${fm(a).briefed}`);
+		// Delete clears; down to the next note; a property the note lacked is added.
+		await key('ArrowDown');
+		if ((document.activeElement as HTMLElement | null)?.closest('tr')?.dataset.path !== 'DB edit/Beta.md') problems.push('↓ did not reach the next note');
+		await key(' ');
+		await until(() => fm(b).briefed === true, 2000);
+		if (fm(b).briefed !== true) problems.push(`Beta briefed: ${fm(b).briefed}`);
+		// Mod+Z puts back the last change: Beta had no briefed.
+		await key('z', { metaKey: Platform.isMacOS, ctrlKey: !Platform.isMacOS });
+		await until(() => !('briefed' in fm(b)), 2000);
+		if ('briefed' in fm(b)) problems.push(`undo: ${JSON.stringify(fm(b))}`);
+		// A field open in a cell survives a change elsewhere (the redraw waits).
+		cellOf('DB edit/Beta.md', 'note.court')?.focus();
+		await key('Enter');
+		const open = el.querySelector<HTMLInputElement>('.database-input');
+		if (open) open.value = 'UKSC';
+		await vault.modify(a, '---\ncourt: HL\nyear: 1932\n---\nBody\n');
+		await sleep(400);
+		if (el.querySelector<HTMLInputElement>('.database-input')?.value !== 'UKSC') problems.push('the open field was lost to a redraw');
+		await key('Escape');
+		for (const l of workspace.getLeavesOfType('database')) l.detach();
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(100);
+		const folder = vault.getAbstractFileByPath('DB edit');
+		if (folder) await vault.delete(folder, true);
 		return problems.length === 0 || problems.join('; ');
 	});
 
@@ -3568,10 +3721,13 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const remove = app.docket.addPanel({ id: 'test:panel', title: 'Test panel', render: (el) => { el.setText('hello'); } });
 		await type('');
 		// The next free number: after the core's panels and the built-in plugins' (Tasks).
+		// Only nine panels have numbers: the Database plugin's panel is the tenth, so it is off while this is checked.
+		await app.plugins.disablePlugin('database');
 		const n = app.docket.orderedPanels().findIndex((p) => p.id === 'test:panel') + 1;
 		press(String(n), { mod: true });
 		await sleep(30);
-		const plugin = n === app.docket.orderedPanels().length && document.querySelector('.docket-panel')?.textContent === 'hello';
+		const plugin = n <= 9 && n === app.docket.orderedPanels().length && document.querySelector('.docket-panel')?.textContent === 'hello';
+		await app.plugins.enablePlugin('database');
 		remove();
 		press('1', { mod: true });
 		press('Escape');

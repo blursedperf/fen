@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { debounce, fuzzyScore, normalizePath } from '../src/util';
 import { minimalChange } from '../src/editor';
-import { parseFrontMatter, parseLinktext, parseMetadata, splitFrontMatter, withFrontMatter } from '../src/metadata';
+import { parseFrontMatter, parseLinktext, parseMetadata, splitFrontMatter, updateFrontMatter, withFrontMatter } from '../src/metadata';
 import { Events } from '../src/events';
 import { Component } from '../src/component';
 
@@ -35,6 +35,16 @@ describe('frontmatter', () => {
 	});
 	it('tolerates invalid YAML', () => {
 		expect(parseFrontMatter('---\n: : :\n  - [\n---\n')).toBeUndefined();
+	});
+	it('changes only what a change touches: order, quoting and comments kept', () => {
+		const text = '---\n# The case\ncourt: "HCA"   # High Court\nyear: 1992\ntopics: [duty, breach]\n---\nBody\n';
+		const next = updateFrontMatter(text, (fm) => { fm.year = 1993; fm.status = 'briefed'; });
+		expect(next).toBe('---\n# The case\ncourt: "HCA" # High Court\nyear: 1993\ntopics: [ duty, breach ]\nstatus: briefed\n---\nBody\n');
+		expect(updateFrontMatter(text, (fm) => { delete fm.court; delete fm.year; delete fm.topics; })).toBe('Body\n');
+		expect(updateFrontMatter('Body\n', (fm) => { fm.done = true; })).toBe('---\ndone: true\n---\n\nBody\n');
+	});
+	it('refuses to change properties it cannot read', () => {
+		expect(() => updateFrontMatter('---\n: : :\n  - [\n---\nBody\n', (fm) => { fm.a = 1; })).toThrow(/not valid YAML/);
 	});
 });
 

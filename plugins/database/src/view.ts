@@ -4,7 +4,7 @@
  * from the metadata cache, so the table follows them as they change.
  */
 import {
-	type App, FileView, FuzzySuggestModal, Menu, Notice, PROPERTY_TYPES, type PropertyType, type TFile, type WorkspaceLeaf,
+	type App, FileView, FuzzySuggestModal, InputSuggest, Menu, Notice, PROPERTY_TYPES, type PropertyType, type TFile, type WorkspaceLeaf,
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@fen/api';
 import {
@@ -40,6 +40,22 @@ export function pondRows(app: App): Row[] {
 	return rows;
 }
 
+/** The values `key` has across the pond, each with how many notes have it (a list's items each counted), most used first. */
+export function propertyValues(rows: Row[], key: string): { value: unknown; label: string; count: number; paths: string[] }[] {
+	const counts = new Map<string, { value: unknown; label: string; count: number; paths: string[] }>();
+	for (const r of rows) {
+		const v = r.props[key];
+		for (const x of Array.isArray(v) ? v : [v]) {
+			if (isEmpty(x)) continue;
+			const k = text(x).toLowerCase();
+			const e = counts.get(k) ?? { value: x, label: text(x), count: 0, paths: [] as string[] };
+			if (e.paths[e.paths.length - 1] !== r.path) { e.count++; e.paths.push(r.path); }
+			counts.set(k, e);
+		}
+	}
+	return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, undefined, { numeric: true }));
+}
+
 /** A list to choose one thing from, typed to narrow it. */
 class ChoiceModal<T> extends FuzzySuggestModal<T> {
 	constructor(app: App, placeholder: string, private items: T[], private label: (t: T) => string, private chosen: (t: T) => void) {
@@ -58,7 +74,7 @@ export class DatabaseView extends FileView {
 	private collapsed = new Set<string>();
 	/** The YAML this view last wrote, so its own save is not read back as a change. */
 	private written: string | null = null;
-	private readonly redraw = debounce(() => this.render(), 150, true);
+	private readonly redraw = debounce(() => { if (this.editing) this.redraw(); else this.render(); }, 150, true);
 
 	constructor(leaf: WorkspaceLeaf) {
 		super(leaf);
@@ -74,6 +90,12 @@ export class DatabaseView extends FileView {
 		this.registerEvent(cache.on('changed', () => this.redraw()));
 		this.registerEvent(cache.on('deleted', () => this.redraw()));
 		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
+		this.contentEl.addEventListener('keydown', (e) => {
+			if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).closest('input')) {
+				e.preventDefault();
+				void this.undoLast();
+			}
+		});
 		this.registerEvent(this.app.vault.on('modify', (f) => {
 			if (f === this.file) void this.reload();
 		}));
@@ -150,6 +172,9 @@ export class DatabaseView extends FileView {
 				b.addEventListener('click', () => this.clearFilters());
 			}
 		} else this.table(scroll, result);
+		// A cell scrolled into view stops clear of the names, which stay put at the left.
+		const names = scroll.querySelector<HTMLElement>('th[data-col="file.name"]');
+		if (names) scroll.style.scrollPaddingLeft = `${names.getBoundingClientRect().width}px`;
 		scroll.scrollTop = top;
 		scroll.scrollLeft = left;
 		if (focusKey) el.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(focusKey)}"]`)?.focus();
@@ -193,11 +218,11 @@ export class DatabaseView extends FileView {
 
 	private table(parent: HTMLElement, result: Result): void {
 		const base = this.base!;
-		const table = parent.createEl('table', { cls: 'database-table' });
+		const table = parent.createEl('table', { cls: 'database-table', attr: { role: 'grid', 'aria-label': this.file?.basename ?? 'Database', 'aria-rowcount': String(result.total + 1) } });
 		const head = table.createEl('thead').createEl('tr');
 		const sort = this.view.sort?.[0];
 		for (const col of result.columns) {
-			const th = head.createEl('th', { attr: { scope: 'col' } });
+			const th = head.createEl('th', { attr: { scope: 'col', 'data-col': col } });
 			const sorted = sort && propertyId(sort.property) === propertyId(col) ? sort.direction : null;
 			if (sorted) th.setAttribute('aria-sort', sorted === 'ASC' ? 'ascending' : 'descending');
 			const b = th.createEl('button', { cls: 'database-heading', attr: { type: 'button', title: 'Sort by this column (again to reverse, a third time to stop); right-click for more', 'data-focus-key': `col-${col}` } });
@@ -210,6 +235,13 @@ export class DatabaseView extends FileView {
 					e.preventDefault();
 					const r = b.getBoundingClientRect();
 					this.headingMenu(col, { x: r.left, y: r.bottom });
+				} else if (e.key === 'ArrowDown') {
+					e.preventDefault();
+					this.focusCell(table.querySelector<HTMLElement>(`tbody td[data-col="${CSS.escape(col)}"]`));
+				} else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+					e.preventDefault();
+					const ths = [...head.querySelectorAll<HTMLElement>('.database-heading')];
+					ths[ths.indexOf(b) + (e.key === 'ArrowLeft' ? -1 : 1)]?.focus();
 				}
 			});
 		}
@@ -226,50 +258,332 @@ export class DatabaseView extends FileView {
 				b.createSpan({ cls: g.key === null ? 'database-group-label is-none' : 'database-group-label', text: g.key === null ? 'No value' : this.groupLabel(g.key) });
 				b.createSpan({ cls: 'database-group-count', text: String(g.rows.length) });
 				b.addEventListener('click', () => { if (open) this.collapsed.add(id); else this.collapsed.delete(id); this.render(); });
+				b.addEventListener('keydown', (e) => {
+					if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+					e.preventDefault();
+					this.moveFrom(b.closest('tr')!, e.key === 'ArrowDown' ? 1 : -1, 0);
+				});
 				if (!open) continue;
 			}
 			for (const r of g.rows) {
 				if (drawn++ >= MAX_ROWS) break;
-				const tr = body.createEl('tr');
-				for (const col of result.columns) this.cell(tr.createEl('td'), r, col, g.label);
+				const tr = body.createEl('tr', { attr: { 'data-path': r.path } });
+				for (const col of result.columns) {
+					const td = tr.createEl('td', { attr: { 'data-col': col, tabindex: '-1', 'data-focus-key': `cell:${g.label}:${r.path}:${col}` } });
+					this.cell(td, r, col);
+				}
 			}
 		}
 		if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} rows are shown: filter to see the rest.` });
+		table.addEventListener('keydown', (e) => this.cellKey(e));
+		table.addEventListener('dblclick', (e) => {
+			const td = (e.target as HTMLElement).closest<HTMLElement>('tbody td');
+			if (td && !(e.target as HTMLElement).closest('input, .database-note')) this.edit(td);
+		});
+		table.addEventListener('focusin', (e) => {
+			const td = (e.target as HTMLElement).closest<HTMLElement>('tbody td');
+			if (td) this.rove(td);
+		});
+		// One stop for Tab in the table: the cell last used, or the first.
+		const start = (this.activeKey && table.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(this.activeKey)}"]`)) || table.querySelector<HTMLElement>('tbody td');
+		if (start) start.tabIndex = 0;
 	}
 
-	private groupLabel(v: unknown): string {
-		const s = text(v);
-		return /^\d{4}-\d{2}-\d{2}$/.test(s) ? formatPropertyDate(s) : linkText(s);
+	/** The cell Tab returns to, kept across redraws. */
+	private activeKey: string | null = null;
+
+	private rove(td: HTMLElement): void {
+		for (const c of this.contentEl.querySelectorAll<HTMLElement>('.database-table td[tabindex="0"]')) if (c !== td) c.tabIndex = -1;
+		td.tabIndex = 0;
+		this.activeKey = td.dataset.focusKey ?? null;
 	}
 
-	private cell(td: HTMLElement, r: Row, col: string, group: string): void {
+	private focusCell(td: HTMLElement | null | undefined): void {
+		if (!td) return;
+		this.rove(td);
+		td.focus();
+	}
+
+	/** The row `rows` away from `tr` (group headings included, which take focus on their toggle). */
+	private moveFrom(tr: HTMLElement, rows: number, col: number): void {
+		const all = [...this.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr')];
+		const next = all[all.indexOf(tr) + rows];
+		if (!next) {
+			if (rows < 0) {
+				const cols = [...this.contentEl.querySelectorAll<HTMLElement>('.database-heading')];
+				cols[Math.min(col, cols.length - 1)]?.focus();
+			}
+			return;
+		}
+		if (next.classList.contains('database-group')) next.querySelector<HTMLElement>('.database-group-toggle')?.focus();
+		else this.focusCell(next.querySelectorAll<HTMLElement>('td')[col]);
+	}
+
+	/** Keys on a cell: arrows move, Enter or F2 edits (opens a note's name), Space ticks, Delete clears, typing replaces. */
+	private cellKey(e: KeyboardEvent): void {
+		const td = (e.target as HTMLElement).closest<HTMLElement>('tbody td');
+		if (!td || e.target !== td) return;
+		const tr = td.parentElement!;
+		const cells = [...tr.querySelectorAll<HTMLElement>('td')];
+		const col = cells.indexOf(td);
+		const pid = propertyId(td.dataset.col!);
+		const mod = e.metaKey || e.ctrlKey;
+		switch (e.key) {
+			case 'ArrowRight': e.preventDefault(); this.focusCell(cells[col + 1]); return;
+			case 'ArrowLeft': e.preventDefault(); this.focusCell(cells[col - 1]); return;
+			case 'ArrowDown': e.preventDefault(); this.moveFrom(tr, 1, col); return;
+			case 'ArrowUp': e.preventDefault(); this.moveFrom(tr, -1, col); return;
+			case 'Home': e.preventDefault(); this.focusCell(mod ? this.contentEl.querySelector<HTMLElement>('.database-table tbody td') : cells[0]); return;
+			case 'End': e.preventDefault(); this.focusCell(mod ? [...this.contentEl.querySelectorAll<HTMLElement>('.database-table tbody tr:last-child td')].pop() : cells[cells.length - 1]); return;
+		}
+		if (pid === 'file.name') {
+			if (e.key === 'Enter') { e.preventDefault(); void this.openNote(tr.dataset.path!, mod); }
+			return;
+		}
+		if (!pid.startsWith('note.') || mod || e.altKey) return;
+		const kind = this.editKind(tr.dataset.path!, pid.slice(5));
+		if (kind === 'checkbox' && (e.key === ' ' || e.key === 'Enter')) {
+			e.preventDefault();
+			void this.write(tr.dataset.path!, pid.slice(5), !this.current(tr.dataset.path!, pid.slice(5)));
+		} else if (e.key === 'Enter' || e.key === 'F2') {
+			e.preventDefault();
+			this.edit(td);
+		} else if (e.key === 'Delete' || e.key === 'Backspace') {
+			e.preventDefault();
+			void this.write(tr.dataset.path!, pid.slice(5), kind === 'list' ? [] : kind === 'checkbox' ? false : null);
+		} else if (e.key.length === 1 && kind !== 'checkbox' && kind !== 'date') {
+			// Typing on a cell starts editing it with what was typed, as in a spreadsheet.
+			e.preventDefault();
+			this.edit(td, e.key);
+		}
+	}
+
+	private cell(td: HTMLElement, r: Row, col: string): void {
 		const pid = propertyId(col);
 		if (pid === 'file.name') {
-			const b = td.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', title: r.path, 'data-focus-key': `note-${group}-${r.path}` } });
+			const b = td.createEl('button', { cls: 'database-note', text: r.name, attr: { type: 'button', tabindex: '-1', title: `Open ${r.path} (Enter)` } });
 			b.addEventListener('click', (e) => void this.openNote(r.path, e.metaKey || e.ctrlKey));
 			b.addEventListener('auxclick', (e) => { if (e.button === 1) void this.openNote(r.path, true); });
 			return;
 		}
 		let v: unknown;
 		try { v = valueOf(this.base!, r, col); } catch { td.addClass('is-error'); td.setText('?'); return; }
-		if (isEmpty(v)) return;
-		const kind = this.kindOf(pid, v);
+		const editable = pid.startsWith('note.');
+		if (editable) td.addClass('is-editable');
+		const kind = editable ? this.editKind(r.path, pid.slice(5), v) : isEmpty(v) ? 'text' : this.kindOf(pid, v);
 		td.addClass(`is-${kind}`);
+		if (kind === 'checkbox' && editable) {
+			// A real checkbox, ticked with a click (or Space on the cell).
+			const box = td.createEl('input', { type: 'checkbox', attr: { tabindex: '-1', 'aria-label': `${propertyName(this.base!, col)} for ${r.name}` } });
+			box.checked = v === true;
+			box.addEventListener('change', () => void this.write(r.path, pid.slice(5), box.checked));
+			return;
+		}
+		if (isEmpty(v)) return;
 		if (v instanceof Date) { td.setText(v.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })); return; }
 		switch (kind) {
-			case 'list':
-			{
+			case 'list': {
 				// The properties table's chips, so a list looks the same in both.
 				const chips = td.createDiv({ cls: 'metadata-chips' });
 				for (const item of Array.isArray(v) ? v : [v]) if (!isEmpty(item)) chips.createSpan({ cls: 'metadata-chip', text: linkText(text(item)) });
 				return;
 			}
 			case 'checkbox':
-				if (v === true) { setIcon(td.createSpan({ cls: 'database-check', attr: { 'aria-label': 'Yes', role: 'img' } }), 'check'); }
+				if (v === true) setIcon(td.createSpan({ cls: 'database-check', attr: { 'aria-label': 'Yes', role: 'img' } }), 'check');
 				return;
 			case 'date': td.setText(formatPropertyDate(v)); return;
 			default: td.setText(pid === 'file.size' ? `${Math.max(1, Math.round(Number(v) / 1024))} KB` : linkText(text(v)));
 		}
+	}
+
+	// ---------------------------------------------------------------------------------------------
+	// Editing a value
+
+	/** A note's property as it is now, from the metadata cache. */
+	private current(path: string, key: string): unknown {
+		const f = this.app.vault.getFileByPath(path);
+		return f ? this.app.metadataCache.getFileCache(f)?.frontmatter?.[key] ?? null : null;
+	}
+
+	/** The kind a property is edited as: as chosen for it, else as its value (or the pond's use of it) looks. */
+	private editKind(path: string, key: string, v: unknown = this.current(path, key)): PropertyType {
+		const chosen = this.app.metadataCache.getPropertyKind(key);
+		if (chosen) return chosen;
+		if (!isEmpty(v)) return propertyType(v);
+		return this.properties().find((p) => p.key === key)?.type ?? 'text';
+	}
+
+	/** Undo for changes made in the table (Mod+Z in the table), newest last. */
+	private undo: { path: string; key: string; had: boolean; value: unknown }[] = [];
+	/** A field open in a cell: redraws wait until it closes, so what is typed is not lost. */
+	private editing = false;
+
+	/** Edit a cell's value in a field in place: Enter or Tab keeps it (Tab moves on), Esc puts it back. */
+	private edit(td: HTMLElement, typed?: string): void {
+		const tr = td.parentElement!;
+		const path = tr.dataset.path!;
+		const pid = propertyId(td.dataset.col!);
+		if (!pid.startsWith('note.')) return;
+		const key = pid.slice(5);
+		const value = this.current(path, key);
+		const kind = this.editKind(path, key, value);
+		if (kind === 'checkbox') { void this.write(path, key, value !== true); return; }
+		if (kind === 'list') { this.editList(td, path, key, value, typed); return; }
+		this.editing = true;
+		td.empty();
+		td.addClass('is-editing');
+		const input = td.createEl('input', {
+			cls: 'database-input',
+			type: kind === 'number' ? 'number' : kind === 'date' ? 'date' : 'text',
+			attr: { 'aria-label': `${propertyName(this.base!, td.dataset.col!)} for ${tr.querySelector('.database-note')?.textContent ?? path}`, spellcheck: 'false' },
+		});
+		input.value = typed ?? (kind === 'date' ? text(value).slice(0, 10) : text(value));
+		let closed = false;
+		const close = async (keep: boolean, move?: 1 | -1) => {
+			if (closed) return;
+			let next: unknown;
+			if (keep) {
+				const raw = input.value.trim();
+				if (kind === 'number') {
+					if (raw !== '' && !Number.isFinite(Number(raw))) { input.addClass('is-invalid'); input.title = 'Not a number'; return; }
+					next = raw === '' ? null : Number(raw);
+				} else next = raw === '' ? null : raw;
+			}
+			closed = true;
+			this.editing = false;
+			const key2 = td.dataset.focusKey!;
+			this.activeKey = key2;
+			if (keep && JSON.stringify(next) !== JSON.stringify(value ?? null)) await this.write(path, key, next);
+			this.render();
+			const cell = this.findCell(key2, path, td.dataset.col!);
+			if (move) {
+				const cells = cell ? [...cell.parentElement!.querySelectorAll<HTMLElement>('td')] : [];
+				this.focusCell(cells[cells.indexOf(cell!) + move] ?? cell);
+			} else this.focusCell(cell);
+		};
+		input.addEventListener('keydown', (e) => {
+			e.stopPropagation();
+			if (e.key === 'Enter') { e.preventDefault(); void close(true); }
+			else if (e.key === 'Escape') { e.preventDefault(); void close(false); }
+			else if (e.key === 'Tab') { e.preventDefault(); void close(true, e.shiftKey ? -1 : 1); }
+		});
+		input.addEventListener('blur', () => { if (!closed) void close(true).then(() => undefined); });
+		input.focus();
+		if (typed === undefined) input.select();
+	}
+
+	/**
+	 * Edit a list as chips, as in a note's properties: type an item and press Enter (or a comma) to add it, choose
+	 * one the pond already uses from the suggestions, Backspace in the empty field removes the last chip, × removes
+	 * any. Enter in the empty field (or Tab, or leaving it) keeps the list; Esc puts it back as it was.
+	 */
+	private editList(td: HTMLElement, path: string, key: string, value: unknown, typed?: string): void {
+		const original = (Array.isArray(value) ? value : isEmpty(value) ? [] : [value]).map(text);
+		let items = [...original];
+		this.editing = true;
+		td.empty();
+		td.addClass('is-editing', 'is-editing-list');
+		const chips = td.createDiv({ cls: 'metadata-chips database-chips-editor' });
+		const input = createEl('input', {
+			cls: 'metadata-chip-input database-chip-input',
+			type: 'text',
+			attr: { 'aria-label': `Add to ${key} for ${td.parentElement!.querySelector('.database-note')?.textContent ?? path}`, spellcheck: 'false' },
+		});
+		const draw = () => {
+			chips.querySelectorAll('.metadata-chip').forEach((c) => c.remove());
+			items.forEach((item, i) => {
+				const chip = createSpan({ cls: 'metadata-chip', text: linkText(item) });
+				chip.title = item;
+				const x = chip.createEl('button', { cls: 'metadata-chip-remove', text: '×', attr: { type: 'button', tabindex: '-1', 'aria-label': `Remove ${item}` } });
+				// Keep the focus in the field: a click on × must not end the editing.
+				x.addEventListener('mousedown', (e) => e.preventDefault());
+				x.addEventListener('click', () => { items = items.filter((_, j) => j !== i); draw(); input.focus(); });
+				chips.insertBefore(chip, input);
+			});
+			input.placeholder = items.length ? '' : 'Add…';
+		};
+		chips.appendChild(input);
+		draw();
+		const add = () => {
+			const parts = input.value.split(',').map((p) => p.trim()).filter((p) => p && !items.some((i) => i.toLowerCase() === p.toLowerCase()));
+			input.value = '';
+			if (parts.length) { items = [...items, ...parts]; draw(); }
+		};
+		const suggestions = () => {
+			const have = new Set(items.map((i) => i.toLowerCase()));
+			return propertyValues(pondRows(this.app), key).map((v) => v.label).filter((l) => !have.has(l.toLowerCase()));
+		};
+		const suggest = new InputSuggest(input, { source: suggestions, onChoose: () => { add(); suggest.refresh(); }, cls: 'mod-property-suggest', anchor: td });
+		let closed = false;
+		const close = async (keep: boolean, move?: 1 | -1) => {
+			if (closed) return;
+			closed = true;
+			if (keep) add();
+			suggest.close();
+			this.editing = false;
+			const focusKey = td.dataset.focusKey!;
+			const col = td.dataset.col!;
+			this.activeKey = focusKey;
+			if (keep && JSON.stringify(items) !== JSON.stringify(original)) await this.write(path, key, items);
+			this.render();
+			const cell = this.findCell(focusKey, path, col);
+			if (move && cell) {
+				const cells = [...cell.parentElement!.querySelectorAll<HTMLElement>('td')];
+				this.focusCell(cells[cells.indexOf(cell) + move] ?? cell);
+			} else this.focusCell(cell);
+		};
+		input.addEventListener('keydown', (e) => {
+			e.stopPropagation();
+			if (e.key === 'Enter') { e.preventDefault(); if (input.value.trim()) add(); else void close(true); }
+			else if (e.key === ',') { e.preventDefault(); add(); }
+			else if (e.key === 'Backspace' && input.value === '' && items.length) { e.preventDefault(); items = items.slice(0, -1); draw(); }
+			else if (e.key === 'Escape') { e.preventDefault(); void close(false); }
+			else if (e.key === 'Tab') { e.preventDefault(); void close(true, e.shiftKey ? -1 : 1); }
+		});
+		input.addEventListener('blur', () => {
+			// Focus stays in the cell (a chip's ×, the suggestions) or the editing ends, keeping the list.
+			setTimeout(() => { if (!closed && document.activeElement !== input) void close(true); }, 0);
+		});
+		if (typed !== undefined) input.value = typed;
+		input.focus();
+	}
+
+	/** A cell by its key, or, when its note moved to another group, the same note's cell in the same column. */
+	private findCell(key: string, path: string, col: string): HTMLElement | null {
+		return this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(key)}"]`)
+			?? this.contentEl.querySelector<HTMLElement>(`tr[data-path="${CSS.escape(path)}"] td[data-col="${CSS.escape(col)}"]`);
+	}
+
+	/** Set a note's property (only it: the rest of the note's YAML is kept as written), remembering it for undo. */
+	private async write(path: string, key: string, value: unknown, remember = true): Promise<void> {
+		const f = this.app.vault.getFileByPath(path);
+		if (!f) return;
+		const before = this.app.metadataCache.getFileCache(f)?.frontmatter ?? {};
+		const had = Object.prototype.hasOwnProperty.call(before, key);
+		const old = before[key];
+		try {
+			await this.app.fileManager.processFrontMatter(f, (fm: Record<string, unknown>) => {
+				if (value === undefined) delete fm[key]; else fm[key] = value;
+			});
+			if (remember) {
+				this.undo.push({ path, key, had, value: old });
+				if (this.undo.length > 100) this.undo.shift();
+			}
+		} catch (e) {
+			new Notice(`${f.basename} was not changed: ${(e as Error).message}`);
+		}
+	}
+
+	/** Put back the last change made in the table. */
+	private async undoLast(): Promise<void> {
+		const u = this.undo.pop();
+		if (!u) { new Notice('Nothing to undo in this database.'); return; }
+		await this.write(u.path, u.key, u.had ? u.value : undefined, false);
+	}
+
+	private groupLabel(v: unknown): string {
+		const s = text(v);
+		return /^\d{4}-\d{2}-\d{2}$/.test(s) ? formatPropertyDate(s) : linkText(s);
 	}
 
 	/** The kind of value a column holds: as chosen for the property (Properties), else as the value looks. */
@@ -339,20 +653,9 @@ export class DatabaseView extends FileView {
 
 	/** The values `key` has across the pond, most used first, and "is empty". */
 	private chooseValue(key: string, type: PropertyType): void {
-		const counts = new Map<string, { value: unknown; n: number }>();
-		for (const r of pondRows(this.app)) {
-			const v = r.props[key];
-			for (const x of Array.isArray(v) ? v : [v]) {
-				if (isEmpty(x)) continue;
-				const k = text(x).toLowerCase();
-				const e = counts.get(k) ?? { value: x, n: 0 };
-				e.n++;
-				counts.set(k, e);
-			}
-		}
-		const values = [...counts.values()].sort((a, b) => b.n - a.n || text(a.value).localeCompare(text(b.value)));
-		const choices: ({ value: unknown; n: number } | null)[] = [...values, null];
-		const label = (c: { value: unknown; n: number } | null) => (c === null ? `${key} is empty` : `${this.groupLabel(c.value)} (${c.n})`);
+		const values = propertyValues(pondRows(this.app), key);
+		const choices: ({ value: unknown; count: number } | null)[] = [...values, null];
+		const label = (c: { value: unknown; count: number } | null) => (c === null ? `${key} is empty` : `${this.groupLabel(c.value)} (${c.count})`);
 		new ChoiceModal(this.app, `${key} is…`, choices, label, (c) => void this.addFilter(valueFilter(key, c?.value ?? null, type === 'list'))).open();
 	}
 

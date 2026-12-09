@@ -2,13 +2,24 @@
 
 ## Unreleased
 
+- **The Properties panel in the Jetty.** With the Database plugin on, a **Properties** panel lists every property your
+  notes use, by kind, with how many notes use each. Open a property for its values and their counts, a value for its
+  notes and their folders; → on a property makes a database of it, grouped by its values.
+- **Lists edited as chips in a database.** A list cell edits as a note's properties do: Enter or a comma adds an item,
+  suggestions offer the ones your notes already use, Backspace or × removes one, Esc puts the list back.
+- **Edit properties in a database's table.** Arrow keys move between cells; **Enter** edits one in place (or just
+  start typing), **Tab** keeps it and moves on, **Esc** puts it back. Lists are edited as comma-separated items, dates
+  with a picker; **Space** ticks a checkbox, **Delete** clears a value, **⌘Z** undoes the last change in the table, and
+  **Enter** on a name opens the note. Only the property changed is rewritten in the note.
+  For plugins: `fileManager.processFrontMatter` now rewrites only the properties your function changed (the rest keep
+  their order, quoting and comments) and throws, changing nothing, when a note's properties are not valid YAML (it
+  used to replace them). `updateFrontMatter(text, fn)` does the same to text.
 - **Databases: your notes in a table, by their properties.** The new built-in **Database** plugin (turn it on in
   Settings › Plugins) opens `.base` files as a table of notes, a column per property. **Filter** to a folder or to a
   property's value, **Group** by folder or by any property (a list's items each get a group), choose **Columns** by
   kind, and choose a heading to sort. Every change is saved to the file, which is the same format as Obsidian's
   Bases; filters can be written by hand (`court == "HCA"`, `topics.contains("duty")`, `due < today()`). **New
-  database** in the Jetty makes one, and databases are found in the Jetty's search. Reading only for now: editing
-  values in the table comes next.
+  database** in the Jetty makes one, and databases are found in the Jetty's search.
   For plugins: `propertyType`, `formatPropertyDate`, `PropertyType` and `PROPERTY_TYPES` are exported from `@fen/api`.
 - **Choose a new property's kind as you add it.** After naming a property no note uses yet, a row of kinds (text,
   list, number, checkbox, date) follows the name, with a guess from the name already chosen ("due" a date, "tags" a

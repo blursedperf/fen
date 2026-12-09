@@ -1,4 +1,4 @@
-import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+import { isMap, parse as parseYaml, parseDocument, stringify as stringifyYaml } from 'yaml';
 import { Events, type EventRef } from './events';
 import { TFile, TFolder, type TAbstractFile } from './files';
 import type { App } from './app';
@@ -459,6 +459,34 @@ export function withFrontMatter(text: string, fm: Record<string, unknown>): stri
 	return yaml === null ? `${block}${text.length && !text.startsWith('\n') ? '\n' : ''}${text}` : `${block}${body}`;
 }
 
+/**
+ * `text` with its properties changed by `fn`, which is given them as a plain object to change in place. Only what
+ * `fn` changed is rewritten: the other properties keep their order, quoting and comments. Throws, changing nothing,
+ * when the properties are not valid YAML (rather than replace what cannot be read).
+ */
+export function updateFrontMatter(text: string, fn: (frontmatter: Record<string, unknown>) => void): string {
+	const { yaml, body } = splitFrontMatter(text);
+	if (yaml === null) {
+		const fm: Record<string, unknown> = {};
+		fn(fm);
+		return withFrontMatter(text, fm);
+	}
+	const doc = parseDocument(yaml);
+	if (doc.errors.length) throw new Error('The properties are not valid YAML.');
+	if (doc.contents !== null && !isMap(doc.contents)) throw new Error('The properties are not a list of names and values.');
+	const before = (doc.toJS() ?? {}) as Record<string, unknown>;
+	const after = structuredClone(before);
+	fn(after);
+	if (doc.contents === null) (doc as { contents: unknown }).contents = doc.createNode({});
+	for (const k of Object.keys(before)) if (!(k in after)) doc.delete(k);
+	for (const [k, v] of Object.entries(after)) {
+		if (!(k in before) || JSON.stringify(before[k]) !== JSON.stringify(v)) doc.set(k, v);
+	}
+	if (Object.keys(after).length === 0) return body.replace(/^\r?\n/, '');
+	const out = doc.toString({ lineWidth: 0, nullStr: '' });
+	return `---\n${out}${out.endsWith('\n') ? '' : '\n'}---\n${body}`;
+}
+
 export class FileManager {
 	constructor(private app: App) {}
 
@@ -485,9 +513,7 @@ export class FileManager {
 		const ws = this.app.workspace;
 		const editor = ws.editorForFile(file);
 		const text = editor ? editor.getValue() : await this.app.vault.read(file);
-		const fm = parseFrontMatter(text) ?? {};
-		fn(fm);
-		const next = withFrontMatter(text, fm);
+		const next = updateFrontMatter(text, fn);
 		if (next === text) return;
 		if (editor) {
 			editor.replaceWhole(next);
