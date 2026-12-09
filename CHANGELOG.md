@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **AGLC4 checks the New South Wales Law Reports' brackets by year.** The NSWLR ran by year until 1981 and by
+  volume from 1982, so `[1976] 2 NSWLR 72` and `(1987) 13 NSWLR 162` are right, and `[1987] 13 NSWLR 162` is now
+  marked, with a fix to round brackets (and the other way for a volume before 1982).
 - **A welcome note in every new pond.** A new pond starts with *Welcome*, a note on how to use Fen with working
   examples to edit and try: the Jetty and its prefixes, headings, text, lists, tasks, tables, links, footnotes, the
   / menu, properties of every kind, and a database. A folder that already has notes is left as it is.

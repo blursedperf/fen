@@ -70,6 +70,17 @@ describe('flags incorrect and incomplete citations', () => {
 		expect(rules('*Mabo v Queensland [No 2]* [1992] 175 CLR 1.')).toContain('year-brackets');
 		expect(rules('*Donoghue v Stevenson* (1932) AC 562.')).toContain('year-brackets');
 	});
+	it('NSWLR: square brackets until 1981, round from 1982, when its volumes began', () => {
+		const wrong = analyseFootnote('*Beaton v McDivitt* [1987] 13 NSWLR 162.').issues.find((i) => i.rule === 'year-brackets');
+		expect(wrong?.message).toContain('from 1982');
+		expect(wrong?.fix?.insert).toBe('(1987)');
+		expect(rules('*Beaton v McDivitt* (1987) 13 NSWLR 162.')).not.toContain('year-brackets');
+		expect(rules('*Smith v Jones* [1976] 2 NSWLR 72.')).not.toContain('year-brackets');
+		const early = analyseFootnote('*Smith v Jones* (1976) 2 NSWLR 72.').issues.find((i) => i.rule === 'year-brackets');
+		expect(early?.fix?.insert).toBe('[1976]');
+		expect(rules('*Smith v Jones* [1982] 1 NSWLR 1.')).toContain('year-brackets');
+		expect(rules('*Smith v Jones* (1981) 2 NSWLR 1.')).toContain('year-brackets');
+	});
 	it('round brackets on a medium neutral citation', () => {
 		expect(rules('*Love v Commonwealth* (2020) HCA 3.')).toContain('mnc-brackets');
 	});

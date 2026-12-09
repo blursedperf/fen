@@ -6,7 +6,7 @@
  * element is expected next, and where a finished citation stops conforming. Element checks then look at
  * what was matched for formatting errors (missing italics, wrong brackets, and so on).
  */
-import { JURISDICTIONS, JURISDICTION_FIXES, LEG_PINPOINTS, MNC_COURTS, MONTHS, VOLUME_SERIES, YEAR_SERIES, escapeRe } from './data';
+import { JURISDICTIONS, JURISDICTION_FIXES, LEG_PINPOINTS, MNC_COURTS, MONTHS, VOLUME_SERIES, VOLUME_SERIES_FROM, YEAR_SERIES, escapeRe } from './data';
 import type { Issue } from './types';
 
 export type SourceKind =
@@ -583,6 +583,14 @@ const CASE_REPORTED: SourceSpec = {
 						out.push(issue(m, 'year-brackets', 'error', `${series} is organised by year: put the year in square brackets.`, 'r 2.2.1', { from: yFrom, to: year.to, insert: `[${y}]` }, yFrom, year.to));
 					} else if (!round && VOLUME_SERIES.has(series)) {
 						out.push(issue(m, 'year-brackets', 'error', `${series} is organised by volume: put the year in round brackets.`, 'r 2.2.1', { from: yFrom, to: year.to, insert: `(${y})` }, yFrom, year.to));
+					} else if (VOLUME_SERIES_FROM[series] && /^\d{4}$/.test(y)) {
+						// Arranged by year until a given year, then by volume: the year cited decides.
+						const from = VOLUME_SERIES_FROM[series]!;
+						if (!round && Number(y) >= from) {
+							out.push(issue(m, 'year-brackets', 'error', `${series} is organised by volume from ${from}: put the year in round brackets.`, 'r 2.2.1', { from: yFrom, to: year.to, insert: `(${y})` }, yFrom, year.to));
+						} else if (round && Number(y) < from) {
+							out.push(issue(m, 'year-brackets', 'error', `${series} was organised by year before ${from}: put the year in square brackets.`, 'r 2.2.1', { from: yFrom, to: year.to, insert: `[${y}]` }, yFrom, year.to));
+						}
 					}
 
 				}
