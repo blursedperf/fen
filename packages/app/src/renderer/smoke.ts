@@ -3266,7 +3266,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; changes saved to the file or the block', async () => {
+	await check('Database in a note: ![[x.base#View]] and a ```base block, in live preview and the reading view; changes saved to the file or the block; both from the slash menu', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;
 		const a = await vault.create('DB embed/Alpha.md', '---\ncourt: HL\nyear: 1932\n---\n');
@@ -3319,6 +3319,30 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (!el.querySelector('.markdown-reading-view .block-language-base .database-table')) problems.push('no block in the reading view');
 		if (!el.querySelector('.markdown-reading-view .database-embed .database-table')) problems.push('no embed in the reading view');
 		await view.setMode('source');
+		// The slash menu inserts a block for the note's folder, and embeds a database chosen from the pond.
+		const cm = view.editor.cm;
+		const slash = async (query: string) => {
+			view.editor.setValue('Start\n');
+			view.editor.setCursor({ line: 1, ch: 0 });
+			cm.focus();
+			cm.dispatch({ changes: { from: cm.state.doc.length, insert: query }, selection: { anchor: cm.state.doc.length + query.length }, userEvent: 'input.type' });
+			await until(() => !!document.querySelector('.suggestion-container .suggestion-item'), 2000);
+			cm.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			await sleep(100);
+		};
+		await slash('/database');
+		if (!view.editor.getValue().includes('```base\nfilters: file.inFolder("DB embed")\nviews:')) problems.push(`slash block: ${JSON.stringify(view.editor.getValue())}`);
+		await slash('/embed a database');
+		const picker = document.querySelector<HTMLInputElement>('.modal-container .prompt-input');
+		if (!picker) problems.push('no database picker');
+		else {
+			picker.value = 'Cases';
+			picker.dispatchEvent(new Event('input', { bubbles: true }));
+			await sleep(80);
+			picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+			await sleep(120);
+			if (view.editor.getValue() !== 'Start\n![[Cases.base]]') problems.push(`slash embed: ${JSON.stringify(view.editor.getValue())}`);
+		}
 		leaf.detach();
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
 		await sleep(100);

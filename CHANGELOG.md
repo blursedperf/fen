@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Databases from the slash menu.** With the Database plugin on, type **/database** in a note to insert a
+  ```` ```base ```` block showing the notes in the note's folder, or **/embed a database** to choose one of your
+  `.base` files and embed it.
+
 ## v0.33.0
 
 - **Databases in notes.** `![[Cases.base]]` shows a database in a note (`![[Cases.base#View]]` a view of it, with an

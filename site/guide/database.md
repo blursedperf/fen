@@ -68,6 +68,9 @@ A database can sit in a note, between your paragraphs:
   ```
   ````
 
+Type **/database** in a note to insert a block that shows the notes in the note's folder, ready to filter and
+group; **/embed a database** chooses one of your `.base` files and embeds it.
+
 Both work as a database in a pane does: filter, group, sort and edit values in the table. A change to the view is
 saved where it is written: in the `.base` file for an embed, in the block for a block. In live preview, put the
 cursor in the block (or choose the **</>** button on it) to see and edit its text.

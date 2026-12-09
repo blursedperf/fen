@@ -6,7 +6,7 @@
  */
 import { syntaxTree } from '@codemirror/language';
 import { evaluate, formatNumber, looksLikeMath, prettyExpression } from './calc';
-import { type App, type Editor, type EditorPosition, EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo, fuzzyScore, setIcon } from '@fen/api';
+import { type App, type Editor, type EditorPosition, EditorSuggest, type EditorSuggestContext, type EditorSuggestTriggerInfo, FuzzySuggestModal, type TFile, fuzzyScore, setIcon } from '@fen/api';
 
 /** Where the cursor goes in a template, and (optionally) where a selection from there ends. */
 export const CURSOR = '\u2038';
@@ -33,6 +33,27 @@ export interface SlashItem {
 	when?: (app: App) => boolean;
 }
 
+/** The Database plugin is on: its items are offered. */
+const databases = (app: App) => app.plugins.enabledPlugins.has('database');
+
+/** A ```base block showing the notes in the folder of the note being written (every note, at the top of the pond). */
+function databaseBlock(app: App): string {
+	const folder = app.workspace.getActiveFile()?.parent?.path ?? '';
+	const filter = folder && folder !== '/' ? `filters: file.inFolder(${JSON.stringify(folder)})\n` : '';
+	return `\`\`\`base\n${filter}views:\n  - type: table\n    name: Table\n\`\`\`\n${CURSOR}`;
+}
+
+/** The pond's databases, to choose one to embed. */
+class DatabaseChooser extends FuzzySuggestModal<TFile> {
+	constructor(app: App, private chosen: (f: TFile) => void) {
+		super(app);
+		this.setPlaceholder('Embed the database…');
+	}
+	getItems(): TFile[] { return this.app.vault.getFiles().filter((f) => f.extension === 'base').sort((a, b) => a.path.localeCompare(b.path)); }
+	getItemText(f: TFile): string { return f.path.replace(/\.base$/, ''); }
+	onChooseItem(f: TFile): void { this.chosen(f); }
+}
+
 const today = () => new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** A table with `cols` columns and `rows` empty rows, its headings blank too; the caret is in the first heading. */
@@ -56,6 +77,24 @@ export const SLASH_ITEMS: SlashItem[] = [
 	{ id: 'table2', name: 'Table, two columns', icon: 'table', aliases: ['grid', 'compare', 'versus'], hint: '2 × 3', kind: 'block', text: () => table(2, 3) },
 	{ id: 'code', name: 'Code block', icon: 'code', aliases: ['fence', 'pre'], hint: '```', kind: 'block', text: () => `\`\`\`\n${CURSOR}\n\`\`\`` },
 	{ id: 'divider', name: 'Divider', icon: 'minus', aliases: ['hr', 'rule', 'line', 'separator'], hint: '---', kind: 'block', text: () => `---\n${CURSOR}` },
+	{
+		id: 'database', name: 'Database', icon: 'table-2', aliases: ['base', 'table of notes', 'query', 'properties', 'bases'], hint: '```base', kind: 'block',
+		when: databases, text: databaseBlock,
+	},
+	{
+		id: 'database-embed', name: 'Embed a database', icon: 'table', aliases: ['base', 'bases', 'embed'], hint: '![[….base]]', kind: 'inline',
+		when: (app) => databases(app) && app.vault.getFiles().some((f) => f.extension === 'base'),
+		run: (app, editor) => {
+			const at = editor.getCursor();
+			const source = app.workspace.getActiveFile()?.path ?? '';
+			new DatabaseChooser(app, (f) => {
+				const link = `![[${app.metadataCache.fileToLinktext(f, source, false)}]]`;
+				editor.replaceRange(link, at);
+				editor.setCursor({ line: at.line, ch: at.ch + link.length });
+				editor.focus();
+			}).open();
+		},
+	},
 	{ id: 'link', name: 'Link to a note', icon: 'link', aliases: ['wikilink', 'reference'], hint: '[[', kind: 'inline', text: () => `[[${CURSOR}]]` },
 	{ id: 'embed', name: 'Embed a recording, PDF or picture', icon: 'paperclip', aliases: ['attachment', 'image', 'audio', 'video', 'pdf'], hint: '![[', kind: 'inline', text: () => `![[${CURSOR}]]` },
 	{
