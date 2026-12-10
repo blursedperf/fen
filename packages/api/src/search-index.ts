@@ -364,6 +364,29 @@ function fuzzyLower(q: string, t: string): number | null {
 	return score - t.length * 0.01;
 }
 
+/**
+ * A line of Markdown as it reads, for a search result: without list, quote and heading marks, footnote labels,
+ * emphasis and code marks, and with links as their text. `lineStart`: the text begins the line (so its marks are
+ * the line's).
+ */
+export function plainLine(text: string, lineStart = true): string {
+	let t = text;
+	if (lineStart) {
+		t = t.replace(/^\s*\[\^[^\]\s]+\]:\s*/, '')
+			.replace(/^\s*(?:>\s*)+/, '')
+			.replace(/^\s*#{1,6}\s+/, '')
+			.replace(/^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/, '');
+	}
+	return t
+		.replace(/\[\^[^\]\s]+\]/g, '')
+		.replace(/!?\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
+		.replace(/!?\[\[([^\]]+)\]\]/g, '$1')
+		.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.replace(/(\*\*|__|~~|==|%%)/g, '')
+		.replace(/(^|[^\p{L}\p{N}*])\*(?=\S)([^*]*?\S)\*(?![\p{L}\p{N}*])/gu, '$1$2')
+		.replace(/`([^`]*)`/g, '$1');
+}
+
 /** The line with the first match (the phrase, else the first word), trimmed around it, with highlights. */
 function snippet(d: Doc, words: string[], phrase: string, quoted = false): { line: number; snippet: string; ranges: [number, number][] } {
 	let at = words.length > 1 || quoted ? d.lower.indexOf(phrase) : -1;
@@ -383,7 +406,7 @@ function snippet(d: Doc, words: string[], phrase: string, quoted = false): { lin
 	let from = start;
 	let to = end;
 	if (to - from > 160) { from = Math.max(start, at - 60); to = Math.min(end, from + 160); }
-	const text = d.text.slice(from, to);
+	const text = plainLine(d.text.slice(from, to), from === start);
 	const lower = text.toLowerCase();
 	const ranges: [number, number][] = [];
 	for (const w of words) {

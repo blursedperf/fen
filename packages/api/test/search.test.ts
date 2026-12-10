@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SearchIndex, parseTextQuery, tokenize } from '../src/search-index';
+import { SearchIndex, parseTextQuery, plainLine, tokenize } from '../src/search-index';
 import { Usage, frecency } from '../src/usage';
 // @ts-expect-error: plain JS module shared with the benchmark script
 import { makeFixture } from '../../../scripts/fixture.mjs';
@@ -174,5 +174,16 @@ describe('typing narrows the last matches', () => {
 		expect(idx.searchHeadings('held').total).toBe(1);
 		idx.setHeadings('Contracts/Formation/Carlill.md', [h('Held')]);
 		expect(idx.searchHeadings('held').total).toBe(2);
+	});
+});
+
+describe('plainLine', () => {
+	it('reads a line of Markdown as text', () => {
+		expect(plainLine('[^1]: *Mabo v Queensland (No 2)* (1992) 175 CLR 1.')).toBe('Mabo v Queensland (No 2) (1992) 175 CLR 1.');
+		expect(plainLine('- [ ] Read **Donoghue** and [[Second note|the brief]][^2]')).toBe('Read Donoghue and the brief');
+		expect(plainLine('> A `code` and [a link](https://x.y) and ==mark==')).toBe('A code and a link and mark');
+		expect(plainLine('## Heading')).toBe('Heading');
+		expect(plainLine('2 * 3 * 4 stays', false)).toBe('2 * 3 * 4 stays');
+		expect(plainLine('- not a list here', false)).toBe('- not a list here');
 	});
 });
