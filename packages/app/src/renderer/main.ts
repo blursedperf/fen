@@ -108,7 +108,10 @@ async function welcome() {
 				if (await host.app.openVault(r.path)) return;
 				status.setText(`The folder for “${r.name}” is not there any more. Remove it from the list with ×.`);
 			};
-			text.addEventListener('click', () => { void open(); });
+			item.addEventListener('click', (e) => {
+				if ((e.target as HTMLElement).closest('.welcome-recent-remove')) return;
+				void open();
+			});
 			text.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void open(); } });
 			if (host.app.forgetVault) {
 				const x = item.createEl('button', { cls: 'clickable-icon welcome-recent-remove', attr: { type: 'button', 'aria-label': `Remove ${r.name} from the list (the folder stays)`, title: 'Remove from the list (the folder stays)' } });

@@ -102,7 +102,10 @@ export class UnlockModal extends Modal {
 		const input = secretField(contentEl, 'Passphrase', null, (v) => { this.pass = v; }, () => { void submit(); });
 		new Setting(contentEl)
 			// Hand the waiting caller to the recovery dialog before closing, so it waits for that instead.
-			.addButton((b) => b.setButtonText('Use the recovery key…').onClick(() => { const r = this.resolve; this.resolve = () => undefined; this.close(); new RecoverModal(this.app, r).open(); }))
+			.addButton((b) => {
+				b.setButtonText('Use the recovery key…').onClick(() => { const r = this.resolve; this.resolve = () => undefined; this.close(); new RecoverModal(this.app, r).open(); });
+				b.buttonEl.addClass('lock-recovery-btn');
+			})
 			.addButton((b) => b.setButtonText('Cancel').onClick(() => this.close()))
 			.addButton((b) => b.setButtonText('Unlock').setCta().onClick(() => { void submit(); }));
 		window.setTimeout(() => input.focus(), 0);

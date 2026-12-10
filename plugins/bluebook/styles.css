@@ -113,6 +113,7 @@
 	flex-shrink: 0;
 }
 .bb-pv-meta {
+	min-width: 0;
 	font-family: var(--font-chrome);
 	font-size: var(--text-xs, 11px);
 	color: var(--text-muted);
@@ -124,6 +125,19 @@
 	display: flex;
 	align-items: center;
 	gap: 2px;
+	flex-shrink: 0;
+}
+.bb-pv-controls .clickable-icon {
+	width: calc(var(--subheader-band, 28px) - 4px);
+	height: calc(var(--subheader-band, 28px) - 4px);
+}
+body.is-touch .bb-pv-toolbar {
+	height: auto;
+	min-height: 40px;
+}
+body.is-touch .bb-pv-controls .clickable-icon {
+	min-width: 36px;
+	min-height: 36px;
 }
 .bb-pv-stage {
 	position: relative;

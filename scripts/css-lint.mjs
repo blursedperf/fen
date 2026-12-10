@@ -14,7 +14,13 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The stylesheets checked: the app's, and each built-in plugin's that is written on the tokens. */
-const FILES = ['packages/app/src/renderer/app.css', 'plugins/pomodoro-flashcards/styles.css', 'plugins/database/styles.css', 'plugins/daily-planner/styles.css'];
+const FILES = [
+	'packages/app/src/renderer/app.css',
+	'plugins/pomodoro-flashcards/styles.css',
+	'plugins/database/styles.css',
+	'plugins/daily-planner/styles.css',
+	'plugins/task-docket/styles.css',
+];
 /** Selector fragments allowed a raw value, with why. */
 const ALLOW = [
 	['body.is-frameless', 'padding', 'room for the window buttons: sized by the system (env) or the macOS traffic lights'],
@@ -32,6 +38,7 @@ const ALLOW = [
 	['.is-compact .modal.mod-settings', 'padding', 'clear of the Dynamic Island, sized by the system (env)'],
 	['.is-compact .pomo-fc-view-root', 'padding', 'Pomodoro Flashcards on a phone: clear of the home indicator (env)'],
 	['.mod-mobile .pomo-fc-modal-dialog .pomo-fc-modal-header', 'padding', 'Pomodoro Flashcards on a phone: clear of the Dynamic Island (env)'],
+	['.is-compact .dp-body', 'padding', 'Daily Planner on a phone: clear of the home indicator (env)'],
 	['.is-compact .vertical-tab-content-container', 'padding', 'clear of the home indicator, sized by the system (env)'],
 ];
 

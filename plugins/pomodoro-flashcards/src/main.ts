@@ -113,13 +113,21 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 		// Status Bar Indicator (Desktop and Tablet)
 		if (!Platform.isPhone) {
 			this.statusBarEl = this.addStatusBarItem();
-			this.statusBarEl.addClass("pomo-fc-statusbar");
+			this.statusBarEl.addClass("pomo-fc-statusbar", "mod-clickable");
+			this.statusBarEl.setAttribute("role", "button");
+			this.statusBarEl.setAttribute("tabindex", "0");
 			this.statusBarEl.setAttribute(
 				"title",
 				"Click to open Pomodoro Flashcards · Right-click to Start/Pause timer"
 			);
 			this.registerDomEvent(this.statusBarEl, "click", () => {
 				void this.activateStudyView();
+			});
+			this.registerDomEvent(this.statusBarEl, "keydown", (e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					void this.activateStudyView();
+				}
 			});
 			this.registerDomEvent(this.statusBarEl, "contextmenu", (evt) => {
 				evt.preventDefault();

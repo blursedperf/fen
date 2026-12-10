@@ -43,7 +43,7 @@ export class PagePreviewView extends ItemView {
 		this.infoEl = bar.createSpan({ cls: 'aglc-pv-info' });
 		const buttons = bar.createDiv({ cls: 'aglc-pv-buttons' });
 		const button = (icon: string, label: string, onClick: () => void) => {
-			const b = buttons.createEl('button', { cls: 'clickable-icon' });
+			const b = buttons.createEl('button', { cls: 'clickable-icon', attr: { type: 'button', title: label } });
 			setIcon(b, icon);
 			b.setAttribute('aria-label', label);
 			b.addEventListener('click', onClick);

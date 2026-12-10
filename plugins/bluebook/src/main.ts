@@ -90,8 +90,17 @@ export default class BluebookPlugin extends Plugin {
 		);
 
 		this.statusEl = this.addStatusBarItem();
-		this.statusEl.addClass('bb-status');
+		this.statusEl.addClass('bb-status', 'mod-clickable');
+		this.statusEl.setAttribute('role', 'button');
+		this.statusEl.setAttribute('tabindex', '0');
+		this.statusEl.setAttribute('aria-label', 'Show Bluebook issues');
 		this.statusEl.addEventListener('click', () => { this.openIssuesModal(); });
+		this.statusEl.addEventListener('keydown', (e) => {
+			if (e.key === 'Enter' || e.key === ' ') {
+				e.preventDefault();
+				this.openIssuesModal();
+			}
+		});
 		this.renderStatus([], null, true, this.settings.mode);
 
 		this.registerEditorExtension([

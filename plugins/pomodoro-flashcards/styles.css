@@ -19,10 +19,11 @@ body {
 	--pomo-ring: calc(var(--control-h) * 2);
 	/* The timer's colour, by phase (the view sets a break's), and the four ratings'. */
 	--pomo-phase-accent: var(--interactive-accent);
-	--pomo-rate-again: var(--color-red);
-	--pomo-rate-hard: var(--color-orange);
-	--pomo-rate-good: var(--color-green);
-	--pomo-rate-easy: var(--color-blue);
+	--pomo-phase-text: var(--text-accent);
+	--pomo-rate-again: var(--text-error);
+	--pomo-rate-hard: var(--text-warning);
+	--pomo-rate-good: var(--text-success);
+	--pomo-rate-easy: var(--text-accent);
 }
 
 /* A touch screen: big buttons at least a finger's width, whatever the density. */
@@ -39,14 +40,17 @@ body.is-touch {
 	padding: var(--pomo-pad) var(--pomo-pad-x);
 	gap: var(--pomo-pad);
 	box-sizing: border-box;
+	container-type: inline-size;
 }
 
 .pomo-fc-view-root[data-phase="short-break"] {
-	--pomo-phase-accent: var(--color-green);
+	--pomo-phase-accent: var(--fen-green-text, var(--color-green));
+	--pomo-phase-text: var(--text-success);
 }
 
 .pomo-fc-view-root[data-phase="long-break"] {
-	--pomo-phase-accent: var(--color-blue);
+	--pomo-phase-accent: var(--fen-blue-fill, var(--interactive-accent));
+	--pomo-phase-text: var(--text-accent);
 }
 
 /* --------------------------------------------------------------------------
@@ -126,7 +130,7 @@ body.is-touch {
 	font-weight: var(--font-semibold);
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	color: var(--pomo-phase-accent);
+	color: var(--pomo-phase-text);
 }
 
 .pomo-fc-dots {
@@ -263,7 +267,7 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 }
 
 .pomo-fc-btn-primary:hover {
-	filter: brightness(1.08);
+	background-color: color-mix(in srgb, var(--pomo-phase-accent) 85%, black);
 }
 
 /* --------------------------------------------------------------------------
@@ -922,13 +926,14 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 
 .mod-mobile .pomo-fc-modal-dialog button.pomo-fc-header-save-btn {
 	padding: 0 var(--space-4);
-	height: max(var(--control-h), 32px);
+	height: 44px;
+	min-height: 44px;
 	flex-shrink: 0;
 }
 
 .mod-mobile .pomo-fc-modal-dialog .pomo-fc-modal-scroll-body {
 	height: 100%;
-	overflow-y: scroll;
+	overflow-y: auto;
 	overscroll-behavior-y: contain;
 	padding: var(--pomo-pad) var(--pomo-pad-x) var(--space-8);
 }
@@ -955,7 +960,7 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
    8. Narrow panes and phones
    -------------------------------------------------------------------------- */
 
-@media (max-width: 600px) {
+@container (max-width: 520px) {
 	/* The timer on the first row, its controls on a full-width row of their own. */
 	.pomo-fc-banner-main-row {
 		flex-wrap: wrap;

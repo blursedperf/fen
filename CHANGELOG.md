@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Daily Planner visual polish.** The **Daily** plank now shows a two-column layout in the wide Jetty (sticky month calendar beside today's agenda above the fold) and a collapsible week strip in narrow sidebars; the **Daily Planner** tab trims duplicate header controls, scales its timeline with the Density setting, adds half-hour guide lines and a live current-time gutter label, distinguishes short and long time blocks with durations, tints weekends in Week and Month views, collapses Month cells cleanly in narrow panes, and updates `QuickAddModal` fields live.
+- **Whole-app visual, contrast, focus and touch polish.**
+  - **Dark Jetty in light mode** now resolves its own hover, selection, focus, surface, highlight and shadow tokens rather than inheriting light-mode values.
+  - **Keyboard focus & overlays:** focus rings work again on widgets inside Live Preview and Find/Replace; autocomplete popups now open above Hover Preview and modals; `date` and `time` inputs match other fields; menu labels and iconless menus render cleanly; the active pane's tab shows a crisp top accent bar.
+  - **Media, PDF, Properties & Tables:** fullscreen video controls stay legible in light mode and wrap cleanly in narrow panes; the PDF quote button stays opaque on hover; inverted PDF pages use the dark canvas; Reading-view tables scroll sideways when wide; Properties date pickers follow Fen's theme rather than the OS scheme.
+  - **Touch, compact & dialogs:** touch view-header buttons fit without clipping, notices clear the status bar, compact Settings keeps its close button unclipped and adds edge fades on scrollable tab strips, Unlock separates *Use the recovery key…* on the left, and Welcome recent ponds truncate cleanly.
+  - **Built-in plugins:** Database fixes the sticky Note Name focus highlight, follows *Table density*, and adds row hover and touch targets; Task Docket styles `@` / priority suggestion rows horizontally; AGLC4 removes the double tooltip frame, switches to contrast-safe text tokens, aligns its preview toolbar and fixes clipped table bottom borders; Pomodoro Flashcards fixes light-mode contrast and uses container queries so narrow split panes stay tidy; status bar controls gain consistent hover, touch and keyboard activation.
+
 ## v1.2.0
 
 - **Daily Planner plugin: a Daily plank in the Jetty and a planner tab.** Turn on **Daily Planner** in **Settings → Plugins** for daily plain-Markdown notes (default `Daily/YYYY-MM-DD.md`), a **Daily** plank in the Jetty with a compact month calendar, today's note, schedule blocks, tasks and recent daily notes, and a **Daily Planner** workspace tab with **Day** (hour-by-hour time-block timeline, tasks with progress and carry-over, quick note capture and Markdown preview), **Week**, and **Month** views. Includes tasks due or scheduled across the pond and commands for navigating daily notes and carrying over unfinished tasks.

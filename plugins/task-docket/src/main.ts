@@ -118,8 +118,16 @@ export default class TaskDocketPlugin extends Plugin {
 		if (!this.statusEl) {
 			this.statusEl = this.addStatusBarItem();
 			this.statusEl.addClass("task-docket-status", "mod-clickable");
+			this.statusEl.setAttr("role", "button");
+			this.statusEl.setAttr("tabindex", "0");
 			this.statusEl.setAttr("aria-label", "Show tasks");
 			this.registerDomEvent(this.statusEl, "click", () => void this.activateView());
+			this.registerDomEvent(this.statusEl, "keydown", (e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					void this.activateView();
+				}
+			});
 		}
 		const { overdue, dueToday } = this.dueCounts();
 		this.statusEl.empty();

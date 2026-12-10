@@ -22,7 +22,7 @@
 	min-width: 16px; padding: 0 var(--space-1); border-radius: 8px; font-size: var(--text-xs); line-height: 16px; text-align: center;
 	color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.14);
 }
-.database-tool-icon .svg-icon, .database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: 14px; height: 14px; }
+.database-tool-icon .svg-icon, .database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 /* The filters: a row each, "Where [property] [test] [value] ×", then Add filter. */
 .database-filters {
 	display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-4);
@@ -57,10 +57,11 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-more { padding: var(--space-2) 0; color: var(--text-faint); font-size: var(--text-sm); }
 
 .database-table {
-	border-collapse: separate; border-spacing: 0; min-width: 100%; font-variant-numeric: tabular-nums; line-height: 1.45;
+	border-collapse: separate; border-spacing: 0; min-width: 100%; font-variant-numeric: tabular-nums;
+	font-size: var(--table-font-size, 1em); line-height: var(--table-line-height, 1.45);
 	background: var(--background-primary); border: var(--border-width) solid var(--fen-border-subtle);
 }
-.database-table th, .database-table td { padding: var(--space-1) var(--space-3); text-align: left; vertical-align: top; }
+.database-table th, .database-table td { padding: var(--table-pad-y, var(--space-1)) var(--table-pad-x, var(--space-3)); text-align: left; vertical-align: top; }
 /* Values keep to one line (the table scrolls sideways instead); a list's chips may wrap, within a sensible width. */
 .database-table td { white-space: nowrap; }
 .database-table td.is-list { white-space: normal; min-width: 12em; }
@@ -80,7 +81,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table td.is-number { text-align: right; }
 .database-table td.is-error { color: var(--text-error); }
 .database-check { display: flex; color: var(--fen-blue-text); }
-.database-check .svg-icon { width: 14px; height: 14px; }
+.database-check .svg-icon { width: var(--icon-sm); height: var(--icon-sm); }
 .database-table .database-note {
 	height: auto; min-height: 0; padding: 0; border: none; background: none; box-shadow: none;
 	font: inherit; color: var(--fen-blue-text); text-align: left; cursor: var(--cursor);
@@ -94,6 +95,8 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	padding: var(--space-1) var(--space-2); border: none; border-radius: 0; background: none; box-shadow: none;
 	font: inherit; font-weight: var(--font-semibold); color: var(--text-normal); cursor: var(--cursor);
 }
+.database-group .database-group-toggle:hover { background: var(--fen-hover); }
+.database-table tbody tr:hover > td { background: var(--table-hover); }
 .database-group-chevron { display: flex; color: var(--text-faint); }
 .database-group-label.is-none { color: var(--text-muted); font-style: italic; font-weight: var(--font-normal); }
 .database-group-count { margin-left: var(--space-1); color: var(--text-faint); font-weight: var(--font-normal); font-size: var(--text-xs); }
@@ -123,7 +126,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	box-shadow: calc(-1 * var(--space-4)) 0 0 var(--background-primary);
 }
 .database-table thead th[data-col="file.name"] { z-index: 2; }
-.database-table td[data-col="file.name"]:focus { background: color-mix(in srgb, var(--fen-selected) 100%, var(--background-primary)); }
+.database-table td[data-col="file.name"]:focus { background: var(--fen-selected), var(--background-primary); }
 .database-group .database-group-toggle { position: sticky; left: var(--border-width); width: auto; }
 
 /* A list being edited: its chips, each with ×, and a field for the next item, wrapping within the cell. */
@@ -157,8 +160,14 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	.database-toolbar { flex-wrap: nowrap; padding-inline: var(--space-2); }
 	.database-toolbar .database-tool-label { display: none; }
 	.database-views { min-width: 0; overflow-x: auto; scrollbar-width: none; margin-right: var(--space-1); }
+	.database-views::-webkit-scrollbar { display: none; }
 	.database-view-tab { white-space: nowrap; }
 	.database-scroll { padding-inline: var(--space-2); }
 	.database-table td[data-col="file.name"] { max-width: 11em; }
 	.database-table td[data-col="file.name"] .database-note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
+
+body.is-touch .database-toolbar button,
+body.is-touch .database-filters button,
+body.is-touch .database-filter :is(select, input) { min-height: 36px; }
+body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18px; height: 18px; }
