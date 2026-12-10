@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.2.0
 
 - **Daily Planner plugin: a Daily plank in the Jetty and a planner tab.** Turn on **Daily Planner** in **Settings → Plugins** for daily plain-Markdown notes (default `Daily/YYYY-MM-DD.md`), a **Daily** plank in the Jetty with a compact month calendar, today's note, schedule blocks, tasks and recent daily notes, and a **Daily Planner** workspace tab with **Day** (hour-by-hour time-block timeline, tasks with progress and carry-over, quick note capture and Markdown preview), **Week**, and **Month** views. Includes tasks due or scheduled across the pond and commands for navigating daily notes and carrying over unfinished tasks.
 
