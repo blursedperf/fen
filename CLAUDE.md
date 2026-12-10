@@ -113,7 +113,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **0.33.6** (panels are called planks and subjects stashes; database filters as sentences, any number, all or any; databases in notes keep their table while they save). 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.0.0**, the first major version (one click edits a database cell; selected text in a note's fields takes the theme's colour). 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 

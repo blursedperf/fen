@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.0.0
 
 - **One click edits a database cell.** Clicking a value in a database's table opens it for editing straight away (a
   double-click is no longer needed); clicking a note's name still opens the note, and a checkbox still ticks itself.
