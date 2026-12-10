@@ -1,0 +1,416 @@
+/**
+ * Reactive vault index and plain-Markdown mutations for Daily Planner.
+ * Strictly respects locked notes: never reads or displays content from locked files.
+ */
+import { type App, TFile, normalizePath } from '@fen/api';
+import { dailyNotePath, dateFromDailyNotePath, isoDate, nowTime } from './dates';
+import {
+	type DailyHeadings,
+	type DailyNoteData,
+	type PlannerTask,
+	type TimeBlock,
+	carryOverTasks,
+	defaultDailyTemplate,
+	extractUnfinishedTasks,
+	formatTaskLine,
+	formatTimeBlockLine,
+	insertUnderHeading,
+	parseDailyNote,
+	parsePondTasks,
+	renderTemplate,
+	toggleLineCheck,
+} from './parser';
+import type { DailyPlannerSettings } from './settings';
+
+export interface DaySummary {
+	iso: string;
+	file: TFile | null;
+	locked: boolean;
+	blocks: TimeBlock[];
+	dailyTasks: PlannerTask[];
+	pondTasks: PlannerTask[];
+	overdueTasks: PlannerTask[];
+	notesMarkdown: string;
+	totalItems: number;
+	doneItems: number;
+}
+
+export class DailyPlannerStore {
+	private app: App;
+	private getSettings: () => DailyPlannerSettings;
+
+	/** Existing daily notes by ISO date. */
+	private dailyFiles = new Map<string, TFile>();
+	/** Parsed daily note data by ISO date (only unlocked notes). */
+	private dailyData = new Map<string, DailyNoteData>();
+	/** Dated tasks from non-daily notes, keyed by vault path. */
+	private pondTasksByPath = new Map<string, PlannerTask[]>();
+	/** Ready flag after initial vault scan completes. */
+	public ready = false;
+
+	constructor(app: App, getSettings: () => DailyPlannerSettings) {
+		this.app = app;
+		this.getSettings = getSettings;
+	}
+
+	private headings(): DailyHeadings {
+		const s = this.getSettings();
+		return { schedule: s.scheduleHeading, tasks: s.tasksHeading, notes: s.notesHeading };
+	}
+
+	/** Full rescan of the pond (on load, settings change, or lock change). */
+	async rebuild(): Promise<void> {
+		const nextFiles = new Map<string, TFile>();
+		const nextData = new Map<string, DailyNoteData>();
+		const nextPond = new Map<string, PlannerTask[]>();
+		const s = this.getSettings();
+		const headings = this.headings();
+
+		for (const file of this.app.vault.getMarkdownFiles()) {
+			const dailyIso = dateFromDailyNotePath(file.path, s.folder, s.dateFormat);
+			if (dailyIso) nextFiles.set(dailyIso, file);
+			if (this.app.isLocked(file)) continue;
+			let content = '';
+			try {
+				content = await this.app.vault.cachedRead(file);
+			} catch {
+				continue;
+			}
+			if (dailyIso) {
+				nextData.set(dailyIso, parseDailyNote(content, file.path, s.defaultBlockMinutes, headings));
+			} else {
+				const tasks = parsePondTasks(content, file.path);
+				if (tasks.length) nextPond.set(file.path, tasks);
+			}
+		}
+
+		this.dailyFiles = nextFiles;
+		this.dailyData = nextData;
+		this.pondTasksByPath = nextPond;
+		this.ready = true;
+	}
+
+	/** Incrementally reindex a single file after create/modify. */
+	async reindexFile(file: TFile): Promise<void> {
+		const s = this.getSettings();
+		const dailyIso = dateFromDailyNotePath(file.path, s.folder, s.dateFormat);
+		if (dailyIso) {
+			this.dailyFiles.set(dailyIso, file);
+			if (this.app.isLocked(file)) {
+				this.dailyData.delete(dailyIso);
+				return;
+			}
+			try {
+				const content = await this.app.vault.cachedRead(file);
+				this.dailyData.set(dailyIso, parseDailyNote(content, file.path, s.defaultBlockMinutes, this.headings()));
+			} catch {
+				this.dailyData.delete(dailyIso);
+			}
+		} else {
+			if (this.app.isLocked(file)) {
+				this.pondTasksByPath.delete(file.path);
+				return;
+			}
+			try {
+				const content = await this.app.vault.cachedRead(file);
+				const tasks = parsePondTasks(content, file.path);
+				if (tasks.length) this.pondTasksByPath.set(file.path, tasks);
+				else this.pondTasksByPath.delete(file.path);
+			} catch {
+				this.pondTasksByPath.delete(file.path);
+			}
+		}
+	}
+
+	/** Remove a deleted or renamed-away path from the index. */
+	removePath(path: string): void {
+		const s = this.getSettings();
+		const dailyIso = dateFromDailyNotePath(path, s.folder, s.dateFormat);
+		if (dailyIso) {
+			if (this.dailyFiles.get(dailyIso)?.path === path) {
+				this.dailyFiles.delete(dailyIso);
+				this.dailyData.delete(dailyIso);
+			}
+		}
+		this.pondTasksByPath.delete(path);
+	}
+
+	getDailyFile(iso: string): TFile | null {
+		const indexed = this.dailyFiles.get(iso);
+		if (indexed) return indexed;
+		const s = this.getSettings();
+		const path = normalizePath(dailyNotePath(iso, s.folder, s.dateFormat));
+		const f = this.app.vault.getAbstractFileByPath(path);
+		if (f instanceof TFile) {
+			this.dailyFiles.set(iso, f);
+			return f;
+		}
+		return null;
+	}
+
+	/** Ensure nested folders exist for `filePath`, then create the daily note from template if absent. */
+	async getOrCreateDailyFile(iso: string): Promise<{ file: TFile; created: boolean }> {
+		const existing = this.getDailyFile(iso);
+		if (existing) return { file: existing, created: false };
+
+		const s = this.getSettings();
+		const path = normalizePath(dailyNotePath(iso, s.folder, s.dateFormat));
+
+		// Create parent folders step-by-step if missing.
+		const parts = path.split('/');
+		parts.pop();
+		let acc = '';
+		for (const seg of parts) {
+			acc = acc ? `${acc}/${seg}` : seg;
+			if (!this.app.vault.getAbstractFileByPath(acc)) {
+				try {
+					await this.app.vault.createFolder(acc);
+				} catch {
+					// Folder may already exist on disk.
+				}
+			}
+		}
+
+		let template = defaultDailyTemplate(this.headings());
+		if (s.templatePath) {
+			const tplPath = normalizePath(s.templatePath.endsWith('.md') ? s.templatePath : `${s.templatePath}.md`);
+			const tplFile = this.app.vault.getAbstractFileByPath(tplPath);
+			if (tplFile instanceof TFile && !this.app.isLocked(tplFile)) {
+				try {
+					template = await this.app.vault.cachedRead(tplFile);
+				} catch {
+					// Fall back to built-in template.
+				}
+			}
+		}
+
+		const content = renderTemplate(template, iso, s.dateFormat);
+		const file = await this.app.vault.create(path, content);
+		this.dailyFiles.set(iso, file);
+		this.dailyData.set(iso, parseDailyNote(content, file.path, s.defaultBlockMinutes, this.headings()));
+		return { file, created: true };
+	}
+
+	/** All ISO dates that currently have a daily note. */
+	datesWithNotes(): Set<string> {
+		return new Set(this.dailyFiles.keys());
+	}
+
+	/** All ISO dates that have at least one open task due/scheduled or in a daily note. */
+	datesWithOpenItems(): Set<string> {
+		const out = new Set<string>();
+		for (const [iso, data] of this.dailyData) {
+			const openBlocks = data.blocks.some((b) => b.isTask && b.status !== 'done' && b.status !== 'cancelled');
+			const openTasks = data.tasks.some((t) => t.status !== 'done' && t.status !== 'cancelled');
+			if (openBlocks || openTasks) out.add(iso);
+		}
+		if (this.getSettings().showPondTasks) {
+			for (const tasks of this.pondTasksByPath.values()) {
+				for (const t of tasks) {
+					if (t.status === 'done' || t.status === 'cancelled') continue;
+					if (t.due) out.add(t.due);
+					if (t.scheduled) out.add(t.scheduled);
+				}
+			}
+		}
+		return out;
+	}
+
+	/** Combined summary of schedule blocks, daily tasks, pond due tasks, overdue tasks, and notes for `iso`. */
+	getDaySummary(iso: string, today: string = isoDate()): DaySummary {
+		const file = this.getDailyFile(iso);
+		const locked = Boolean(file && this.app.isLocked(file));
+		const data = locked ? undefined : this.dailyData.get(iso);
+
+		const pondTasks: PlannerTask[] = [];
+		const overdueTasks: PlannerTask[] = [];
+
+		if (this.getSettings().showPondTasks) {
+			for (const list of this.pondTasksByPath.values()) {
+				for (const t of list) {
+					if (t.due === iso || t.scheduled === iso) {
+						pondTasks.push(t);
+					} else if (iso === today && t.due && t.due < today && t.status !== 'done' && t.status !== 'cancelled') {
+						overdueTasks.push(t);
+					}
+				}
+			}
+			pondTasks.sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || b.priority - a.priority || a.path.localeCompare(b.path));
+			overdueTasks.sort((a, b) => (a.due ?? '').localeCompare(b.due ?? '') || b.priority - a.priority);
+		}
+
+		const blocks = data?.blocks ?? [];
+		const dailyTasks = data?.tasks ?? [];
+		const pondDone = pondTasks.filter((t) => t.status === 'done').length;
+
+		return {
+			iso,
+			file,
+			locked,
+			blocks,
+			dailyTasks,
+			pondTasks,
+			overdueTasks,
+			notesMarkdown: data?.notesMarkdown ?? '',
+			totalItems: (data?.totalItems ?? 0) + pondTasks.length,
+			doneItems: (data?.doneItems ?? 0) + pondDone,
+		};
+	}
+
+	/** Most recent existing daily note dates, newest first. */
+	recentDailyDates(limit = 6): string[] {
+		return [...this.dailyFiles.keys()].sort((a, b) => b.localeCompare(a)).slice(0, limit);
+	}
+
+	/** Nearest existing daily note strictly before (-1) or after (+1) `fromIso`. */
+	adjacentDailyDate(fromIso: string, direction: -1 | 1): string | null {
+		const sorted = [...this.dailyFiles.keys()].sort();
+		if (direction < 0) {
+			for (let i = sorted.length - 1; i >= 0; i--) {
+				if (sorted[i] < fromIso) return sorted[i];
+			}
+			return null;
+		}
+		for (const d of sorted) {
+			if (d > fromIso) return d;
+		}
+		return null;
+	}
+
+	/** Most recent unlocked earlier daily note that has unfinished tasks to carry over. */
+	async findPreviousUnfinished(beforeIso: string): Promise<{ fromIso: string; count: number; content: string } | null> {
+		const earlier = [...this.dailyFiles.keys()].filter((d) => d < beforeIso).sort((a, b) => b.localeCompare(a));
+		for (const d of earlier) {
+			const file = this.dailyFiles.get(d);
+			if (!file || this.app.isLocked(file)) continue;
+			try {
+				const content = await this.app.vault.cachedRead(file);
+				const unfinished = extractUnfinishedTasks(content);
+				if (unfinished.length > 0) {
+					return { fromIso: d, count: unfinished.length, content };
+				}
+			} catch {
+				continue;
+			}
+		}
+		return null;
+	}
+
+	/** Synchronous count of unfinished tasks on the nearest earlier indexed daily note (for badges). */
+	previousUnfinishedInfo(beforeIso: string): { fromIso: string; count: number } | null {
+		const earlier = [...this.dailyFiles.keys()].filter((d) => d < beforeIso).sort((a, b) => b.localeCompare(a));
+		for (const d of earlier) {
+			const file = this.dailyFiles.get(d);
+			if (!file || this.app.isLocked(file)) continue;
+			const data = this.dailyData.get(d);
+			if (!data) continue;
+			const open = data.tasks.filter((t) => t.status === 'open' || t.status === 'in-progress');
+			if (open.length > 0) return { fromIso: d, count: open.length };
+		}
+		return null;
+	}
+
+	/** Append a new time block to `iso`'s daily note (creating it if needed). */
+	async addTimeBlock(iso: string, opts: { start: string; end?: string; text: string; isTask?: boolean }): Promise<TFile | null> {
+		const cleanText = opts.text.trim();
+		if (!cleanText) return null;
+		const { file } = await this.getOrCreateDailyFile(iso);
+		if (this.app.isLocked(file)) return null;
+		const line = formatTimeBlockLine({ ...opts, text: cleanText });
+		const heading = this.getSettings().scheduleHeading;
+		await this.app.vault.process(file, (data) => insertUnderHeading(data, heading, [line]));
+		await this.reindexFile(file);
+		return file;
+	}
+
+	/** Append a new task to `iso`'s daily note (creating it if needed). */
+	async addTask(iso: string, text: string): Promise<TFile | null> {
+		const clean = text.trim();
+		if (!clean) return null;
+		const { file } = await this.getOrCreateDailyFile(iso);
+		if (this.app.isLocked(file)) return null;
+		const heading = this.getSettings().tasksHeading;
+		await this.app.vault.process(file, (data) => insertUnderHeading(data, heading, [formatTaskLine(clean)]));
+		await this.reindexFile(file);
+		return file;
+	}
+
+	/** Append a quick note line under `notesHeading` (timestamped when configured). */
+	async appendQuickNote(iso: string, text: string): Promise<TFile | null> {
+		const clean = text.trim();
+		if (!clean) return null;
+		const { file } = await this.getOrCreateDailyFile(iso);
+		if (this.app.isLocked(file)) return null;
+		const s = this.getSettings();
+		const line = s.timestampNotes ? `- ${nowTime()} ${clean}` : `- ${clean}`;
+		await this.app.vault.process(file, (data) => insertUnderHeading(data, s.notesHeading, [line]));
+		await this.reindexFile(file);
+		return file;
+	}
+
+	/** Toggle a checkbox line in any unlocked note. */
+	async toggleLine(path: string, line: number, expectedRaw: string): Promise<boolean> {
+		const file = this.app.vault.getAbstractFileByPath(path);
+		if (!(file instanceof TFile) || this.app.isLocked(file)) return false;
+		const today = isoDate();
+		const stamp = this.getSettings().stampDoneDate;
+		let changed = false;
+		await this.app.vault.process(file, (content) => {
+			const eol = content.includes('\r\n') ? '\r\n' : '\n';
+			const lines = content.split(/\r?\n/);
+			let idx = line;
+			if (lines[idx] !== expectedRaw) {
+				idx = lines.indexOf(expectedRaw);
+			}
+			if (idx < 0 || idx >= lines.length) return content;
+			const updated = toggleLineCheck(lines[idx], today, stamp);
+			if (updated === lines[idx]) return content;
+			lines[idx] = updated;
+			changed = true;
+			return lines.join(eol);
+		});
+		if (changed) await this.reindexFile(file);
+		return changed;
+	}
+
+	/** Move a daily-note task to `targetIso` (adds it to target daily note, removes it from source daily note). */
+	async moveDailyTaskToDate(task: PlannerTask, targetIso: string): Promise<boolean> {
+		const sourceFile = this.app.vault.getAbstractFileByPath(task.path);
+		if (!(sourceFile instanceof TFile) || this.app.isLocked(sourceFile)) return false;
+		const added = await this.addTask(targetIso, task.text);
+		if (!added) return false;
+
+		let removed = false;
+		await this.app.vault.process(sourceFile, (content) => {
+			const eol = content.includes('\r\n') ? '\r\n' : '\n';
+			const lines = content.split(/\r?\n/);
+			let idx = task.line;
+			if (lines[idx] !== task.raw) idx = lines.indexOf(task.raw);
+			if (idx < 0 || idx >= lines.length) return content;
+			lines.splice(idx, 1);
+			removed = true;
+			return lines.join(eol);
+		});
+		if (removed) await this.reindexFile(sourceFile);
+		return true;
+	}
+
+	/** Carry over unfinished tasks from the most recent earlier daily note into `targetIso`. */
+	async carryOverFromPrevious(targetIso: string): Promise<{ added: number; fromIso: string | null }> {
+		const prev = await this.findPreviousUnfinished(targetIso);
+		if (!prev) return { added: 0, fromIso: null };
+
+		const { file } = await this.getOrCreateDailyFile(targetIso);
+		if (this.app.isLocked(file)) return { added: 0, fromIso: prev.fromIso };
+
+		let added = 0;
+		const heading = this.getSettings().tasksHeading;
+		await this.app.vault.process(file, (content) => {
+			const res = carryOverTasks(content, prev.content, heading);
+			added = res.added;
+			return res.content;
+		});
+		if (added > 0) await this.reindexFile(file);
+		return { added, fromIso: prev.fromIso };
+	}
+}

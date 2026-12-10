@@ -45,10 +45,11 @@ sections. Notes tile into panes from the keyboard.
 - **Ponds**: starts with a clean *Generic* panel layout by default, with an optional *Legal* preset (Subjects,
   Authorities, Outline, Cite, Pond and Layout) or templates saved from your own ponds.
 
-Five optional plugins ship built in (turn on only what you want in Settings → Plugins):
+Seven optional plugins ship built in (turn on only what you want in Settings → Plugins):
 
 | Plugin | What it does |
 |---|---|
+| **Daily Planner** (`plugins/daily-planner`) | Daily plain-Markdown notes with a **Daily** plank in the Jetty (mini calendar, schedule, tasks, recent notes) and a **Daily Planner** workspace tab with Day timeline, Week, and Month views, pond-wide due tasks, and task carry-over |
 | **Task Docket** (`plugins/task-docket`) | Every checkbox task in your pond in a Tasks panel in the Jetty, grouped by when it is due |
 | **Whole-Tree Search** (`plugins/whole-tree-search`) | `~` in the Jetty finds words in structured notes and outlines, each match with the heading above it, its parents and what is nested under it |
 | **Pomodoro Flashcards** (`plugins/pomodoro-flashcards`) | Flashcards written in your notes (`Question :: Answer`, clozes, `Q:`/`A:` blocks), studied with spaced repetition beside a focus timer, with a Study panel in the Jetty |

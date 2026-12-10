@@ -3693,6 +3693,98 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		}
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('Daily Planner: Daily plank in Jetty, planner tab (Day/Week/Month), time blocks, tasks and carry-over', async () => {
+		const problems: string[] = [];
+		const ok = await app.plugins.enablePlugin('daily-planner');
+		if (!ok) return `failed to enable daily-planner: ${app.plugins.loadError('daily-planner') ?? 'unknown'}`;
+		const prevFile = workspace.getActiveFile();
+		const now = new Date();
+		const pad = (n: number) => String(n).padStart(2, '0');
+		const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+		const yDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+		const yesterday = `${yDate.getFullYear()}-${pad(yDate.getMonth() + 1)}-${pad(yDate.getDate())}`;
+		const todayPath = `Daily/${today}.md`;
+		const yesterdayPath = `Daily/${yesterday}.md`;
+		const docketUI = (app as unknown as { docketUI?: { open(o?: { panel?: string }): number; close(hide?: boolean): void } }).docketUI;
+		try {
+			if (!app.docket.panels.has('daily-planner:daily')) problems.push('Daily plank not registered');
+			if (!app.commands.findCommand('daily-planner:open-planner')) problems.push('missing open-planner command');
+			// Seed yesterday's daily note with an unfinished task for carry-over verification.
+			if (!vault.getAbstractFileByPath('Daily')) await vault.createFolder('Daily');
+			await vault.create(yesterdayPath, `# Yesterday\n\n## Tasks\n- [ ] Carry-over smoke task\n`);
+			await sleep(450);
+
+			// 1. Open the Daily plank in the Jetty and confirm mini calendar and actions render.
+			docketUI?.open({ panel: 'daily-planner:daily' });
+			await until(() => !!document.querySelector('.daily-planner-plank .dp-mini-cal'), 3000);
+			if (!document.querySelector('.daily-planner-plank .dp-mini-cal')) problems.push('Daily plank mini calendar missing');
+			if (!document.querySelector('.daily-planner-plank .docket-chip')) problems.push('Daily plank action chips missing');
+			docketUI?.close(true);
+			await sleep(50);
+
+			// 2. Open the Daily Planner in a workspace tab.
+			app.commands.executeCommandById('daily-planner:open-planner');
+			await until(() => !!document.querySelector('.dp-view .dp-timeline'), 3000);
+			if (!document.querySelector('.dp-view .dp-timeline')) problems.push('Daily Planner tab timeline missing');
+			if (workspace.getLeavesOfType('daily-planner-view').length !== 1) problems.push('expected 1 daily-planner-view leaf');
+
+			// 3. Add a time block and a task via the Day view forms (creates today's plain Markdown daily note).
+			const blockInput = document.querySelector<HTMLInputElement>('.dp-block-form .dp-input-grow');
+			const blockForm = document.querySelector<HTMLFormElement>('.dp-block-form');
+			if (blockInput && blockForm) {
+				blockInput.value = 'Smoke study block';
+				blockForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+				await until(() => !!document.querySelector('.dp-block'), 3000);
+			}
+			if (!document.querySelector('.dp-block')) problems.push('time block did not render on timeline');
+
+			const taskInput = document.querySelector<HTMLInputElement>('.dp-tasks-card .dp-inline-form .dp-input-grow');
+			const taskForm = document.querySelector<HTMLFormElement>('.dp-tasks-card .dp-inline-form');
+			if (taskInput && taskForm) {
+				taskInput.value = 'Smoke daily task';
+				taskForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+				await until(() => (document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Smoke daily task'), 3000);
+			}
+			if (!(document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Smoke daily task')) problems.push('daily task did not appear');
+
+			// 4. Carry over unfinished task from yesterday.
+			app.commands.executeCommandById('daily-planner:carry-over');
+			await until(() => (document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Carry-over smoke task'), 3000);
+			if (!(document.querySelector('.dp-tasks-card')?.textContent ?? '').includes('Carry-over smoke task')) problems.push('carry-over task missing');
+
+			// 5. Switch to Week and Month modes in the tab.
+			document.querySelector<HTMLButtonElement>('.dp-mode-tab[data-mode="week"]')?.click();
+			await until(() => !!document.querySelector('.dp-week-grid'), 2000);
+			if (document.querySelectorAll('.dp-week-col').length !== 7) problems.push('Week view did not render 7 day columns');
+			document.querySelector<HTMLButtonElement>('.dp-mode-tab[data-mode="month"]')?.click();
+			await until(() => !!document.querySelector('.dp-month-grid'), 2000);
+			if (document.querySelectorAll('.dp-month-cell').length !== 42) problems.push('Month view did not render 42 calendar cells');
+
+			// 6. Verify today's daily note was written cleanly in plain Markdown.
+			const todayFile = vault.getFileByPath(todayPath);
+			if (!todayFile) {
+				problems.push('today daily note file was not created');
+			} else {
+				const md = await vault.read(todayFile);
+				if (!md.includes('Smoke study block') || !md.includes('Smoke daily task') || !md.includes('Carry-over smoke task')) {
+					problems.push('daily note Markdown missing expected entries');
+				}
+			}
+		} finally {
+			docketUI?.close(true);
+			workspace.detachLeavesOfType('daily-planner-view');
+			await sleep(80);
+			await app.plugins.disablePlugin('daily-planner');
+			if (prevFile) await workspace.getLeaf(false).openFile(prevFile);
+			for (const p of [todayPath, yesterdayPath]) {
+				const f = vault.getFileByPath(p);
+				if (f) await vault.delete(f);
+			}
+			const dailyDir = vault.getAbstractFileByPath('Daily');
+			if (dailyDir) await vault.delete(dailyDir);
+		}
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('docket: right-click a row or a result for its actions', async () => {
 		const problems: string[] = [];
 		const menuTitles = () => [...document.querySelectorAll<HTMLElement>('.menu .menu-item')].map((i) => i.textContent ?? '');

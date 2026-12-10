@@ -1,0 +1,414 @@
+/**
+ * The Daily plank in the Jetty: quick actions, a compact month calendar, the selected day's note,
+ * schedule blocks, tasks (from the daily note and due across the pond), and recent daily notes.
+ * Rows use DocketPanelUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work like the rest of the Jetty.
+ */
+import { type DocketAction, type DocketPanel, type DocketPanelUI, Notice, type OpenWhere, setIcon } from '@fen/api';
+import {
+	addDays,
+	addMonths,
+	formatLongDate,
+	formatMonthYear,
+	formatWeekdayShort,
+	isoDate,
+	monthGrid,
+	parseIsoDate,
+	relativeDayLabel,
+	weekdayHeaders,
+} from './dates';
+import { type PlannerTask, type TimeBlock, plainTaskText } from './parser';
+import type DailyPlannerPlugin from './main';
+
+export const DAILY_PANEL = 'daily';
+
+export interface DailyPanelState {
+	selectedDate: string;
+	viewYear: number;
+	viewMonth: number;
+}
+
+export function createDailyPanelState(): DailyPanelState {
+	const today = isoDate();
+	const p = parseIsoDate(today)!;
+	return { selectedDate: today, viewYear: p.year, viewMonth: p.month };
+}
+
+export function dailyPanel(plugin: DailyPlannerPlugin, state: DailyPanelState): DocketPanel {
+	return {
+		id: DAILY_PANEL,
+		title: 'Daily',
+		icon: 'calendar-days',
+		render: (el, { ui }) => {
+			if (!ui) return;
+			renderDailyPlank(plugin, state, el, ui);
+		},
+	};
+}
+
+function selectDate(state: DailyPanelState, iso: string): void {
+	state.selectedDate = iso;
+	const p = parseIsoDate(iso);
+	if (p) {
+		state.viewYear = p.year;
+		state.viewMonth = p.month;
+	}
+}
+
+function renderDailyPlank(
+	plugin: DailyPlannerPlugin,
+	state: DailyPanelState,
+	el: HTMLElement,
+	ui: DocketPanelUI,
+): void {
+	el.addClass('daily-planner-panel');
+	const root = el.createDiv({ cls: 'daily-planner-plank' });
+	const today = isoDate();
+	const selected = state.selectedDate || today;
+	const summary = plugin.store.getDaySummary(selected, today);
+	const todayFile = plugin.store.getDailyFile(today);
+	const rollover = selected === today ? plugin.store.previousUnfinishedInfo(today) : null;
+
+	// Quick action chips along the top.
+	const bar = root.createDiv({ cls: 'docket-filter', attr: { role: 'group', 'aria-label': 'Daily actions' } });
+	ui.row(bar, 'Open planner', () => {
+		ui.close();
+		void plugin.activatePlannerView({ date: selected });
+	}, { cls: 'docket-chip is-active', icon: 'calendar-days', label: 'Open Daily Planner in a tab' });
+
+	ui.row(bar, todayFile ? "Today's note" : 'Create today', (where) => {
+		ui.close();
+		void plugin.openDailyNote(today, where);
+	}, { cls: 'docket-chip', icon: todayFile ? 'file-text' : 'file-plus' });
+
+	ui.row(bar, '+ Add', () => {
+		ui.close();
+		plugin.openQuickAdd({ date: selected });
+	}, { cls: 'docket-chip', label: `Add task or time block to ${selected}` });
+
+	if (rollover) {
+		ui.row(bar, `Carry over (${rollover.count})`, async () => {
+			const res = await plugin.store.carryOverFromPrevious(today);
+			if (res.added > 0) new Notice(`Carried over ${res.added} ${res.added === 1 ? 'task' : 'tasks'} from ${res.fromIso}.`);
+			else new Notice('All unfinished tasks are already in today\'s note.');
+			plugin.refreshAll();
+			await ui.refresh();
+		}, { cls: 'docket-chip', icon: 'arrow-down', label: `Carry over unfinished tasks from ${rollover.fromIso}` });
+	}
+
+	// Compact month calendar.
+	renderMiniCalendar(root, plugin, state, today, () => void ui.refresh(), (iso) => {
+		ui.close();
+		void plugin.openDailyNote(iso, 'current');
+	});
+
+	if (!plugin.store.ready) {
+		ui.empty(root, 'Loading daily notes…');
+		return;
+	}
+
+	// Selected day section.
+	const rel = relativeDayLabel(selected, today);
+	const dayHeading = rel === formatWeekdayShort(selected) || rel.includes(' ') && /^\d/.test(rel)
+		? formatWeekdayShort(selected)
+		: `${rel} · ${formatWeekdayShort(selected)}`;
+	const daySec = ui.section(root, dayHeading);
+
+	const progressText = summary.locked
+		? 'Locked note'
+		: summary.totalItems > 0
+			? `${summary.doneItems}/${summary.totalItems} done`
+			: summary.file ? 'Daily note' : 'Not created yet';
+
+	const noteActions = (): DocketAction[] => [
+		{ title: summary.file ? 'Open daily note' : 'Create daily note', icon: 'file-text', run: () => { ui.close(); void plugin.openDailyNote(selected, 'current'); } },
+		{ title: 'Open to the right', icon: 'separator-vertical', run: () => { ui.close(); void plugin.openDailyNote(selected, 'right'); } },
+		{ title: 'Open in Daily Planner tab', icon: 'calendar-days', run: () => { ui.close(); void plugin.activatePlannerView({ date: selected }); } },
+		{ title: 'Add time block…', icon: 'clock', run: () => { ui.close(); plugin.openQuickAdd({ date: selected, mode: 'block' }); } },
+		{ title: 'Add task…', icon: 'plus', run: () => { ui.close(); plugin.openQuickAdd({ date: selected, mode: 'task' }); } },
+		{
+			title: 'Carry over unfinished tasks',
+			icon: 'arrow-down',
+			run: async () => {
+				const res = await plugin.store.carryOverFromPrevious(selected);
+				new Notice(res.added > 0 ? `Carried over ${res.added} ${res.added === 1 ? 'task' : 'tasks'}.` : 'No unfinished tasks to carry over.');
+				plugin.refreshAll();
+			},
+		},
+	];
+
+	const noteRow = ui.row(
+		daySec,
+		summary.file ? formatLongDate(selected) : `Create ${formatLongDate(selected)}`,
+		(where) => {
+			ui.close();
+			void plugin.openDailyNote(selected, where);
+		},
+		{
+			icon: summary.locked ? 'lock' : summary.file ? 'file-text' : 'file-plus',
+			detail: progressText,
+			badge: summary.totalItems > 0 ? `${summary.doneItems}/${summary.totalItems}` : undefined,
+			actions: noteActions,
+		},
+	);
+	if (summary.file) noteRow.dataset.path = summary.file.path;
+
+	// Schedule blocks for the selected day.
+	if (summary.blocks.length > 0) {
+		const schedSec = ui.section(root, 'Schedule', summary.blocks.length);
+		for (const block of summary.blocks) {
+			renderBlockRow(plugin, ui, schedSec, block);
+		}
+	}
+
+	// Tasks for the selected day (daily note tasks + pond tasks due/scheduled today).
+	const dayTasks = [...summary.dailyTasks, ...summary.pondTasks];
+	if (dayTasks.length > 0) {
+		const tasksSec = ui.section(root, 'Tasks', dayTasks.length);
+		for (const task of dayTasks) {
+			renderTaskRow(plugin, ui, tasksSec, task, selected, today);
+		}
+	}
+
+	// Overdue pond tasks (shown when viewing today).
+	if (summary.overdueTasks.length > 0) {
+		const overSec = ui.section(root, 'Overdue', summary.overdueTasks.length);
+		overSec.parentElement?.addClass('is-overdue');
+		for (const task of summary.overdueTasks.slice(0, 10)) {
+			renderTaskRow(plugin, ui, overSec, task, selected, today, true);
+		}
+	}
+
+	if (!summary.blocks.length && !dayTasks.length && !summary.overdueTasks.length) {
+		ui.empty(root, summary.locked
+			? 'This daily note is locked.'
+			: 'Nothing scheduled yet. Press "+ Add" or open the Daily Planner tab to plan this day.');
+	}
+
+	// Recent daily notes for quick switching.
+	const recent = plugin.store.recentDailyDates(5).filter((d) => d !== selected);
+	if (recent.length > 0) {
+		const recSec = ui.section(root, 'Recent daily notes', recent.length);
+		for (const d of recent) {
+			const recSummary = plugin.store.getDaySummary(d, today);
+			const row = ui.row(
+				recSec,
+				formatWeekdayShort(d),
+				(where) => {
+					ui.close();
+					void plugin.openDailyNote(d, where);
+				},
+				{
+					icon: recSummary.locked ? 'lock' : 'calendar',
+					detail: relativeDayLabel(d, today),
+					badge: recSummary.totalItems > 0 ? `${recSummary.doneItems}/${recSummary.totalItems}` : undefined,
+					actions: () => [
+						{ title: 'Open daily note', icon: 'file-text', run: () => { ui.close(); void plugin.openDailyNote(d, 'current'); } },
+						{ title: 'Open in Daily Planner tab', icon: 'calendar-days', run: () => { ui.close(); void plugin.activatePlannerView({ date: d }); } },
+						{ title: 'Show in plank', icon: 'calendar', run: () => { selectDate(state, d); void ui.refresh(); } },
+					],
+				},
+			);
+			if (recSummary.file) row.dataset.path = recSummary.file.path;
+		}
+	}
+}
+
+function renderMiniCalendar(
+	parent: HTMLElement,
+	plugin: DailyPlannerPlugin,
+	state: DailyPanelState,
+	today: string,
+	onRefresh: () => void,
+	onOpenNote: (iso: string) => void,
+): void {
+	const cal = parent.createDiv({ cls: 'dp-mini-cal' });
+	const head = cal.createDiv({ cls: 'dp-mini-cal-head' });
+
+	const prevBtn = head.createEl('button', { cls: 'dp-icon-btn', attr: { type: 'button', 'aria-label': 'Previous month', title: 'Previous month' } });
+	setIcon(prevBtn, 'chevron-left');
+	prevBtn.addEventListener('click', () => {
+		const next = addMonths(state.viewYear, state.viewMonth, -1);
+		state.viewYear = next.year;
+		state.viewMonth = next.month;
+		onRefresh();
+	});
+
+	const monthLabel = head.createSpan({ cls: 'dp-mini-cal-title', text: formatMonthYear(state.viewYear, state.viewMonth) });
+	monthLabel.title = 'Jump to today';
+	monthLabel.addEventListener('click', () => {
+		selectDate(state, today);
+		onRefresh();
+	});
+
+	const nextBtn = head.createEl('button', { cls: 'dp-icon-btn', attr: { type: 'button', 'aria-label': 'Next month', title: 'Next month' } });
+	setIcon(nextBtn, 'chevron-right');
+	nextBtn.addEventListener('click', () => {
+		const next = addMonths(state.viewYear, state.viewMonth, 1);
+		state.viewYear = next.year;
+		state.viewMonth = next.month;
+		onRefresh();
+	});
+
+	const todayP = parseIsoDate(today)!;
+	if (state.selectedDate !== today || state.viewYear !== todayP.year || state.viewMonth !== todayP.month) {
+		const todayBtn = head.createEl('button', { cls: 'dp-mini-cal-today', text: 'Today', attr: { type: 'button' } });
+		todayBtn.addEventListener('click', () => {
+			selectDate(state, today);
+			onRefresh();
+		});
+	}
+
+	const grid = cal.createDiv({ cls: 'dp-mini-cal-grid' });
+	for (const dayName of weekdayHeaders(plugin.settings.weekStart)) {
+		grid.createDiv({ cls: 'dp-mini-cal-dow', text: dayName.slice(0, 2) });
+	}
+
+	const notes = plugin.store.datesWithNotes();
+	const openItems = plugin.store.datesWithOpenItems();
+	const cells = monthGrid(state.viewYear, state.viewMonth, plugin.settings.weekStart);
+
+	for (const cell of cells) {
+		const btn = grid.createEl('button', {
+			cls: 'dp-mini-cal-day',
+			attr: {
+				type: 'button',
+				'aria-label': formatLongDate(cell.iso),
+				'aria-pressed': String(cell.iso === state.selectedDate),
+				'data-date': cell.iso,
+			},
+		});
+		if (!cell.inMonth) btn.addClass('is-outside');
+		if (cell.iso === today) btn.addClass('is-today');
+		if (cell.iso === state.selectedDate) btn.addClass('is-selected');
+		if (notes.has(cell.iso)) btn.addClass('has-note');
+		if (openItems.has(cell.iso)) btn.addClass('has-tasks');
+
+		btn.createSpan({ cls: 'dp-mini-cal-num', text: String(cell.day) });
+		if (notes.has(cell.iso) || openItems.has(cell.iso)) {
+			const dots = btn.createSpan({ cls: 'dp-mini-cal-dots' });
+			if (notes.has(cell.iso)) dots.createSpan({ cls: 'dp-dot is-note' });
+			if (openItems.has(cell.iso)) dots.createSpan({ cls: 'dp-dot is-task' });
+		}
+
+		btn.addEventListener('click', () => {
+			selectDate(state, cell.iso);
+			onRefresh();
+		});
+		btn.addEventListener('dblclick', () => {
+			onOpenNote(cell.iso);
+		});
+	}
+}
+
+function attachCheckboxBehaviour(
+	row: HTMLElement,
+	closed: boolean,
+	onToggle: () => Promise<void>,
+): void {
+	const box = row.querySelector<HTMLElement>('.docket-option-icon');
+	if (box) {
+		box.addClass('dp-plank-box');
+		box.setAttribute('role', 'checkbox');
+		box.setAttribute('aria-checked', String(closed));
+		box.setAttribute('aria-label', closed ? 'Reopen' : 'Check off');
+		box.title = closed ? 'Reopen' : 'Check off';
+		box.addEventListener('mousedown', (e) => e.preventDefault());
+		box.addEventListener('click', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			void onToggle();
+		});
+	}
+	row.addEventListener('keydown', (e) => {
+		if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+		e.preventDefault();
+		e.stopPropagation();
+		if (!e.repeat) void onToggle();
+	});
+	row.addEventListener('keyup', (e) => { if (e.key === ' ') e.preventDefault(); });
+	row.setAttribute('aria-keyshortcuts', 'Space');
+}
+
+function renderBlockRow(
+	plugin: DailyPlannerPlugin,
+	ui: DocketPanelUI,
+	parent: HTMLElement,
+	block: TimeBlock,
+): void {
+	const closed = block.status === 'done' || block.status === 'cancelled';
+	const open = (where: OpenWhere | 'insert') => {
+		ui.close();
+		void plugin.openFileAtLine(block.path, block.line, where);
+	};
+	const toggle = async () => {
+		await plugin.store.toggleLine(block.path, block.line, block.raw);
+		plugin.refreshAll();
+		await ui.refresh();
+	};
+
+	const row = ui.row(parent, plainTaskText(block.text), open, {
+		icon: block.isTask ? (closed ? 'check-square' : 'square') : 'clock',
+		detail: `${block.start}–${block.end}`,
+		cls: `dp-plank-row${closed ? ' is-done' : ''}`,
+		actions: () => [
+			...(block.isTask ? [{ title: closed ? 'Reopen' : 'Check off', icon: closed ? 'square' : 'check-square', run: toggle }] : []),
+			{ title: 'Open in daily note', icon: 'file-text', run: () => open('current') },
+			{ title: 'Open to the right', icon: 'separator-vertical', run: () => open('right') },
+		],
+	});
+
+	if (block.isTask) attachCheckboxBehaviour(row, closed, toggle);
+}
+
+function renderTaskRow(
+	plugin: DailyPlannerPlugin,
+	ui: DocketPanelUI,
+	parent: HTMLElement,
+	task: PlannerTask,
+	selectedIso: string,
+	today: string,
+	isOverdue = false,
+): void {
+	const closed = task.status === 'done' || task.status === 'cancelled';
+	const noteName = task.path.split('/').pop()!.replace(/\.md$/i, '');
+	const detailParts = [
+		!task.fromDailyNote ? noteName : null,
+		isOverdue && task.due ? relativeDayLabel(task.due, today) : null,
+		...task.tags.map((t) => `#${t}`),
+	].filter(Boolean);
+
+	const open = (where: OpenWhere | 'insert') => {
+		ui.close();
+		void plugin.openFileAtLine(task.path, task.line, where);
+	};
+	const toggle = async () => {
+		await plugin.store.toggleLine(task.path, task.line, task.raw);
+		plugin.refreshAll();
+		await ui.refresh();
+	};
+
+	const tomorrow = addDays(selectedIso, 1);
+	const row = ui.row(parent, plainTaskText(task.text), open, {
+		icon: closed ? 'check-square' : task.status === 'in-progress' ? 'circle-dot' : 'square',
+		detail: detailParts.join(' · ') || undefined,
+		badge: isOverdue ? 'overdue' : undefined,
+		cls: `dp-plank-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''}`,
+		actions: () => [
+			{ title: closed ? 'Reopen' : 'Check off', icon: closed ? 'square' : 'check-square', run: toggle },
+			{ title: 'Open in note', icon: 'file-text', run: () => open('current') },
+			{ title: 'Open to the right', icon: 'separator-vertical', run: () => open('right') },
+			...(task.fromDailyNote && !closed ? [{
+				title: `Move to ${relativeDayLabel(tomorrow, today).toLowerCase()}`,
+				icon: 'arrow-right',
+				run: async () => {
+					await plugin.store.moveDailyTaskToDate(task, tomorrow);
+					new Notice(`Moved task to ${tomorrow}.`);
+					plugin.refreshAll();
+					await ui.refresh();
+				},
+			}] : []),
+		],
+	});
+
+	attachCheckboxBehaviour(row, closed, toggle);
+}
