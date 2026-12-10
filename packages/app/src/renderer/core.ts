@@ -326,7 +326,7 @@ class AppearanceTab extends SettingTab {
 		const c = this.app.config;
 		new Setting(el).setName('Jetty').setHeading();
 		new Setting(el).setName('Position')
-			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Jetty panel tab to a window edge to pin that panel as its own sidebar.')
+			.setDesc('Top tray (default) or a collapsible sidebar on the left or right. Drag any Jetty plank tab to a window edge to pin that plank as its own sidebar.')
 			.addDropdown((d) => d.addOption('top', 'Top tray').addOption('left', 'Left sidebar').addOption('right', 'Right sidebar')
 				.setValue(c.docketDock === 'left' || c.docketDock === 'right' ? c.docketDock : 'top')
 				.onChange((v) => { void this.app.setConfig('docketDock', v as 'top' | 'left' | 'right'); }));
@@ -662,7 +662,7 @@ export function registerCore(app: App): { reveal(): void } {
 		},
 	});
 	add({
-		id: 'app:new-folder', name: 'New folder', icon: 'folder-plus', section: 'Notes', aliases: ['New folder', 'New subject', 'New topic'],
+		id: 'app:new-folder', name: 'New folder', icon: 'folder-plus', section: 'Notes', aliases: ['New folder', 'New stash', 'New subject', 'New topic'],
 		run: (ctx) => {
 			const parent = ctx.args.folder instanceof TFolder ? ctx.args.folder : vault.getRoot();
 			new NameModal(app, 'New folder', 'New folder', 'Create', (name) => {

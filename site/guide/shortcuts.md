@@ -11,14 +11,14 @@ Jetty always lists the current ones: type `?` in it.
 | **⌘J** | Open or close the Jetty |
 | **⌘⇧J** | Peek or pinned |
 | **⌘⇧/** | Show shortcuts available right here (context-aware tooltip) |
-| **⌘1** … **⌘9** | Show a panel |
+| **⌘1** … **⌘9** | Show a plank |
 | **⌘⌥↓ / ↑** | Taller / shorter |
 | **↑ ↓** | Move through results and rows |
-| **← →** (nothing typed) | Previous / next panel |
+| **← →** (nothing typed) | Previous / next plank |
 | **Enter** / **⌘Enter** / **⌥Enter** | Open here / to the right / below |
 | **Shift+Enter** | Insert as a link |
 | **→** or **⌘.** | Actions |
-| **Tab / Shift+Tab** | Search box, results or panel, panel tabs |
+| **Tab / Shift+Tab** | Search box, results or plank, plank tabs |
 | **Esc** | Back one step, or close |
 
 Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings in this note · `@` authorities ·
@@ -58,11 +58,11 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 | **⌥,** / **⌥.** | Slower / faster |
 | **⌥Q** | Quote the selected PDF text, with its page |
 
-## Subjects and files
+## Stashes and files
 
 | Keys | |
 |---|---|
-| **N** / **T** | New note / new topic (Subjects) |
+| **N** / **T** | New note / new topic (Stashes) |
 | **N** / **F** | New note / new folder (Pond › Files), where the highlight is; or click the hints by the Files heading |
 | **F2** | Rename |
 | **Delete** (⌘⌫ on a Mac) | Delete |
@@ -73,4 +73,4 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 |---|---|
 | **Space** | Show the answer |
 | **1** **2** **3** **4** | Again, Hard, Good, Easy (Space is Good) |
-| **Space** in the Tasks panel | Check a task off |
+| **Space** in the Tasks plank | Check a task off |

@@ -62,7 +62,7 @@ export default defineConfig({
 				items: [
 					{ text: 'The Jetty', link: '/guide/jetty' },
 					{ text: 'Writing notes', link: '/guide/writing' },
-					{ text: 'Ponds and subjects', link: '/guide/ponds' },
+					{ text: 'Ponds and stashes', link: '/guide/ponds' },
 					{ text: 'Panes and layouts', link: '/guide/panes' },
 					{ text: 'PDFs and recordings', link: '/guide/sources' },
 					{ text: 'Locking notes', link: '/guide/locking' },

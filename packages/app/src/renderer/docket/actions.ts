@@ -11,7 +11,7 @@ import { openFileIn } from './providers';
 export function registerNoteCommands(app: App): void {
 	const fileArg = (args: Record<string, unknown>) => (args.file instanceof TFile ? args.file : app.workspace.getActiveFile());
 	app.commands.addCommand({
-		id: 'app:toggle-pin-note', name: 'Pin in Subjects', icon: 'pin', section: 'Notes', aliases: ['Pin note', 'Unpin note', 'Pin in Units'],
+		id: 'app:toggle-pin-note', name: 'Pin in Stashes', icon: 'pin', section: 'Notes', aliases: ['Pin note', 'Unpin note', 'Pin in Units'],
 		when: (ctx) => !!fileArg(ctx.args),
 		run: (ctx) => togglePin(app, fileArg(ctx.args)!),
 	});
@@ -80,7 +80,7 @@ export function noteActions(app: App, docket: Docket, file: TFile): ActionItem[]
 		{ title: 'Notes linking here', icon: 'link', run: () => showLinksTo(app, docket, file) },
 		{ title: 'Links from this note', icon: 'arrow-up-right', run: () => showLinksFrom(app, docket, file) },
 		{ title: 'Mentions (not linked)', icon: 'text-search', run: () => showMentions(app, docket, file) },
-		cmd('app:toggle-pin-note', isPinned(app, file) ? 'Unpin from Subjects' : 'Pin to Subjects'),
+		cmd('app:toggle-pin-note', isPinned(app, file) ? 'Unpin from Stashes' : 'Pin to Stashes'),
 		cmd('app:rename-file', 'Rename…'),
 		cmd('app:move-file', 'Move to…'),
 		cmd('app:copy-file'),

@@ -18,9 +18,9 @@ stop and press **Enter** to go back to your sentence.
 Footnotes are kept in reading order at the bottom of the note and renumbered as you move text around, and `(n 3)`
 cross-references keep pointing at the right footnote.
 
-### The Cite panel
+### The Cite plank
 
-Rather fill in a form? The Jetty's **Cite** panel builds the citation for you: choose the kind of source, fill in
+Rather fill in a form? The Jetty's **Cite** plank builds the citation for you: choose the kind of source, fill in
 the parts (Tab moves between them) and Enter inserts it as a footnote, worked out as a full citation, *Ibid* or a
 short title with "(n X)" from the footnotes already there.
 
@@ -33,7 +33,7 @@ cite: Cases, Legislation, Treaties and Secondary sources, each in alphabetical o
 A source is listed once, however often you cite it; citing it from another note adds that note to its line. It is
 an ordinary note, so add to it or rearrange it as you like: Cite only adds lines.
 
-![The Cite panel, building a citation for a reported case](/screenshots/30-docket-cite.png){.shot}
+![The Cite plank, building a citation for a reported case](/screenshots/30-docket-cite.png){.shot}
 
 It covers cases, legislation, journal articles, books, treaties, government, Productivity Commission and law reform
 reports, and web pages.
@@ -48,12 +48,12 @@ same text always gets the same answer.
 
 ## Authorities
 
-The Jetty's **Authorities** panel lists every case, statute and secondary source the note cites, with its citation
+The Jetty's **Authorities** plank lists every case, statute and secondary source the note cites, with its citation
 and how many times it appears, filtered by jurisdiction if you like. Enter jumps to the next place it is cited; →
 finds every note that cites it, or cites it again. Opening the Jetty with the cursor on a case name goes straight
 to it, and `@` in the Jetty searches authorities.
 
-![The Authorities panel](/screenshots/26-docket-authorities.png){.shot}
+![The Authorities plank](/screenshots/26-docket-authorities.png){.shot}
 
 ## Page preview and exporting
 

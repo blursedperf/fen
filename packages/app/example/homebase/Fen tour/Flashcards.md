@@ -3,7 +3,7 @@ tags: [tour]
 deck: Fen tour
 ---
 
-Every line written like these is a card, in the deck named by this note's `deck` property. Open the Jetty's **Study** panel and press Enter on the **Fen tour** deck.
+Every line written like these is a card, in the deck named by this note's `deck` property. Open the Jetty's **Study** plank and press Enter on the **Fen tour** deck.
 
 What does the nucleus hold? :: The cell's DNA
 

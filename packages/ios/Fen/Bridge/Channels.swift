@@ -234,7 +234,7 @@ final class Channels {
 			return
 		}
 		if let panels, panels.utf8.count > Self.maxPanelsJSON || (try? JSONSerialization.jsonObject(with: Data(panels.utf8))) == nil {
-			reply(.failure(BridgeError("The panels for the new pond are not valid")))
+			reply(.failure(BridgeError("The planks for the new pond are not valid")))
 			return
 		}
 		// A new homebase goes in the app's iCloud folder ("iCloud Drive › Fen"), on every device signed in to the

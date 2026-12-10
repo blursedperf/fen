@@ -8,14 +8,14 @@ your notes.
 
 Writing needs a still surface. Fen shows your note and very little else: one accent colour, one way of marking
 where you are, and no badges, banners or counters asking for attention. Commands are named so that their names are
-enough ("New note", "Zoom PDF in"); when a row needs explaining, the explanation waits in its tooltip. Panels,
+enough ("New note", "Zoom PDF in"); when a row needs explaining, the explanation waits in its tooltip. Planks,
 search and settings come when you call them and go when you are done.
 
 ## Reached from the keyboard
 
 Everything lives on **the Jetty**, a tray that comes down over your note, as wide as a line of writing, when you
 press **⌘J** (**Super+J** on Linux, **Ctrl+P** on Windows). A jetty is the way out over the water and back: you
-step out, find a note, run a command or open a panel, then **Esc** brings you back to your note with the cursor
+step out, find a note, run a command or open a plank, then **Esc** brings you back to your note with the cursor
 where you left it. Fen was made on a laptop, where permanent sidebars cost too much of the screen, so nothing needs
 to stay open for you to reach it. A mouse works everywhere too; it is just never required.
 
@@ -37,7 +37,7 @@ out of search and out of sight until you unlock them.
 
 A new pond starts with just its files, the pond and a layout chooser. Tasks, flashcards with a focus timer, outline
 search, and AGLC4 and Bluebook citations for law students are built in but switched off until you want them. When
-they are off you will never see them. Plugins use the same Jetty, panels and commands as everything else, so
+they are off you will never see them. Plugins use the same Jetty, planks and commands as everything else, so
 turning one on adds to Fen without changing how it feels.
 
 ## The names

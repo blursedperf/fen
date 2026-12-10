@@ -1,6 +1,6 @@
 # The Jetty
 
-The Jetty is the way out to everything in Fen: one tray of search, commands and panels that comes down from the top
+The Jetty is the way out to everything in Fen: one tray of search, commands and planks that comes down from the top
 of the window, as wide as a line of your note (or docks as a collapsible, resizable left or right sidebar). Press
 **⌘J**, do what you came for, press **Esc**, and you are back in your note with the cursor where you left it.
 
@@ -18,15 +18,15 @@ when a row has more to say, hovering it shows a tooltip.
 | **⌘⌥↓ / ⌘⌥↑** | Make it taller or shorter (or drag its lower edge) |
 | **Esc** | Back one step: actions, then results, then clear the search, then close |
 
-Where it opens depends on where you are: it opens on the panel you used last (and in the Legal layout, with the cursor on a citation or footnote, it can open on Authorities or Cite). Its mode, height, width and last panel are remembered.
+Where it opens depends on where you are: it opens on the plank you used last (and in the Legal layout, with the cursor on a citation or footnote, it can open on Authorities or Cite). Its mode, height, width and last plank are remembered.
 
-Pinned, **Esc** gives the keyboard back to your note but leaves the Jetty in view, so a panel (the outline, say)
+Pinned, **Esc** gives the keyboard back to your note but leaves the Jetty in view, so a plank (the outline, say)
 can stay beside your writing. **⌘J** takes the keyboard again.
 
 Pinnable sidebars and position: click the layout chooser in the Jetty bar (or **Settings → Appearance → Jetty**)
 to move the Jetty between the **top tray**, **left sidebar**, or **right sidebar** (drag the sidebar edge to resize,
-and drag panel tabs to reorder them). When the Jetty is at the top, drag any panel tab to the left or right edge of
-the window to pin that panel as its own collapsible sidebar beside your notes.
+and drag plank tabs to reorder them). When the Jetty is at the top, drag any plank tab to the left or right edge of
+the window to pin that plank as its own collapsible sidebar beside your notes.
 
 At the top, the Jetty comes down 70% of the window's height and as wide as a line of a note, centred over your work.
 For more room, choose **Window width** in the same layout chooser (or **Settings → Appearance → Jetty → Width**, or
@@ -52,7 +52,7 @@ best few, with **Show all**.
 | **⌘Enter** / **⌥Enter** | Open to the right / below |
 | **Shift+Enter** | Insert a link to it at your cursor |
 | **→** or **⌘.** | Its actions |
-| **Tab / Shift+Tab** | Between the search box, the results or panel, and the panel tabs |
+| **Tab / Shift+Tab** | Between the search box, the results or plank, and the plank tabs |
 
 ### Prefixes
 
@@ -75,36 +75,36 @@ next place, every note citing it, and citing it again; a task offers checking it
 
 **←** or **Esc** comes back.
 
-## Panels
+## Planks
 
-The tabs under the search box are panels. New ponds start with **Generic** panels (**Pond**, **Files and Folders** and **Layout**); **Pond** comes first in every layout. Any other built-in or plugin panel can be shown with **Arrange panels**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
-through them. Inside a panel, **↑ ↓** move and **Enter** acts, as with results.
+The tabs under the search box are panels. New ponds start with **Generic** planks (**Pond**, **Files and Folders** and **Layout**); **Pond** comes first in every layout. Any other built-in or plugin plank can be shown with **Arrange planks**. **⌘1** to **⌘9** jump to one; with nothing typed, **←** and **→** step
+through them. Inside a plank, **↑ ↓** move and **Enter** acts, as with results.
 
-| Panel | What it holds |
+| Plank | What it holds |
 |---|---|
-| **Files and Folders** | Default panel in new ponds: a clean tree of your notes and folders. |
+| **Files and Folders** | Default plank in new ponds: a clean tree of your notes and folders. |
 | **Pond** | The whole pond as a tree of files and folders, and what can be done with it. |
 | **Layout** | Ready-made and saved pane layouts. See [Panes](./panes). |
 | **Outline** | The note's headings. Enter jumps to one; **⌥↑ ↓** moves a section, **⌥← →** changes its level. (Hidden by default in Generic; show it anytime.) |
-| **Subjects** | Folders you mark as subjects and topics with their notes, plus pinned and recent notes. See [Ponds](./ponds). |
+| **Stashes** | Folders you mark as stashes and topics with their notes, plus pinned and recent notes. See [Ponds](./ponds). |
 | **Tasks** | Every checkbox task in the pond, by when it is due (optional Task Docket plugin). See [Tasks](./tasks). |
 | **Study** | The focus timer and your flashcard decks (optional Pomodoro Flashcards plugin). See [Study](./study). |
 | **Properties** | Every property your notes use, by kind; open one for its values, a value for its notes (optional Database plugin). See [Databases](./database#the-properties-panel). |
-| **Authorities** | Optional legal panel: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
-| **Cite** | Optional legal panel: build an AGLC4 citation from a form, insert it as a footnote and copy it formatted; each source is listed in *Authorities.md*. |
+| **Authorities** | Optional legal plank: cases, legislation and secondary sources cited in the note. See [AGLC4](./aglc4). |
+| **Cite** | Optional legal plank: build an AGLC4 citation from a form, insert it as a footnote and copy it formatted; each source is listed in *Authorities.md*. |
 
-### Your own panels
+### Your own planks
 
-Panels can be hidden, put in another order, and made from scratch. Run **Arrange panels** (also in the
-Pond panel) to show or hide each one and move it earlier or later. **New panel…** makes a panel of your
+Planks can be hidden, put in another order, and made from scratch. Run **Arrange planks** (also in the
+Pond plank) to show or hide each one and move it earlier or later. **New plank…** makes a plank of your
 own from any mix of:
 
 - **Commands**: the ones you use most, each with its key;
 - **A file tree**: a folder and everything in it;
 - **A note list**: notes in a folder, with a tag, recent, pinned, or matching a search;
-- **A built-in section**: what another panel shows, such as the Outline.
+- **A built-in section**: what another plank shows, such as the Outline.
 
-Everything is chosen from lists, so it all works from the keyboard. With a mouse you can drag tabs, panels and
+Everything is chosen from lists, so it all works from the keyboard. With a mouse you can drag tabs, planks and
 elements into a new order instead.
 
 ## Drag and drop

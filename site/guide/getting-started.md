@@ -14,10 +14,10 @@ type `?` in it.
 A **pond** is the folder your notes live in: plain Markdown (`.md`) files you can open in any other app, back up
 or sync however you like. The first time Fen opens, it asks for one:
 
-- **Open a folder as a pond**: use a folder of Markdown notes you already have (brand-new folders start with Generic panels).
-- **Create a new pond**: make an empty folder, starting with the panels you choose, and a *Welcome* note on how to use Fen:
-  - **Generic** *(default)*: Pond, Files and Folders and Layout; any other panel can be shown or built later.
-  - **Legal**: Pond, Authorities, Outline, Subjects, Cite and Layout, an optional preset for law notes and legal citations.
+- **Open a folder as a pond**: use a folder of Markdown notes you already have (brand-new folders start with Generic planks).
+- **Create a new pond**: make an empty folder, starting with the planks you choose, and a *Welcome* note on how to use Fen:
+  - **Generic** *(default)*: Pond, Files and Folders and Layout; any other plank can be shown or built later.
+  - **Legal**: Pond, Authorities, Outline, Stashes, Cite and Layout, an optional preset for law notes and legal citations.
 - **Try the example pond**: a term of study notes with a working example of every part of Fen (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Fen example* in your Documents. Its *Start here* note is a tour.
 
 ![The hint shown when Fen first opens a pond: Super+J for everything](/screenshots/00-first-run-hint.png){.shot}
@@ -66,14 +66,14 @@ Start with one of these to search for one kind of thing:
 | `~` | Search inside your outlines, with the points around each match (with the Whole-Tree Search plugin) |
 | `?` | See every shortcut |
 
-### Panels
+### Planks
 
-Under the search box are the **panels**: by default **Pond**, **Files and Folders** and **Layout** — plus any
-other built-in panels (such as Outline or Subjects), custom panels you build, or plugin panels (Tasks, Study) you turn
+Under the search box are the **planks**: by default **Pond**, **Files and Folders** and **Layout** — plus any
+other built-in planks (such as Outline or Stashes), custom planks you build, or plugin planks (Tasks, Study) you turn
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
-**Enter** work in a panel as they do in the results.
+**Enter** work in a plank as they do in the results.
 
-**⌘⇧J** pins the Jetty open above your note, for when you want a panel in view while you write.
+**⌘⇧J** pins the Jetty open above your note, for when you want a plank in view while you write.
 
 ## 3. Write
 
@@ -92,7 +92,7 @@ own templates (plus a built-in calculator like `/15% of 80`).
 ## 4. Arrange your screen
 
 Notes tile into panes from the keyboard: **⌘\\** splits to the right, **⌘⇧\\** splits down, **⌘⌥ arrows** move
-between panes, and **⌘⇧Enter** zooms one pane to fill the window. The **Layout** panel has ready-made layouts
+between panes, and **⌘⇧Enter** zooms one pane to fill the window. The **Layout** plank has ready-made layouts
 (Single, Brief + Source, Revision, Exam) and saves your own.
 
 ## 5. Make it look right
@@ -105,7 +105,7 @@ position (top tray or left/right sidebar), its width (readable or the whole wind
 
 ## Next
 
-- [The Jetty](./jetty) in depth: actions, every panel, and making panels of your own.
+- [The Jetty](./jetty) in depth: actions, every plank, and making planks of your own.
 - Optional built-in plugins (turn on in Settings → Plugins): [tasks](./tasks), [flashcards](./study),
   [searching outlines](./outlines), and [AGLC4 citations](./aglc4).
 - [Keyboard shortcuts](./shortcuts), all on one page.

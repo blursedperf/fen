@@ -69,7 +69,7 @@ function panelSpecificItems(panelId: string | null | undefined, isMac: boolean):
 			];
 		case 'core:subjects':
 			return [
-				{ keys: '↑ ↓', label: 'Move through subjects' },
+				{ keys: '↑ ↓', label: 'Move through stashes' },
 				{ keys: '↵', label: 'Open note or toggle folder' },
 				{ keys: 'N', label: 'New note in folder' },
 				{ keys: 'T', label: 'New topic in folder' },
@@ -149,11 +149,11 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 		}
 
 		case 'docket-panel': {
-			const name = snap.panelTitle || 'Panel';
+			const name = snap.panelTitle || 'Plank';
 			addGroup(name, panelSpecificItems(snap.panelId, snap.isMac));
 			addGroup('Jetty', [
-				{ keys: `${mod}1–9`, label: 'Switch panel' },
-				{ keys: '← →', label: 'Switch panels (in tab bar)' },
+				{ keys: `${mod}1–9`, label: 'Switch plank' },
+				{ keys: '← →', label: 'Switch planks (in tab bar)' },
 				!snap.docketIsSidebar && cmdEntry(snap, 'app:docket-toggle-mode', 'Pin / peek above editor'),
 				cmdEntry(snap, 'app:docket', snap.docketIsSidebar ? 'Collapse or focus sidebar' : 'Close the Jetty'),
 			]);
@@ -161,7 +161,7 @@ export function buildContextShortcuts(snap: ShortcutContextSnapshot): ContextSho
 		}
 
 		case 'pinned-panel': {
-			const name = snap.panelTitle || 'Pinned panel';
+			const name = snap.panelTitle || 'Pinned plank';
 			addGroup(name, panelSpecificItems(snap.panelId, snap.isMac));
 			addGroup('Sidebar', [
 				{ keys: '←', label: 'Collapse folder or go to parent' },

@@ -233,7 +233,7 @@ export function templateFolders(cfg: PanelsConfig): string[] {
 export function describeTemplate(t: HomebaseTemplate): string {
 	const parts: string[] = [];
 	const own = t.panels.panels.map((p) => p.title);
-	parts.push(own.length ? `Your panels: ${own.join(', ')}` : 'The built-in panels');
+	parts.push(own.length ? `Your planks: ${own.join(', ')}` : 'The built-in planks');
 	if (t.panels.hidden.length) parts.push(`${t.panels.hidden.length} hidden`);
 	const n = templateFolders(t.panels).length;
 	if (n) parts.push(`makes ${n} ${n === 1 ? 'folder' : 'folders'}`);

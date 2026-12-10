@@ -300,7 +300,7 @@ export function homebasePanel(app: App, docket: Docket): DocketPanel {
 			row(tools, docket, 'Open the pond folder', () => { void app.host.app.showItemInFolder(''); }, { icon: 'folder-open' });
 			cmd('app:switch-homebase', 'Switch pond…', 'Recent ponds, another folder, or the example');
 			if (app.host.platform === 'win32') cmd('app:refresh-homebase', 'Refresh and nudge sync', 'Wake iCloud Drive and rescan files on disk');
-			cmd('app:arrange-panels', 'Arrange and customise the Jetty\'s panels…', 'Hide, reorder, or build your own from commands, file trees and note lists');
+			cmd('app:arrange-panels', 'Arrange and customise the Jetty\'s planks…', 'Hide, reorder, or build your own from commands, file trees and note lists');
 			cmd('app:open-settings', 'Settings');
 		},
 	};

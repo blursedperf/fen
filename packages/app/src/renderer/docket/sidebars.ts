@@ -110,7 +110,7 @@ export class DocketSidebars {
 		const railTabs = rail.createDiv({ cls: 'docket-pinned-rail-tabs' });
 		const pane = root.createDiv({ cls: 'docket-pinned-pane' });
 		const head = pane.createDiv({ cls: 'docket-pinned-head' });
-		const tabs = head.createDiv({ cls: 'docket-pinned-tabs', attr: { role: 'tablist', 'aria-label': `${side === 'left' ? 'Left' : 'Right'} pinned panels` } });
+		const tabs = head.createDiv({ cls: 'docket-pinned-tabs', attr: { role: 'tablist', 'aria-label': `${side === 'left' ? 'Left' : 'Right'} pinned planks` } });
 		const controls = head.createDiv({ cls: 'docket-pinned-controls' });
 		const body = pane.createDiv({ cls: 'docket-panel docket-pinned-body', attr: { role: 'tabpanel', tabindex: '-1' } });
 		body.addEventListener('scroll', () => this.updateScrollFade(body), { passive: true });

@@ -79,11 +79,11 @@ links to it. Pin it above your note, dock it at either side, or stretch it to th
 ## Ponds, not databases
 
 A pond is just a folder. Fen reads the Markdown files in it, and that is all it needs: no import, no export, no
-hidden store. The **Pond** panel shows its files and folders, keeps encrypted notes locked until you unlock them,
+hidden store. The **Pond** plank shows its files and folders, keeps encrypted notes locked until you unlock them,
 and sorts out versions that arrive from your other devices. Switch between ponds with **⌘⇧O**.
 
 </div>
-<img :src="shot('32-docket-homebase')" alt="The Pond panel in the Jetty: the pond's files and folders, and locking">
+<img :src="shot('32-docket-homebase')" alt="The Pond plank in the Jetty: the pond's files and folders, and locking">
 </div>
 
 <div class="showcase-row">
@@ -92,7 +92,7 @@ and sorts out versions that arrive from your other devices. Switch between ponds
 ## Quiet, and yours
 
 Eighteen colour palettes in light and dark, led by Crisp Light and Crisp Dark, plus your own accent, fonts, three
-densities and two icon sets. Tile notes into panes from the keyboard, save layouts, and build your own Jetty panels
+densities and two icon sets. Tile notes into panes from the keyboard, save layouts, and build your own Jetty planks
 from commands, file trees and note lists. However you set it, it stays calm.
 
 </div>
@@ -129,11 +129,11 @@ and everything nested under it. The whole branch, not a line out of context.
 ## Legal citations, when you want them
 
 For law students and lawyers, opt-in plugins add **AGLC4** and **Bluebook** citation checking, next-element
-suggestions, an **Authorities** panel, and Word or PDF export with real footnotes and a bibliography. Leave them off
+suggestions, an **Authorities** plank, and Word or PDF export with real footnotes and a bibliography. Leave them off
 and you will never see them.
 
 </div>
-<img :src="shot('26-docket-authorities')" alt="The optional Authorities panel listing cited cases and statutes">
+<img :src="shot('26-docket-authorities')" alt="The optional Authorities plank listing cited cases and statutes">
 </div>
 
 <div class="showcase-cta">

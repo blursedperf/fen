@@ -568,7 +568,7 @@ export async function runSmoke(app: App): Promise<void> {
 			for (const w of ['Legal', 'Generic', 'Remove a template…']) if (!text().includes(w)) problems.push(`missing ${w}`);
 			// What a template holds is its tooltip.
 			const tips = [...document.querySelectorAll<HTMLElement>('.docket-option')].map((o) => o.title).join(' | ');
-			if (!tips.includes('Your panels: Semester · 1 hidden · makes 1 folder')) problems.push(`template tooltip: ${tips}`);
+			if (!tips.includes('Your planks: Semester · 1 hidden · makes 1 folder')) problems.push(`template tooltip: ${tips}`);
 			const chosen: unknown[] = [];
 			const stand = { app: { chooseVault: async (...args: unknown[]) => { chosen.push(args); return false; } } } as unknown as Pick<HostBridge, 'app'>;
 			await createFromTemplate(stand, saved[0]!);
@@ -3230,10 +3230,13 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		// A filter by value, from the column heading's menu, shown as a chip and saved.
 		const v = leaf.view as unknown as { addFilter(f: string): Promise<void> };
 		await v.addFilter('note["court"] == "HL"');
-		// The view redraws after the file is saved: wait for the chip rather than a fixed time (slow CI runners).
-		await until(() => el.querySelector('.database-filter')?.textContent === 'court is HL', 3000);
-		const chip = el.querySelector('.database-filter')?.textContent;
-		if (chip !== 'court is HL') problems.push(`filter chip: ${chip}`);
+		// The view redraws after the file is saved: wait for the filter's row rather than a fixed time (slow CI runners).
+		const filterRow = (i: number) => {
+			const r = el.querySelectorAll('.database-filter')[i];
+			return r ? [r.querySelector<HTMLSelectElement>('.database-filter-prop')?.value, r.querySelector<HTMLSelectElement>('.database-filter-op')?.value, r.querySelector<HTMLInputElement>('.database-filter-value')?.value].join(' ') : '';
+		};
+		await until(() => filterRow(0) === 'note.court is HL', 3000);
+		if (filterRow(0) !== 'note.court is HL') problems.push(`filter row: ${filterRow(0)}`);
 		if (!(await vault.read(base)).includes('note["court"] == "HL"')) problems.push('the filter is not saved');
 		if (el.querySelector('.database-count')?.textContent !== '2 notes') problems.push(`count: ${el.querySelector('.database-count')?.textContent}`);
 		// The table follows a note's properties as they change.
@@ -3259,6 +3262,35 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			const chips = [...el.querySelectorAll('.database-filter')].length;
 			const saved = await vault.read(base);
 			if (chips !== 3 || !saved.includes('note.year < 2000')) problems.push(`a change undone by reading back an earlier save: ${chips} filters shown`);
+			if (filterRow(1) !== 'note.year ge 1900') problems.push(`a filter written as an expression reads back as ${filterRow(1)}`);
+		}
+		// Filters built in the editor: a test, a value typed in; all of them or any one.
+		{
+			const set = (key: string, value: string) => {
+				const s = el.querySelector<HTMLSelectElement | HTMLInputElement>(`[data-focus-key="${key}"]`);
+				if (!s) { problems.push(`no ${key}`); return; }
+				s.focus();
+				s.value = value;
+				s.dispatchEvent(new Event(s instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+			};
+			el.querySelector<HTMLElement>('[data-focus-key="filter-clear"]')?.click();
+			await until(() => !el.querySelector('.database-filter'), 2000);
+			el.querySelector<HTMLElement>('[data-focus-key="filter"]')?.click();
+			if (el.querySelectorAll('.database-filter').length !== 1) problems.push('the Filter button did not add a row');
+			set('filter-0-prop', 'note.year');
+			set('filter-0-op', 'lt');
+			set('filter-0-value', '1940');
+			await until(() => el.querySelector('.database-count')?.textContent === '1 note', 2000);
+			if (el.querySelector('.database-count')?.textContent !== '1 note') problems.push(`year < 1940: ${el.querySelector('.database-count')?.textContent}`);
+			if ((document.activeElement as HTMLElement | null)?.dataset.focusKey !== 'filter-0-value') problems.push(`typing a value lost the focus: ${(document.activeElement as HTMLElement | null)?.outerHTML.slice(0, 120)}`);
+			el.querySelector<HTMLElement>('[data-focus-key="filter-add"]')?.click();
+			set('filter-1-prop', 'note.topics');
+			set('filter-1-op', 'has');
+			set('filter-1-value', 'remoteness');
+			set('filter-mode', 'or');
+			await until(async () => (await vault.read(base)).includes('or:'), 2000);
+			const savedOr = await vault.read(base);
+			if (!savedOr.includes('note["year"] < 1940') || !savedOr.includes('note["topics"].contains("remoteness")') || !/\bor:/.test(savedOr)) problems.push(`any of the filters: ${savedOr}`);
 		}
 		// A filter that cannot be read is named, and every note still shows.
 		await vault.modify(base, 'filters: "court =="\nviews:\n  - type: table\n    name: T\n');
@@ -3438,9 +3470,15 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (names(embed()) !== 'Alpha') problems.push(`embed (Only HL): ${names(embed())}`);
 		if (!embed()?.querySelector('[data-focus-key="open"]')) problems.push('no Open button on the embed');
 		if (names(inline()) !== 'Alpha|Beta') problems.push(`block: ${names(inline())}`);
-		// A heading in the block sorts, and the sort is saved into the block (the rest of the note as it was).
+		// A heading in the block sorts, and the sort is saved into the block (the rest of the note as it was); the table
+		// drawn stays (it is not drawn afresh, so the heading keeps the keyboard).
+		const drawn = inline();
+		inline()?.querySelector<HTMLElement>('[data-focus-key="col-note.year"]')?.focus();
 		inline()?.querySelector<HTMLElement>('[data-focus-key="col-note.year"]')?.click();
 		await until(() => view.editor.getValue().includes('property: note.year'), 2000);
+		await sleep(100);
+		if (inline() !== drawn) problems.push('the block was drawn afresh after its own change');
+		if ((document.activeElement as HTMLElement | null)?.dataset.focusKey !== 'col-note.year') problems.push('the block lost the keyboard after its own change');
 		const text = view.editor.getValue();
 		if (!/```base\n[\s\S]*property: note\.year[\s\S]*\n```\n\nAfter\n$/.test(text) || !text.startsWith('# Embeds\n\n![[Cases.base#Only HL]]\n')) problems.push(`block saved: ${JSON.stringify(text)}`);
 		// A value edited in the embed changes the note it belongs to.
@@ -4351,7 +4389,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const headings = [...document.querySelectorAll('.docket-panel .docket-section-title')].map((e) => e.firstChild?.textContent);
 		for (const h of ['Commands', 'Folder', 'Recent notes', 'Outline']) if (!headings.includes(h)) problems.push(`no "${h}" heading: ${headings.join(' | ')}`);
 		if (!rowsText().includes('Inside')) problems.push('the file tree does not show Folder\'s note');
-		if (!rowsText().includes('Customise this panel…')) problems.push('no way to customise it');
+		if (!rowsText().includes('Customise this plank…')) problems.push('no way to customise it');
 		const saved = await vault.adapter.read('.fen/panels.json').catch(() => '');
 		if (!saved.includes('"id": "my-week"') || !saved.includes('"type": "files"') || !saved.includes('"kind": "recent"')) problems.push(`panels.json: ${saved.slice(0, 200)}`);
 		// Hide Cite: it leaves the tabs (and Mod+number), but can still be opened.
@@ -4362,8 +4400,8 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		let closed = 0;
 		const watch = new MutationObserver(() => { if (jetty.classList.contains('is-closing') || jetty.hidden) closed++; });
 		watch.observe(jetty, { attributes: true, attributeFilter: ['class', 'hidden'] });
-		const plain = [...document.querySelectorAll('.docket-option')].filter((o) => o.textContent?.includes('New panel…') && o.querySelector('.docket-option-detail')).length;
-		if (plain) problems.push('"New panel…" still shows its description beside it');
+		const plain = [...document.querySelectorAll('.docket-option')].filter((o) => o.textContent?.includes('New plank…') && o.querySelector('.docket-option-detail')).length;
+		if (plain) problems.push('"New plank…" still shows its description beside it');
 		if (await pick('Cite')) {
 			const hideTip = [...document.querySelectorAll<HTMLElement>('.docket-option')].find((o) => o.textContent?.includes('Hide it'))?.title ?? '';
 			if (!hideTip.includes('opened by its command')) problems.push(`"Hide it" tooltip: ${hideTip}`);
@@ -4376,10 +4414,10 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		if (app.docket.orderedPanels().some((p) => p.id === 'core:cite')) problems.push('Cite still in the order');
 		if (!app.docket.panels.has('core:cite')) problems.push('Cite unregistered');
 		// Put things back: every panel in its usual order, and the panel deleted.
-		await pick('Back to all panels');
-		await pick('Show every panel in its usual order');
+		await pick('Back to all planks');
+		await pick('Show every plank in its usual order');
 		await pick('My week');
-		await pick('Delete this panel…');
+		await pick('Delete this plank…');
 		document.querySelector<HTMLElement>('.modal .mod-cta, .modal button.mod-warning')?.click();
 		await sleep(250);
 		if (app.docket.panels.has('custom:my-week')) problems.push('panel not deleted');
@@ -4448,7 +4486,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		commands.executeCommandById('app:arrange-panels');
 		await sleep(150);
 		const unitsAt = app.docket.allPanels().findIndex((p) => p.id === 'core:subjects');
-		await drag(optEl('Pond'), optEl('Subjects'));
+		await drag(optEl('Pond'), optEl('Stashes'));
 		if (app.docket.allPanels().findIndex((p) => p.id === 'core:homebase') !== unitsAt) problems.push(`arranged: ${app.docket.allPanels().map((p) => p.id).join(',')}`);
 		// A panel's elements: the second dragged onto the first.
 		await vault.adapter.write('.fen/panels.json', JSON.stringify({ panels: [{ id: 'drag-test', title: 'Drag test', elements: [{ type: 'commands', commands: [] }, { type: 'files', folder: '' }] }] }));
@@ -4457,7 +4495,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await until(() => app.docket.panels.has('custom:drag-test'), 2000);
 		ui.showPanel('custom:drag-test');
 		await sleep(150);
-		rowEl('Customise this panel…')?.click();
+		rowEl('Customise this plank…')?.click();
 		await sleep(250);
 		await drag(optEl('File tree: the whole pond'), optEl('Commands: 0 commands'));
 		const saved = await vault.adapter.read('.fen/panels.json');
@@ -4909,7 +4947,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		const acts = titles();
 		press('Escape'); press('Escape'); press('Escape');
-		return (acts.includes('Notes linking here') && acts.some((t) => /Word/.test(t ?? '')) && acts.includes('Pin to Subjects')) || acts.join('|');
+		return (acts.includes('Notes linking here') && acts.some((t) => /Word/.test(t ?? '')) && acts.includes('Pin to Stashes')) || acts.join('|');
 	});
 
 	await check('docket: creates a note that does not exist; # lists notes with a tag', async () => {
@@ -5032,7 +5070,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(30);
 		const tabs = () => [...document.querySelectorAll<HTMLElement>('.docket-tab')];
 		await click(tabs()[3]); // Subjects
-		const afterTab = docketOpen() && !!document.querySelector('.docket-tab.is-active')?.textContent?.includes('Subjects');
+		const afterTab = docketOpen() && !!document.querySelector('.docket-tab.is-active')?.textContent?.includes('Stashes');
 		await click(tabs()[1]); // Authorities
 		await click(tabs()[3]); // Subjects again
 		const afterTabs = docketOpen();
@@ -5119,7 +5157,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const title = document.querySelector('.docket-tab.is-active')?.textContent ?? '';
 		if (app.docketOpen) (app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI?.close(true);
 		await sleep(50);
-		return (noInlineHelp && order && plusRow && noLabels && !!topicModal && topic && sel === 'Torts/Negligence' && topicRow && madeTopic && title.includes('Subjects'))
+		return (noInlineHelp && order && plusRow && noLabels && !!topicModal && topic && sel === 'Torts/Negligence' && topicRow && madeTopic && title.includes('Stashes'))
 			|| `noInlineHelp=${noInlineHelp} order=${order} plus=${plusRow} noLabels=${noLabels} topicModal=${!!topicModal} topic=${topic} preselected=${sel} topicRow=${topicRow} madeTopic=${madeTopic} tab=${title}`;
 	});
 
@@ -5232,7 +5270,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		for (let k = 0; k < i; k++) press('ArrowDown');
 		press('ArrowRight');
 		await sleep(30);
-		const j = titles().indexOf('Create it in another subject or topic…');
+		const j = titles().indexOf('Create it in another stash or topic…');
 		for (let k = 0; k < j; k++) press('ArrowDown');
 		press('Enter');
 		await sleep(80);
@@ -5334,7 +5372,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const docketKeys = titles().includes('Open to the right');
 		const split = [...document.querySelectorAll('.docket-option')].some((o) => o.textContent?.includes('Split right') && /\\/.test(o.querySelector('.docket-option-hint')?.textContent ?? ''));
 		press('Escape'); press('Escape');
-		return (groups[0] === 'In the Jetty' && groups[1] === 'In Subjects' && groups[2] === 'Prefixes' && groups.includes('Layout') && docketKeys && split) || `groups=${groups.join('|')} keys=${docketKeys} split=${split}`;
+		return (groups[0] === 'In the Jetty' && groups[1] === 'In Stashes' && groups[2] === 'Prefixes' && groups.includes('Layout') && docketKeys && split) || `groups=${groups.join('|')} keys=${docketKeys} split=${split}`;
 	});
 
 	await check('security: locked notes stay out of search, authorities, links and Units', async () => {

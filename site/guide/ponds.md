@@ -1,4 +1,4 @@
-# Ponds and subjects
+# Ponds and stashes
 
 ## Ponds
 
@@ -15,12 +15,12 @@ A folder of Markdown notes you already have opens as a pond as it is.
 
 ### Starting a new pond
 
-**Create a new pond** asks which panels it should start with:
+**Create a new pond** asks which planks it should start with:
 
-- **Generic** *(default)*: Pond, Files and Folders and Layout. Other built-in panels (such as Outline or Subjects) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's panels*.
-- **Legal**: Pond, Authorities, Outline, Subjects, Cite and Layout — an optional preset for law notes and legal citations.
-- **Your own templates**: set up a pond's panels the way you like them, then run **Save this pond's panels as
-  a template…**. Every new pond can then start the same way, with the folders its panels show already made.
+- **Generic** *(default)*: Pond, Files and Folders and Layout. Other built-in planks (such as Outline or Stashes) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
+- **Legal**: Pond, Authorities, Outline, Stashes, Cite and Layout — an optional preset for law notes and legal citations.
+- **Your own templates**: set up a pond's planks the way you like them, then run **Save this pond's planks as
+  a template…**. Every new pond can then start the same way, with the folders its planks show already made.
 
 Every new pond starts with a **Welcome** note: how to use Fen, with working examples of headings, text, lists, tasks,
 tables, links, properties and a database to edit and try. It is an ordinary note, so change it or delete it. A
@@ -29,7 +29,7 @@ folder that already has notes in it is left as it is.
 ### The example pond
 
 **Open example pond** copies a term of sample study notes into *Fen example* in your Documents, with a working
-example of every part of Fen: Biology and History subjects with topic notes, a lecture recording with timestamps, a
+example of every part of Fen: Biology and History stashes with topic notes, a lecture recording with timestamps, a
 PDF reading with page links and quotes, and a revision outline; a reading list and assignments, each gathered in a
 database; tasks, flashcards and templates. A **Law** section has case briefs, a database of cases and an essay with
 AGLC4 citations, for Fen's legal tools. Its **Start here** note is a tour, and a checklist: a row for each part of
@@ -81,33 +81,33 @@ What to expect:
   other version as a separate file beside the note.
 - **Locked notes stay locked.** They are encrypted before they are saved, so iCloud only ever stores the encrypted
   file. File and folder names are not encrypted.
-- **Settings travel with the pond**: its panels, templates and themes live in its hidden `.fen` folder, which
+- **Settings travel with the pond**: its planks, templates and themes live in its hidden `.fen` folder, which
   syncs with the notes. Each kind of device keeps its own arrangement of panes.
 
 Other sync services that keep a folder in step (Syncthing, Dropbox, OneDrive) work the same way on the Mac.
 
-## Subjects and topics
+## Stashes and topics
 
-The **Subjects** panel lists the folders you mark as **subjects** and **topics**, with their notes, so readings
+The **Stashes** plank lists the folders you mark as **stashes** and **topics**, with their notes, so readings
 folders, attachments and scratch notes stay out of the way. Mark a folder with **→** on it, here or in Pond ›
 Files. Marks follow a folder that is renamed or moved, and the folders themselves are not changed.
 
-![The Subjects panel: the Torts subject, its Negligence topic and their notes](/screenshots/37-subjects-locked-note.png){.shot}
+![The Stashes plank: the Torts stash, its Negligence topic and their notes](/screenshots/37-subjects-locked-note.png){.shot}
 
-In the panel:
+In the plank:
 
 | Keys | |
 |---|---|
-| **N** / **T** | New note / new topic in the selected subject |
+| **N** / **T** | New note / new topic in the selected stash |
 | **F2** | Rename |
 | **Delete** (⌘⌫ on a Mac) | Delete (asks first, and says how many notes a folder holds) |
 | **→** | Pin, move, archive, lock and the rest |
 
-Your pinned and recent notes are at the top. The header of each note shows its subject › topic; clicking it opens
-Subjects there.
+Your pinned and recent notes are at the top. The header of each note shows its stash › topic; clicking it opens
+Stashes there.
 
 ## Pond › Files
 
-The **Pond** panel shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
+The **Pond** plank shows every file and folder as a tree, with an icon for each kind (note, PDF, recording,
 picture). **N** and **F** make a note or folder where you are; drag a file or folder onto another folder to move it,
 and every link to it is updated.

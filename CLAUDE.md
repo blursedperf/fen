@@ -48,6 +48,14 @@ names, the guide) says *Jetty*; the code still says `docket` everywhere, and it 
 `docket` hotkey context and settings keys, and the screenshot names. "Docket" stays a search alias of "Open or close
 the Jetty". The **Task Docket** plugin keeps its name, and Bluebook's "Docket number" is the legal term.
 
+The Jetty's *panels* are called **planks**, and *subjects* (the top folders you mark, above topics) are called
+**stashes**, since 0.33.6. Every word a person reads says *plank* and *stash*; the code still says `panel` and
+`subject`/`unit` and stays that way, because much of it is stored or public: `DocketPanel`, `registerDocketPanel`,
+`app.docket.*Panel*`, `docket-panel` CSS classes, `.fen/panels.json`, the `core:subjects` panel id,
+`subjects.json` and its `"subject"` values, and command ids such as `app:arrange-panels` and `app:docket-panel-N`.
+Old words stay as search aliases of renamed commands. A note property named `subject` is the user's own and is
+not renamed; neither is "subject" meaning a university subject in prose.
+
 ## Commands
 
 ```bash

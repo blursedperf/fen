@@ -1,9 +1,9 @@
 # Tasks
 
-Every checkbox in every note is a task, and the **Tasks** panel in the Jetty (from the built-in **Task Docket**
+Every checkbox in every note is a task, and the **Tasks** plank in the Jetty (from the built-in **Task Docket**
 plugin) lists them all in one place, most urgent first.
 
-![The Tasks panel in the Jetty](/screenshots/44-docket-tasks.png){.shot}
+![The Tasks plank in the Jetty](/screenshots/44-docket-tasks.png){.shot}
 
 ## Writing tasks
 
@@ -30,7 +30,7 @@ On a task line, type **`@`** to set a date or priority without leaving the keybo
 
 The `@…` becomes the date or priority, written in the format the line already uses.
 
-## The Tasks panel
+## The Tasks plank
 
 Tasks are grouped by when they are due (overdue, today, tomorrow, the next seven days, later, no date) and sorted by
 urgency, which weighs how soon a task is due against its priority. They can be grouped by priority, note or tag

@@ -18,7 +18,7 @@ import { type UnitKind, suggestedUnitTags, unitChildren, unitRoots } from '../..
 import { empty, row, section } from './common';
 import { draggablePath, dropIntoFolder } from '../drag';
 
-export const UNIT_LABELS = { level1: 'Subject', level2: 'Topic', plural1: 'Subjects' };
+export const UNIT_LABELS = { level1: 'Stash', level2: 'Topic', plural1: 'Stashes' };
 
 /** A folder to open the way to next time Subjects is drawn (from a "#" folder result). */
 let pendingReveal: string | null = null;
@@ -189,7 +189,7 @@ export function subjectsPanel(app: App, docket: Docket): DocketPanel {
 				const suggested = suggestedTags(app);
 				const n = Object.keys(suggested).length;
 				if (n) {
-					empty(sec, `This panel shows the folders you mark as ${UNIT_LABELS.plural1.toLowerCase()} and ${UNIT_LABELS.level2.toLowerCase()}s. None are marked yet.`);
+					empty(sec, `This plank shows the folders you mark as ${UNIT_LABELS.plural1.toLowerCase()} and ${UNIT_LABELS.level2.toLowerCase()}s. None are marked yet.`);
 					row(sec, docket, `Mark my folders: top folders as ${UNIT_LABELS.plural1.toLowerCase()}, folders inside them as ${UNIT_LABELS.level2.toLowerCase()}s`, () => { void store.replace(suggested); }, { icon: 'wand', tip: `${n} folder${n === 1 ? '' : 's'}; change any later with → on it`, cls: 'is-command' });
 				} else empty(sec, `No ${UNIT_LABELS.plural1.toLowerCase()} yet. Make one, then notes in it.`);
 			}

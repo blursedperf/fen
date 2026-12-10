@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+- **Databases in notes stay put while you change them.** Sorting, grouping or filtering a database written in a note
+  (a ```` ```base ```` block) used to draw it afresh, losing your place and the keyboard; it now stays as it is while
+  the change is saved into the block, so you can keep working in it as in a database in a pane: filter, sort, group
+  and edit values.
+- **Filters you build as sentences, as many as you like.** **Filter** adds a row, *Where [property] [test]
+  [value]*, with tests for what the property holds: text *contains*, *starts with* or *is not*; numbers *>*, *≥*,
+  *<*; dates *before*, *after*, *in the last 7 days*, *in the next 14 days* or *before today*; lists *has* or *does
+  not have*; checkboxes *ticked*; a note's folder, tags and links; and *is empty* for any of them. Add more rows and
+  switch **and** to **or** to show notes matching any of them. Values offer what your notes hold, and the table
+  follows as you type. Filters are saved as Bases expressions, so `.base` files still read the same in Obsidian.
+
+  For plugins: a code block processor's context has `keepDrawn(next)` in live preview: call it before rewriting
+  your own block to `next`, and the editor keeps what you drew rather than drawing it afresh.
+
+- **The Jetty's panels are now called planks, and subjects are called stashes.** Every label, menu, tooltip and
+  page of the guide uses the new words: the Stashes plank lists the folders you mark as stashes and the topics
+  inside them; *Arrange planks*, *New plank…* and *Show plank 1–9* replace the panel commands, and *Pin in
+  Stashes* and *Show in Stashes* the Subjects ones. Searching for the old names still finds the commands, and
+  nothing in your pond changes.
+
+  For plugins: nothing changes in the API (`registerDocketPanel`, `core:subjects` and the rest keep their names);
+  use *plank* and *stash* in text people read.
+
 ## v0.33.5
 
 - **Readings and recordings open beside your note, not on top of it.** A link to a PDF or lecture recording opens

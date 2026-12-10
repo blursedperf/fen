@@ -9,7 +9,8 @@ A database is a table of notes, a row for each note and a column for each proper
 [[Books.base]] gathers the reading list. Open it, then try:
 
 - Its views: **By status** (grouped), **To read** (filtered), **By genre** (a book with two genres is under both) and **Five stars** (by rating, newest first).
-- **Filter**, **Group** and **Columns** in its toolbar; click a column's heading to sort by it.
+- **Filter** in its toolbar: *Where rating ≥ 4*, *author contains Austen*, *genres has classic*. **Add filter** adds another, and the second row's **and** switches to **or**.
+- **Group** and **Columns** in its toolbar; click a column's heading to sort by it.
 - Edit a value in a cell: **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
 
 [[Assignments.base]] gathers the assignments by due date, and [[Cases.base]] the law section's case briefs.
@@ -20,7 +21,7 @@ The file's **To read** view, shown here (its Open button opens the file):
 
 ![[Books.base#To read]]
 
-A database written in this note itself, as a `base` block. Put the cursor in it to see its text:
+Both work here as in the file: filter, sort and edit values in the table. A database written in this note itself, as a `base` block, saves its filters and sort into the block. Put the cursor in it to see its text:
 
 ```base
 filters: file.inFolder("Biology")
@@ -33,6 +34,6 @@ views:
         direction: ASC
 ```
 
-## The Properties panel
+## The Properties plank
 
-The Jetty's **Properties** panel lists every property in the pond by kind. → on a property shows its values with how many notes have each, and → on a value the notes. **New database grouped by…** makes a database from one.
+The Jetty's **Properties** plank lists every property in the pond by kind. → on a property shows its values with how many notes have each, and → on a value the notes. **New database grouped by…** makes a database from one.

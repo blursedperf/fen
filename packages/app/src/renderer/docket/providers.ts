@@ -116,7 +116,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 
 	// "Create note" → : the other places it could go.
 	const createElsewhere = docket.addResultAction({
-		id: 'core:create-in', title: 'Create it in another subject or topic…', icon: 'folder-input', source: 'core',
+		id: 'core:create-in', title: 'Create it in another stash or topic…', icon: 'folder-input', source: 'core',
 		appliesTo: (r) => r.id.startsWith('create:'),
 		run: (r) => {
 			const name = r.id.slice('create:'.length);
@@ -231,7 +231,7 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 						const inSubjects = !!store.kind(folder.path) || !!taggedParent(store.tags, folder.path);
 						folders.push({
 							id: `folder:${folder.path}`, type: 'Folders', title: folder.name, icon: 'folder',
-							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inSubjects ? 'Subjects' : 'Pond › Files'}`,
+							detail: `${folder.parent && !folder.parent.isRoot() ? `in ${placeName(folder.parent)} · ` : ''}${notes} note${notes === 1 ? '' : 's'} · Enter shows it in ${inSubjects ? 'Stashes' : 'Pond › Files'}`,
 							score: s, open: () => {
 								if (inSubjects) { revealInSubjects(folder.path); ui.showPanel('core:subjects'); }
 								else { revealInHomebaseFiles(folder.path); ui.showPanel('core:homebase'); }
@@ -350,18 +350,18 @@ export function registerCoreProviders(app: App, ui: Docket): () => void {
 				const out: SearchResult[] = [];
 				const mod = Platform.isMacOS ? '⌘' : 'Ctrl+';
 				const fixed: [string, string, string][] = [
-					['In the Jetty', '↑ ↓', 'Move through results and panel rows (↑ at the top: back to the search)'],
-					['In the Jetty', '← →', 'Previous or next panel (with nothing typed)'],
+					['In the Jetty', '↑ ↓', 'Move through results and plank rows (↑ at the top: back to the search)'],
+					['In the Jetty', '← →', 'Previous or next plank (with nothing typed)'],
 					['In the Jetty', '↵', 'Open here'],
 					['In the Jetty', `${mod}↵`, 'Open to the right'],
 					['In the Jetty', Platform.isMacOS ? '⌥↵' : 'Alt+↵', 'Open below'],
 					['In the Jetty', Platform.isMacOS ? '⇧↵' : 'Shift+↵', 'Insert as a link at the cursor'],
 					['In the Jetty', `→ or ${mod}.`, 'More actions'],
-					['In the Jetty', 'Tab', 'Input, results or panel, panel tabs'],
+					['In the Jetty', 'Tab', 'Input, results or plank, plank tabs'],
 					['In the Jetty', 'Esc', 'Back one step, or close'],
-					['In Subjects', 'N / T', 'New note / new topic in the selected folder'],
-					['In Subjects', 'F2', 'Rename the selected note or folder'],
-					['In Subjects', Platform.isMacOS ? '⌘⌫' : 'Delete', 'Delete the selected note or folder (asks first)'],
+					['In Stashes', 'N / T', 'New note / new topic in the selected folder'],
+					['In Stashes', 'F2', 'Rename the selected note or folder'],
+					['In Stashes', Platform.isMacOS ? '⌘⌫' : 'Delete', 'Delete the selected note or folder (asks first)'],
 					['Prefixes', '>', 'Commands'],
 					['Prefixes', '#', 'Folders and tags'],
 					['Prefixes', '/', 'Headings in this note'],

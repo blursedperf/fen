@@ -132,7 +132,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	}
 	const action = (id: string, title: string, icon: string, tip: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, tip, open: () => { void run(); } });
 	items.push(action('homebase:open-folder', 'Open folder as pond…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
-	items.push(action('homebase:create', 'New pond…', 'folder-plus', 'Generic or legal panels, then a folder', () => createHomebase(app)));
+	items.push(action('homebase:create', 'New pond…', 'folder-plus', 'Generic or legal planks, then a folder', () => createHomebase(app)));
 	if (app.host.app.openExample) items.push(action('homebase:example', 'Open example pond', 'graduation-cap', 'Sample notes in “Fen example” in your Documents', () => openExample(app)));
 	if (app.host.app.refreshVault && current) {
 		items.push(action(
@@ -154,8 +154,8 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 
 /** The two layouts a new homebase can start with, in words. */
 export const LAYOUTS = [
-	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Files and Folders, Pond and Layout (default); other panels can be shown later' },
-	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Subjects, Authorities, Outline, Cite, Pond and Layout: for law notes and legal citations' },
+	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Files and Folders, Pond and Layout (default); other planks can be shown later' },
+	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Stashes, Authorities, Outline, Cite, Pond and Layout: for law notes and legal citations' },
 ];
 
 // -------------------------------------------------------------------------------------------------
@@ -191,7 +191,7 @@ export async function removeTemplate(app: App, name: string): Promise<void> {
 
 /** Ask for a name, then save (asking first before replacing a template of that name). */
 export function promptSaveTemplate(app: App): void {
-	new NameModal(app, "Save this pond's panels as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
+	new NameModal(app, "Save this pond's planks as a template", app.host.vault?.name ?? 'My template', 'Save', (name) => {
 		if (!name) return;
 		void (async () => {
 			const list = await loadTemplates(app.host);
@@ -200,7 +200,7 @@ export function promptSaveTemplate(app: App): void {
 				const t = await saveTemplate(app, name);
 				new Notice(`Saved the template “${t.name}”. Choose it when you create a new pond.`);
 			};
-			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this pond's panels?`, 'Replace', () => { void save(); }).open();
+			if (same) new ConfirmModal(app, 'Replace the template?', `There is a template called “${same.name}” already. Replace it with this pond's planks?`, 'Replace', () => { void save(); }).open();
 			else if (list.length >= MAX_TEMPLATES) new Notice(`There are ${MAX_TEMPLATES} templates already: remove one first.`);
 			else await save();
 		})();
@@ -210,10 +210,10 @@ export function promptSaveTemplate(app: App): void {
 async function showRemoveTemplate(app: App): Promise<void> {
 	const docket = docketOf(app);
 	const list = await loadTemplates(app.host);
-	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this pond's panels as a template…”."); return; }
+	if (!list.length) { new Notice("There are no templates yet. Save one with “Save this pond's planks as a template…”."); return; }
 	if (!docket) return;
 	docket.showList('Remove a pond template', list.map((t) => ({
-		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · ponds made from it keep their panels`,
+		id: `template-remove:${t.name}`, type: 'Your templates', icon: 'trash-2', title: t.name, tip: `${describeTemplate(t)} · ponds made from it keep their planks`,
 		open: () => { void removeTemplate(app, t.name).then(() => { new Notice(`Removed the template “${t.name}”.`); void showRemoveTemplate(app); }); },
 	})));
 }
@@ -230,9 +230,9 @@ export function createHomebase(app: App): void {
 		for (const t of templates) {
 			items.push({ id: `template:${t.name}`, type: 'Your templates', icon: 'layout-list', title: t.name, tip: describeTemplate(t), open: () => { void createFromTemplate(app.host, t); } });
 		}
-		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Ponds made from it keep their panels', open: () => { void showRemoveTemplate(app); } });
-		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save panels as pond template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
-		docket.showList('New pond: which panels should it start with?', items);
+		if (templates.length) items.push({ id: 'template:remove', type: 'Change', icon: 'trash-2', title: 'Remove a template…', tip: 'Ponds made from it keep their planks', open: () => { void showRemoveTemplate(app); } });
+		else items.push({ id: 'template:save', type: 'Change', icon: 'layout-list', title: "Save planks as pond template…", tip: 'Then it is offered here', open: () => promptSaveTemplate(app) });
+		docket.showList('New pond: which planks should it start with?', items);
 	});
 }
 
@@ -289,7 +289,7 @@ export function registerHomebases(app: App): void {
 	add({ id: 'app:create-homebase', name: 'New pond…', icon: 'folder-plus', aliases: ['New pond', 'New vault', 'Generic pond', 'Legal pond'], run: () => createHomebase(app) });
 	add({ id: 'app:open-example-homebase', name: 'Open example pond', icon: 'graduation-cap', aliases: ['Sample notes', 'Demo', 'Tutorial'], when: () => !!app.host.app.openExample, run: () => { void openExample(app); } });
 	add({ id: 'app:forget-homebase', name: 'Forget a recent pond…', icon: 'list-x', run: () => { void showForget(app); } });
-	add({ id: 'app:save-homebase-template', name: "Save panels as pond template…", icon: 'layout-list', aliases: ['Pond template', 'Save panels', 'Save layout as template'], run: () => promptSaveTemplate(app) });
+	add({ id: 'app:save-homebase-template', name: "Save planks as pond template…", icon: 'layout-list', aliases: ['Pond template', 'Save panels', 'Save layout as template'], run: () => promptSaveTemplate(app) });
 	add({ id: 'app:remove-homebase-template', name: 'Remove pond template…', icon: 'trash-2', aliases: ['Delete template'], run: () => { void showRemoveTemplate(app); } });
 
 	// The homebase's name at the left of the status bar, after the mode badge: click to switch.

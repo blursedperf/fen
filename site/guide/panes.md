@@ -29,7 +29,7 @@ a reading width, scrolling sideways. Tabs fold into spines with their titles at 
 
 ## Layouts
 
-The **Layout** panel (`>layout`) has ready-made layouts and your own:
+The **Layout** plank (`>layout`) has ready-made layouts and your own:
 
 - **Single**: one pane with every tab in it.
 - **Brief + Source**: your notes on the left, a reading or PDF on the right.

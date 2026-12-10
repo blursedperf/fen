@@ -125,7 +125,7 @@ export class Docket {
 		setIcon(this.closeBtn, 'x');
 		this.closeBtn.addEventListener('click', () => this.close(true));
 
-		this.tabsEl = this.el.createDiv({ cls: 'docket-tabs', attr: { role: 'tablist', 'aria-label': 'Panels' } });
+		this.tabsEl = this.el.createDiv({ cls: 'docket-tabs', attr: { role: 'tablist', 'aria-label': 'Planks' } });
 		const body = this.el.createDiv({ cls: 'docket-body' });
 		this.resultsEl = body.createDiv({ cls: 'docket-results', attr: { id: 'docket-results', role: 'listbox', 'aria-label': 'Results', tabindex: '-1', hidden: '' } });
 		this.panelEl = body.createDiv({ cls: 'docket-panel', attr: { role: 'tabpanel', tabindex: '-1' } });
@@ -802,7 +802,7 @@ export class Docket {
 		if (this.shownPanel && this.shownPanel !== panel) this.shownPanel.hide?.();
 		this.shownPanel = panel;
 		this.panelEl.empty();
-		if (!panel) { this.panelEl.createDiv({ cls: 'docket-empty', text: 'No panels.' }); return Promise.resolve(); }
+		if (!panel) { this.panelEl.createDiv({ cls: 'docket-empty', text: 'No planks.' }); return Promise.resolve(); }
 		try {
 			const ui: DocketPanelUI = {
 				row: (parent, title, run, o) => row(parent, this, title, run, o),

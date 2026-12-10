@@ -67,8 +67,8 @@ async function welcome() {
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
 	// Creating: first which panels it starts with, Generic (the default) or Legal.
-	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Panels for the new pond' } });
-	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which panels should it start with?' });
+	const layouts = box.createDiv({ cls: 'welcome-layouts', attr: { hidden: '', role: 'group', 'aria-label': 'Planks for the new pond' } });
+	layouts.createEl('p', { cls: 'welcome-layouts-title', text: 'Which planks should it start with?' });
 	const layoutCard = (attr: Record<string, string>, icon: string, name: string, detail: string, run: () => unknown) => {
 		const card = layouts.createEl('button', { cls: 'welcome-layout', attr: { type: 'button', ...attr } });
 		setIcon(card.createDiv({ cls: 'welcome-layout-icon' }), icon);

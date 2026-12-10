@@ -14,9 +14,23 @@ opens it, showing every note. Rename it as you would a note. Databases are found
 
 ## Choosing what it shows
 
-- **Filter**: show only the notes **in a folder** (and the folders inside it), or **where a property is** a value.
-  Choose the property, then one of the values it has in your notes, or *is empty*. Each filter shows as a chip under
-  the toolbar; choose a chip to remove it. A list property matches when it holds the value ("topics has duty").
+- **Filter**: show only some notes. **Filter** adds a row under the toolbar that reads as a sentence: *Where*
+  [property] [test] [value]. The tests depend on what the property holds:
+
+  | Property | Tests |
+  |---|---|
+  | Text | is, is not, contains, does not contain, starts with, ends with |
+  | Number | =, ≠, >, ≥, <, ≤ |
+  | Date (and *Modified*, *Created*) | is on, before, after, on or before, on or after, in the last … days, in the next … days, before today, today |
+  | List | has, does not have |
+  | Checkbox | is ticked, is not ticked |
+  | Folder, Tags, Links | is in (a folder and the folders inside it), has (a tag), link to (a note); and their opposites |
+
+  Every property can also be tested for *is empty* and *is not empty*. A value box offers the values the property
+  has in your notes, and the table follows as you type. **Add filter** adds another row: the second row's **and**
+  can be switched to **or**, to show the notes that match any one of the filters rather than all of them. **×**
+  removes a row; **Clear all** removes them all. Choose **Expression…** as the property to write a filter by hand
+  (see below).
 - **Group**: by **folder**, or by any property. A list puts its note under each of its items, so a case with the
   topics *duty* and *breach* is listed under both. Notes without a value come last, under *No value*. Choose a group's
   heading to fold it away.
@@ -72,14 +86,15 @@ Type **/database** in a note to insert a block that shows the notes in the note'
 group; **/embed a database** chooses one of your `.base` files and embeds it.
 
 Both work as a database in a pane does: filter, group, sort and edit values in the table. A change to the view is
-saved where it is written: in the `.base` file for an embed, in the block for a block. In live preview, put the
-cursor in the block (or choose the **</>** button on it) to see and edit its text.
+saved where it is written: in the `.base` file for an embed, in the block for a block, and the table stays as it
+was while it saves, with the keyboard where you left it. In live preview, put the cursor in the block (or choose the
+**</>** button on it) to see and edit its text.
 
-## The Properties panel
+## The Properties plank
 
-![The Properties panel: court opened to its values, and HCA to its cases](/screenshots/55-docket-properties.png){.shot}
+![The Properties plank: court opened to its values, and HCA to its cases](/screenshots/55-docket-properties.png){.shot}
 
-The Database plugin also adds a **Properties** panel to the Jetty: every property your notes use, under its kind
+The Database plugin also adds a **Properties** plank to the Jetty: every property your notes use, under its kind
 (text, list, number, checkbox, date), with how many notes use it. **Enter** on a property shows its values, each with
 how many notes have it (a list's items each count); **Enter** on a value shows those notes with their folders, and
 **Enter** on a note opens it (**⌘Enter** to the right). **→** on a property offers **New database grouped by** it,
@@ -108,5 +123,7 @@ views:
 
 Filters can also be written by hand: `court == "HCA"`, `year >= 1990 && year < 2000`, `topics.contains("duty")`,
 `file.hasTag("case")`, `review < today() + "1 week"`, combined under `and`, `or` and `not`. A property whose name
-has spaces or dashes is written `note["hearing date"]`. A file with several `views` shows them as tabs. A filter Fen
+has spaces or dashes is written `note["hearing date"]`. Filters made with the **Filter** rows are saved this way
+too, so a file reads the same in Obsidian; a filter written by hand shows as a row where it is one of the tests above,
+and as its expression where it is not. A file with several `views` shows them as tabs. A filter Fen
 cannot read is named above the table, and every note is shown until it is fixed.

@@ -52,7 +52,7 @@ export function contextPanel(line: string, ch: number): { panel: 'authorities'; 
 }
 
 /** Group heading order for the unprefixed search. Other types follow, alphabetically. */
-const TYPE_ORDER = ['In the Jetty', 'In Subjects', 'Prefixes', 'Recently used', 'Notes', 'Folders', 'Headings', 'Authorities', 'In notes', 'Commands', 'Tags', 'Settings', 'Search', 'Jetty', 'Edit', 'View', 'Layout', 'Pond', 'App', 'Shortcuts', 'New note'];
+const TYPE_ORDER = ['In the Jetty', 'In Stashes', 'Prefixes', 'Recently used', 'Notes', 'Folders', 'Headings', 'Authorities', 'In notes', 'Commands', 'Tags', 'Settings', 'Search', 'Jetty', 'Edit', 'View', 'Layout', 'Pond', 'App', 'Shortcuts', 'New note'];
 
 /**
  * Results grouped by type, best first within a group, groups in a fixed order; `perGroup` limits each

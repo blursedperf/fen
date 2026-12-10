@@ -13,7 +13,7 @@ Every kind of Markdown Fen shows. Put the cursor on a line to see its marks; swi
 ##### Heading 5
 ###### Heading 6
 
-The Jetty's `/` lists this note's headings, and its **Outline** panel shows them all.
+The Jetty's `/` lists this note's headings, and its **Outline** plank shows them all.
 
 ## Text
 

@@ -9,8 +9,8 @@ Its dates (tasks, deadlines, reviews) were set around the day you first opened i
 ## Find your way
 
 - **The Jetty** is the way into everything. Press **⌘J** (Ctrl+P on Windows, Super+J on Linux) and type a note's name, a word inside a note, or a command. `?` in the Jetty lists every shortcut.
-- **Subjects** (a Jetty panel) shows the subjects and topics: here, Biology, History and Law. Subjects are the top folders, topics the folders inside them.
-- The **Fen tour** folder has a note for each part of Fen. The subjects, the reading list and the assignments are the notes a student would write.
+- **Stashes** (a Jetty plank) shows the stashes and topics: here, Biology, History and Law. Stashes are the top folders, topics the folders inside them.
+- The **Fen tour** folder has a note for each part of Fen. The stashes, the reading list and the assignments are the notes a student would write.
 
 ## A tour, and a checklist
 
@@ -25,9 +25,9 @@ Each row is one part of Fen: open the note and try what it says. After an update
 | Tables | [[Tables]] | Tab moves between cells; handles at the edge move or add rows and columns |
 | Links and embeds | [[Links and embeds]] | Hover previews (click in one to edit the note there), another note and a section of one shown inline, a picture, a footnote |
 | Databases | [[Databases]] and [[Books.base]] | Tables of notes by their properties: filter, group, sort, edit values |
-| The Properties panel | The Jetty's **Properties** panel | Every property by kind, then its values, then the notes with each |
-| Tasks | [[Tasks]] | The Jetty's **Tasks** panel lists them overdue first; Space ticks one off |
-| Flashcards | [[Flashcards]] | The Jetty's **Study** panel has decks due; Space shows the answer |
+| The Properties plank | The Jetty's **Properties** plank | Every property by kind, then its values, then the notes with each |
+| Tasks | [[Tasks]] | The Jetty's **Tasks** plank lists them overdue first; Space ticks one off |
+| Flashcards | [[Flashcards]] | The Jetty's **Study** plank has decks due; Space shows the answer |
 | Outlines | [[Biology outline]] | `~membrane` in the Jetty finds a point with its branch |
 | Recordings | [[Week 3 lecture]] | The recording plays in the note; a timestamp jumps to it; ⌥T adds one |
 | PDFs | [[Reading notes]] | A page link opens the reading at that page; ⌥Q quotes a selection |

@@ -89,8 +89,8 @@ describe('homebase templates', () => {
 		expect(safeFolders(['Torts', '/abs', '../up', 'a/../b', '.quire', 'a/.hidden', 'C:\\x', 'a\\b', ' ', 'Torts', 'Week/', 3])).toEqual(['Torts', 'Week']);
 	});
 	it('says what a template holds', () => {
-		expect(describeTemplate({ name: 'S', panels: week })).toBe('Your panels: My week, Everything · 2 hidden · makes 2 folders');
-		expect(describeTemplate({ name: 'L', panels: { panels: [], order: [], hidden: [] } })).toBe('The built-in panels');
+		expect(describeTemplate({ name: 'S', panels: week })).toBe('Your planks: My week, Everything · 2 hidden · makes 2 folders');
+		expect(describeTemplate({ name: 'L', panels: { panels: [], order: [], hidden: [] } })).toBe('The built-in planks');
 	});
 	it("writes a template's panels and folders into a new homebase, never over panels already there", async () => {
 		const dir = join(tmp, 'template');
