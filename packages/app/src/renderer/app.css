@@ -598,7 +598,14 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--fen-hairli
 .cm-header .cm-formatting, .cm-header.cm-formatting { opacity: 0.75; }
 .cm-strong { font-weight: var(--font-bold); color: var(--fen-orange-text); }
 .cm-em { font-style: italic; color: var(--fen-green-text); }
-.cm-header .cm-strong, .cm-header.cm-strong, .cm-header .cm-em, .cm-header.cm-em { color: inherit; }
+/* Bold and italics in a heading keep the heading's colour (CodeMirror gives such text both classes on one span). */
+.cm-header .cm-strong, .cm-header .cm-em { color: inherit; }
+.cm-header-1.cm-strong, .cm-header-1.cm-em { color: var(--h1-color); }
+.cm-header-2.cm-strong, .cm-header-2.cm-em { color: var(--h2-color); }
+.cm-header-3.cm-strong, .cm-header-3.cm-em { color: var(--h3-color); }
+.cm-header-4.cm-strong, .cm-header-4.cm-em { color: var(--h4-color); }
+.cm-header-5.cm-strong, .cm-header-5.cm-em { color: var(--h5-color); }
+.cm-header-6.cm-strong, .cm-header-6.cm-em { color: var(--h6-color); }
 .cm-strikethrough { text-decoration: line-through; color: var(--text-muted); }
 .cm-link, .cm-wikilink { color: var(--fen-blue-text); text-decoration: underline; text-decoration-color: rgba(var(--fen-blue-rgb), 0.4); text-underline-offset: 2px; text-decoration-skip-ink: all; }
 .cm-url { color: var(--text-faint); text-decoration: underline; text-decoration-color: var(--fen-border-subtle); }
@@ -612,6 +619,7 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--fen-hairli
 .cm-number, .cm-atom { color: var(--fen-orange-text); }
 .cm-type, .cm-property { color: var(--fen-blue-text); }
 .cm-footnote-ref { color: var(--fen-violet-text); font-size: 0.85em; vertical-align: 0.15em; }
+.cm-lp-footnote { color: var(--fen-violet-text); font-size: 0.72em; line-height: 0; vertical-align: super; padding: 0 1px; cursor: text; font-variant-numeric: tabular-nums; }
 .cm-footnote-def { color: var(--fen-violet-text); font-weight: var(--font-semibold); }
 .cm-highlight { background: var(--text-highlight-bg); border-radius: 2px; }
 /* Raw YAML frontmatter (Source mode / "Edit as YAML"): compact tinted card matching live-preview properties. */
@@ -623,9 +631,9 @@ body.heading-rules .cm-line.cm-lp-h2 { border-bottom: 1px solid var(--fen-hairli
 }
 .cm-frontmatter-start { border-top: var(--border-width) solid var(--fen-hairline); border-top-left-radius: var(--radius-m); border-top-right-radius: var(--radius-m); padding-top: var(--space-1) !important; }
 .cm-frontmatter-end { border-bottom: var(--border-width) solid var(--fen-hairline); border-bottom-left-radius: var(--radius-m); border-bottom-right-radius: var(--radius-m); padding-bottom: var(--space-1) !important; margin-bottom: var(--space-2); }
-/* %% comments %%: a muted block with a rule, not italic, so long comments stay readable. */
+/* %% comments %%: quieter than the note (smaller, muted, a light rule), not italic, so long comments stay readable. */
 .cm-percent-comment { color: var(--fen-comment); font-style: normal; }
-.cm-comment-line { border-left: 2px solid var(--fen-border-strong); padding-left: var(--space-2) !important; background: rgba(var(--fen-blue-rgb), 0.03); }
+.cm-comment-line { font-size: 0.9em; border-left: 2px solid var(--fen-border-subtle); padding-left: var(--space-3) !important; }
 .cm-panels { background: var(--fen-base0); color: var(--text-normal); border-color: var(--fen-border-subtle) !important; font-family: var(--font-interface); font-size: var(--text-sm); }
 .cm-panel.cm-search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
 .cm-panel.cm-search input, .cm-panel.cm-search button { margin: 0; }
@@ -713,16 +721,19 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 }
 .metadata-header-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .metadata-container.is-collapsed .metadata-properties { display: none; }
-.metadata-properties { display: flex; flex-direction: column; }
+/* One grid for every row: the names' column is as wide as the longest name (up to half), so a long name in a narrow
+   pane isn't cut short while the values' column has room to spare. */
+.metadata-properties { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); }
+.metadata-properties > * { grid-column: 1 / -1; }
 .metadata-property {
-	display: grid; grid-template-columns: minmax(6em, 28%) minmax(0, 1fr); align-items: stretch;
+	display: grid; grid-template-columns: subgrid; align-items: stretch;
 	min-height: var(--prop-row);
 	border-top: var(--border-width) solid var(--fen-hairline);
 }
-.cm-properties .metadata-property { grid-template-columns: minmax(8em, 30%) minmax(0, 1fr); }
+.cm-properties .metadata-property-key { min-width: 8em; }
 .metadata-property:hover { background: var(--table-hover); }
 .metadata-property-key {
-	display: flex; align-items: center; min-width: 0; padding: 0 var(--space-2);
+	display: flex; align-items: center; min-width: 6em; padding: 0 var(--space-2);
 	color: var(--text-muted); font-weight: var(--font-medium);
 	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
@@ -752,7 +763,7 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 .cm-properties .metadata-property-dropdown .svg-icon { width: 12px; height: 12px; }
 .cm-properties .metadata-property:hover .metadata-property-dropdown, .cm-properties .metadata-property-value:focus-within .metadata-property-dropdown, .is-touch .cm-properties .metadata-property-dropdown { opacity: 1; }
 .cm-properties .metadata-property-dropdown:hover { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.12); }
-.cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; }
+.cm-properties .metadata-property-key input { color: var(--text-muted); font-weight: var(--font-medium); text-overflow: ellipsis; field-sizing: content; min-width: 3ch; }
 .cm-properties .metadata-property:hover > .metadata-property-key input,
 .cm-properties .metadata-property-key input:focus { color: var(--fen-blue-text); }
 /* Editing: no ring or border, only the row being edited tinted, the way a table's row is on hover, and the caret. */
@@ -1164,6 +1175,8 @@ input.settings-search { margin: var(--space-2) var(--space-2) 0; }
 .hotkey-pill-remove:hover { color: var(--text-error); }
 .hotkey-pill-remove .svg-icon { width: 12px; height: 12px; }
 .hotkey-none { font-size: var(--text-xs); color: var(--text-faint); }
+/* The list of commands is long: rows only as tall as a hotkey. */
+.setting-item.mod-hotkeys:not(.mod-docket-key) { padding: var(--space-1) 0; min-height: 34px; }
 .is-recording-hotkey {
 	width: auto; padding: 0 var(--space-2); font-family: var(--font-chrome); font-size: var(--text-xs);
 	color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.16); box-shadow: inset 0 0 0 1px var(--fen-blue);
@@ -1285,6 +1298,9 @@ pre.notices-text { margin: 0; max-height: 65vh; overflow: auto; white-space: pre
 .hover-popover .workspace-leaf .view-header { display: none; }
 .hover-popover .workspace-leaf .view-content { background: var(--background-primary); }
 .cm-media-embed, .cm-code-block-widget { padding: var(--space-2) 0; }
+/* A note embedded in the editor, drawn as in reading view (the editor's own line spacing and wrapping left out). */
+.cm-note-embed { white-space: normal; line-height: var(--line-height-normal, 1.6); cursor: default; }
+.cm-note-embed .markdown-embed { margin: var(--space-1) 0 var(--space-2); }
 /* A picture's or player's button that shows its embed text (embeds-editor.ts): on hover, or when reached by Tab. */
 .cm-image-embed, .cm-media-embed, .cm-code-block-widget { position: relative; }
 .cm-embed-edit { position: absolute; top: var(--space-3); right: var(--space-2); opacity: 0; background: var(--fen-bg-alt); border: 1px solid var(--fen-border-subtle); border-radius: var(--radius-s); }
@@ -1367,11 +1383,12 @@ body.is-shots *, body.is-shots *::before, body.is-shots *::after { animation: no
 	display: flex; flex-direction: column; height: var(--docket-height); min-height: 0;
 	background: var(--fen-bg-alt); border-bottom: var(--border-width) solid color-mix(in srgb, var(--fen-blue) 65%, var(--fen-border-subtle));
 }
-/* Light mode: deep dark slate-teal Docket, sidebars & modals beside the bright high-contrast editor. */
-body.theme-light .docket,
-body.theme-light .docket-sidebar-rail,
-body.theme-light .docket-pinned-sidebar,
-body.theme-light .modal {
+/* Light mode: deep dark slate-teal Jetty, sidebars & dialogs beside the bright high-contrast editor, unless Settings asks
+   for them in the theme's own light colours (body.light-chrome). */
+body.theme-light:not(.light-chrome) .docket,
+body.theme-light:not(.light-chrome) .docket-sidebar-rail,
+body.theme-light:not(.light-chrome) .docket-pinned-sidebar,
+body.theme-light:not(.light-chrome) .modal {
 	color-scheme: dark;
 	--fen-bg: #102026;
 	--fen-bg-alt: #13252c;
@@ -1622,8 +1639,11 @@ input.docket-input:focus { box-shadow: none; }
 	box-shadow: var(--fen-selected-ring);
 }
 .docket.is-sidebar .docket-tab.is-active .docket-tab-icon { color: var(--fen-blue-text); }
-/* While the list shows search results (or commands), the panel's tab only marks where clearing the search goes back to. */
-.docket-tabs.is-searching .docket-tab.is-active { color: var(--text-muted); background: transparent; box-shadow: inset 0 0 0 var(--border-width) rgba(var(--fen-blue-rgb), 0.35); }
+/* Searching: the results come from everywhere, not the plank, so the plank isn't shown as chosen; a faint line marks
+   the one Escape goes back to. */
+.docket-tabs.is-searching .docket-tab.is-active,
+.docket.is-sidebar .docket-tabs.is-searching .docket-tab.is-active { color: var(--text-muted); background: transparent; border-color: transparent; box-shadow: inset 0 -2px 0 rgba(var(--fen-blue-rgb), 0.3); }
+.docket-tabs.is-searching .docket-tab.is-active .docket-tab-icon, .docket.is-sidebar .docket-tabs.is-searching .docket-tab.is-active .docket-tab-icon { color: inherit; }
 .docket-tab-icon { display: flex; }
 .docket-tab-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .docket-option-icon svg { width: var(--docket-icon); height: var(--docket-icon); }
@@ -1856,6 +1876,11 @@ body.is-resizing-docket { cursor: row-resize; user-select: none; }
 .shortcuts-tooltip-all:hover { background: var(--fen-base1); }
 
 /* Locking. */
+/* A passphrase or key: its name above a field as wide as the dialog, not a small box at the right. */
+.setting-item.mod-secret { flex-direction: column; align-items: stretch; gap: var(--space-1); border-top: none; }
+.setting-item.mod-secret .setting-item-control { width: 100%; }
+.setting-item.mod-secret .setting-item-control input { width: 100%; }
+.lock-lead { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
 .lock-error { min-height: 1.4em; padding: 0 var(--space-3); font-size: var(--text-sm); color: var(--fen-orange, var(--text-error, var(--text-normal))); }
 .lock-recovery-key {
 	margin: var(--space-3) 0; padding: var(--space-3); text-align: center; letter-spacing: 0.08em; user-select: all;

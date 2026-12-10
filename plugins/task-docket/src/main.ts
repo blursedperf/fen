@@ -1,4 +1,4 @@
-import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath } from "@fen/api";
+import { type Editor, Menu, Notice, Plugin, TFile, debounce, normalizePath, setIcon } from "@fen/api";
 import { TaskIndex } from "./index";
 import { type PanelState, tasksPanel } from "./panel";
 import { DEFAULT_SETTINGS, TaskDocketSettingTab, TaskDocketSettings } from "./settings";
@@ -124,9 +124,11 @@ export default class TaskDocketPlugin extends Plugin {
 		const { overdue, dueToday } = this.dueCounts();
 		this.statusEl.empty();
 		this.statusEl.toggleClass("has-overdue", overdue > 0);
-		this.statusEl.setText(
-			overdue || dueToday ? [overdue ? `${overdue} overdue` : "", dueToday ? `${dueToday} due today` : ""].filter(Boolean).join(" · ") : "No tasks due"
-		);
+		// An icon, as the flashcards' count beside it has, so the two counts read as tasks and cards.
+		setIcon(this.statusEl.createSpan({ cls: "status-bar-item-icon" }), "list-checks");
+		this.statusEl.createSpan({
+			text: overdue || dueToday ? [overdue ? `${overdue} overdue` : "", dueToday ? `${dueToday} due today` : ""].filter(Boolean).join(" · ") : "No tasks due",
+		});
 	}
 
 	/** Open tasks that are overdue or due today. */

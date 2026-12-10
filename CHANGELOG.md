@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+- **Notes embedded in a note show while you write.** `![[Another note]]` and `![[Another note#Heading]]` now show
+  that note, or that section, below their line in the editor as they do in Reading view, and follow it as it changes;
+  a link in it opens its note. An embedded section brings the footnotes it refers to, which used to show as `[^1]`.
+- **Footnote references show as numbers while you write.** `[^1]` shows as a raised number, in the order the
+  references come, until the cursor reaches it.
+- **Bold and italics in a heading keep the heading's colour.** A case name in a heading (*Mabo*) was drawn in the
+  text's colour, or green on the iPhone; it now takes the heading's.
+- **Light Jetty and dialogs, if you like.** Settings → Appearance → **Jetty and dialogs** keeps them dark in light
+  mode (as before), or draws them in the light palette's own colours.
+- **Clearer search results and hotkeys.** A note's matching line in the Jetty reads as text, without Markdown's
+  marks (`[^1]:`, `**`, `[[`); hotkeys show ↑ ↓ ← → ↩ ⌫ rather than *ArrowUp* or *Enter*, with macOS's modifiers in
+  Apple's order (⌥⇧⌘↑); and while you search, the plank below is no longer shown as chosen.
+- **Tidier status bar, Hotkeys and properties.** The flashcards' count says *9 cards due* (and the tasks' has an
+  icon), so the two counts are told apart; Hotkeys lists its commands in shorter rows without the word *Blank*; a
+  note's properties give their names the room they need (up to half the width) rather than cutting them short in a
+  narrow pane; and `%%` comments are smaller and quieter, so they no longer outweigh the note.
+- **Study and databases fit better.** The Study view puts the question near the top of the card, its menus read
+  *All decks · 9 of 9 due* and *Due cards*, and a card's source button shows the note's name. In a narrow pane a
+  database's toolbar keeps to one row (its buttons as icons, with the number of filters as a badge) and long names
+  give way to the other columns.
+- **Unlock names what it opens.** The dialog is now *Unlock locked notes*, says the passphrase opens every locked note
+  in the pond, and has a passphrase field as wide as the dialog.
+- **Words.** The AGLC4 and flashcards settings say *pond* rather than *vault*, and the Cite plank's examples say *eg*
+  as AGLC4 does.
+
+  For plugins: `formatHotkey` shows keys as symbols on macOS (↑ ↩ ⌫ ⎋ ⇥) and as words elsewhere (Up, Esc), with
+  modifiers in the platform's order; the app's settings have `chromeColours` (`'dark'` or `'theme'`).
+
 ## v1.0.0
 
 - **One click edits a database cell.** Clicking a value in a database's table opens it for editing straight away (a

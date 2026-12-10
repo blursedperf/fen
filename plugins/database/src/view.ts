@@ -232,7 +232,7 @@ export class DatabaseBody extends Component {
 	private button(parent: HTMLElement, label: string, icon: string, tip: string, key: string, run: (b: HTMLElement) => void): HTMLElement {
 		const b = parent.createEl('button', { cls: 'database-tool', attr: { type: 'button', title: tip, 'aria-label': tip, 'data-focus-key': key } });
 		setIcon(b.createSpan({ cls: 'database-tool-icon' }), icon);
-		if (label) b.createSpan({ text: label });
+		if (label) b.createSpan({ cls: 'database-tool-label', text: label });
 		b.addEventListener('click', () => run(b));
 		return b;
 	}
@@ -248,9 +248,12 @@ export class DatabaseBody extends Component {
 			});
 		}
 		const filters = filterList(this.view);
-		this.button(bar, filters.length ? `Filter · ${filters.length}` : 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => this.addFilterRow());
+		const f = this.button(bar, 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => this.addFilterRow());
+		// How many filters: a badge, which stays when a narrow pane shows the buttons as icons.
+		if (filters.length) { f.addClass('is-on'); f.createSpan({ cls: 'database-tool-badge', text: String(filters.length) }); }
 		const by = this.view.groupBy?.property;
-		this.button(bar, by ? `Group · ${propertyName(this.base!, by)}` : 'Group', 'rows-3', 'Group the notes by a property’s value, or by folder', 'group', (b) => this.groupMenu(b));
+		const g = this.button(bar, by ? `Group · ${propertyName(this.base!, by)}` : 'Group', 'rows-3', by ? `Grouped by ${propertyName(this.base!, by)}: change or stop grouping` : 'Group the notes by a property’s value, or by folder', 'group', (b) => this.groupMenu(b));
+		g.toggleClass('is-on', !!by);
 		this.button(bar, 'Columns', 'columns-3', 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
 		const shown = result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`;
 		bar.createDiv({ cls: 'database-count', text: shown, attr: { 'aria-live': 'polite' } });

@@ -176,6 +176,10 @@ class AppearanceTab extends SettingTab {
 		new Setting(el).setName('Underline headings')
 			.setDesc('A line under first- and second-level headings, in the editor and reading view.')
 			.addToggle((t) => t.setValue(c.headingRules === true).onChange((v) => set('headingRules', v)));
+		new Setting(el).setName('Jetty and dialogs')
+			.setDesc('In light mode: dark, set apart from the note, or light, in the theme\'s colours.')
+			.addDropdown((d) => d.addOption('dark', 'Dark').addOption('theme', 'Light, as the theme').setValue(c.chromeColours === 'theme' ? 'theme' : 'dark')
+				.onChange((v) => set('chromeColours', v === 'theme' ? 'theme' : 'dark')));
 
 		new Setting(el).setName('Type and spacing').setHeading();
 		/**
@@ -427,7 +431,7 @@ class HotkeysTab extends SettingTab {
 		row.setDesc(clashes.length ? clashes.join('; ') : 'Opens and closes the Jetty, in every pond.');
 		if (clashes.length) row.descEl.addClass('mod-warning');
 		for (const k of keys) row.controlEl.createSpan({ cls: 'hotkey-pill', text: formatHotkey(k) });
-		if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'Blank' });
+		if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'No key' });
 		if (cmds.isAppCustomised(cmd.id) || cmds.isCustomised(cmd.id)) {
 			row.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip(`Back to ${formatHotkey(defaultDocketKey(Platform))}`).onClick(async () => {
 				await setDocketKey(this.app, null);
@@ -472,7 +476,6 @@ class HotkeysTab extends SettingTab {
 				x.addEventListener('click', () => { void remove(); });
 				x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void remove(); } });
 			}
-			if (keys.length === 0) row.controlEl.createSpan({ cls: 'hotkey-none', text: 'Blank' });
 			if (cmds.isCustomised(cmd.id)) {
 				row.addExtraButton((b) => b.setIcon('rotate-ccw').setTooltip('Back to the default').onClick(async () => { await cmds.setHotkeys(cmd.id, null); this.renderList(list); }));
 			}

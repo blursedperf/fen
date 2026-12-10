@@ -22,6 +22,11 @@ computer uses.
 
 </div>
 
+In light mode, **Jetty and dialogs** chooses how the Jetty, its sidebars and dialogs such as Settings look: **Dark**
+(the default), set apart from the white page, or **Light, as the theme**, in the light palette's own colours.
+
+![The Jetty in the light palette's colours](/screenshots/57-jetty-light.png){.shot}
+
 **Accent colour** replaces the palette's accent (links, the active tab, buttons). Whatever you choose, Fen
 checks every pairing of text and background against the WCAG AA contrast standard and nudges any that fall short, so
 text stays readable.

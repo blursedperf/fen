@@ -20,9 +20,7 @@ or sync however you like. The first time Fen opens, it asks for one:
   - **Legal**: Pond, Authorities, Outline, Stashes, Cite and Layout, an optional preset for law notes and legal citations.
 - **Try the example pond**: a term of study notes with a working example of every part of Fen (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Fen example* in your Documents. Its *Start here* note is a tour.
 
-![The hint shown when Fen first opens a pond: Super+J for everything](/screenshots/00-first-run-hint.png){.shot}
-
-You can have as many ponds as you like, one per subject or one for everything. **⌘⇧O** switches between
+You can have as many ponds as you like, one per subject or one for everything. **⇧⌘O** switches between
 them, as does the pond's name at the bottom left.
 
 ::: warning Storing your pond in iCloud Drive?
@@ -73,7 +71,7 @@ other built-in planks (such as Outline or Stashes), custom planks you build, or 
 on. **⌘1** to **⌘9** jump to one, or press **←** and **→** with nothing typed. **↑ ↓** and
 **Enter** work in a plank as they do in the results.
 
-**⌘⇧J** pins the Jetty open above your note, for when you want a plank in view while you write.
+**⇧⌘J** pins the Jetty open above your note, for when you want a plank in view while you write.
 
 ## 3. Write
 
@@ -91,8 +89,8 @@ own templates (plus a built-in calculator like `/15% of 80`).
 
 ## 4. Arrange your screen
 
-Notes tile into panes from the keyboard: **⌘\\** splits to the right, **⌘⇧\\** splits down, **⌘⌥ arrows** move
-between panes, and **⌘⇧Enter** zooms one pane to fill the window. The **Layout** plank has ready-made layouts
+Notes tile into panes from the keyboard: **⌘\\** splits to the right, **⇧⌘\\** splits down, **⌥⌘ arrows** move
+between panes, and **⇧⌘Enter** zooms one pane to fill the window. The **Layout** plank has ready-made layouts
 (Single, Brief + Source, Revision, Exam) and saves your own.
 
 ## 5. Make it look right

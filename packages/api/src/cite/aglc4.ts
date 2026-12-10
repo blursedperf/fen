@@ -8,7 +8,7 @@ const JUR = ['Cth', 'NSW', 'Vic', 'Qld', 'WA', 'SA', 'Tas', 'ACT', 'NT'];
 
 const KINDS: SourceKindDef[] = [
 	{
-		id: 'case-reported', label: 'Case (reported)', pinpoint: 'Page, e.g. 42',
+		id: 'case-reported', label: 'Case (reported)', pinpoint: 'Page, eg 42',
 		fields: [
 			{ id: 'name', label: 'Case name', placeholder: 'Mabo v Queensland [No 2]', required: true },
 			{ id: 'year', label: 'Year', placeholder: '1992', required: true },
@@ -19,7 +19,7 @@ const KINDS: SourceKindDef[] = [
 		],
 	},
 	{
-		id: 'case-mnc', label: 'Case (medium neutral citation)', pinpoint: 'Paragraph, e.g. 12',
+		id: 'case-mnc', label: 'Case (medium neutral citation)', pinpoint: 'Paragraph, eg 12',
 		fields: [
 			{ id: 'name', label: 'Case name', placeholder: 'Smith v Jones', required: true },
 			{ id: 'year', label: 'Year', placeholder: '2020', required: true },
@@ -29,7 +29,7 @@ const KINDS: SourceKindDef[] = [
 		],
 	},
 	{
-		id: 'legislation', label: 'Legislation', pinpoint: 'Section, e.g. s 18',
+		id: 'legislation', label: 'Legislation', pinpoint: 'Section, eg s 18',
 		fields: [
 			{ id: 'title', label: 'Title', placeholder: 'Competition and Consumer Act', required: true },
 			{ id: 'year', label: 'Year', placeholder: '2010', required: true },
@@ -38,7 +38,7 @@ const KINDS: SourceKindDef[] = [
 		],
 	},
 	{
-		id: 'article', label: 'Journal article', pinpoint: 'Page, e.g. 105',
+		id: 'article', label: 'Journal article', pinpoint: 'Page, eg 105',
 		fields: [
 			{ id: 'authors', label: 'Author(s)', placeholder: 'Jane Citizen; Sam Writer', required: true },
 			{ id: 'title', label: 'Title', required: true },
@@ -51,7 +51,7 @@ const KINDS: SourceKindDef[] = [
 		],
 	},
 	{
-		id: 'book', label: 'Book', pinpoint: 'Page, e.g. 45',
+		id: 'book', label: 'Book', pinpoint: 'Page, eg 45',
 		fields: [
 			{ id: 'authors', label: 'Author(s)', placeholder: 'Kim Writer', required: true },
 			{ id: 'title', label: 'Title', required: true },
@@ -64,7 +64,7 @@ const KINDS: SourceKindDef[] = [
 	// Reports (AGLC4 ch 7): an institutional author, the title in italics, then the kind and number of document
 	// and the date in brackets. VERIFY against AGLC.
 	{
-		id: 'report', label: 'Government report (department, inquiry, royal commission)', pinpoint: 'Page, e.g. 12, or paragraph [4.2]',
+		id: 'report', label: 'Government report (department, inquiry, royal commission)', pinpoint: 'Page, eg 12, or paragraph [4.2]',
 		fields: [
 			{ id: 'author', label: 'Author (body)', placeholder: 'Department of Health and Aged Care', required: true },
 			{ id: 'title', label: 'Title', placeholder: 'Review of the Aged Care Act', required: true },
@@ -74,7 +74,7 @@ const KINDS: SourceKindDef[] = [
 		],
 	},
 	{
-		id: 'pc-report', label: 'Productivity Commission report', pinpoint: 'Page, e.g. 45',
+		id: 'pc-report', label: 'Productivity Commission report', pinpoint: 'Page, eg 45',
 		fields: [
 			{ id: 'title', label: 'Title', placeholder: 'Mental Health', required: true },
 			{ id: 'doc', label: 'Report (kind and number)', placeholder: 'Inquiry Report No 95, or Draft Report', required: true },
@@ -83,7 +83,7 @@ const KINDS: SourceKindDef[] = [
 		],
 	},
 	{
-		id: 'law-reform', label: 'Law reform commission report or paper', pinpoint: 'Paragraph, e.g. 5.12',
+		id: 'law-reform', label: 'Law reform commission report or paper', pinpoint: 'Paragraph, eg 5.12',
 		fields: [
 			{ id: 'author', label: 'Commission', placeholder: 'Australian Law Reform Commission', required: true },
 			{ id: 'title', label: 'Title', placeholder: 'Traditional Rights and Freedoms', required: true },
@@ -95,7 +95,7 @@ const KINDS: SourceKindDef[] = [
 	// Internet materials (AGLC4 r 7.15): the title in quotes, the site in italics, the kind of page and its date,
 	// then the URL in angle brackets. VERIFY against AGLC.
 	{
-		id: 'web', label: 'Web page', pinpoint: 'Paragraph, e.g. 3 (if numbered)',
+		id: 'web', label: 'Web page', pinpoint: 'Paragraph, eg 3 (if numbered)',
 		fields: [
 			{ id: 'author', label: 'Author', placeholder: 'Attorney-General’s Department (if not the site)' },
 			{ id: 'title', label: 'Title of the page', placeholder: 'Native Title', required: true },
@@ -109,7 +109,7 @@ const KINDS: SourceKindDef[] = [
 	// Treaties (AGLC4 r 8.2): the title in italics, opened for signature (or signed), the treaty series, and when
 	// it entered into force. VERIFY against AGLC.
 	{
-		id: 'treaty', label: 'Treaty', pinpoint: 'Article, e.g. 3 or art 3(1)',
+		id: 'treaty', label: 'Treaty', pinpoint: 'Article, eg 3 or art 3(1)',
 		fields: [
 			{ id: 'title', label: 'Title', placeholder: 'Convention on the Rights of the Child', required: true },
 			{ id: 'opened', label: 'Opened for signature', placeholder: '20 November 1989', required: true },

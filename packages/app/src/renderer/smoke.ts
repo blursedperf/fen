@@ -291,6 +291,28 @@ export async function runSmoke(app: App): Promise<void> {
 		const linked = view.editor.getValue().includes('[[Lease terms.pdf]]');
 		return (saved && linked) || `saved=${saved} linked=${linked}`;
 	});
+	await check('a note embedded in the editor shows as in reading view, with its footnotes; references show as numbers', async () => {
+		const part = await vault.create('Embedded part.md', '## Part\n\nText of the part.[^1]\n\n## Other\n\nNot shown.\n\n[^1]: Defined at the end.\n');
+		const host = await vault.create('Embed smoke.md', 'First line.[^x]\n\n![[Embedded part#Part]]\n\nLast line.\n\n[^x]: Mine.\n');
+		await workspace.getLeaf(false).openFile(host);
+		const view = workspace.getActiveViewOfType(MarkdownView)!;
+		view.editor.setCursor({ line: view.editor.lastLine(), ch: 0 });
+		const problems: string[] = [];
+		const embed = () => view.contentEl.querySelector<HTMLElement>('.cm-note-embed .markdown-embed-content');
+		if (!(await until(() => !!embed()?.textContent?.includes('Text of the part.'), 3000))) problems.push(`no embed: ${view.contentEl.querySelector('.cm-note-embed')?.textContent ?? 'none'}`);
+		if (embed()?.textContent?.includes('Not shown.')) problems.push('the embed shows more than its section');
+		if (!embed()?.textContent?.includes('Defined at the end.')) problems.push('the section\'s footnote is missing');
+		const ref = view.contentEl.querySelector('.cm-lp-footnote');
+		if (ref?.textContent !== '1') problems.push(`the reference shows as ${ref?.textContent ?? 'written'}`);
+		if (!view.contentEl.querySelector('.cm-line')?.textContent?.startsWith('First line.') || view.contentEl.querySelector('.cm-line')?.textContent?.includes('[^x]')) problems.push('the first line shows its reference as written');
+		await vault.modify(part, '## Part\n\nChanged text.\n');
+		if (!(await until(() => !!embed()?.textContent?.includes('Changed text.'), 3000))) problems.push('the embed did not follow its note');
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		await vault.delete(host);
+		await vault.delete(part);
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('homebase media load and seek; notes are never served', async () => {
 		// 30 s of silence: big enough (480 kB) that seeking needs ranges.
 		const seconds = 30;
@@ -2601,7 +2623,6 @@ export async function runShots(app: App): Promise<void> {
 	document.querySelectorAll('.notice').forEach((n) => n.detach());
 	// Light mode throughout (these pictures are also the website's), except the dark palettes, shown in dark mode.
 	await app.setConfig('theme', 'light');
-	await shot('00-first-run-hint');
 	(app as unknown as { docketUI: { dismissHint(): void } }).docketUI.dismissHint();
 	await shot('01-main-crisp-light');
 	await app.setConfig('theme', 'dark');
@@ -2693,6 +2714,12 @@ export async function runShots(app: App): Promise<void> {
 	docket.open({ query: 'mabo' });
 	await shot('23-docket-search');
 	docket.close(true);
+	// Settings › Appearance › Jetty and dialogs: light, as the theme.
+	await app.setConfig('chromeColours', 'theme');
+	docket.open({ query: 'mabo' });
+	await shot('57-jetty-light');
+	docket.close(true);
+	await app.setConfig('chromeColours', 'dark');
 	docket.open({ query: '>split' });
 	await shot('24-docket-commands');
 	docket.close(true);
@@ -2841,7 +2868,7 @@ export async function runShots(app: App): Promise<void> {
 		// Due yesterday, today and tomorrow: labels that read the same whichever day the screenshots are taken.
 		const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 		const tasks = await app.vault.create('Torts/Negligence/Shot tasks.md', `- [ ] Read *Donoghue v Stevenson* and brief the ratio 📅 ${day(-1)} ⏫ #torts\n- [ ] Tutorial problem question 📅 ${day(0)} 14:00\n- [ ] Moot submissions [due:: ${day(1)}] [priority:: highest]\n- [x] Summarise *Wagon Mound*\n`);
-		const note = await app.vault.create('Properties and links.md', '---\ncourse: Torts\ntopics: [duty, breach]\ndue: 2026-12-01\nreviewed: false\n---\n\nSee [[Welcome]] for how this homebase works.\n');
+		const note = await app.vault.create('Properties and links.md', '---\ncourse: Torts\ntopics: [duty, breach]\ndue: 2026-12-01\nreviewed: false\n---\n\nSee [[Welcome]] for how this pond works.\n');
 		const leaf = workspace.getLeaf('tab');
 		await leaf.openFile(note);
 		const v = leaf.view as MarkdownView;

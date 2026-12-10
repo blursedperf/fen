@@ -546,7 +546,8 @@ export default class PomodoroFlashcardsPlugin extends Plugin {
 				const { count, nextChangeAt } = countDueCards(this.cards, now);
 				this.dueCache = { count, validUntil: nextChangeAt };
 			}
-			parts.push({ icon: "layers", text: `${this.dueCache.count} due` });
+			const n = this.dueCache.count;
+			parts.push({ icon: "layers", text: n === 0 ? "No cards due" : `${n} ${n === 1 ? "card" : "cards"} due` });
 		}
 
 		// Icons, as the rest of Fen's status bar has, rather than emoji.

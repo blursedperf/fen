@@ -11,7 +11,7 @@ const MIN_PASSPHRASE = 10;
 /** A passphrase field that never shows its text and never fills itself in. */
 function secretField(parent: HTMLElement, name: string, desc: string | null, onChange: (v: string) => void, onEnter: () => void): HTMLInputElement {
 	let input!: HTMLInputElement;
-	new Setting(parent).setName(name).setDesc(desc ?? '').addText((t) => {
+	new Setting(parent).setName(name).setDesc(desc ?? '').setClass('mod-secret').addText((t) => {
 		input = t.inputEl;
 		input.type = 'password';
 		input.autocomplete = 'off';
@@ -86,10 +86,11 @@ export class UnlockModal extends Modal {
 	private result = false;
 	constructor(app: App, private resolve: (ok: boolean) => void) {
 		super(app);
-		this.setTitle('Unlock');
+		this.setTitle('Unlock locked notes');
 	}
 	override onOpen(): void {
 		const { contentEl } = this;
+		contentEl.createEl('p', { cls: 'lock-lead', text: 'One passphrase opens every locked note in this pond, until it locks again.' });
 		const say = error(contentEl);
 		const submit = async () => {
 			if (!this.pass) return;
@@ -123,7 +124,7 @@ class RecoverModal extends Modal {
 		const { contentEl } = this;
 		const say = error(contentEl);
 		let keyInput!: HTMLInputElement;
-		new Setting(contentEl).setName('Recovery key').setDesc('Capitals, spaces and dashes do not matter.').addText((t) => {
+		new Setting(contentEl).setName('Recovery key').setDesc('Capitals, spaces and dashes do not matter.').setClass('mod-secret').addText((t) => {
 			keyInput = t.inputEl;
 			keyInput.autocomplete = 'off';
 			keyInput.spellcheck = false;

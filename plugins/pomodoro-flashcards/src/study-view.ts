@@ -311,11 +311,11 @@ export class FlashcardStudyView extends ItemView {
 		});
 		modeSelect.createEl("option", {
 			value: "due",
-			text: Platform.isMobile ? "Due cards" : "Due cards (spaced repetition)",
+			text: "Due cards",
 		});
 		modeSelect.createEl("option", {
 			value: "cram",
-			text: Platform.isMobile ? "Cram all" : "Cram mode (all cards)",
+			text: "All cards (cram)",
 		});
 		this.modeSelectEl = modeSelect;
 		modeSelect.value = this.studyMode;
@@ -346,8 +346,8 @@ export class FlashcardStudyView extends ItemView {
 		const rescanBtn = actionsGroup.createEl("button", {
 			cls: "pomo-fc-btn pomo-fc-rescan-btn",
 			attr: {
-				title: "Rescan vault Markdown files for flashcards",
-				"aria-label": "Rescan vault",
+				title: "Look for flashcards in every note again",
+				"aria-label": "Rescan the pond",
 			},
 		});
 		setIconLabel(rescanBtn, "refresh-cw", Platform.isMobile ? undefined : "Rescan");
@@ -394,7 +394,7 @@ export class FlashcardStudyView extends ItemView {
 
 		this.deckSelectEl.createEl("option", {
 			value: "ALL",
-			text: `All decks (${totalDue} due / ${allCards.length} total)`,
+			text: `All decks · ${totalDue} of ${allCards.length} due`,
 		});
 
 		const decks = this.plugin.getDecks();
@@ -403,7 +403,7 @@ export class FlashcardStudyView extends ItemView {
 			const deckDue = deckCards.filter((c) => isCardDue(c.srs, now)).length;
 			this.deckSelectEl.createEl("option", {
 				value: deck,
-				text: `${deck} (${deckDue} due / ${deckCards.length} total)`,
+				text: `${deck} · ${deckDue} of ${deckCards.length} due`,
 			});
 		}
 
@@ -654,11 +654,8 @@ export class FlashcardStudyView extends ItemView {
 			)}`,
 		});
 
-		// Display shortened note name on mobile to prevent header wrapping
-		const baseFileName = card.sourcePath.split("/").pop() || card.sourcePath;
-		const displaySource = Platform.isMobile
-			? `${baseFileName}:${card.lineStart + 1}`
-			: `${card.sourcePath}:${card.lineStart + 1}`;
+		// The note's name, as Fen shows notes (no folders or ".md"); the full path and line are in the tooltip.
+		const displaySource = (card.sourcePath.split("/").pop() || card.sourcePath).replace(/\.md$/i, "");
 		const sourceBtn = headerRight.createEl("button", {
 			cls: "pomo-fc-source-link",
 			text: displaySource,

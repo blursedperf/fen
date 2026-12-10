@@ -296,7 +296,7 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 
 .pomo-fc-deck-select,
 .pomo-fc-mode-select {
-	flex: 1 1 130px;
+	flex: 1 1 auto;
 	min-width: 110px;
 	text-overflow: ellipsis;
 	overflow: hidden;
@@ -418,8 +418,10 @@ button.pomo-fc-btn.pomo-fc-btn-primary {
 	gap: var(--pomo-pad);
 }
 
-.pomo-fc-card-body > :first-child {
-	margin-top: auto;
+/* The question sits in the upper part of the card, near its header, not adrift in the middle of a tall card. */
+.pomo-fc-card-body::before {
+	content: "";
+	flex: 0 1 12%;
 }
 
 .pomo-fc-card-body > :last-child {

@@ -1,6 +1,7 @@
 /* Database in Fen: a .base file open in a pane. The table is drawn as notes' tables are: square, hairlines,
    the heading row told apart by bold alone; the toolbar's buttons take the app's quiet look. */
-.database-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.database-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; container-type: inline-size; }
+
 .database-toolbar {
 	display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap;
 	padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--fen-border-subtle);
@@ -16,6 +17,11 @@
 .database-toolbar button:hover, .database-filters button:hover { background: var(--fen-hover); color: var(--text-normal); }
 .database-view-tab[aria-selected="true"] { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.1); }
 .database-tool-icon { display: flex; }
+.database-tool.is-on .database-tool-icon { color: var(--fen-blue-text); }
+.database-tool-badge {
+	min-width: 16px; padding: 0 var(--space-1); border-radius: 8px; font-size: var(--text-xs); line-height: 16px; text-align: center;
+	color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.14);
+}
 .database-tool-icon .svg-icon, .database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: 14px; height: 14px; }
 /* The filters: a row each, "Where [property] [test] [value] ×", then Add filter. */
 .database-filters {
@@ -144,3 +150,15 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-view.is-embedded .database-group .database-group-toggle { left: 0; }
 /* The editor's "show the text" button sits clear of the toolbar's buttons. */
 .cm-code-block-widget.block-language-base .cm-embed-edit, .cm-media-embed:has(> .database-embed) .cm-embed-edit { top: auto; bottom: var(--space-3); }
+
+/* A narrow pane: the toolbar fits one row (its buttons as icons, the views' tabs and the count still in words), and
+   long names give way to the other columns. */
+@container (max-width: 420px) {
+	.database-toolbar { flex-wrap: nowrap; padding-inline: var(--space-2); }
+	.database-toolbar .database-tool-label { display: none; }
+	.database-views { min-width: 0; overflow-x: auto; scrollbar-width: none; margin-right: var(--space-1); }
+	.database-view-tab { white-space: nowrap; }
+	.database-scroll { padding-inline: var(--space-2); }
+	.database-table td[data-col="file.name"] { max-width: 11em; }
+	.database-table td[data-col="file.name"] .database-note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+}
