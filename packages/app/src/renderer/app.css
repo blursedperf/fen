@@ -745,6 +745,8 @@ body { --prop-row: max(24px, calc(var(--row-h) + 2px)); }
 	display: flex; align-items: center; min-width: 6em; padding: 0 var(--space-2);
 	color: var(--text-muted); font-weight: var(--font-medium);
 	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+	/* A line between a property's name and its value, as between rows. */
+	border-right: var(--border-width) solid var(--fen-hairline);
 }
 .metadata-property:hover > .metadata-property-key { color: var(--fen-blue-text); }
 .metadata-property-value {
