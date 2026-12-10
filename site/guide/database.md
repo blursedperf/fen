@@ -48,7 +48,7 @@ its row changes with them.
 Change a note's properties right in the table, without opening it:
 
 - **Arrow keys** move between cells (Tab goes into the table and out again; Home and End go to the ends of a row).
-- **Enter** (or F2, or a double-click) edits the cell in a field: **Enter** keeps it, **Tab** keeps it and moves to
+- A **click** on a value (or **Enter**, or F2) edits the cell in a field: **Enter** keeps it, **Tab** keeps it and moves to
   the next cell, **Esc** puts it back. Or just start typing on a cell to replace its value.
 - A **list** is edited as chips, as in a note's properties: type an item and press **Enter** (or a comma) to add it,
   or choose one your notes already use from the suggestions; **Backspace** in the empty field removes the last chip,

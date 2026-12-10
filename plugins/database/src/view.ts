@@ -481,9 +481,16 @@ export class DatabaseBody extends Component {
 		}
 		if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} rows are shown: filter to see the rest.` });
 		table.addEventListener('keydown', (e) => this.cellKey(e));
-		table.addEventListener('dblclick', (e) => {
-			const td = (e.target as HTMLElement).closest<HTMLElement>('tbody td');
-			if (td && !(e.target as HTMLElement).closest('input, .database-note')) this.edit(td);
+		// One click on a value starts editing it (a note's name opens the note; a checkbox ticks itself).
+		table.addEventListener('click', (e) => {
+			const target = e.target as HTMLElement;
+			const td = target.closest<HTMLElement>('tbody td');
+			if (!td || !td.hasClass('is-editable') || td.hasClass('is-editing') || td.hasClass('is-checkbox') || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+			if (target.closest('input, button, a, .database-note')) return;
+			// A drag across the text to select it is not a click to edit.
+			if (!window.getSelection()?.isCollapsed) return;
+			this.rove(td);
+			this.edit(td);
 		});
 		table.addEventListener('focusin', (e) => {
 			const td = (e.target as HTMLElement).closest<HTMLElement>('tbody td');

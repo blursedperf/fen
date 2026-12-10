@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **One click edits a database cell.** Clicking a value in a database's table opens it for editing straight away (a
+  double-click is no longer needed); clicking a note's name still opens the note, and a checkbox still ticks itself.
+- **Selected text in a note's fields takes the theme's colour.** Text selected while editing a database cell in a note
+  (or any other field drawn in a note) was the system's blue; it is now the theme's selection colour, as everywhere
+  else.
+
 ## v0.33.6
 
 - **Databases in notes stay put while you change them.** Sorting, grouping or filtering a database written in a note

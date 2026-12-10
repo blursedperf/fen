@@ -577,6 +577,9 @@ input.color-picker::-webkit-color-swatch { border: none; border-radius: 2px; }
    see-through layers read as a double highlight. Widgets outside the lines (table cells) keep the browser's. */
 .cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground { background: var(--fen-text-selection) !important; }
 .cm-editor .cm-line::selection, .cm-editor .cm-line ::selection { background: transparent !important; }
+/* A field drawn inside a note (a database's cell, a property): the theme's selection, not CodeMirror's system
+   Highlight (its rule is as specific as this one less a class, and !important too). */
+.cm-editor.cm-editor .cm-content :focus::selection, .cm-editor.cm-editor .cm-content :focus ::selection { background-color: var(--fen-text-selection) !important; }
 .cm-editor .cm-selectionMatch { background: rgba(var(--fen-yellow-rgb), 0.18); }
 
 .cm-header { font-weight: var(--font-bold); line-height: var(--line-height-tight); }

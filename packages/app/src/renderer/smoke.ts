@@ -3432,6 +3432,13 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await key('z', { metaKey: Platform.isMacOS, ctrlKey: !Platform.isMacOS });
 		await until(() => !('briefed' in fm(b)), 2000);
 		if ('briefed' in fm(b)) problems.push(`undo: ${JSON.stringify(fm(b))}`);
+		// One click on a value starts editing it; one on a note's name does not.
+		cellOf('DB edit/Beta.md', 'note.court')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+		const clicked = el.querySelector<HTMLInputElement>('.database-input');
+		if (!clicked || document.activeElement !== clicked) problems.push('a click on a value did not start editing it');
+		await key('Escape');
+		el.querySelector<HTMLElement>('tr[data-path="DB edit/Beta.md"] td[data-col="file.name"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+		if (el.querySelector('.database-input')) { problems.push('a click on the name cell started editing'); await key('Escape'); }
 		// A field open in a cell survives a change elsewhere (the redraw waits).
 		cellOf('DB edit/Beta.md', 'note.court')?.focus();
 		await key('Enter');
@@ -3489,6 +3496,11 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const field = embed()?.querySelector<HTMLInputElement>('.database-input');
 		if (!field) problems.push('no field in the embed');
 		else {
+			// Text selected in it is the theme's colour, as everywhere else (not CodeMirror's system Highlight).
+			field.focus();
+			const themed = getComputedStyle(document.body, '::selection').backgroundColor;
+			const inField = getComputedStyle(field, '::selection').backgroundColor;
+			if (inField !== themed) problems.push(`selection in a field in a note: ${inField}, not ${themed}`);
 			field.value = 'UKSC';
 			field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 			await until(() => app.metadataCache.getFileCache(a)?.frontmatter?.court === 'UKSC', 2000);

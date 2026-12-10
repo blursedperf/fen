@@ -11,7 +11,7 @@ A database is a table of notes, a row for each note and a column for each proper
 - Its views: **By status** (grouped), **To read** (filtered), **By genre** (a book with two genres is under both) and **Five stars** (by rating, newest first).
 - **Filter** in its toolbar: *Where rating ≥ 4*, *author contains Austen*, *genres has classic*. **Add filter** adds another, and the second row's **and** switches to **or**.
 - **Group** and **Columns** in its toolbar; click a column's heading to sort by it.
-- Edit a value in a cell: **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
+- Edit a value in a cell: a click, **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
 
 [[Assignments.base]] gathers the assignments by due date, and [[Cases.base]] the law section's case briefs.
 
