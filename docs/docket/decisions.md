@@ -179,7 +179,7 @@ Where the plan (`docs/docket/PLAN.md`) meets the real codebase, and what was dec
     builds the tree from its real splits and applies the results (`Workspace.layoutTree`, `focusPane`,
     `moveLeafToPane`, `resizeActivePane`, `equalisePanes`, `toggleZoom`, `reopenClosed`, `mergeAllPanes`,
     `getMainLayout`/`setMainLayout`).
-52. **Resize keys differ off macOS.** The plan's Mod+Ctrl+arrows is ⌘⌃arrows on macOS, but elsewhere Mod is
+52. **Resize keys differ off macOS.** The plan's Mod+Ctrl+arrows is ⌃⌘arrows on macOS, but elsewhere Mod is
     Ctrl, so it would be plain Ctrl+arrows (move by word in the editor). Off macOS: **Mod+Alt+[ / ]**
     narrower / wider and **Mod+Alt+- / =** shorter / taller. All remappable.
 53. **Keys with Shift match by the physical key** (Shift+\ types "|"; Shift+= types "+"), so Mod+Shift+\ and

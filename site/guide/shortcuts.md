@@ -9,10 +9,10 @@ Jetty always lists the current ones: type `?` in it.
 | Keys | |
 |---|---|
 | **⌘J** | Open or close the Jetty |
-| **⌘⇧J** | Peek or pinned |
-| **⌘⇧/** | Show shortcuts available right here (context-aware tooltip) |
+| **⇧⌘J** | Peek or pinned |
+| **⇧⌘/** | Show shortcuts available right here (context-aware tooltip) |
 | **⌘1** … **⌘9** | Show a plank |
-| **⌘⌥↓ / ↑** | Taller / shorter |
+| **⌥⌘↓ / ↑** | Taller / shorter |
 | **↑ ↓** | Move through results and rows |
 | **← →** (nothing typed) | Previous / next plank |
 | **Enter** / **⌘Enter** / **⌥Enter** | Open here / to the right / below |
@@ -30,22 +30,22 @@ Prefixes: `>` commands · `+` new note · `#` folders and tags · `/` headings i
 |---|---|
 | **⌘N** | New note |
 | **⌘;** | Add a property |
-| **⌘⌥F** (Win+Alt+F on Windows, Super+Alt+F on Linux) | Insert an AGLC4 footnote |
+| **⌥⌘F** (Win+Alt+F on Windows, Super+Alt+F on Linux) | Insert an AGLC4 footnote |
 | **/** | The insert menu (at the start of a line or after a space) |
-| **⌘⇧O** | Switch pond |
+| **⇧⌘O** | Switch pond |
 | **⌘L** | Lock now |
 
 ## Panes
 
 | Keys | |
 |---|---|
-| **⌘\\** / **⌘⇧\\** | Split right / down |
-| **⌘⌥ arrows** | Go to the pane that way |
-| **⌘⌥⇧ arrows** | Move the tab that way |
-| **⌘⌃ arrows** (Mac) · **Ctrl+Alt+[ ] = -** (Windows, Linux) | Resize the pane |
-| **⌘⇧=** | Even the panes out |
-| **⌘⇧Enter** | Zoom the pane |
-| **⌘W** / **⌘⇧T** | Close the tab / reopen it |
+| **⌘\\** / **⇧⌘\\** | Split right / down |
+| **⌥⌘ arrows** | Go to the pane that way |
+| **⌥⇧⌘ arrows** | Move the tab that way |
+| **⌃⌘ arrows** (Mac) · **Ctrl+Alt+[ ] = -** (Windows, Linux) | Resize the pane |
+| **⇧⌘=** | Even the panes out |
+| **⇧⌘Enter** | Zoom the pane |
+| **⌘W** / **⇧⌘T** | Close the tab / reopen it |
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Next / previous tab |
 
 ## Recordings and PDFs

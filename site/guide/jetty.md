@@ -14,8 +14,8 @@ when a row has more to say, hovering it shows a tooltip.
 | Keys | |
 |---|---|
 | **⌘J** (Ctrl+P on Windows, Super+J on Linux) | Open the Jetty, or close it |
-| **⌘⇧J** (Ctrl+Shift+P on Windows, Super+Shift+J on Linux) | Switch between **peek** (over the note, gone when you are done) and **pinned** (docked above the note) |
-| **⌘⌥↓ / ⌘⌥↑** | Make it taller or shorter (or drag its lower edge) |
+| **⇧⌘J** (Ctrl+Shift+P on Windows, Super+Shift+J on Linux) | Switch between **peek** (over the note, gone when you are done) and **pinned** (docked above the note) |
+| **⌥⌘↓ / ⌥⌘↑** | Make it taller or shorter (or drag its lower edge) |
 | **Esc** | Back one step: actions, then results, then clear the search, then close |
 
 Where it opens depends on where you are: it opens on the plank you used last (and in the Legal layout, with the cursor on a citation or footnote, it can open on Authorities or Cite). Its mode, height, width and last plank are remembered.
@@ -32,7 +32,7 @@ At the top, the Jetty comes down 70% of the window's height and as wide as a lin
 For more room, choose **Window width** in the same layout chooser (or **Settings → Appearance → Jetty → Width**, or
 the command "Jetty readable or window width") and it spans the window edge to edge.
 
-You can change the Jetty key under **Settings → Hotkeys**, and press **⌘⇧/** anywhere to pop up a tooltip of the
+You can change the Jetty key under **Settings → Hotkeys**, and press **⇧⌘/** anywhere to pop up a tooltip of the
 shortcuts available for whatever is currently focused or under your cursor.
 
 ## Searching

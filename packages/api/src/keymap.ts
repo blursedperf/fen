@@ -47,17 +47,31 @@ export function eventString(e: { altKey: boolean; ctrlKey: boolean; metaKey: boo
 	return [...mods.sort(), key].join('+');
 }
 
-/** For display: ⌘ ⌥ ⇧ ⌃ on macOS, words elsewhere (the Meta key is Super on Linux and Win on Windows). */
+/** Keys with a symbol or a shorter name when shown: macOS's symbols, and words elsewhere. */
+const MAC_KEYS: Record<string, string> = {
+	ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: '↩', Backspace: '⌫', Delete: '⌦',
+	Escape: '⎋', Tab: '⇥', ' ': 'Space', PageUp: 'Page Up', PageDown: 'Page Down',
+};
+const OTHER_KEYS: Record<string, string> = {
+	ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Escape: 'Esc', ' ': 'Space',
+	PageUp: 'Page Up', PageDown: 'Page Down',
+};
+
+/**
+ * For display: ⌃ ⌥ ⇧ ⌘ on macOS, in Apple's order, with ↑ ↩ ⌫ for keys; words elsewhere (the Meta key is
+ * Super on Linux and Win on Windows).
+ */
 export function formatHotkey(h: Hotkey, p: Platformish): string {
-	const s = hotkeyString(h, p);
+	const parts = hotkeyString(h, p).split('+');
+	const key = parts.pop()!;
 	if (!p.isMacOS) {
 		// The usual reading order (Super+Alt+F, Ctrl+Alt+Shift+K), not the sorted one used for matching.
-		const parts = s.split('+');
-		const key = parts.pop()!;
 		const order = ['Meta', 'Ctrl', 'Alt', 'Shift'];
-		return [...parts.sort((a, b) => order.indexOf(a) - order.indexOf(b)), key].join('+').replace('Meta', p.isWin ? 'Win' : 'Super');
+		return [...parts.sort((a, b) => order.indexOf(a) - order.indexOf(b)), OTHER_KEYS[key] ?? key].join('+').replace('Meta', p.isWin ? 'Win' : 'Super');
 	}
-	return s.replace('Meta', '⌘').replace('Alt', '⌥').replace('Shift', '⇧').replace('Ctrl', '⌃').replace(/\+/g, '');
+	const order = ['Ctrl', 'Alt', 'Shift', 'Meta'];
+	const sym: Record<string, string> = { Ctrl: '⌃', Alt: '⌥', Shift: '⇧', Meta: '⌘' };
+	return parts.sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((m) => sym[m] ?? m).join('') + (MAC_KEYS[key] ?? key);
 }
 
 /** "Mod+Shift+P" → { modifiers: ['Mod', 'Shift'], key: 'p' }. */

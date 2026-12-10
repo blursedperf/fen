@@ -2,7 +2,7 @@
 tags: [tour]
 ---
 
-This is Fen's example pond: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own ponds are not touched, and **Switch pond** (⌘⇧O) goes back to them.
+This is Fen's example pond: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own ponds are not touched, and **Switch pond** (⇧⌘O) goes back to them.
 
 Its dates (tasks, deadlines, reviews) were set around the day you first opened it.
 

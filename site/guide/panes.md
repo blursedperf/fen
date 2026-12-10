@@ -7,13 +7,13 @@ Put a source PDF beside your notes, compare two drafts side by side, or work in 
 | Keys | |
 |---|---|
 | **⌘\\** | Split to the right |
-| **⌘⇧\\** | Split down |
-| **⌘⌥ arrows** | Move to the pane that way |
-| **⌘⌥⇧ arrows** | Take this tab to the pane that way (a new pane if there is none) |
-| **⌘⌃ arrows** on a Mac, **Ctrl+Alt+[ ] = -** on Windows and Linux | Narrower, wider, taller, shorter |
-| **⌘⇧=** | Even the panes out |
-| **⌘⇧Enter** | Zoom this pane to fill the window, and back |
-| **⌘W** / **⌘⇧T** | Close a tab / bring the last one back |
+| **⇧⌘\\** | Split down |
+| **⌥⌘ arrows** | Move to the pane that way |
+| **⌥⇧⌘ arrows** | Take this tab to the pane that way (a new pane if there is none) |
+| **⌃⌘ arrows** on a Mac, **Ctrl+Alt+[ ] = -** on Windows and Linux | Narrower, wider, taller, shorter |
+| **⇧⌘=** | Even the panes out |
+| **⇧⌘Enter** | Zoom this pane to fill the window, and back |
+| **⌘W** / **⇧⌘T** | Close a tab / bring the last one back |
 | **Ctrl+Tab** | Next tab in the pane |
 
 From the Jetty, **⌘Enter** opens a result to the right and **⌥Enter** below. The same note open in two panes stays

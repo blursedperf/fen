@@ -8,7 +8,7 @@ Mod is Ctrl on Linux and Windows, ⌘ on macOS. All can be changed in Settings �
 | Keys | Action |
 |---|---|
 | Super+D (⌘D on macOS, Ctrl+P on Windows) | Open or close the Docket (change it under Settings → Hotkeys → Docket key; it applies to every homebase) |
-| Super+Shift+D (⌘⇧D, Ctrl+Shift+P on Windows) | Switch between peek and pinned |
+| Super+Shift+D (⇧⌘D, Ctrl+Shift+P on Windows) | Switch between peek and pinned |
 | Mod+1 … Mod+9 | Show a panel (while the Docket has the keyboard) |
 | Mod+Alt+↓ / ↑ | Taller / shorter |
 | ↑ ↓ | Move through results and panel rows; ↑ at the top goes back to the search |
@@ -36,7 +36,7 @@ containing it: `negligence -contract`, `"duty of care" -"no duty"`.
 | Mod+Shift+\ | Split down |
 | Mod+Alt+← → ↑ ↓ | Go to the pane in that direction |
 | Mod+Alt+Shift+← → ↑ ↓ | Move the tab to the pane in that direction (a new pane if there is none) |
-| macOS: ⌘⌃← → / ↓ ↑ · elsewhere: Mod+Alt+[ ] / = - | Pane narrower / wider / taller / shorter |
+| macOS: ⌃⌘← → / ↓ ↑ · elsewhere: Mod+Alt+[ ] / = - | Pane narrower / wider / taller / shorter |
 | Mod+Shift+= | All panes the same size |
 | Mod+Shift+Enter | Zoom the pane to fill the window, and back |
 | Mod+W | Close the tab (an empty pane closes) |

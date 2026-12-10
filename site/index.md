@@ -80,7 +80,7 @@ links to it. Pin it above your note, dock it at either side, or stretch it to th
 
 A pond is just a folder. Fen reads the Markdown files in it, and that is all it needs: no import, no export, no
 hidden store. The **Pond** plank shows its files and folders, keeps encrypted notes locked until you unlock them,
-and sorts out versions that arrive from your other devices. Switch between ponds with **⌘⇧O**.
+and sorts out versions that arrive from your other devices. Switch between ponds with **⇧⌘O**.
 
 </div>
 <img :src="shot('32-docket-homebase')" alt="The Pond plank in the Jetty: the pond's files and folders, and locking">

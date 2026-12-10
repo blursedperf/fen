@@ -34,7 +34,7 @@ describe('keymap', () => {
 	it('resolves Mod per platform and sorts modifiers', () => {
 		expect(hotkeyString({ modifiers: ['Shift', 'Mod'], key: 'p' }, linux)).toBe('Ctrl+Shift+P');
 		expect(hotkeyString({ modifiers: ['Mod'], key: 'p' }, mac)).toBe('Meta+P');
-		expect(formatHotkey({ modifiers: ['Mod', 'Shift'], key: 'p' }, mac)).toBe('⌘⇧P');
+		expect(formatHotkey({ modifiers: ['Mod', 'Shift'], key: 'p' }, mac)).toBe('⇧⌘P');
 	});
 	it('parses "Mod+Shift+P"', () => {
 		expect(parseHotkey('Mod+Shift+P')).toEqual({ modifiers: ['Mod', 'Shift'], key: 'p' });
@@ -327,6 +327,9 @@ describe('the Jetty key and the Super key', () => {
 		expect(formatHotkey(footnote, win)).toBe('Win+Alt+F');
 		expect(formatHotkey(footnote, mac)).toBe('⌥⌘F');
 		expect(formatHotkey({ modifiers: ['Mod', 'Shift', 'Alt'], key: 'k' }, linux)).toBe('Ctrl+Alt+Shift+K');
+		expect(formatHotkey({ modifiers: ['Mod', 'Alt', 'Shift'], key: 'ArrowUp' }, mac)).toBe('⌥⇧⌘↑');
+		expect(formatHotkey({ modifiers: ['Alt', 'Shift'], key: 'Enter' }, mac)).toBe('⌥⇧↩');
+		expect(formatHotkey({ modifiers: ['Mod', 'Alt', 'Shift'], key: 'ArrowUp' }, linux)).toBe('Ctrl+Alt+Shift+Up');
 	});
 	it('keeps Win+D for the system on Windows only', () => {
 		expect(reservedFor({ modifiers: ['Meta'], key: 'd' }, win)).toBe('Show the desktop');

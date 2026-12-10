@@ -10,7 +10,7 @@ A folder of Markdown notes you already have opens as a pond as it is.
 
 | | |
 |---|---|
-| **⌘⇧O**, or the pond's name at the bottom left | Switch pond: your recent ones, *Open a folder*, *Create a new pond*, *Open the example pond* |
+| **⇧⌘O**, or the pond's name at the bottom left | Switch pond: your recent ones, *Open a folder*, *Create a new pond*, *Open the example pond* |
 | *Remove a pond from this list* | Takes it off the list; the folder is not touched |
 
 ### Starting a new pond
@@ -58,7 +58,7 @@ any file there; Fen itself never goes online.
 
 1. **On your iPhone or iPad:** *Create a new pond*, give it a name, and choose **Create**. It is made in
    *iCloud Drive › Fen*. (*Choose Another Folder…* puts it anywhere else instead.)
-2. **On your Mac:** it appears in the list on the welcome screen, and in *Switch pond* (⌘⇧O), by itself:
+2. **On your Mac:** it appears in the list on the welcome screen, and in *Switch pond* (⇧⌘O), by itself:
    open it. A pond made on the Mac goes in the same folder: *Create a new pond* opens it first.
 3. **Another iPhone or iPad** signed in to the same iCloud lists it in the same way.
 4. **On every device:** mark that pond folder as **Keep Downloaded** in Finder (Mac) and Files (iPhone/iPad).
