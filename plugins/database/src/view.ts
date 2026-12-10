@@ -8,10 +8,14 @@ import {
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@fen/api';
 import {
-	type Base, type Filter, type Result, type ViewSpec, FILE_PROPERTIES, describeFilter, folderFilter, nextSort, propertyId,
-	propertyName, readBase, run, toggleFilter, valueFilter, valueOf, viewFilterList,
+	type Base, type Filter, type Result, type ViewSpec, FILE_PROPERTIES, describeFilter, nextSort, propertyId,
+	propertyName, readBase, run, valueFilter, valueOf,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
+import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, opFor, parseCondition, withFilters } from './filters';
+
+/** A filter row in the editor: a test, or a filter it cannot show as one (kept as it is). */
+interface FilterRow { c: Condition; obj?: Filter }
 
 export const DATABASE_VIEW = 'database';
 
@@ -106,6 +110,11 @@ export class DatabaseBody extends Component {
 	private saves = 0;
 	private recentlyWritten: string[] = [];
 	private readonly redraw = debounce(() => { if (this.editing) this.redraw(); else this.render(); }, 150, true);
+	/** The filters being edited, with any not finished yet (they are saved once they have a value). */
+	private filterRows: FilterRow[] | null = null;
+	/** The filters' row shown with none in it yet (the Filter button pressed). */
+	private filtersOpen = false;
+	private readonly saveFiltersSoon = debounce(() => void this.saveFilters(), 350, true);
 
 	constructor(readonly app: App, private readonly contentEl: HTMLElement, private readonly source: BaseSource, private readonly opts: BodyOptions = {}) {
 		super();
@@ -188,6 +197,7 @@ export class DatabaseBody extends Component {
 		const left = scroller?.scrollLeft ?? 0;
 		const active = document.activeElement as HTMLElement | null;
 		const focusKey = active && el.contains(active) ? active.closest<HTMLElement>('[data-focus-key]')?.dataset.focusKey : undefined;
+		const caret = active instanceof HTMLInputElement && el.contains(active) && /^(text|search)$/.test(active.type) ? [active.selectionStart, active.selectionEnd] as const : null;
 		el.empty();
 		if (!this.base) {
 			const box = el.createDiv({ cls: 'database-problem' });
@@ -201,8 +211,8 @@ export class DatabaseBody extends Component {
 		const scroll = el.createDiv({ cls: 'database-scroll' });
 		if (result.total === 0) {
 			const empty = scroll.createDiv({ cls: 'database-empty' });
-			empty.createDiv({ text: viewFilterList(this.view).length ? 'No notes match these filters.' : 'No notes yet.' });
-			if (viewFilterList(this.view).length) {
+			empty.createDiv({ text: filterList(this.view).length ? 'No notes match these filters.' : 'No notes yet.' });
+			if (filterList(this.view).length) {
 				const b = empty.createEl('button', { text: 'Clear filters', attr: { type: 'button', 'data-focus-key': 'clear-filters' } });
 				b.addEventListener('click', () => this.clearFilters());
 			}
@@ -212,7 +222,11 @@ export class DatabaseBody extends Component {
 		if (names) scroll.style.scrollPaddingLeft = `${names.getBoundingClientRect().width + (parseFloat(getComputedStyle(scroll).paddingLeft) || 0)}px`;
 		scroll.scrollTop = top;
 		scroll.scrollLeft = left;
-		if (focusKey) el.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(focusKey)}"]`)?.focus();
+		if (focusKey) {
+			const back = el.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(focusKey)}"]`);
+			back?.focus();
+			if (caret && back instanceof HTMLInputElement) { try { back.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
+		}
 	}
 
 	private button(parent: HTMLElement, label: string, icon: string, tip: string, key: string, run: (b: HTMLElement) => void): HTMLElement {
@@ -233,23 +247,178 @@ export class DatabaseBody extends Component {
 				t.addEventListener('click', () => { this.viewIndex = i; this.collapsed.clear(); this.render(); });
 			});
 		}
-		const filters = viewFilterList(this.view);
-		this.button(bar, filters.length ? `Filter · ${filters.length}` : 'Filter', 'filter', 'Show only some notes: by folder or by a property’s value', 'filter', (b) => this.filterMenu(b));
+		const filters = filterList(this.view);
+		this.button(bar, filters.length ? `Filter · ${filters.length}` : 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => this.addFilterRow());
 		const by = this.view.groupBy?.property;
 		this.button(bar, by ? `Group · ${propertyName(this.base!, by)}` : 'Group', 'rows-3', 'Group the notes by a property’s value, or by folder', 'group', (b) => this.groupMenu(b));
 		this.button(bar, 'Columns', 'columns-3', 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
 		const shown = result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`;
 		bar.createDiv({ cls: 'database-count', text: shown, attr: { 'aria-live': 'polite' } });
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
-		if (filters.length) {
-			const chips = el.createDiv({ cls: 'database-filters', attr: { 'aria-label': 'Filters' } });
-			filters.forEach((f, i) => {
-				const chip = chips.createEl('button', { cls: 'database-filter', attr: { type: 'button', title: `Remove this filter: ${typeof f === 'string' ? f : JSON.stringify(f)}`, 'data-focus-key': `filter-${i}` } });
-				chip.createSpan({ text: describeFilter(this.base!, f) });
-				setIcon(chip.createSpan({ cls: 'database-filter-remove' }), 'x');
-				chip.addEventListener('click', () => void this.removeFilter(f));
-			});
+		this.filterEditor(el);
+	}
+
+	// ---------------------------------------------------------------------------------------------
+	// Filters: a row for each, "Where [property] [test] [value]", all or any of them
+
+	/** What a property holds, for its tests: a file property's own kind, else the kind chosen or seen in the pond. */
+	private filterKind(prop: string): FilterKind {
+		const own = fileKind(prop);
+		if (own) return own;
+		const key = prop.replace(/^note\./, '');
+		const t = this.app.metadataCache.getPropertyKind(key) ?? this.properties().find((p) => p.key === key)?.type ?? 'text';
+		return t === 'list' || t === 'number' || t === 'date' || t === 'checkbox' ? t : 'text';
+	}
+
+	/** The rows the editor shows: those being edited while they still say what the view has, else the view's. */
+	private rowsOfFilters(): FilterRow[] {
+		const saved = filterList(this.view);
+		if (this.filterRows && JSON.stringify(this.compiledFilters(this.filterRows)) === JSON.stringify(saved)) return this.filterRows;
+		this.filterRows = saved.map((f): FilterRow => (typeof f === 'string' ? { c: parseCondition(f, (p) => this.filterKind(p)) } : { c: { prop: '', op: 'expr', value: describeFilter(this.base!, f) }, obj: f }));
+		return this.filterRows;
+	}
+
+	private compiledFilters(rows: FilterRow[]): Filter[] {
+		const out: Filter[] = [];
+		for (const r of rows) {
+			const f = r.obj ?? compile(r.c, this.filterKind(r.c.prop));
+			if (f !== null) out.push(f);
 		}
+		return out;
+	}
+
+	/** Save the finished rows, if they say something other than the view does. */
+	private async saveFilters(mode = filterMode(this.view)): Promise<void> {
+		if (!this.filterRows || !this.base) return;
+		const list = this.compiledFilters(this.filterRows);
+		if (JSON.stringify(list) === JSON.stringify(filterList(this.view)) && mode === filterMode(this.view)) { this.render(); return; }
+		await this.change(withFilters(this.view, list, mode));
+	}
+
+	/** The Filter button: a new row, its property chosen first. */
+	private addFilterRow(): void {
+		const rows = this.rowsOfFilters();
+		// The first of this view's own columns that is a note's property, else the pond's most used one.
+		const shown = (this.view.order ?? []).map((c) => propertyId(String(c))).find((c) => c.startsWith('note.') && !rows.some((r) => r.c.prop === c));
+		const first = this.properties()[0]?.key;
+		const prop = shown ?? (first ? `note.${first}` : 'file.folder');
+		rows.push({ c: { prop, op: defaultOp(this.filterKind(prop)).id, value: '' } });
+		this.filtersOpen = true;
+		this.render();
+		this.contentEl.querySelector<HTMLElement>(`[data-focus-key="filter-${rows.length - 1}-prop"]`)?.focus();
+	}
+
+	private filterEditor(el: HTMLElement): void {
+		const rows = this.rowsOfFilters();
+		if (!rows.length && !this.filtersOpen) return;
+		const box = el.createDiv({ cls: 'database-filters', attr: { role: 'group', 'aria-label': 'Filters' } });
+		const mode = filterMode(this.view);
+		rows.forEach((r, i) => {
+			const line = box.createDiv({ cls: 'database-filter', attr: { 'data-index': String(i) } });
+			const kind = this.filterKind(r.c.prop);
+			if (i === 0) line.createSpan({ cls: 'database-filter-lead', text: 'Where' });
+			else if (i === 1) {
+				const join = line.createEl('select', { cls: 'database-filter-lead database-filter-mode', attr: { 'aria-label': 'Show notes that match', 'data-focus-key': 'filter-mode', title: 'All of these filters, or any one of them' } });
+				for (const [v, label] of [['and', 'and'], ['or', 'or']] as const) join.createEl('option', { text: label, value: v }).selected = v === mode;
+				join.addEventListener('change', () => void this.saveFilters(join.value === 'or' ? 'or' : 'and'));
+			} else line.createSpan({ cls: 'database-filter-lead', text: mode });
+			if (r.obj || r.c.op === 'expr') {
+				const input = line.createEl('input', { cls: 'database-filter-expr', attr: { type: 'text', spellcheck: 'false', 'aria-label': 'Filter expression', 'data-focus-key': `filter-${i}-value`, placeholder: 'note.year >= 1990' } });
+				input.value = r.c.value;
+				if (r.obj) { input.readOnly = true; input.title = 'A group of filters, kept as written in the file'; }
+				else input.addEventListener('input', () => { r.c.value = input.value; this.saveFiltersSoon(); });
+			} else {
+				this.filterProp(line, r, i);
+				const ops = line.createEl('select', { cls: 'database-filter-op', attr: { 'aria-label': 'Test', 'data-focus-key': `filter-${i}-op` } });
+				for (const o of OPS[kind]) ops.createEl('option', { text: o.label, value: o.id }).selected = o.id === r.c.op;
+				ops.addEventListener('change', () => {
+					const was = opFor(kind, r.c.op)?.value;
+					r.c.op = ops.value;
+					if (opFor(kind, r.c.op)?.value !== was) r.c.value = '';
+					void this.saveFilters();
+				});
+				this.filterValue(line, r, i, kind);
+			}
+			const x = line.createEl('button', { cls: 'database-filter-remove clickable-icon', attr: { type: 'button', 'aria-label': 'Remove this filter', title: 'Remove this filter', 'data-focus-key': `filter-${i}-remove` } });
+			setIcon(x, 'x');
+			x.addEventListener('click', () => {
+				rows.splice(i, 1);
+				if (!rows.length) this.filtersOpen = false;
+				void this.saveFilters();
+				this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${rows.length ? `filter-${Math.min(i, rows.length - 1)}-remove` : 'filter'}"]`)?.focus();
+			});
+		});
+		const foot = box.createDiv({ cls: 'database-filter-foot' });
+		const add = foot.createEl('button', { cls: 'database-filter-add', attr: { type: 'button', 'data-focus-key': 'filter-add' } });
+		setIcon(add.createSpan({ cls: 'database-tool-icon' }), 'plus');
+		add.createSpan({ text: 'Add filter' });
+		add.addEventListener('click', () => {
+			this.addFilterRow();
+			this.contentEl.querySelector<HTMLElement>(`[data-focus-key="filter-${this.filterRows!.length - 1}-prop"]`)?.focus();
+		});
+		if (rows.length) {
+			const clear = foot.createEl('button', { cls: 'database-filter-add', text: 'Clear all', attr: { type: 'button', 'data-focus-key': 'filter-clear' } });
+			clear.addEventListener('click', () => this.clearFilters());
+		}
+	}
+
+	/** The property a row tests: the pond's properties by kind, then the file's own, then a written expression. */
+	private filterProp(line: HTMLElement, r: FilterRow, i: number): void {
+		const sel = line.createEl('select', { cls: 'database-filter-prop', attr: { 'aria-label': 'Property', 'data-focus-key': `filter-${i}-prop` } });
+		const props = this.properties();
+		const seen = new Set<string>();
+		for (const kind of PROPERTY_TYPES) {
+			const of = props.filter((p) => p.type === kind.type);
+			if (!of.length) continue;
+			const g = sel.createEl('optgroup', { attr: { label: kind.name } });
+			for (const p of of) { g.createEl('option', { text: p.key, value: `note.${p.key}` }); seen.add(`note.${p.key}`); }
+		}
+		// A property no note has any more (a filter written earlier) is still offered, as it is chosen.
+		if (r.c.prop.startsWith('note.') && !seen.has(r.c.prop)) sel.createEl('option', { text: r.c.prop.slice(5), value: r.c.prop });
+		const file = sel.createEl('optgroup', { attr: { label: 'File' } });
+		for (const id of ['file.name', 'file.folder', 'file.tags', 'file.links', 'file.mtime', 'file.ctime', 'file.ext', 'file.size']) file.createEl('option', { text: propertyName(this.base!, id), value: id });
+		sel.createEl('optgroup', { attr: { label: 'Other' } }).createEl('option', { text: 'Expression…', value: '' });
+		sel.value = r.c.prop;
+		sel.addEventListener('change', () => {
+			if (!sel.value) { r.c = { prop: '', op: 'expr', value: compile(r.c, this.filterKind(r.c.prop)) ?? '' }; void this.saveFilters(); return; }
+			const before = opFor(this.filterKind(r.c.prop), r.c.op)?.value;
+			const kind = this.filterKind(sel.value);
+			const same = OPS[kind].find((o) => o.id === r.c.op);
+			const op = same ?? defaultOp(kind);
+			r.c = { prop: sel.value, op: op.id, value: op.value === before ? r.c.value : '' };
+			void this.saveFilters();
+		});
+	}
+
+	/** The value a row tests against, as its test wants it: text (with the pond's values offered), a number, a date. */
+	private filterValue(line: HTMLElement, r: FilterRow, i: number, kind: FilterKind): void {
+		const want = opFor(kind, r.c.op)?.value ?? 'none';
+		if (want === 'none') return;
+		const input = line.createEl('input', { cls: 'database-filter-value', attr: { 'aria-label': 'Value', 'data-focus-key': `filter-${i}-value`, spellcheck: 'false' } });
+		input.type = want === 'date' ? 'date' : want === 'number' || want === 'days' ? 'number' : 'text';
+		if (want === 'days') { input.min = '1'; input.placeholder = '7'; }
+		input.value = r.c.value;
+		if (want === 'text') {
+			const options = this.filterSuggestions(r.c.prop, kind);
+			if (options.length) {
+				const list = line.createEl('datalist', { attr: { id: `database-filter-${Math.random().toString(36).slice(2)}` } });
+				for (const o of options.slice(0, 200)) list.createEl('option', { value: o });
+				input.setAttribute('list', list.id);
+			}
+			input.placeholder = kind === 'folder' ? 'Folder' : kind === 'tag' ? 'Tag' : kind === 'link' ? 'Note' : 'Value';
+		}
+		input.addEventListener('input', () => { r.c.value = input.value; this.saveFiltersSoon(); });
+		input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.saveFiltersSoon.run(); } });
+		if (want === 'days') line.createSpan({ cls: 'database-filter-unit', text: 'days' });
+	}
+
+	/** Values to offer for a text test: the property's values in the pond, the folders, the tags or the notes. */
+	private filterSuggestions(prop: string, kind: FilterKind): string[] {
+		if (kind === 'folder') return this.app.vault.getAllFolders(false).map((f) => f.path).sort((a, b) => a.localeCompare(b));
+		if (kind === 'tag') return [...new Set(pondRows(this.app).flatMap((r) => r.tags))].sort();
+		if (kind === 'link') return this.app.vault.getMarkdownFiles().map((f) => f.basename).sort();
+		if (!prop.startsWith('note.')) return [];
+		return propertyValues(pondRows(this.app), prop.slice(5)).map((v) => text(v.value)).filter(Boolean);
 	}
 
 	private table(parent: HTMLElement, result: Result): void {
@@ -662,31 +831,6 @@ export class DatabaseBody extends Component {
 		if (at instanceof HTMLElement) { const r = at.getBoundingClientRect(); menu.showAtPosition({ x: r.left, y: r.bottom + 2 }); } else menu.showAtPosition(at);
 	}
 
-	private filterMenu(at: HTMLElement): void {
-		const menu = new Menu();
-		menu.addItem((i) => i.setTitle('In a folder…').setIcon('folder').onClick(() => this.chooseFolder()));
-		menu.addItem((i) => i.setTitle('Where a property is…').setIcon('list-filter').onClick(() => this.chooseProperty()));
-		const filters = viewFilterList(this.view);
-		if (filters.length) {
-			menu.addSeparator();
-			menu.addItem((i) => i.setTitle('Showing only (choose one to remove it)').setIsLabel(true));
-			for (const f of filters) menu.addItem((i) => i.setTitle(describeFilter(this.base!, f)).setChecked(true).onClick(() => void this.removeFilter(f)));
-			menu.addItem((i) => i.setTitle('Clear filters').setIcon('x').onClick(() => this.clearFilters()));
-		}
-		this.show(menu, at);
-	}
-
-	private chooseFolder(): void {
-		const folders = this.app.vault.getAllFolders(false).map((f) => f.path).sort((a, b) => a.localeCompare(b));
-		new ChoiceModal(this.app, 'Show notes in the folder…', folders, (f) => f, (f) => void this.addFilter(folderFilter(f))).open();
-	}
-
-	private chooseProperty(): void {
-		const props = this.properties();
-		const kindName = (t: PropertyType) => PROPERTY_TYPES.find((k) => k.type === t)?.name ?? t;
-		new ChoiceModal(this.app, 'Show notes where the property…', props, (p) => `${p.key} (${kindName(p.type).toLowerCase()}, ${p.count} ${p.count === 1 ? 'note' : 'notes'})`, (p) => this.chooseValue(p.key, p.type)).open();
-	}
-
 	/** The values `key` has across the pond, most used first, and "is empty". */
 	private chooseValue(key: string, type: PropertyType): void {
 		const values = propertyValues(pondRows(this.app), key);
@@ -695,23 +839,22 @@ export class DatabaseBody extends Component {
 		new ChoiceModal(this.app, `${key} is…`, choices, label, (c) => void this.addFilter(valueFilter(key, c?.value ?? null, type === 'list'))).open();
 	}
 
+	/** Add a filter (from a heading's "Filter by a value…", and for checks), joined as the view's others are. */
 	async addFilter(f: string): Promise<void> {
-		if (viewFilterList(this.view).includes(f)) return;
-		await this.change(toggleFilter(this.view, f));
-	}
-
-	private async removeFilter(f: Filter): Promise<void> {
-		const list = viewFilterList(this.view).filter((x) => x !== f);
-		const next: ViewSpec = { ...this.view, filters: { and: list } };
-		if (!list.length) delete next.filters;
-		await this.change(next);
-		this.contentEl.querySelector<HTMLElement>('[data-focus-key="filter"]')?.focus();
+		const list = filterList(this.view);
+		if (list.includes(f)) return;
+		this.filterRows = null;
+		await this.change(withFilters(this.view, [...list, f], filterMode(this.view)));
 	}
 
 	private clearFilters(): void {
-		const next = { ...this.view };
-		delete next.filters;
-		void this.change(next).then(() => this.contentEl.querySelector<HTMLElement>('[data-focus-key="filter"]')?.focus());
+		this.filterRows = null;
+		this.filtersOpen = false;
+		void this.change(withFilters(this.view, [], 'and')).then(() => {
+			// Back to the Filter button, unless the keyboard has gone on to something else since.
+			const now = document.activeElement;
+			if (!now || now === document.body || !this.contentEl.contains(now)) this.contentEl.querySelector<HTMLElement>('[data-focus-key="filter"]')?.focus();
+		});
 	}
 
 	private groupMenu(at: HTMLElement): void {

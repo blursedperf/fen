@@ -17,6 +17,12 @@ export interface MarkdownPostProcessorContext {
 	frontmatter: Record<string, unknown> | undefined;
 	docId: string;
 	addChild(child: Component): void;
+	/**
+	 * Say that the processor is about to rewrite its own code block to `next` (a database saving a change to its
+	 * view): the editor keeps what is drawn, with its focus, scroll and state, rather than drawing it afresh. Only
+	 * in live preview; elsewhere it is not there.
+	 */
+	keepDrawn?(next: string): void;
 }
 
 export type MarkdownPostProcessor = (el: HTMLElement, ctx: MarkdownPostProcessorContext) => Promise<unknown> | void;

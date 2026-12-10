@@ -26,7 +26,7 @@ export default class DatabasePlugin extends Plugin {
 		});
 		this.registerMarkdownCodeBlockProcessor('base', (source, el, ctx) => {
 			const box = el.createDiv({ cls: 'database-embed' });
-			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source), { embedded: true }));
+			ctx.addChild(new DatabaseBody(this.app, box, this.blockSource(ctx.sourcePath, source, ctx.keepDrawn), { embedded: true }));
 		});
 
 		// The Properties panel in the Jetty, drawn again as notes' properties change.
@@ -92,7 +92,7 @@ export default class DatabasePlugin extends Plugin {
 	}
 
 	/** A ```base block in the note at `path` as a database's source: a change to the view is saved into the block. */
-	private blockSource(path: string, source: string): BaseSource {
+	private blockSource(path: string, source: string, keepDrawn?: (next: string) => void): BaseSource {
 		let current = source;
 		const app = this.app;
 		return {
@@ -106,6 +106,8 @@ export default class DatabasePlugin extends Plugin {
 				const next = replaceBlock(text, current, yaml);
 				if (next === null) { new Notice('The database block was not found in the note, so the change was not saved.'); return; }
 				current = yaml;
+				// Live preview keeps this table as it is (focus, scroll, the view shown) rather than drawing it afresh.
+				keepDrawn?.(yaml);
 				// Open in an editor: only what differs changes, as one edit (undone with the note's own undo).
 				if (editor) editor.replaceWhole(next);
 				else await app.vault.modify(f, next);

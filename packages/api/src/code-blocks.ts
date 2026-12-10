@@ -89,6 +89,7 @@ class CodeBlockWidget extends WidgetType {
 			frontmatter: parseFrontMatter(view.state.doc.sliceString(0, Math.min(view.state.doc.length, 20000))),
 			docId: String(Math.random()),
 			addChild: (c) => component.addChild(c),
+			keepDrawn: (next) => { ownWrites.set(wrap, next.trimEnd()); },
 		};
 		const p = codeBlockProcessor(this.language);
 		if (p) {
@@ -99,9 +100,16 @@ class CodeBlockWidget extends WidgetType {
 		}
 		return wrap;
 	}
+	/** The block rewritten by its own processor (ctx.keepDrawn): what is drawn stays. */
+	override updateDOM(dom: HTMLElement): boolean {
+		if (!(dom instanceof HTMLElement) || ownWrites.get(dom) !== this.source.trimEnd() || !dom.classList.contains(`block-language-${this.language}`)) return false;
+		ownWrites.delete(dom);
+		return true;
+	}
 	override destroy(dom: HTMLElement): void {
 		components.get(dom)?.unload();
 		components.delete(dom);
+		ownWrites.delete(dom);
 	}
 	override get estimatedHeight(): number { return 200; }
 	/** What the plugin draws handles its own clicks and keys. */
@@ -109,6 +117,8 @@ class CodeBlockWidget extends WidgetType {
 }
 
 const components = new WeakMap<HTMLElement, Component>();
+/** The text a processor said it is rewriting its block to (ctx.keepDrawn), by the block's element. */
+const ownWrites = new WeakMap<HTMLElement, string>();
 
 function build(state: EditorState, language: string): DecorationSet {
 	if (!state.facet(livePreviewActive) || !codeBlockProcessor(language)) return Decoration.none;

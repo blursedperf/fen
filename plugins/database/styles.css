@@ -17,13 +17,30 @@
 .database-view-tab[aria-selected="true"] { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.1); }
 .database-tool-icon { display: flex; }
 .database-tool-icon .svg-icon, .database-filter-remove .svg-icon, .database-sort .svg-icon, .database-group-chevron .svg-icon { width: 14px; height: 14px; }
+/* The filters: a row each, "Where [property] [test] [value] ×", then Add filter. */
 .database-filters {
-	display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) var(--space-4);
-	border-bottom: var(--border-width) solid var(--fen-border-subtle); font-family: var(--font-interface); font-size: var(--text-xs);
+	display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-4);
+	border-bottom: var(--border-width) solid var(--fen-border-subtle); font-family: var(--font-interface); font-size: var(--text-sm);
 }
-.database-filters .database-filter { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.1); }
-.database-filter-remove { display: flex; opacity: 0.6; }
-.database-filter:hover .database-filter-remove { opacity: 1; }
+.database-filter { display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+.database-filter-lead { flex-shrink: 0; width: 4.5em; color: var(--text-muted); }
+.database-filter :is(select, input) {
+	height: auto; min-height: 0; padding: 2px var(--space-2); border: var(--border-width) solid var(--fen-border-subtle);
+	border-radius: var(--radius-s); background-color: var(--background-primary); box-shadow: none; font: inherit; color: var(--text-normal);
+}
+.database-filter select { padding-right: var(--space-6); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; }
+.database-filter select:hover, .database-filter input:hover { border-color: var(--fen-border-strong); }
+.database-filter :is(select, input):focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -1px; }
+select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
+.database-filter-prop { max-width: 12em; }
+.database-filter-op { max-width: 11em; }
+.database-filter-value { width: 12em; min-width: 6em; }
+.database-filter-value[type="number"] { width: 6em; }
+.database-filter-expr { flex: 1; min-width: 12em; font-family: var(--font-monospace); }
+.database-filter-unit { color: var(--text-muted); }
+.database-filters .database-filter-remove { display: flex; padding: 2px; opacity: 0.6; }
+.database-filter:hover .database-filter-remove, .database-filter-remove:focus-visible { opacity: 1; }
+.database-filter-foot { display: flex; gap: var(--space-1); margin-left: calc(4.5em + var(--space-1) - var(--space-2)); }
 .database-problem {
 	margin: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-3); border-radius: var(--radius-s);
 	background: var(--background-modifier-error); color: var(--text-error); font-size: var(--text-sm);
