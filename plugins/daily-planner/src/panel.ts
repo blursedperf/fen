@@ -1,7 +1,8 @@
 /**
- * The Daily plank in the Jetty: quick actions, a compact month calendar, the selected day's note,
- * schedule blocks, tasks (from the daily note and due across the pond), and recent daily notes.
- * Rows use DocketPanelUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work like the rest of the Jetty.
+ * The Daily plank in the Jetty: quick actions, a responsive mini calendar (2-column beside today's
+ * agenda in the wide Jetty, compact week strip with month toggle in narrow sidebars), the selected
+ * day's note, schedule blocks, tasks (from the daily note and due across the pond), and recent notes.
+ * Rows use DocketPanelUI so ↑↓, Enter, Mod+Enter, Space (check off) and → (actions) work natively.
  */
 import { type DocketAction, type DocketPanel, type DocketPanelUI, Notice, type OpenWhere, setIcon } from '@fen/api';
 import {
@@ -14,6 +15,7 @@ import {
 	monthGrid,
 	parseIsoDate,
 	relativeDayLabel,
+	weekDates,
 	weekdayHeaders,
 } from './dates';
 import { type PlannerTask, type TimeBlock, plainTaskText } from './parser';
@@ -25,12 +27,14 @@ export interface DailyPanelState {
 	selectedDate: string;
 	viewYear: number;
 	viewMonth: number;
+	/** In narrow pinned sidebars, whether the full 6-week month grid is expanded (default compact week strip). */
+	expandNarrowCalendar: boolean;
 }
 
 export function createDailyPanelState(): DailyPanelState {
 	const today = isoDate();
 	const p = parseIsoDate(today)!;
-	return { selectedDate: today, viewYear: p.year, viewMonth: p.month };
+	return { selectedDate: today, viewYear: p.year, viewMonth: p.month, expandNarrowCalendar: false };
 }
 
 export function dailyPanel(plugin: DailyPlannerPlugin, state: DailyPanelState): DocketPanel {
@@ -73,7 +77,7 @@ function renderDailyPlank(
 	ui.row(bar, 'Open planner', () => {
 		ui.close();
 		void plugin.activatePlannerView({ date: selected });
-	}, { cls: 'docket-chip is-active', icon: 'calendar-days', label: 'Open Daily Planner in a tab' });
+	}, { cls: 'docket-chip dp-chip-primary', icon: 'calendar-days', label: 'Open Daily Planner in a tab' });
 
 	ui.row(bar, todayFile ? "Today's note" : 'Create today', (where) => {
 		ui.close();
@@ -92,26 +96,31 @@ function renderDailyPlank(
 			else new Notice('All unfinished tasks are already in today\'s note.');
 			plugin.refreshAll();
 			await ui.refresh();
-		}, { cls: 'docket-chip', icon: 'arrow-down', label: `Carry over unfinished tasks from ${rollover.fromIso}` });
+		}, { cls: 'docket-chip dp-chip-warn', icon: 'arrow-down', label: `Carry over unfinished tasks from ${rollover.fromIso}` });
 	}
 
-	// Compact month calendar.
-	renderMiniCalendar(root, plugin, state, today, () => void ui.refresh(), (iso) => {
+	// Responsive 2-column split: calendar beside agenda in wide Jetty, stacked in narrow sidebars.
+	const split = root.createDiv({ cls: 'dp-plank-split' });
+	const calCol = split.createDiv({ cls: 'dp-plank-cal-col' });
+	const agendaCol = split.createDiv({ cls: 'dp-plank-agenda-col' });
+
+	renderMiniCalendar(calCol, plugin, state, today, () => void ui.refresh(), (iso) => {
 		ui.close();
 		void plugin.openDailyNote(iso, 'current');
 	});
 
 	if (!plugin.store.ready) {
-		ui.empty(root, 'Loading daily notes…');
+		ui.empty(agendaCol, 'Loading daily notes…');
 		return;
 	}
 
 	// Selected day section.
 	const rel = relativeDayLabel(selected, today);
-	const dayHeading = rel === formatWeekdayShort(selected) || rel.includes(' ') && /^\d/.test(rel)
+	const dayHeading = rel === formatWeekdayShort(selected) || (rel.includes(' ') && /^\d/.test(rel))
 		? formatWeekdayShort(selected)
 		: `${rel} · ${formatWeekdayShort(selected)}`;
-	const daySec = ui.section(root, dayHeading);
+	const daySec = ui.section(agendaCol, dayHeading);
+	if (selected === today) daySec.parentElement?.addClass('is-today');
 
 	const progressText = summary.locked
 		? 'Locked note'
@@ -154,7 +163,7 @@ function renderDailyPlank(
 
 	// Schedule blocks for the selected day.
 	if (summary.blocks.length > 0) {
-		const schedSec = ui.section(root, 'Schedule', summary.blocks.length);
+		const schedSec = ui.section(agendaCol, 'Schedule', summary.blocks.length);
 		for (const block of summary.blocks) {
 			renderBlockRow(plugin, ui, schedSec, block);
 		}
@@ -163,7 +172,7 @@ function renderDailyPlank(
 	// Tasks for the selected day (daily note tasks + pond tasks due/scheduled today).
 	const dayTasks = [...summary.dailyTasks, ...summary.pondTasks];
 	if (dayTasks.length > 0) {
-		const tasksSec = ui.section(root, 'Tasks', dayTasks.length);
+		const tasksSec = ui.section(agendaCol, 'Tasks', dayTasks.length);
 		for (const task of dayTasks) {
 			renderTaskRow(plugin, ui, tasksSec, task, selected, today);
 		}
@@ -171,7 +180,7 @@ function renderDailyPlank(
 
 	// Overdue pond tasks (shown when viewing today).
 	if (summary.overdueTasks.length > 0) {
-		const overSec = ui.section(root, 'Overdue', summary.overdueTasks.length);
+		const overSec = ui.section(agendaCol, 'Overdue', summary.overdueTasks.length);
 		overSec.parentElement?.addClass('is-overdue');
 		for (const task of summary.overdueTasks.slice(0, 10)) {
 			renderTaskRow(plugin, ui, overSec, task, selected, today, true);
@@ -179,7 +188,7 @@ function renderDailyPlank(
 	}
 
 	if (!summary.blocks.length && !dayTasks.length && !summary.overdueTasks.length) {
-		ui.empty(root, summary.locked
+		ui.empty(agendaCol, summary.locked
 			? 'This daily note is locked.'
 			: 'Nothing scheduled yet. Press "+ Add" or open the Daily Planner tab to plan this day.');
 	}
@@ -187,7 +196,7 @@ function renderDailyPlank(
 	// Recent daily notes for quick switching.
 	const recent = plugin.store.recentDailyDates(5).filter((d) => d !== selected);
 	if (recent.length > 0) {
-		const recSec = ui.section(root, 'Recent daily notes', recent.length);
+		const recSec = ui.section(agendaCol, 'Recent daily notes', recent.length);
 		for (const d of recent) {
 			const recSummary = plugin.store.getDaySummary(d, today);
 			const row = ui.row(
@@ -221,7 +230,7 @@ function renderMiniCalendar(
 	onRefresh: () => void,
 	onOpenNote: (iso: string) => void,
 ): void {
-	const cal = parent.createDiv({ cls: 'dp-mini-cal' });
+	const cal = parent.createDiv({ cls: `dp-mini-cal${state.expandNarrowCalendar ? ' is-expanded' : ''}` });
 	const head = cal.createDiv({ cls: 'dp-mini-cal-head' });
 
 	const prevBtn = head.createEl('button', { cls: 'dp-icon-btn', attr: { type: 'button', 'aria-label': 'Previous month', title: 'Previous month' } });
@@ -233,9 +242,12 @@ function renderMiniCalendar(
 		onRefresh();
 	});
 
-	const monthLabel = head.createSpan({ cls: 'dp-mini-cal-title', text: formatMonthYear(state.viewYear, state.viewMonth) });
-	monthLabel.title = 'Jump to today';
-	monthLabel.addEventListener('click', () => {
+	const monthBtn = head.createEl('button', {
+		cls: 'dp-mini-cal-title',
+		text: formatMonthYear(state.viewYear, state.viewMonth),
+		attr: { type: 'button', title: 'Jump to today' },
+	});
+	monthBtn.addEventListener('click', () => {
 		selectDate(state, today);
 		onRefresh();
 	});
@@ -258,6 +270,22 @@ function renderMiniCalendar(
 		});
 	}
 
+	// In narrow pinned sidebars, allow toggling between the compact 1-week strip and full month grid.
+	const expandBtn = head.createEl('button', {
+		cls: 'dp-icon-btn dp-mini-cal-expand',
+		attr: {
+			type: 'button',
+			'aria-expanded': String(state.expandNarrowCalendar),
+			'aria-label': state.expandNarrowCalendar ? 'Show week strip' : 'Show full month',
+			title: state.expandNarrowCalendar ? 'Show week strip' : 'Show full month',
+		},
+	});
+	setIcon(expandBtn, state.expandNarrowCalendar ? 'chevron-up' : 'chevron-down');
+	expandBtn.addEventListener('click', () => {
+		state.expandNarrowCalendar = !state.expandNarrowCalendar;
+		onRefresh();
+	});
+
 	const grid = cal.createDiv({ cls: 'dp-mini-cal-grid' });
 	for (const dayName of weekdayHeaders(plugin.settings.weekStart)) {
 		grid.createDiv({ cls: 'dp-mini-cal-dow', text: dayName.slice(0, 2) });
@@ -265,6 +293,7 @@ function renderMiniCalendar(
 
 	const notes = plugin.store.datesWithNotes();
 	const openItems = plugin.store.datesWithOpenItems();
+	const activeWeek = new Set(weekDates(state.selectedDate, plugin.settings.weekStart));
 	const cells = monthGrid(state.viewYear, state.viewMonth, plugin.settings.weekStart);
 
 	for (const cell of cells) {
@@ -280,6 +309,7 @@ function renderMiniCalendar(
 		if (!cell.inMonth) btn.addClass('is-outside');
 		if (cell.iso === today) btn.addClass('is-today');
 		if (cell.iso === state.selectedDate) btn.addClass('is-selected');
+		if (activeWeek.has(cell.iso)) btn.addClass('is-active-week');
 		if (notes.has(cell.iso)) btn.addClass('has-note');
 		if (openItems.has(cell.iso)) btn.addClass('has-tasks');
 
@@ -392,7 +422,7 @@ function renderTaskRow(
 		icon: closed ? 'check-square' : task.status === 'in-progress' ? 'circle-dot' : 'square',
 		detail: detailParts.join(' · ') || undefined,
 		badge: isOverdue ? 'overdue' : undefined,
-		cls: `dp-plank-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''}`,
+		cls: `dp-plank-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}`,
 		actions: () => [
 			{ title: closed ? 'Reopen' : 'Check off', icon: closed ? 'square' : 'check-square', run: toggle },
 			{ title: 'Open in note', icon: 'file-text', run: () => open('current') },

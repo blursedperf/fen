@@ -1,4 +1,4 @@
-import { type App, Modal, Notice, Setting } from '@fen/api';
+import { type App, Modal, Notice, Setting, type TextComponent } from '@fen/api';
 import { formatLongDate, isoDate, minutesToTime, timeToMinutes } from './dates';
 import type DailyPlannerPlugin from './main';
 
@@ -32,13 +32,16 @@ export class QuickAddModal extends Modal {
 		contentEl.empty();
 		contentEl.addClass('daily-planner-modal');
 
-		this.titleEl.setText(this.mode === 'block' ? 'Add time block' : 'Add to daily planner');
-
 		let textInput: HTMLInputElement | null = null;
+		let endTimeComp: TextComponent | null = null;
 		let timeWrap: HTMLElement | null = null;
 
-		const renderTimeVisibility = () => {
+		const syncModeUI = () => {
+			this.titleEl.setText(this.mode === 'block' ? 'Add time block' : 'Add task to daily planner');
 			if (timeWrap) timeWrap.toggle(this.mode === 'block');
+			if (textInput) {
+				textInput.placeholder = this.mode === 'block' ? 'Torts tutorial' : 'Read Donoghue v Stevenson';
+			}
 		};
 
 		new Setting(contentEl)
@@ -50,17 +53,20 @@ export class QuickAddModal extends Modal {
 					.setValue(this.mode)
 					.onChange((v) => {
 						this.mode = v === 'block' ? 'block' : 'task';
-						renderTimeVisibility();
+						syncModeUI();
 					}),
 			);
 
-		new Setting(contentEl)
+		const dateSetting = new Setting(contentEl)
 			.setName('Date')
 			.setDesc(formatLongDate(this.date))
 			.addText((t) => {
 				t.inputEl.type = 'date';
 				t.setValue(this.date).onChange((v) => {
-					if (/^\d{4}-\d{2}-\d{2}$/.test(v)) this.date = v;
+					if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+						this.date = v;
+						dateSetting.setDesc(formatLongDate(this.date));
+					}
 				});
 			});
 
@@ -75,6 +81,7 @@ export class QuickAddModal extends Modal {
 					const m = timeToMinutes(v);
 					if (m !== null) {
 						this.endTime = minutesToTime(m + this.plugin.settings.defaultBlockMinutes);
+						endTimeComp?.setValue(this.endTime);
 					}
 				});
 			});
@@ -82,20 +89,18 @@ export class QuickAddModal extends Modal {
 		new Setting(timeWrap)
 			.setName('End time')
 			.addText((t) => {
+				endTimeComp = t;
 				t.inputEl.type = 'time';
 				t.setValue(this.endTime).onChange((v) => {
 					if (v) this.endTime = v;
 				});
 			});
-		renderTimeVisibility();
 
 		new Setting(contentEl)
 			.setName('Description')
 			.addText((t) => {
 				textInput = t.inputEl;
-				t.setPlaceholder(this.mode === 'block' ? 'Torts tutorial' : 'Read Donoghue v Stevenson')
-					.setValue(this.text)
-					.onChange((v) => { this.text = v; });
+				t.setValue(this.text).onChange((v) => { this.text = v; });
 				t.inputEl.addEventListener('keydown', (e) => {
 					if (e.key === 'Enter' && !e.shiftKey) {
 						e.preventDefault();
@@ -103,6 +108,8 @@ export class QuickAddModal extends Modal {
 					}
 				});
 			});
+
+		syncModeUI();
 
 		const actions = contentEl.createDiv({ cls: 'daily-planner-modal-actions' });
 		const cancelBtn = actions.createEl('button', { text: 'Cancel', attr: { type: 'button' } });

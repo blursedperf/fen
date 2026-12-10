@@ -6,13 +6,14 @@ import { ItemView, MarkdownRenderer, Notice, type ViewStateResult, WorkspaceLeaf
 import {
 	addDays,
 	addMonths,
+	dayOfWeek,
 	formatLongDate,
 	formatMonthYear,
 	formatShortDate,
-	formatWeekdayShort,
 	isoDate,
 	minutesToTime,
 	monthGrid,
+	nowTime,
 	parseIsoDate,
 	relativeDayLabel,
 	timeToMinutes,
@@ -34,6 +35,18 @@ interface PositionedBlock {
 	block: TimeBlock;
 	col: number;
 	cols: number;
+}
+
+const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** Format a block duration in minutes cleanly ("30m", "1h", "1h 30m"). */
+function formatDuration(minutes: number): string {
+	const m = Math.max(0, Math.round(minutes));
+	const h = Math.floor(m / 60);
+	const rem = m % 60;
+	if (h === 0) return `${rem}m`;
+	if (rem === 0) return `${h}h`;
+	return `${h}h ${rem}m`;
 }
 
 /** Assign non-overlapping columns to concurrent time blocks for clean side-by-side timeline layout. */
@@ -81,6 +94,7 @@ export class DailyPlannerView extends ItemView {
 	// Draft values for the Day schedule quick-add bar so clicking an hour pre-fills it cleanly.
 	private draftStart = '09:00';
 	private draftEnd = '10:00';
+	private pickedHour: number | null = null;
 
 	constructor(leaf: WorkspaceLeaf, plugin: DailyPlannerPlugin) {
 		super(leaf);
@@ -121,14 +135,12 @@ export class DailyPlannerView extends ItemView {
 
 	override async onOpen(): Promise<void> {
 		this.contentEl.addClass('dp-view');
-		this.addAction('separator-vertical', 'Open daily note to the right', () => {
+		// Keep header actions minimal and non-redundant with the toolbar below.
+		this.addAction('separator-vertical', 'Open daily note beside', () => {
 			void this.plugin.openDailyNote(this.selectedDate, 'right');
 		});
-		this.addAction('file-text', 'Open daily note', () => {
-			void this.plugin.openDailyNote(this.selectedDate, 'tab');
-		});
-		this.addAction('calendar-check', 'Jump to today', () => {
-			this.setDate(isoDate());
+		this.addAction('plus', 'Quick add task or time block', () => {
+			this.plugin.openQuickAdd({ date: this.selectedDate });
 		});
 
 		this.render();
@@ -153,6 +165,7 @@ export class DailyPlannerView extends ItemView {
 		this.selectedDate = iso;
 		this.calYear = p.year;
 		this.calMonth = p.month;
+		this.pickedHour = null;
 		if (redraw) this.render();
 	}
 
@@ -199,14 +212,14 @@ export class DailyPlannerView extends ItemView {
 		const bar = parent.createDiv({ cls: 'dp-toolbar' });
 
 		const nav = bar.createDiv({ cls: 'dp-toolbar-nav' });
-		const prev = nav.createEl('button', { cls: 'dp-btn dp-btn-icon', attr: { type: 'button', 'aria-label': 'Previous', title: 'Previous' } });
+		const prev = nav.createEl('button', { cls: 'dp-tool-btn dp-tool-icon', attr: { type: 'button', 'aria-label': 'Previous', title: 'Previous' } });
 		setIcon(prev, 'chevron-left');
 		prev.addEventListener('click', () => this.step(-1));
 
-		const todayBtn = nav.createEl('button', { cls: 'dp-btn', text: 'Today', attr: { type: 'button' } });
+		const todayBtn = nav.createEl('button', { cls: 'dp-tool-btn', text: 'Today', attr: { type: 'button' } });
 		todayBtn.addEventListener('click', () => this.setDate(today));
 
-		const next = nav.createEl('button', { cls: 'dp-btn dp-btn-icon', attr: { type: 'button', 'aria-label': 'Next', title: 'Next' } });
+		const next = nav.createEl('button', { cls: 'dp-tool-btn dp-tool-icon', attr: { type: 'button', 'aria-label': 'Next', title: 'Next' } });
 		setIcon(next, 'chevron-right');
 		next.addEventListener('click', () => this.step(1));
 
@@ -229,7 +242,7 @@ export class DailyPlannerView extends ItemView {
 
 		const right = bar.createDiv({ cls: 'dp-toolbar-right' });
 
-		// Day / Week / Month mode tabs.
+		// Day / Week / Month mode tabs (matching Fen's quiet tab look).
 		const tabs = right.createDiv({ cls: 'dp-mode-tabs', attr: { role: 'tablist', 'aria-label': 'Planner view' } });
 		for (const [m, label] of [['day', 'Day'], ['week', 'Week'], ['month', 'Month']] as [PlannerViewMode, string][]) {
 			const tab = tabs.createEl('button', {
@@ -284,12 +297,13 @@ export class DailyPlannerView extends ItemView {
 
 		if (!locked) {
 			const form = card.createEl('form', { cls: 'dp-block-form' });
-			startInput = form.createEl('input', {
+			const range = form.createDiv({ cls: 'dp-time-range' });
+			startInput = range.createEl('input', {
 				cls: 'dp-input dp-input-time',
 				attr: { type: 'time', value: this.draftStart, 'aria-label': 'Start time' },
 			});
-			form.createSpan({ cls: 'dp-time-sep', text: '–' });
-			endInput = form.createEl('input', {
+			range.createSpan({ cls: 'dp-time-sep', text: '–' });
+			endInput = range.createEl('input', {
 				cls: 'dp-input dp-input-time',
 				attr: { type: 'time', value: this.draftEnd, 'aria-label': 'End time' },
 			});
@@ -322,6 +336,7 @@ export class DailyPlannerView extends ItemView {
 				const start = startInput.value || this.draftStart;
 				const end = endInput.value || this.draftEnd;
 				this.draftStart = end;
+				this.pickedHour = null;
 				const nextM = timeToMinutes(end);
 				if (nextM !== null) this.draftEnd = minutesToTime(nextM + this.plugin.settings.defaultBlockMinutes);
 				void this.plugin.store.addTimeBlock(this.selectedDate, { start, end, text, isTask: true }).then(() => {
@@ -330,29 +345,36 @@ export class DailyPlannerView extends ItemView {
 			});
 		}
 
-		// Timeline grid.
+		// Timeline grid — positioned in % of total minutes so it scales natively with Density tokens.
 		const startHour = Math.max(0, Math.min(22, this.plugin.settings.timelineStartHour));
 		const endHour = Math.max(startHour + 1, Math.min(24, this.plugin.settings.timelineEndHour));
 		const totalHours = endHour - startHour;
-		const hourHeight = 48;
+		const startMin = startHour * 60;
+		const endMin = endHour * 60;
+		const totalMinutes = endMin - startMin;
 
-		// Blocks outside the configured timeline window still appear cleanly above the grid.
-		const outOfRange = blocks.filter((b) => b.endMin <= startHour * 60 || b.startMin >= endHour * 60);
+		// Blocks outside the configured timeline window appear cleanly above the grid.
+		const outOfRange = blocks.filter((b) => b.endMin <= startMin || b.startMin >= endMin);
 		if (outOfRange.length > 0) {
 			const extra = card.createDiv({ cls: 'dp-out-of-range' });
+			extra.createDiv({ cls: 'dp-out-of-range-label', text: 'Outside timeline hours' });
 			for (const b of outOfRange) this.renderCompactBlockItem(extra, b);
 		}
 
-		const timeline = card.createDiv({ cls: 'dp-timeline' });
-		timeline.style.setProperty('--dp-hour-h', `${hourHeight}px`);
-		timeline.style.height = `${totalHours * hourHeight}px`;
+		const timelineWrap = card.createDiv({ cls: 'dp-timeline-wrap' });
+		const timeline = timelineWrap.createDiv({ cls: 'dp-timeline' });
+		timeline.style.setProperty('--dp-hours', String(totalHours));
+
+		const hourPct = 100 / totalHours;
+		const trackEls: HTMLElement[] = [];
 
 		for (let h = startHour; h < endHour; h++) {
 			const slot = timeline.createDiv({ cls: 'dp-hour-row' });
-			slot.style.top = `${(h - startHour) * hourHeight}px`;
-			slot.style.height = `${hourHeight}px`;
+			slot.style.top = `${(h - startHour) * hourPct}%`;
+			slot.style.height = `${hourPct}%`;
 			slot.createSpan({ cls: 'dp-hour-label', text: `${String(h).padStart(2, '0')}:00` });
-			const track = slot.createDiv({ cls: 'dp-hour-track' });
+			const track = slot.createDiv({ cls: `dp-hour-track${this.pickedHour === h ? ' is-picked' : ''}` });
+			trackEls.push(track);
 			if (!locked) {
 				track.title = `Click to schedule at ${String(h).padStart(2, '0')}:00`;
 				track.addEventListener('click', () => {
@@ -360,6 +382,9 @@ export class DailyPlannerView extends ItemView {
 					const en = minutesToTime(h * 60 + this.plugin.settings.defaultBlockMinutes);
 					this.draftStart = st;
 					this.draftEnd = en;
+					this.pickedHour = h;
+					for (const el of trackEls) el.removeClass('is-picked');
+					track.addClass('is-picked');
 					if (startInput) startInput.value = st;
 					if (endInput) endInput.value = en;
 					textInput?.focus();
@@ -369,20 +394,29 @@ export class DailyPlannerView extends ItemView {
 
 		// Positioned time blocks layer.
 		const layer = timeline.createDiv({ cls: 'dp-blocks-layer' });
-		const visibleBlocks = blocks.filter((b) => b.endMin > startHour * 60 && b.startMin < endHour * 60);
+		const visibleBlocks = blocks.filter((b) => b.endMin > startMin && b.startMin < endMin);
 		const placed = layoutBlocks(visibleBlocks);
 
 		for (const item of placed) {
 			const { block, col, cols } = item;
-			const clampedStart = Math.max(startHour * 60, block.startMin);
-			const clampedEnd = Math.min(endHour * 60, Math.max(clampedStart + 20, block.endMin));
-			const topPx = ((clampedStart - startHour * 60) / 60) * hourHeight;
-			const heightPx = Math.max(24, ((clampedEnd - clampedStart) / 60) * hourHeight - 2);
+			const clampedStart = Math.max(startMin, block.startMin);
+			const clampedEnd = Math.min(endMin, Math.max(clampedStart + 20, block.endMin));
+			const durationMin = Math.max(0, block.endMin - block.startMin);
+			const isShort = (clampedEnd - clampedStart) <= 35;
+			const topPct = ((clampedStart - startMin) / totalMinutes) * 100;
+			const heightPct = ((clampedEnd - clampedStart) / totalMinutes) * 100;
 			const closed = block.status === 'done' || block.status === 'cancelled';
 
-			const el = layer.createDiv({ cls: `dp-block${closed ? ' is-done' : ''}` });
-			el.style.top = `${topPx}px`;
-			el.style.height = `${heightPx}px`;
+			const el = layer.createDiv({
+				cls: `dp-block${closed ? ' is-done' : ''}${isShort ? ' is-short' : ''}`,
+				attr: {
+					role: 'button',
+					tabindex: '0',
+					'aria-label': `${block.start}–${block.end} ${plainTaskText(block.text)}`,
+				},
+			});
+			el.style.top = `${topPct}%`;
+			el.style.height = `calc(${heightPct}% - 2px)`;
 			el.style.left = `${(col / cols) * 100}%`;
 			el.style.width = `calc(${100 / cols}% - 4px)`;
 
@@ -390,38 +424,57 @@ export class DailyPlannerView extends ItemView {
 				const cb = el.createEl('input', { cls: 'dp-checkbox', attr: { type: 'checkbox', 'aria-label': `Toggle ${plainTaskText(block.text)}` } });
 				cb.checked = closed;
 				cb.addEventListener('click', (e) => e.stopPropagation());
+				cb.addEventListener('keydown', (e) => e.stopPropagation());
 				cb.addEventListener('change', () => {
 					void this.plugin.store.toggleLine(block.path, block.line, block.raw).then(() => this.plugin.refreshAll());
 				});
 			}
 
 			const info = el.createDiv({ cls: 'dp-block-info' });
-			info.createSpan({ cls: 'dp-block-time', text: `${block.start}–${block.end}` });
-			info.createSpan({ cls: 'dp-block-title', text: plainTaskText(block.text) });
+			if (isShort) {
+				info.createSpan({ cls: 'dp-block-time', text: block.start });
+				info.createSpan({ cls: 'dp-block-title', text: plainTaskText(block.text) });
+			} else {
+				info.createSpan({ cls: 'dp-block-title', text: plainTaskText(block.text) });
+				info.createSpan({ cls: 'dp-block-time', text: `${block.start}–${block.end} · ${formatDuration(durationMin)}` });
+			}
 
 			el.title = `${block.start}–${block.end} ${plainTaskText(block.text)} · Click to open in note`;
-			el.addEventListener('click', () => {
-				void this.plugin.openFileAtLine(block.path, block.line, 'right');
+			const openBlock = () => { void this.plugin.openFileAtLine(block.path, block.line, 'right'); };
+			el.addEventListener('click', openBlock);
+			el.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					openBlock();
+				} else if (e.key === ' ' && block.isTask) {
+					e.preventDefault();
+					void this.plugin.store.toggleLine(block.path, block.line, block.raw).then(() => this.plugin.refreshAll());
+				}
 			});
 		}
 
-		// Current-time hairline when viewing today.
+		// Current-time hairline + gutter time pill when viewing today.
 		if (this.selectedDate === today) {
 			const nowLine = timeline.createDiv({ cls: 'dp-now-line' });
+			nowLine.createSpan({ cls: 'dp-now-label', text: nowTime() });
 			nowLine.createSpan({ cls: 'dp-now-dot' });
-			this.positionNowLine(nowLine, startHour, endHour, hourHeight);
+			this.positionNowLine(nowLine, startHour, endHour);
 		}
 	}
 
-	private positionNowLine(lineEl: HTMLElement, startHour: number, endHour: number, hourHeight: number): void {
+	private positionNowLine(lineEl: HTMLElement, startHour: number, endHour: number): void {
 		const now = new Date();
 		const mins = now.getHours() * 60 + now.getMinutes();
-		if (mins < startHour * 60 || mins > endHour * 60) {
+		const startMin = startHour * 60;
+		const endMin = endHour * 60;
+		if (mins < startMin || mins > endMin) {
 			lineEl.style.display = 'none';
 			return;
 		}
 		lineEl.style.display = '';
-		lineEl.style.top = `${((mins - startHour * 60) / 60) * hourHeight}px`;
+		lineEl.style.top = `${((mins - startMin) / (endMin - startMin)) * 100}%`;
+		const label = lineEl.querySelector<HTMLElement>('.dp-now-label');
+		if (label) label.setText(nowTime(now));
 	}
 
 	private updateNowLine(): void {
@@ -429,7 +482,7 @@ export class DailyPlannerView extends ItemView {
 		if (!lineEl) return;
 		const startHour = Math.max(0, Math.min(22, this.plugin.settings.timelineStartHour));
 		const endHour = Math.max(startHour + 1, Math.min(24, this.plugin.settings.timelineEndHour));
-		this.positionNowLine(lineEl, startHour, endHour, 48);
+		this.positionNowLine(lineEl, startHour, endHour);
 	}
 
 	private renderCompactBlockItem(parent: HTMLElement, block: TimeBlock): void {
@@ -459,9 +512,10 @@ export class DailyPlannerView extends ItemView {
 
 		// Progress bar when there are checklist items.
 		if (summary.totalItems > 0) {
+			const pct = Math.round((summary.doneItems / summary.totalItems) * 100);
 			const bar = card.createDiv({ cls: 'dp-progress' });
-			const fill = bar.createDiv({ cls: 'dp-progress-fill' });
-			fill.style.width = `${Math.round((summary.doneItems / summary.totalItems) * 100)}%`;
+			const fill = bar.createDiv({ cls: `dp-progress-fill${pct === 100 ? ' is-complete' : ''}` });
+			fill.style.width = `${pct}%`;
 		}
 
 		// Carry-over banner when viewing today and previous daily note has unfinished tasks.
@@ -469,7 +523,9 @@ export class DailyPlannerView extends ItemView {
 			const prev = this.plugin.store.previousUnfinishedInfo(today);
 			if (prev) {
 				const banner = card.createDiv({ cls: 'dp-rollover-banner' });
-				banner.createSpan({
+				const lead = banner.createDiv({ cls: 'dp-rollover-lead' });
+				setIcon(lead.createSpan({ cls: 'dp-rollover-icon' }), 'arrow-down');
+				lead.createSpan({
 					text: `${prev.count} unfinished ${prev.count === 1 ? 'task' : 'tasks'} from ${relativeDayLabel(prev.fromIso, today).toLowerCase()}`,
 				});
 				const carryBtn = banner.createEl('button', { cls: 'dp-btn', text: 'Carry over', attr: { type: 'button' } });
@@ -539,7 +595,7 @@ export class DailyPlannerView extends ItemView {
 
 	private renderTaskRow(parent: HTMLElement, task: PlannerTask, today: string, isOverdue: boolean): void {
 		const closed = task.status === 'done' || task.status === 'cancelled';
-		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''}` });
+		const row = parent.createDiv({ cls: `dp-task-row${closed ? ' is-done' : ''}${isOverdue ? ' is-overdue' : ''} is-p${task.priority}` });
 
 		const cb = row.createEl('input', {
 			cls: 'dp-checkbox',
@@ -594,7 +650,7 @@ export class DailyPlannerView extends ItemView {
 
 		const actions = head.createDiv({ cls: 'dp-card-actions' });
 		const besideBtn = actions.createEl('button', {
-			cls: 'dp-btn',
+			cls: 'dp-tool-btn',
 			text: summary.file ? 'Open beside' : 'Create',
 			attr: { type: 'button' },
 		});
@@ -651,7 +707,12 @@ export class DailyPlannerView extends ItemView {
 			this.render();
 		});
 
-		head.createSpan({ cls: 'dp-mini-cal-title', text: formatMonthYear(this.calYear, this.calMonth) });
+		const monthBtn = head.createEl('button', {
+			cls: 'dp-mini-cal-title',
+			text: formatMonthYear(this.calYear, this.calMonth),
+			attr: { type: 'button', title: 'Jump to today' },
+		});
+		monthBtn.addEventListener('click', () => this.setDate(today));
 
 		const next = head.createEl('button', { cls: 'dp-icon-btn', attr: { type: 'button', 'aria-label': 'Next month' } });
 		setIcon(next, 'chevron-right');
@@ -696,19 +757,31 @@ export class DailyPlannerView extends ItemView {
 
 		for (const iso of days) {
 			const summary = this.plugin.store.getDaySummary(iso, today);
-			const col = grid.createDiv({ cls: `dp-week-col${iso === today ? ' is-today' : ''}${iso === this.selectedDate ? ' is-selected' : ''}` });
+			const dow = dayOfWeek(iso);
+			const isWeekend = dow === 0 || dow === 6;
+			const parsed = parseIsoDate(iso)!;
+
+			const col = grid.createDiv({
+				cls: `dp-week-col${iso === today ? ' is-today' : ''}${iso === this.selectedDate ? ' is-selected' : ''}${isWeekend ? ' is-weekend' : ''}`,
+			});
 
 			const head = col.createDiv({ cls: 'dp-week-head' });
-			const dayBtn = head.createEl('button', { cls: 'dp-week-day-btn', attr: { type: 'button' } });
-			dayBtn.createSpan({ cls: 'dp-week-day-label', text: formatWeekdayShort(iso) });
-			if (summary.file) dayBtn.createSpan({ cls: 'dp-dot is-note', attr: { title: 'Daily note exists' } });
+			const dayBtn = head.createEl('button', { cls: 'dp-week-day-btn', attr: { type: 'button', title: formatLongDate(iso) } });
+			dayBtn.createSpan({ cls: 'dp-week-dow', text: WEEKDAYS_SHORT[dow] });
+			const numWrap = dayBtn.createSpan({ cls: 'dp-week-num-wrap' });
+			numWrap.createSpan({ cls: 'dp-week-num', text: String(parsed.day) });
+			if (summary.file) numWrap.createSpan({ cls: 'dp-dot is-note', attr: { title: 'Daily note exists' } });
 			dayBtn.addEventListener('click', () => {
 				this.selectedDate = iso;
 				this.setMode('day');
 			});
 
-			const noteBtn = head.createEl('button', {
-				cls: 'dp-icon-btn',
+			const headRight = head.createDiv({ cls: 'dp-week-head-right' });
+			if (summary.totalItems > 0) {
+				headRight.createSpan({ cls: 'dp-week-count', text: `${summary.doneItems}/${summary.totalItems}` });
+			}
+			const noteBtn = headRight.createEl('button', {
+				cls: 'dp-icon-btn dp-week-note-btn',
 				attr: { type: 'button', title: summary.file ? 'Open daily note' : 'Create daily note', 'aria-label': `Open note for ${iso}` },
 			});
 			setIcon(noteBtn, summary.file ? 'file-text' : 'file-plus');
@@ -773,12 +846,18 @@ export class DailyPlannerView extends ItemView {
 
 		for (const cell of cells) {
 			const summary = this.plugin.store.getDaySummary(cell.iso, today);
+			const dow = dayOfWeek(cell.iso);
+			const isWeekend = dow === 0 || dow === 6;
 			const box = grid.createDiv({
-				cls: `dp-month-cell${cell.inMonth ? '' : ' is-outside'}${cell.iso === today ? ' is-today' : ''}${cell.iso === this.selectedDate ? ' is-selected' : ''}`,
+				cls: `dp-month-cell${cell.inMonth ? '' : ' is-outside'}${cell.iso === today ? ' is-today' : ''}${cell.iso === this.selectedDate ? ' is-selected' : ''}${isWeekend ? ' is-weekend' : ''}`,
 			});
 
 			const top = box.createDiv({ cls: 'dp-month-cell-head' });
-			const numBtn = top.createEl('button', { cls: 'dp-month-day-num', text: String(cell.day), attr: { type: 'button' } });
+			const numBtn = top.createEl('button', {
+				cls: 'dp-month-day-num',
+				text: String(cell.day),
+				attr: { type: 'button', 'aria-label': formatLongDate(cell.iso) },
+			});
 			numBtn.addEventListener('click', () => {
 				this.selectedDate = cell.iso;
 				this.setMode('day');
@@ -789,6 +868,7 @@ export class DailyPlannerView extends ItemView {
 				rightMeta.createSpan({ cls: 'dp-month-count', text: `${summary.doneItems}/${summary.totalItems}` });
 			}
 			if (summary.file) {
+				rightMeta.createSpan({ cls: 'dp-dot is-note dp-month-note-dot', attr: { title: 'Daily note exists' } });
 				const noteIcon = rightMeta.createEl('button', {
 					cls: 'dp-icon-btn dp-month-note-btn',
 					attr: { type: 'button', title: 'Open daily note', 'aria-label': `Open daily note for ${cell.iso}` },
@@ -800,15 +880,22 @@ export class DailyPlannerView extends ItemView {
 				});
 			}
 
-			const previews: { label: string; done: boolean; time?: string }[] = [
-				...summary.blocks.map((b) => ({ label: plainTaskText(b.text), done: b.status === 'done', time: b.start })),
-				...summary.dailyTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done' })),
-				...summary.pondTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done' })),
+			const previews: { label: string; done: boolean; time?: string; isBlock: boolean }[] = [
+				...summary.blocks.map((b) => ({ label: plainTaskText(b.text), done: b.status === 'done', time: b.start, isBlock: true })),
+				...summary.dailyTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false })),
+				...summary.pondTasks.map((t) => ({ label: plainTaskText(t.text), done: t.status === 'done', isBlock: false })),
 			];
+
+			// Compact dots shown on narrow panes (< 560px) where text previews cannot fit.
+			if (summary.file || previews.length > 0) {
+				const compactDots = box.createDiv({ cls: 'dp-month-compact-dots' });
+				if (summary.file) compactDots.createSpan({ cls: 'dp-dot is-note' });
+				if (previews.some((p) => !p.done)) compactDots.createSpan({ cls: 'dp-dot is-task' });
+			}
 
 			const itemsEl = box.createDiv({ cls: 'dp-month-items' });
 			for (const p of previews.slice(0, 3)) {
-				const row = itemsEl.createDiv({ cls: `dp-month-item${p.done ? ' is-done' : ''}` });
+				const row = itemsEl.createDiv({ cls: `dp-month-item${p.done ? ' is-done' : ''}${p.isBlock ? ' is-block' : ''}` });
 				if (p.time) row.createSpan({ cls: 'dp-month-item-time', text: p.time });
 				row.createSpan({ cls: 'dp-month-item-text', text: p.label });
 			}
