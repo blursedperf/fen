@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.1.0
 
 - **Notes embedded in a note show while you write.** `![[Another note]]` and `![[Another note#Heading]]` now show
   that note, or that section, below their line in the editor as they do in Reading view, and follow it as it changes;
