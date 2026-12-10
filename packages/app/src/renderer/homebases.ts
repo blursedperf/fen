@@ -154,7 +154,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 
 /** The two layouts a new homebase can start with, in words. */
 export const LAYOUTS = [
-	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Files and Folders, Pond and Layout (default); other planks can be shown later' },
+	{ id: 'generic' as const, title: 'Generic', icon: 'folder-tree', detail: 'Pond, Files and Folders, Tasks, Daily and Layout (default); other planks can be shown later' },
 	{ id: 'legal' as const, title: 'Legal', icon: 'scale', detail: 'Stashes, Authorities, Outline, Cite, Pond and Layout: for law notes and legal citations' },
 ];
 

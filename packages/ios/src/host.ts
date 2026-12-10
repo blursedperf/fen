@@ -7,8 +7,8 @@
  * Bytes cross the bridge as base64. Large media never does: the page loads it from fen://app/vault/.
  */
 import type { HostBridge, HostConflict, HostFs, HostFsEvent, HostPluginInfo, HostStat } from '@fen/api';
-import { genericPanels, parsePanelsConfig, safeFolders } from '../../app/src/renderer/docket/panels-model';
-import { todayIso, welcomeNote } from '../../app/src/renderer/welcome-note';
+import { genericPanels, genericPluginsFile, parsePanelsConfig, safeFolders } from '../../app/src/renderer/docket/panels-model';
+import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 /** Ask the native shell: resolves with its answer, rejects with its error. */
 export type Native = (channel: string, ...args: unknown[]) => Promise<unknown>;
@@ -154,14 +154,17 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 			openExample: () => call('app:openExample'),
 			// Native shows the folder picker; a new Generic homebase (or a brand-new folder opened for the first time) gets
 			// Generic panels, written by native as on desktop. A template sends its panels (read again, so only what Fen
-			// understands) and the folders to make. A new pond also gets the welcome note, written by native when it has no notes.
+			// understands) and the folders to make. A new pond also gets the welcome note, written by native when it has no notes,
+			// and opens at it; a new Generic pond starts with Tasks and Daily Planner turned on.
 			chooseVault: (create, layout) => {
 				const welcome = create ? welcomeNote(todayIso()) : null;
+				const opening = create ? welcomeLayoutFile() : null;
 				if (create && layout && typeof layout === 'object') {
-					return call('app:chooseVault', true, 'template', JSON.stringify(parsePanelsConfig(layout.panels), null, '\t'), safeFolders(layout.folders), welcome);
+					return call('app:chooseVault', true, 'template', JSON.stringify(parsePanelsConfig(layout.panels), null, '\t'), safeFolders(layout.folders), welcome, null, opening);
 				}
 				const l = typeof layout === 'string' ? layout : 'generic';
-				return call('app:chooseVault', !!create, l, l === 'generic' ? JSON.stringify(genericPanels(), null, '\t') : null, [], welcome);
+				const plugins = create && l === 'generic' ? genericPluginsFile() : null;
+				return call('app:chooseVault', !!create, l, l === 'generic' ? JSON.stringify(genericPanels(), null, '\t') : null, [], welcome, plugins, opening);
 			},
 			openVault: (path) => call('app:openVault', path),
 			showItemInFolder: (path) => call('app:showItemInFolder', path),

@@ -352,6 +352,35 @@ final class ChannelsTests: XCTestCase {
 		XCTAssertEqual(try c.answer("fs:exists", ["b.bin"]) as? Bool, true)
 	}
 
+	func testANewGenericPondStartsWithItsPluginsAndOpensAtItsWelcomeNote() throws {
+		let folder = root.appendingPathComponent("Picked/Fresh")
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		let c = channels()
+		c.chooseFolder = { done in done(folder) }
+		let plugins = #"["task-docket","daily-planner"]"#
+		let workspace = #"{"main":{"type":"split","children":[]}}"#
+		var result: Result<Any, Error>?
+		c.answerLater("app:chooseVault", [true, "generic", #"{}"#, [String](), "# Welcome\n", plugins, workspace]) { result = $0 }
+		XCTAssertEqual(try result?.get() as? Bool, true)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/plugins.json"), encoding: .utf8), plugins)
+		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/workspace.json"), encoding: .utf8), workspace)
+
+		// A folder with notes gets no welcome note, so it keeps opening as it did; its plugins file is never replaced.
+		let used = root.appendingPathComponent("Picked/Used")
+		try FileManager.default.createDirectory(at: used.appendingPathComponent(".fen"), withIntermediateDirectories: true)
+		try "mine".write(to: used.appendingPathComponent("Lecture.md"), atomically: true, encoding: .utf8)
+		try "[]".write(to: used.appendingPathComponent(".fen/plugins.json"), atomically: true, encoding: .utf8)
+		c.chooseFolder = { done in done(used) }
+		c.answerLater("app:chooseVault", [true, "generic", #"{}"#, [String](), "# Welcome\n", plugins, workspace]) { result = $0 }
+		XCTAssertEqual(try result?.get() as? Bool, true)
+		XCTAssertEqual(try String(contentsOf: used.appendingPathComponent(".fen/plugins.json"), encoding: .utf8), "[]")
+		XCTAssertFalse(FileManager.default.fileExists(atPath: used.appendingPathComponent(".fen/workspace.json").path))
+
+		// Settings that are not JSON are refused.
+		c.answerLater("app:chooseVault", [true, "generic", #"{}"#, [String](), NSNull(), "{not json", NSNull()]) { result = $0 }
+		XCTAssertThrowsError(try result?.get())
+	}
+
 	func testChoosingAFolderOpensItAndANewGenericOneGetsItsPanels() throws {
 		let folder = root.appendingPathComponent("Picked/Law")
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -362,6 +391,7 @@ final class ChannelsTests: XCTestCase {
 		c.answerLater("app:chooseVault", [true, "generic", panels]) { result = $0 }
 		XCTAssertEqual(try result?.get() as? Bool, true)
 		XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(".fen/panels.json"), encoding: .utf8), panels)
+		XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent(".fen/plugins.json").path))
 		let recent = try c.answer("app:recent", []) as? [[String: Any]]
 		XCTAssertEqual(recent?.first?["name"] as? String, "Law")
 		XCTAssertEqual(recent?.first?["current"] as? Bool, true)

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isConflict } from '@fen/api';
 import { createHost, fromBase64, hostError, NativeEvents, nativeFs, toBase64, type HostInfo } from '../src/host';
-import { genericPanels, parsePanelsConfig } from '../../app/src/renderer/docket/panels-model';
-import { todayIso, welcomeNote } from '../../app/src/renderer/welcome-note';
+import { genericPanels, genericPluginsFile, parsePanelsConfig } from '../../app/src/renderer/docket/panels-model';
+import { todayIso, welcomeLayoutFile, welcomeNote } from '../../app/src/renderer/welcome-note';
 
 const info: HostInfo = { platform: 'ios', appVersion: '0.20.0', formFactor: 'tablet', vault: { path: 'iCloud Drive/Law', name: 'Law' } };
 
@@ -133,10 +133,10 @@ describe('createHost', () => {
 		await host.app.chooseVault(true, { panels: JSON.stringify(panels), folders: ['Torts', '../up', '.quire'] });
 		expect(calls.slice(1)).toEqual([
 			['app:openVault', ['iCloud Drive/Law']], ['app:forgetVault', ['iCloud Drive/Old']], ['app:openExample', []],
-			['app:chooseVault', [false, 'generic', JSON.stringify(genericPanels(), null, '\t'), [], null]], ['app:chooseVault', [true, 'legal', null, [], welcome]],
-			['app:chooseVault', [true, 'generic', JSON.stringify(genericPanels(), null, '\t'), [], welcome]],
+			['app:chooseVault', [false, 'generic', JSON.stringify(genericPanels(), null, '\t'), [], null, null, null]], ['app:chooseVault', [true, 'legal', null, [], welcome, null, welcomeLayoutFile()]],
+			['app:chooseVault', [true, 'generic', JSON.stringify(genericPanels(), null, '\t'), [], welcome, genericPluginsFile(), welcomeLayoutFile()]],
 			// A template: its panels read again (only what Fen understands), and only safe folders.
-			['app:chooseVault', [true, 'template', JSON.stringify(parsePanelsConfig(JSON.stringify(panels)), null, '\t'), ['Torts'], welcome]],
+			['app:chooseVault', [true, 'template', JSON.stringify(parsePanelsConfig(JSON.stringify(panels)), null, '\t'), ['Torts'], welcome, null, welcomeLayoutFile()]],
 		]);
 		expect(await host.app.fonts!()).toEqual([]);
 	});

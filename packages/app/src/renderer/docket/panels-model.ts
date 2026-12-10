@@ -153,6 +153,14 @@ const OLD_GENERIC_ORDER = ['custom:files-and-folders', 'core:homebase', 'core:la
 /** Layouts a new homebase can start with: Generic (the default) or Legal (all built-in panels). */
 export type HomebaseLayout = 'generic' | 'legal';
 
+/** The plugins a new Generic pond starts with turned on: Task Docket (the Tasks plank) and Daily Planner (the Daily plank). */
+export const GENERIC_PLUGINS = ['task-docket', 'daily-planner'];
+
+/** A new Generic pond's plugins file (`.fen/plugins.json`): the plugins it starts with turned on. */
+export function genericPluginsFile(): string {
+	return JSON.stringify(GENERIC_PLUGINS, null, '\t');
+}
+
 /**
  * The Generic layout: three panels, Pond (first, as in every layout), Files and Folders (the whole pond as a tree)
  * and Layout. The others are hidden, not removed: "Arrange the Docket's panels" shows them again.

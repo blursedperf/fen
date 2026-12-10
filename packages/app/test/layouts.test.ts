@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { applyHomebaseLayout, hasHomebaseConfigDir, writeWelcomeNote } from '../src/main/homebase-layout';
-import { welcomeNote } from '../src/renderer/welcome-note';
+import { applyHomebaseLayout, hasHomebaseConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from '../src/main/homebase-layout';
+import { welcomeLayoutFile, welcomeNote } from '../src/renderer/welcome-note';
 import { type PanelsConfig, describeTemplate, genericPanels, parsePanelsConfig, parseTemplates, safeFolders, templateFolders, withTemplate } from '../src/renderer/docket/panels-model';
 import { moveTarget } from '../src/renderer/docket/drag-paths';
 
@@ -66,6 +66,32 @@ describe('the welcome note', () => {
 		writeFileSync(join(used, 'Lecture 1.md'), 'mine');
 		expect(await writeWelcomeNote(used)).toBe(false);
 		expect(existsSync(join(used, 'Welcome.md'))).toBe(false);
+	});
+
+	it('is what a new pond opens at, never over a saved layout', async () => {
+		const fresh = join(tmp, 'opens');
+		mkdirSync(fresh);
+		expect(await openWelcomeAtStart(fresh)).toBe(true);
+		const layout = JSON.parse(readFileSync(join(fresh, '.fen', 'workspace.json'), 'utf8'));
+		expect(layout.main.children[0].children[0]).toEqual({ type: 'markdown', state: { file: 'Welcome.md' }, active: true });
+		writeFileSync(join(fresh, '.fen', 'workspace.json'), '{}');
+		expect(await openWelcomeAtStart(fresh)).toBe(false);
+		expect(readFileSync(join(fresh, '.fen', 'workspace.json'), 'utf8')).toBe('{}');
+		expect(JSON.parse(welcomeLayoutFile()).main.type).toBe('split');
+	});
+});
+
+describe('a new Generic pond', () => {
+	it('starts with Tasks and Daily Planner turned on, never over a plugins file (an older config folder\'s included)', async () => {
+		const fresh = join(tmp, 'generic-plugins');
+		mkdirSync(fresh);
+		expect(await writeGenericPlugins(fresh)).toBe(true);
+		expect(JSON.parse(readFileSync(join(fresh, '.fen', 'plugins.json'), 'utf8'))).toEqual(['task-docket', 'daily-planner']);
+		const old = join(tmp, 'old-plugins');
+		mkdirSync(join(old, '.quire'), { recursive: true });
+		writeFileSync(join(old, '.quire', 'plugins.json'), '[]');
+		expect(await writeGenericPlugins(old)).toBe(false);
+		expect(existsSync(join(old, '.fen', 'plugins.json'))).toBe(false);
 	});
 });
 

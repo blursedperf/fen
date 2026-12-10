@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **New Generic ponds start with Tasks and Daily Planner on, and open at their Welcome note.** A pond made with **New pond… › Generic** now has the Task Docket and Daily Planner plugins turned on, so its Jetty shows the **Tasks** and **Daily** planks from the start. Every new pond that gets a Welcome note opens with it showing, rather than an empty tab. Ponds you already have are unchanged.
+- **A line between each property's name and its value.** The properties table now has a divider between the name and value columns, as it already had between rows.
 - **↑ in Properties reaches the + button.** In a note's properties, ↑ moves to the same field in the property above, and from the first property to the header's **+**, so you can add another property without first leaving the table with Return. Number and date fields keep ↑ for stepping their value, and an open suggestion list keeps it for its choices.
 
 ## v1.3.0

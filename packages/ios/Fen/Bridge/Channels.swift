@@ -229,9 +229,16 @@ final class Channels {
 		let panels = args.count > 2 ? args[2] as? String : nil
 		let folders = (args.count > 3 ? args[3] as? [String] : nil).map(Self.safeFolders) ?? []
 		let welcome = args.count > 4 ? args[4] as? String : nil
+		let start = StartFiles(plugins: args.count > 5 ? args[5] as? String : nil, workspace: args.count > 6 ? args[6] as? String : nil)
 		if let welcome, welcome.utf8.count > Self.maxPanelsJSON {
 			reply(.failure(BridgeError("The welcome note for the new pond is too long")))
 			return
+		}
+		for file in [start.plugins, start.workspace] {
+			if let file, file.utf8.count > Self.maxPanelsJSON || (try? JSONSerialization.jsonObject(with: Data(file.utf8))) == nil {
+				reply(.failure(BridgeError("The settings for the new pond are not valid")))
+				return
+			}
 		}
 		if let panels, panels.utf8.count > Self.maxPanelsJSON || (try? JSONSerialization.jsonObject(with: Data(panels.utf8))) == nil {
 			reply(.failure(BridgeError("The planks for the new pond are not valid")))
@@ -244,12 +251,12 @@ final class Channels {
 				guard let self else { return }
 				switch choice {
 				case .cancelled: reply(.success(false))
-				case .elsewhere: self.pickFolder(create: create, panels: panels, folders: folders, welcome: welcome, reply)
+				case .elsewhere: self.pickFolder(create: create, panels: panels, folders: folders, welcome: welcome, start: start, reply)
 				case .inCloud(let name):
 					do {
 						try self.homebases.createInCloud(name: name)
 						try self.startNewHomebase(panels: panels, folders: folders)
-						try self.writeWelcome(welcome)
+						try self.writeStart(start, welcomed: self.writeWelcome(welcome))
 						reply(.success(true))
 						self.afterOpening()
 					} catch {
@@ -259,17 +266,17 @@ final class Channels {
 			}
 			return
 		}
-		pickFolder(create: create, panels: panels, folders: folders, welcome: welcome, reply)
+		pickFolder(create: create, panels: panels, folders: folders, welcome: welcome, start: start, reply)
 	}
 
 	/** The folder picker: the folder becomes the open homebase (a new one gets its panels and folders; a fresh plain folder gets Generic panels). */
-	private func pickFolder(create: Bool, panels: String?, folders: [String], welcome: String?, _ reply: @escaping (Result<Any, Error>) -> Void) {
+	private func pickFolder(create: Bool, panels: String?, folders: [String], welcome: String?, start: StartFiles, _ reply: @escaping (Result<Any, Error>) -> Void) {
 		guard let chooseFolder else { reply(.failure(BridgeError("The folder picker is not available"))); return }
 		chooseFolder { [weak self] url in
 			guard let self, let url else { reply(.success(false)); return }
 			do {
 				try self.homebases.add(folder: url)
-				if create { try self.startNewHomebase(panels: panels, folders: folders); try self.writeWelcome(welcome) }
+				if create { try self.startNewHomebase(panels: panels, folders: folders); try self.writeStart(start, welcomed: self.writeWelcome(welcome)) }
 				else { try self.startFreshHomebase(panels: panels) }
 				reply(.success(true))
 				self.afterOpening()
@@ -286,12 +293,25 @@ final class Channels {
 		for folder in folders where !(try fs.exists(folder)) { try fs.mkdir(folder) }
 	}
 
-	/** A new pond's welcome note (welcome-note.ts on the page), when it has no notes at the top; never over a file. */
-	private func writeWelcome(_ welcome: String?) throws {
-		guard let welcome, let fs = homebases.fs else { return }
-		if try fs.list("").files.contains(where: { $0.lowercased().hasSuffix(".md") }) { return }
-		if try fs.exists("Welcome.md") { return }
+	/** A new pond's welcome note (welcome-note.ts on the page), when it has no notes at the top; never over a file. Whether it was written. */
+	@discardableResult
+	private func writeWelcome(_ welcome: String?) throws -> Bool {
+		guard let welcome, let fs = homebases.fs else { return false }
+		if try fs.list("").files.contains(where: { $0.lowercased().hasSuffix(".md") }) { return false }
+		if try fs.exists("Welcome.md") { return false }
 		_ = try fs.write("Welcome.md", Data(welcome.utf8))
+		return true
+	}
+
+	/** Files a new pond starts with, from the page: the plugins turned on (Generic), and the layout that opens the welcome note. */
+	struct StartFiles { let plugins: String?; let workspace: String? }
+
+	/** A new pond's starting plugins, and its layout when its welcome note was written; never over files already there. */
+	private func writeStart(_ start: StartFiles, welcomed: Bool) throws {
+		guard let fs = homebases.fs else { return }
+		let none = { (name: String) throws -> Bool in try ![".fen", ".obiterism", ".quire"].contains(where: { try fs.exists("\($0)/\(name)") }) }
+		if let plugins = start.plugins, try none("plugins.json") { _ = try fs.write(".fen/plugins.json", Data(plugins.utf8)) }
+		if welcomed, let workspace = start.workspace, try none("workspace.json") { _ = try fs.write(".fen/workspace.json", Data(workspace.utf8)) }
 	}
 
 	/** Opening an existing plain folder for the first time (no .fen/.obiterism/.quire yet): start it with Generic panels. */

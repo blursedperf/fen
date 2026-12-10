@@ -8,8 +8,8 @@
 import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
-import { type HomebaseLayout, genericPanels, parsePanelsConfig, safeFolders } from '../renderer/docket/panels-model';
-import { WELCOME_NOTE_NAME, todayIso, wantsWelcome, welcomeNote } from '../renderer/welcome-note';
+import { type HomebaseLayout, genericPanels, genericPluginsFile, parsePanelsConfig, safeFolders } from '../renderer/docket/panels-model';
+import { WELCOME_NOTE_NAME, todayIso, wantsWelcome, welcomeLayoutFile, welcomeNote } from '../renderer/welcome-note';
 
 /** A saved template, as the page sends it: its panels file's text, and folders to make. */
 export interface TemplateLayout { panels: unknown; folders?: unknown }
@@ -33,6 +33,24 @@ export async function applyHomebaseLayout(dir: string, layout: HomebaseLayout | 
 		if (abs.startsWith(path.resolve(dir) + path.sep)) await fsp.mkdir(abs, { recursive: true });
 	}
 	return true;
+}
+
+/** Write `name` into the pond's `.fen` folder unless it, or an older config folder's, is already there. */
+async function writeConfigOnce(dir: string, name: string, text: string): Promise<boolean> {
+	if (['.fen', '.obiterism', '.quire'].some((c) => existsSync(path.join(dir, c, name)))) return false;
+	await fsp.mkdir(path.join(dir, '.fen'), { recursive: true });
+	await fsp.writeFile(path.join(dir, '.fen', name), text);
+	return true;
+}
+
+/** A new Generic pond starts with Tasks and Daily Planner turned on (GENERIC_PLUGINS); never over a plugins file. */
+export function writeGenericPlugins(dir: string): Promise<boolean> {
+	return writeConfigOnce(dir, 'plugins.json', genericPluginsFile());
+}
+
+/** A new pond opens at its welcome note; never over a saved layout. */
+export function openWelcomeAtStart(dir: string): Promise<boolean> {
+	return writeConfigOnce(dir, 'workspace.json', welcomeLayoutFile());
 }
 
 /** A new pond's welcome note (welcome-note.ts), when its folder has no notes at the top; never over a file. */

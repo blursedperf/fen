@@ -136,6 +136,12 @@ export function todayIso(d = new Date()): string {
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** A new pond's pane layout (`.fen/workspace.json`): the welcome note open, so it is the first thing shown. */
+export function welcomeLayoutFile(): string {
+	const tab = { type: 'markdown', state: { file: WELCOME_NOTE_NAME }, active: true };
+	return JSON.stringify({ main: { type: 'split', direction: 'vertical', children: [{ type: 'tabs', current: 0, children: [tab] }] } }, null, '\t');
+}
+
 /** Whether a new pond should get the welcome note: none of its files at the top is a note. */
 export function wantsWelcome(topFiles: string[]): boolean {
 	return !topFiles.some((f) => f.toLowerCase().endsWith('.md'));

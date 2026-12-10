@@ -17,7 +17,7 @@ A folder of Markdown notes you already have opens as a pond as it is.
 
 **Create a new pond** asks which planks it should start with:
 
-- **Generic** *(default)*: Pond, Files and Folders and Layout. Other built-in planks (such as Outline or Stashes) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
+- **Generic** *(default)*: Pond, Files and Folders, Tasks, Daily and Layout (the Task Docket and Daily Planner plugins start turned on). Other built-in planks (such as Outline or Stashes) are hidden, not gone, and can be shown anytime in *Arrange the Jetty's planks*.
 - **Legal**: Pond, Authorities, Outline, Stashes, Cite and Layout — an optional preset for law notes and legal citations.
 - **Your own templates**: set up a pond's planks the way you like them, then run **Save this pond's planks as
   a template…**. Every new pond can then start the same way, with the folders its planks show already made.
