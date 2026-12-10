@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.33.6
 
 - **Databases in notes stay put while you change them.** Sorting, grouping or filtering a database written in a note
   (a ```` ```base ```` block) used to draw it afresh, losing your place and the keyboard; it now stays as it is while
