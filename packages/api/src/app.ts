@@ -411,6 +411,8 @@ export interface AppConfig {
 	colouredHeadings: boolean;
 	/** A rule under first- and second-level headings. */
 	headingRules: boolean;
+	/** In light mode, the Jetty, its sidebars and dialogs: 'dark' (deep slate-teal, the default) or 'theme' (light). */
+	chromeColours: 'dark' | 'theme';
 	spellcheck: boolean;
 	/** Dictionary: en-AU, en-GB or en-US. */
 	spellcheckLanguage: string;
@@ -533,6 +535,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 	readableLineLength: true,
 	colouredHeadings: true,
 	headingRules: false,
+	chromeColours: 'dark',
 	spellcheck: true,
 	spellcheckLanguage: 'en-AU',
 	spellcheckFootnotes: false,
