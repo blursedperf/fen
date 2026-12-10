@@ -156,9 +156,9 @@ function apply(view: EditorView, edit: PropertyEdit): boolean {
 
 /**
  * The field to focus once the table is drawn again after a change (each change redraws it): a property's name
- * or value, or a new row.
+ * or value, a new row, or the header's + button.
  */
-let pendingFocus: { key: string; part: 'key' | 'value' } | { part: 'add' } | null = null;
+let pendingFocus: { key: string; part: 'key' | 'value' } | { part: 'add' } | { part: 'plus' } | null = null;
 /** Whether the properties card is currently collapsed in a given editor view. */
 const collapsedViews = new WeakMap<EditorView, boolean>();
 
@@ -227,6 +227,7 @@ class PropertiesWidget extends WidgetType {
 			if (collapsedViews.get(view)) setCollapsed(false);
 			requestAnimationFrame(() => {
 				if (focus.part === 'add') { this.newRow(view, rows); return; }
+				if (focus.part === 'plus') { add.focus(); return; }
 				const row = [...rows.querySelectorAll<HTMLElement>('.metadata-property')].find((r) => r.dataset.key === focus.key);
 				const field = focus.part === 'key' ? row?.querySelector<HTMLElement>('.metadata-property-key input') : row?.querySelector<HTMLElement>('.metadata-property-value input');
 				field?.focus();
@@ -278,8 +279,9 @@ class PropertiesWidget extends WidgetType {
 		const commitKey = () => {
 			const to = keyInput.value.trim();
 			if (!to || to === key) { keyInput.value = key; return; }
-			pendingFocus = { key: to, part: 'value' };
-			if (!apply(view, { op: 'rename', from: key, to })) { pendingFocus = null; keyInput.value = key; keyInput.addClass('is-invalid'); }
+			const moving = pendingFocus;
+			pendingFocus ??= { key: to, part: 'value' };
+			if (!apply(view, { op: 'rename', from: key, to })) { pendingFocus = moving; keyInput.value = key; keyInput.addClass('is-invalid'); }
 		};
 		keyInput.addEventListener('change', commitKey);
 		keyInput.addEventListener('keydown', (e) => {
@@ -288,12 +290,14 @@ class PropertiesWidget extends WidgetType {
 		});
 		const cell = row.createDiv({ cls: `metadata-property-value mod-${type}` });
 		this.valueField(view, cell, key, value, type);
+		upFromRow(row);
 	}
 
 	/** The field for a value, by its kind. Each commits when it is left or Enter is pressed. */
 	private valueField(view: EditorView, cell: HTMLElement, key: string, value: unknown, type: PropertyType) {
 		const set = (v: unknown, refocus = false) => {
-			if (refocus) pendingFocus = { key, part: 'value' };
+			// Not over a field ↑ is moving to (a list's typed item is committed as it is left).
+			if (refocus) pendingFocus ??= { key, part: 'value' };
 			apply(view, { op: 'set', key, value: v });
 		};
 		const leave = (input: HTMLInputElement, e: KeyboardEvent, commit: () => void) => {
@@ -480,6 +484,32 @@ class PropertiesWidget extends WidgetType {
 
 function focusValue(row: HTMLElement) {
 	row.querySelector<HTMLElement>('.metadata-property-value input')?.focus();
+}
+
+/**
+ * ↑ in a property's row: the same field (name or value) in the row above; from the first row, the header's +, so
+ * another property can be added without leaving the table. A number or date keeps ↑ for stepping its value, and an
+ * open suggestion list keeps it for its choices.
+ */
+function upFromRow(row: HTMLElement): void {
+	row.addEventListener('keydown', (e) => {
+		if (e.key !== 'ArrowUp' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		const target = e.target as HTMLElement;
+		if (target instanceof HTMLInputElement && (target.type === 'number' || target.type === 'date')) return;
+		const box = row.closest<HTMLElement>('.cm-properties');
+		const above = row.previousElementSibling as HTMLElement | null;
+		const part = target.closest('.metadata-property-value') ? 'value' : 'key';
+		const next = above?.dataset.key
+			? part === 'key' ? above.querySelector<HTMLElement>('.metadata-property-key input') : above.querySelector<HTMLElement>('.metadata-property-value input')
+			: box?.querySelector<HTMLElement>('.metadata-add-button');
+		if (!next) return;
+		e.preventDefault();
+		// Leaving a changed field commits it, which draws the table again: the new table focuses the same place.
+		const want = above?.dataset.key ? { key: above.dataset.key, part } as const : { part: 'plus' } as const;
+		pendingFocus = want;
+		next.focus();
+		if (pendingFocus === want) pendingFocus = null;
+	});
 }
 
 function isEditingFrontmatter(state: EditorState, range: { from: number; to: number }): boolean {

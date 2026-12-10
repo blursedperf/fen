@@ -832,7 +832,7 @@ export async function runSmoke(app: App): Promise<void> {
 		return (scrolls && Math.abs(after - before) < 0.5) || `scrolls=${scrolls} left ${before.toFixed(1)} → ${after.toFixed(1)}`;
 	});
 
-	await check('properties: "Add property" at the top of a note, reached from the keyboard (↑ from the text, ↓ from the title)', async () => {
+	await check('properties: "Add property" at the top of a note, reached from the keyboard (↑ from the text or the table, ↓ from the title)', async () => {
 		const problems: string[] = [];
 		const note = await vault.create('Add property keys.md', 'First line\nSecond\n');
 		const leaf = workspace.getLeaf(false);
@@ -877,6 +877,24 @@ export async function runSmoke(app: App): Promise<void> {
 		await sleep(30);
 		if (!(document.activeElement as HTMLElement | null)?.matches('.cm-properties .metadata-add-button')) problems.push(`↑ below the properties went to ${(document.activeElement as HTMLElement | null)?.className} (line ${view.editor.getCursor().line}, doc ${JSON.stringify(view.editor.getValue())}, + ${!!view.contentEl.querySelector('.cm-properties .metadata-add-button')})`);
 		if (add()) problems.push('the Add property button shows in a note that has properties');
+		// Inside the table, ↑ goes up a row, and from the first row to the +, even when the field left was changed.
+		view.editor.setValue('---\ncourse: Torts\nweek: one\n---\nBody\n');
+		view.editor.setCursor({ line: 4, ch: 1 });
+		const valueOf = (k: string) => view.contentEl.querySelector<HTMLInputElement>(`.cm-properties .metadata-property[data-key="${k}"] .metadata-property-value input`);
+		await until(() => !!valueOf('week'), 2000);
+		valueOf('week')!.focus();
+		valueOf('week')!.select();
+		document.execCommand('insertText', false, 'two');
+		key(document.activeElement!, 'ArrowUp');
+		await sleep(60);
+		if (document.activeElement !== valueOf('course')) problems.push(`↑ from the second property went to ${(document.activeElement as HTMLElement | null)?.className}`);
+		if (!view.editor.getValue().includes('week: two')) problems.push(`leaving a changed value with ↑ did not save it: ${JSON.stringify(view.editor.getValue())}`);
+		key(document.activeElement!, 'ArrowUp');
+		await sleep(60);
+		if (!(document.activeElement as HTMLElement | null)?.matches('.cm-properties .metadata-add-button')) problems.push(`↑ from the first property went to ${(document.activeElement as HTMLElement | null)?.className}`);
+		(document.activeElement as HTMLElement | null)?.click();
+		await sleep(80);
+		if (!(document.activeElement as HTMLElement | null)?.matches('.cm-properties .metadata-property.is-new input')) problems.push('pressing the + reached with ↑ did not open a new property row');
 		leaf.detach();
 		await sleep(80);
 		await vault.delete(note);
