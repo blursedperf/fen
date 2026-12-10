@@ -7,7 +7,8 @@
  * List items are laid out as in reading view: each level indented by --list-indent, the marker in the
  * space before the text, and wrapped lines under the text (not under the marker).
  *
- * Footnotes ([^1]) are left exactly as written: the AGLC4 plugin underlines and edits footnote syntax.
+ * A footnote's reference ([^1]) shows as its number, raised, as in reading view, until the cursor touches it; footnote
+ * definitions are left exactly as written (the AGLC4 plugin underlines and edits them).
  */
 import { syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
@@ -41,6 +42,33 @@ const hide = Decoration.replace({});
 const hideInline = Decoration.mark({ class: 'cm-lp-hidden' });
 /** A line holding only embeds (and spaces). */
 const EMBEDS_ONLY = /^\s*(?:!\[\[[^\]\n]+\]\]\s*)+$/;
+
+/** A footnote's reference, drawn as its number (the order its first reference has in the note), raised. */
+class FootnoteRefWidget extends WidgetType {
+	constructor(readonly n: number, readonly label: string) { super(); }
+	override eq(other: FootnoteRefWidget): boolean { return other.n === this.n && other.label === this.label; }
+	toDOM(): HTMLElement {
+		const el = document.createElement('sup');
+		el.className = 'cm-lp-footnote';
+		el.textContent = String(this.n);
+		el.title = `Footnote ${this.n}`;
+		return el;
+	}
+	override ignoreEvent(): boolean { return false; }
+}
+
+/** Footnote numbers by label, in the order of each label's first reference, per immutable document. */
+const footnoteCache = new WeakMap<EditorState['doc'], Map<string, number>>();
+
+function footnoteNumbers(doc: EditorState['doc']): Map<string, number> {
+	let nums = footnoteCache.get(doc);
+	if (!nums) {
+		nums = new Map();
+		for (const m of doc.toString().matchAll(/\[\^([^\]\s]+)\](?!:)/g)) if (!nums.has(m[1]!)) nums.set(m[1]!, nums.size + 1);
+		footnoteCache.set(doc, nums);
+	}
+	return nums;
+}
 
 /** Reading view's bullets, by level: disc, circle, square, then again. */
 const BULLETS = ['•', '◦', '▪'];
@@ -227,8 +255,16 @@ function build(view: EditorView, opts: LivePreviewOptions): DecorationSet {
 			},
 		});
 
-		// Things the Markdown parser does not know: [[wikilinks]], ![[embeds]], ==highlights==.
+		// Things the Markdown parser does not know: [[wikilinks]], ![[embeds]], ==highlights==, footnote references.
 		const text = doc.sliceString(from, to);
+		const numbers = footnoteNumbers(doc);
+		for (const m of text.matchAll(/\[\^([^\]\s]+)\](?!:)/g)) {
+			const start = from + m.index;
+			const end = start + m[0].length;
+			const n = numbers.get(m[1]!);
+			if (!n || touches(start, end) || inComment(start) || insideCode(state, start)) continue;
+			add(start, end, Decoration.replace({ widget: new FootnoteRefWidget(n, m[1]!) }));
+		}
 		for (const m of text.matchAll(/(!?)\[\[([^\]\n|]+)(?:\|([^\]\n]*))?\]\]|==([^=\n]+)==/g)) {
 			const start = from + m.index;
 			const end = start + m[0].length;

@@ -4,7 +4,7 @@ type MarkdownItInstance = ReturnType<typeof MarkdownIt>;
 import footnote from 'markdown-it-footnote';
 import { setextMinPlugin } from './setext';
 import type { App } from './app';
-import type { Component } from './component';
+import { Component } from './component';
 import { TFile } from './files';
 import { formatPropertyDate, parseFrontMatter, parseMetadata, propertyType, splitFrontMatter } from './metadata';
 import { isImage } from './attachments';
@@ -293,6 +293,39 @@ export function sectionOf(markdown: string, heading: string): string | null {
 	return markdown.slice(h.position.start.offset, next ? next.position.start.offset : markdown.length);
 }
 
+/**
+ * A note (or a section or block of one) embedded in the editor: drawn as reading view draws it, below the embed's
+ * line, and drawn again when that note changes. A link in it opens its note. Returns what to dispose.
+ */
+export function noteEmbed(app: App, dest: TFile, target: string, sourcePath: string): { el: HTMLElement; dispose(): void } {
+	const el = document.createElement('div');
+	el.className = 'cm-note-embed markdown-rendered';
+	let component: Component | null = null;
+	const draw = async () => {
+		component?.unload();
+		const c = new Component();
+		c.load();
+		component = c;
+		const slot = el.createEl('a', { cls: 'internal-link is-embed' });
+		el.replaceChildren(slot);
+		await renderEmbed(app, slot, dest, target, sourcePath, c, 1);
+	};
+	void draw();
+	let timer = 0;
+	const ref = app.vault.on('modify', (f) => {
+		if (f !== dest) return;
+		window.clearTimeout(timer);
+		timer = window.setTimeout(() => { void draw(); }, 300);
+	});
+	el.addEventListener('click', (e) => {
+		const a = (e.target as HTMLElement).closest<HTMLElement>('a.internal-link');
+		if (!a || !a.dataset.href) return;
+		e.preventDefault();
+		void app.workspace.openLinkText(a.dataset.href, dest.path, e.ctrlKey || e.metaKey ? 'tab' : false);
+	});
+	return { el, dispose: () => { window.clearTimeout(timer); app.vault.offref(ref); component?.unload(); component = null; } };
+}
+
 /** Replace an ![[embed]] link with the picture, the note (or section), or a card for other files. */
 async function renderEmbed(app: App, a: HTMLAnchorElement, dest: TFile, target: string, sourcePath: string, component: Component, depth: number): Promise<void> {
 	const alias = a.dataset.alias ?? '';
@@ -345,7 +378,8 @@ async function renderEmbed(app: App, a: HTMLAnchorElement, dest: TFile, target: 
 		box.createDiv({ cls: 'markdown-embed-content u-muted', text: `${dest.basename} is locked.` });
 		return;
 	}
-	let text = await app.vault.cachedRead(dest);
+	const whole = await app.vault.cachedRead(dest);
+	let text = whole;
 	if (hash !== -1 && target[hash + 1] === '^') {
 		const blockId = target.slice(hash + 2).trim();
 		const block = blockOf(text, blockId);
@@ -356,8 +390,31 @@ async function renderEmbed(app: App, a: HTMLAnchorElement, dest: TFile, target: 
 		if (section === null) { box.createDiv({ cls: 'markdown-embed-content u-muted', text: `No heading "${target.slice(hash + 1)}" in ${dest.basename}.` }); return; }
 		text = section;
 	}
+	text = withFootnotes(text, whole);
 	const content = box.createDiv({ cls: 'markdown-embed-content' });
 	await MarkdownRenderer.render(app, text, content, dest.path, component, depth + 1);
+}
+
+/**
+ * A part of a note (a section or a block) with the definitions of the footnotes it refers to, taken from the whole
+ * note, so its footnotes show as notes rather than as "[^1]".
+ */
+export function withFootnotes(part: string, whole: string): string {
+	if (part === whole) return part;
+	const ids = new Set<string>();
+	for (const m of part.matchAll(/\[\^([^\]\s]+)\](?!:)/g)) ids.add(m[1]!);
+	if (ids.size === 0) return part;
+	const lines = whole.split('\n');
+	const defs: string[] = [];
+	for (const id of ids) {
+		if (part.split('\n').some((l) => l.startsWith(`[^${id}]:`))) continue;
+		const i = lines.findIndex((l) => l.startsWith(`[^${id}]:`));
+		if (i === -1) continue;
+		let end = i + 1;
+		while (end < lines.length && (/^(?: {2,}|\t)\S/.test(lines[end]!) || (lines[end]!.trim() === '' && /^(?: {2,}|\t)\S/.test(lines[end + 1] ?? '')))) end++;
+		defs.push(lines.slice(i, end).join('\n'));
+	}
+	return defs.length ? `${part.trimEnd()}\n\n${defs.join('\n')}\n` : part;
 }
 
 /** Extract the paragraph or list item tagged with `^id` at the end of a line. */

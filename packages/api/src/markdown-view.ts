@@ -18,7 +18,7 @@ import { embedCreator } from './code-blocks';
 import { type TableCells, tableCellsAt } from './tables-editor';
 import { Editor, editorInfoField, type MarkdownFileInfo } from './editor';
 import { TFile, type TAbstractFile } from './files';
-import { MarkdownRenderer } from './markdown-render';
+import { MarkdownRenderer, noteEmbed } from './markdown-render';
 import { Component } from './component';
 import { setIcon } from './icons';
 import { Notice } from './ui';
@@ -112,6 +112,9 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 					const subpath = target.slice(bare.length);
 					return { kind: 'media', key: `${f.path}|${subpath}`, create: (width) => create({ file: f, subpath, sourcePath: source, width }) };
 				}
+				// A note, or a section or block of one: drawn below the line, as in reading view.
+				const note = wiki ? app.metadataCache.getFirstLinkpathDest(bare, source) : null;
+				if (note?.extension === 'md') return { kind: 'media', key: `note|${note.path}|${target.slice(bare.length)}`, create: () => noteEmbed(app, note, target, source) };
 				if (!isImage(bare) && !isMedia(bare)) return null;
 				const f = wiki ? app.metadataCache.getFirstLinkpathDest(bare, source) : app.vault.getFileByPath(resolveRelative(source, bare));
 				if (!f) return null;
@@ -336,6 +339,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			// The same test the editor's embeds use: a picture or recording that is in the homebase.
 			embedShows: (target) => {
 				const bare = target.replace(/[#^].*$/, '');
+				if (this.app.metadataCache.getFirstLinkpathDest(bare, this.file?.path ?? '')?.extension === 'md') return true;
 				if (!isImage(bare) && !isMedia(bare)) return false;
 				return !!this.app.metadataCache.getFirstLinkpathDest(bare, this.file?.path ?? '');
 			},

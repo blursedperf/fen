@@ -52,10 +52,18 @@ the keyboard, **↑** on the note's first line reaches that button and **↓** f
 **Edit as YAML** shows them as written. A note opens with the cursor below its properties, or under its first heading
 when one comes straight after them.
 
+## Footnotes
+
+Write `[^1]` where the note goes and `[^1]: The note.` on a line of its own, usually at the end. While you write, a
+reference shows as its number, raised, as it will print; it shows as written when the cursor reaches it, so it can be
+edited. Numbers follow the order the references come in, whatever their labels.
+
 ## Pictures, embeds and attachments
 
 Paste a screenshot or drop a file into a note: it is saved in the attachments folder and embedded. `![[picture.png|300]]`
-sets a width. `![[Another note]]` or `![[Another note#Heading]]` shows that note, or one section of it, inside this one.
+sets a width. `![[Another note]]` or `![[Another note#Heading]]` shows that note, or one section of it, inside this one,
+while you write as well as in Reading view, with the footnotes it refers to; it follows that note as it changes, and a
+link in it opens its note. Hover the embed and click **</>** to edit the line it is written on.
 Recordings and PDFs have [a page of their own](./sources).
 
 ## Templates
