@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.0
 
 - **Daily Planner visual polish.** The **Daily** plank now shows a two-column layout in the wide Jetty (sticky month calendar beside today's agenda above the fold) and a collapsible week strip in narrow sidebars; the **Daily Planner** tab trims duplicate header controls, scales its timeline with the Density setting, adds half-hour guide lines and a live current-time gutter label, distinguishes short and long time blocks with durations, tints weekends in Week and Month views, collapses Month cells cleanly in narrow panes, and updates `QuickAddModal` fields live.
 - **Whole-app visual, contrast, focus and touch polish.**

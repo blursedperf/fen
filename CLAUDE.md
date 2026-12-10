@@ -114,7 +114,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **1.2.0**, Daily Planner plugin (a Daily plank in the Jetty with a mini calendar and a Daily Planner workspace tab with Day/Week/Month views, time blocks, tasks, and carry-over). 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.3.0**, visual polish across core Fen, Dark Jetty, Daily Planner, and built-in plugins. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 
