@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.4.0
 
 - **New Generic ponds start with Tasks and Daily Planner on, and open at their Welcome note.** A pond made with **New pond… › Generic** now has the Task Docket and Daily Planner plugins turned on, so its Jetty shows the **Tasks** and **Daily** planks from the start. Every new pond that gets a Welcome note opens with it showing, rather than an empty tab. Ponds you already have are unchanged.
 - **A line between each property's name and its value.** The properties table now has a divider between the name and value columns, as it already had between rows.
