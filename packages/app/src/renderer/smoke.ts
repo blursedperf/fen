@@ -840,6 +840,13 @@ export async function runSmoke(app: App): Promise<void> {
 		await app.vault.adapter.write(`${dir}/main.js`, "import { Plugin } from '@fen/api';\nexport default class extends Plugin { onload() { globalThis.__fenTrustCheck = true; } }\n");
 		const pm = app.plugins;
 		await pm.loadManifests();
+		// iPhone and iPad load only Fen's own plugins, never one kept in a pond: it must not even be listed there.
+		if (Platform.isMobileApp) {
+			const listed = pm.source('trust-check');
+			await app.vault.adapter.rmdir(dir, true);
+			await pm.loadManifests();
+			return listed === null || `a pond's own plugin is listed on a phone or tablet (${listed})`;
+		}
 		if (pm.source('trust-check') !== 'vault') problems.push(`the plugin is listed as ${pm.source('trust-check')}`);
 		if (await pm.isPondTrusted()) problems.push('the smoke pond was already trusted');
 		pm.waitingForTrust = ['trust-check'];
