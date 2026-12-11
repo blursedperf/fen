@@ -1,6 +1,6 @@
 /**
  * The note every new pond starts with: how to use Fen, with working examples of headings, text, lists, tasks,
- * tables, links, properties and a database. Written as `Welcome.md` when a pond is created in a folder with no notes
+ * tables, links, templates, properties and a database. Written as `Welcome.md` when a pond is created in a folder with no notes
  * (by the main process on desktop, by native on iOS; Fen never overwrites a note).
  */
 
@@ -32,6 +32,7 @@ export function welcomeNote(today: string): string {
 		"| `#` | Folders and tags |",
 		"| `/` | Headings in this note |",
 		"| `~` | Outlines, keeping each point's branch (Whole-Tree Search) |",
+		"| `@` | Cases and other authorities your notes cite (AGLC4 or Bluebook) |",
 		"| `?` | Every keyboard shortcut |",
 		"",
 		"With nothing typed, **← →** moves between its planks, such as Files and Folders. **⌘N** makes a new note anywhere.",
@@ -58,7 +59,7 @@ export function welcomeNote(today: string): string {
 		"2. Enter continues a list, and Enter on an empty point ends it",
 		"",
 		"- [ ] A task is a checkbox: click it, or put the cursor on the line and press ⌘Enter",
-		"- [ ] Tasks can have a date: type `@fri` or `@tom` on a task line",
+		"- [ ] Tasks can have a date: type `@fri` or `@tom` on a task line (with Task Docket on)",
 		"- [x] A finished task",
 		"",
 		"### Tables",
@@ -85,6 +86,12 @@ export function welcomeNote(today: string): string {
 		"```",
 		"A code block, between three backticks, keeps its text exactly as written.",
 		"```",
+		"",
+		"### Templates",
+		"",
+		"Every note in a **Templates** folder is a template: make the folder, put a note in it, and it is offered in the / menu and by **Insert template…** (in the Jetty). **New note from template…** starts a note from one, and **Save as template…** turns this note, or the text selected in it, into one.",
+		"",
+		"In a template, `{{title}}` becomes the note's name, `{{date}}` and `{{time}}` today's date and the time (or `{{date:D MMMM YYYY}}` in a format of your own), and `{{cursor}}` is where the cursor goes. A template's properties are added to the note's own. Settings › Editor chooses another folder for templates.",
 		"",
 		"## Properties",
 		"",
@@ -113,9 +120,11 @@ export function welcomeNote(today: string): string {
 		"",
 		"## More, in Settings › Plugins",
 		"",
-		"Fen's other parts are built in and off until you turn them on:",
+		"Fen's other parts are built in, and turned on or off in **Settings › Plugins**. A Generic pond starts with Task Docket and Daily Planner on; the rest wait until you want them:",
 		"",
 		"- **Task Docket**: every task in every note in one Tasks plank, most urgent first.",
+		"- **Daily Planner**: a note for each day, with its schedule and tasks, in the Jetty's Daily plank and a day, week or month planner.",
+		"- **Database**: tables of your notes by their properties, as above.",
 		"- **Pomodoro Flashcards**: write `Question :: Answer` in any note to make a flashcard, and study with a focus timer.",
 		"- **Whole-Tree Search**: `~` in the Jetty searches outlines and keeps each point's branch.",
 		"- **AGLC4 citations** or **Bluebook citations**: footnotes, checks and Word export for legal writing.",
@@ -125,9 +134,10 @@ export function welcomeNote(today: string): string {
 		"- **Split** a pane with ⌘\\\\ and drag tabs between panes.",
 		"- **Settings › Appearance** has palettes, fonts and density.",
 		"- **Lock** a note to encrypt it with a password (Settings › Security).",
-		"- **Open example pond** (in the Jetty) opens a pond of sample law notes that shows everything working.",
+		"- **Save planks as pond template…** (in the Jetty) keeps this pond's planks, to start your next pond with.",
+		"- **Open example pond** (in the Jetty) opens a term of sample study notes with every part of Fen working, and the whole guide.",
 		"",
-		"The full guide is on Fen's website, under Guide."
+		"The full guide is on Fen's website (blursedperf.github.io/fen), and in the example pond's **Fen guide** folder, which works offline."
 	].join('\n') + '\n';
 }
 
