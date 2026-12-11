@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A test-run message that only works in test runs.** The message that ends one of Fen's own test runs (it saves a picture of the window, prints a report and quits) was taken at any time, from anything in the page, such as a plugin you have turned on. Now Fen ignores it unless it is in a test run and the message comes from its own window, so nothing can use it to quit Fen without saving or to save a picture of your notes.
+
 ## v1.6.0
 
 - **Learn Fen offline.** The example pond (**Open example pond** in the Jetty) now has a **Fen guide** folder: the whole guide from Fen's website as notes, with its pictures, in the website's order, from *Getting started* to *Writing plugins*. Links between pages are note links, so it reads like the website without going online. Start at **Fen guide** in that folder.
