@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.5.1
 
 - **The Title bar setting works again.** **Settings → Appearance → Title bar** was saved in the pond, where the app never looked, so choosing **System** had no effect after restarting. It's now a setting of the computer, kept in Fen's own settings for every pond, as the window is made before any pond opens. If you chose System in a pond before, Fen carries that choice across once, the next time that pond opens: restart Fen to see the system title bar.
 
