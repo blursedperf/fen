@@ -1,7 +1,7 @@
 {
   "appId": "io.github.blursedperf.fen",
   "productName": "Fen",
-  "electronVersion": "45.4.1",
+  "electronVersion": "45.7.0",
   "directories": {
     "output": "release",
     "buildResources": "packaging"
@@ -12,6 +12,14 @@
     "package.json"
   ],
   "asar": true,
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true,
+    "grantFileProtocolExtraPrivileges": false
+  },
   "npmRebuild": false,
   "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
   "linux": {
