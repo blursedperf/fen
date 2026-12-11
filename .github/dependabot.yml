@@ -1,0 +1,22 @@
+# Proposes updates as pull requests; nothing is merged by itself. Actions are pinned to commits (with the version
+# beside them), so these pull requests are how the pins move forward.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      electron:
+        patterns: ['electron', 'electron-builder']
+      dev-tools:
+        dependency-type: development
+        exclude-patterns: ['electron', 'electron-builder']
