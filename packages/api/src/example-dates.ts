@@ -26,3 +26,19 @@ export function fillExampleDates(text: string, today = new Date()): string {
 export function hasExampleDates(text: string): boolean {
 	return /\{\{example-date:[+-]?\d{1,4}\}\}/.test(text);
 }
+
+/**
+ * A date in a file's name, such as a daily note's (`Daily/{{example-date+0}}.md`): written with the sign in place of
+ * the colon, which Windows does not allow in a name.
+ */
+const PATH_TOKEN = /\{\{example-date([+-]\d{1,4})\}\}/g;
+
+/** `path` with every example date in it filled in, counted from `today`; the same path when it has none. */
+export function fillExamplePath(path: string, today = new Date()): string {
+	return path.replace(PATH_TOKEN, (_, days: string) => fillExampleDates(`{{example-date:${days}}}`, today));
+}
+
+/** Whether `path` has example dates still to fill. */
+export function hasExamplePathDates(path: string): boolean {
+	return /\{\{example-date[+-]\d{1,4}\}\}/.test(path);
+}

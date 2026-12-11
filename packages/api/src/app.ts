@@ -17,7 +17,7 @@ import { SettingsModal } from './settings-modal';
 import { Modal, Notice, topModal } from './ui';
 import { Platform } from './util';
 import { Vault } from './vault';
-import { EXAMPLE_MARKER_FILE, fillExampleDates, hasExampleDates } from './example-dates';
+import { EXAMPLE_MARKER_FILE, fillExampleDates, fillExamplePath, hasExampleDates, hasExamplePathDates } from './example-dates';
 import { Workspace, type WorkspaceLeaf, layoutFiles } from './workspace';
 import { CustomCss } from './themes/manager';
 import { Spellchecker } from './spellcheck';
@@ -935,14 +935,24 @@ export class App extends Events {
 	// ---------------------------------------------------------------------------------------------
 	// Start-up
 
-	/** In the example pond, its dates still to fill (example-dates.ts), counted from today. Nowhere else. */
+	/** In the example pond, its dates still to fill (example-dates.ts), counted from today, in notes and their names. Nowhere else. */
 	private async fillExampleDates(): Promise<void> {
 		if (!(await this.vault.adapter.exists(`${this.vault.configDir}/${EXAMPLE_MARKER_FILE}`))) return;
+		const today = new Date();
+		for (const f of this.vault.getFiles()) {
+			if (!hasExamplePathDates(f.path)) continue;
+			const to = fillExamplePath(f.path, today);
+			try {
+				if (!this.vault.getAbstractFileByPath(to)) await this.vault.rename(f, to);
+			} catch (e) {
+				console.error(`Could not name ${f.path} for its date`, e);
+			}
+		}
 		for (const f of this.vault.getFiles()) {
 			if (f.extension !== 'md' && f.extension !== 'base') continue;
 			try {
 				const text = await this.vault.read(f);
-				if (hasExampleDates(text)) await this.vault.modify(f, fillExampleDates(text));
+				if (hasExampleDates(text)) await this.vault.modify(f, fillExampleDates(text, today));
 			} catch (e) {
 				console.error(`Could not fill the dates in ${f.path}`, e);
 			}
