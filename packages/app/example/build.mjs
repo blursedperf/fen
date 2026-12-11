@@ -1,12 +1,14 @@
 /**
  * The example pond: the notes in ./homebase, plus a sample recording, a sample reading and a sample picture made
- * here, so no audio, PDF or image is kept in the repository. build.mjs writes it to dist/example-homebase; Fen copies it
+ * here, so no audio, PDF or image is kept in the repository, and the website's guide as notes (guide.mjs), so Fen
+ * can be learnt offline. build.mjs writes it to dist/example-homebase; Fen copies it
  * into the user's Documents when they ask for it (src/main/example.ts).
  */
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GUIDE_FOLDER, writeGuide } from './guide.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const EXAMPLE_SOURCE = join(here, 'homebase');
@@ -132,4 +134,5 @@ export async function buildExample(out) {
 	await writeFile(join(out, 'History', 'Industrial Revolution', 'Steam and the factory (sample reading).pdf'), readingPdf());
 	await mkdir(join(out, 'attachments'), { recursive: true });
 	await writeFile(join(out, 'attachments', 'Sample picture.png'), samplePng());
+	await writeGuide(join(out, GUIDE_FOLDER));
 }

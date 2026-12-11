@@ -80,7 +80,10 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
 - **The example pond** (`packages/app/example/homebase`) has a working example of every part of the app; its
   *Start here* note is a checklist of them. Keep it up to date when you add or change a feature, and its check in
   `packages/app/src/renderer/example-check.ts` with it. Its dates are written `{{example-date:+3}}` and filled in
-  when it is first opened (`packages/api/src/example-dates.ts`). New ponds get `Welcome.md`
+  when it is first opened (`packages/api/src/example-dates.ts`); a file's name can hold one as `{{example-date+0}}`
+  (no colon, which Windows refuses), as the daily notes in `Daily/` do. Its **Fen guide** folder is built from the
+  website (`site/`, in its sidebar's order) by `packages/app/example/guide.mjs`, so a change to the website is a change
+  to the guide in the app; a link to a heading that does not exist fails the build. New ponds get `Welcome.md`
   (`packages/app/src/renderer/welcome-note.ts`), written by the main process on desktop and by native on iOS.
 - In smoke checks, closing a tab (`leaf.detach()`) is asynchronous: wait (`await sleep(80)`) before counting.
   Reopen `Welcome.md` before deleting a note that is open, or later checks break.
