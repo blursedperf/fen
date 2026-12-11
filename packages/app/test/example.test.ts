@@ -144,6 +144,10 @@ describe('the example pond', async () => {
 		expect(broken).toEqual([]);
 	});
 
+	it('puts the Daily plank after Pond, then Tasks', () => {
+		expect(JSON.parse(readFileSync(join(out, '.fen/panels.json'), 'utf8')).order.slice(0, 3)).toEqual(['core:homebase', 'daily-planner:daily', 'task-docket:tasks']);
+	});
+
 	it('opens on notes that exist', () => {
 		const layout = readFileSync(join(out, '.fen/workspace.json'), 'utf8');
 		for (const m of layout.matchAll(/"file": "([^"]+)"/g)) expect(all, m[1]).toContain(m[1]);

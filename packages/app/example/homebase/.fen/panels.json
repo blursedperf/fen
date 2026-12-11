@@ -1,0 +1,5 @@
+{
+	"panels": [],
+	"order": ["core:homebase", "daily-planner:daily", "task-docket:tasks"],
+	"hidden": []
+}

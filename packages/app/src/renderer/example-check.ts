@@ -203,12 +203,29 @@ export async function runExampleCheck(app: App): Promise<void> {
 		docket.close(true);
 		return ok ? true : 'Biology outline not found';
 	});
-	await check("Daily planner: the Daily plank has today's note, and the planner opens", async () => {
+	await check("Daily planner: the Daily plank comes after Pond, has today's note, and the planner opens", async () => {
+		const first = app.docket.orderedPanels().slice(0, 3).map((p) => p.id).join(', ');
+		if (first !== 'core:homebase, daily-planner:daily, task-docket:tasks') return `the first planks are ${first}`;
 		docket.open({ panel: 'daily-planner:daily' });
 		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('Torts tutorial'), 4000);
 		await shot('daily-plank');
+		if (!ok) { docket.close(true); return "today's schedule is not in the Daily plank"; }
+		// Another day chosen: a Today button joins the calendar's header, and everything in it stays inside the calendar.
+		const other = [...document.querySelectorAll<HTMLElement>('.dp-mini-cal-day')].find((d) => !d.matches('.is-today, .is-outside') && d.offsetParent);
+		other?.click();
+		const away = await until(() => !!document.querySelector('.dp-mini-cal-today'), 3000);
+		await shot('daily-plank-another-day');
+		const cal = document.querySelector('.dp-mini-cal')?.getBoundingClientRect();
+		const outside = [...document.querySelectorAll<HTMLElement>('.dp-mini-cal-head > *')]
+			.filter((b) => b.offsetParent && cal && (b.getBoundingClientRect().right > cal.right - 1 || b.getBoundingClientRect().left < cal.left))
+			.map((b) => b.textContent || b.getAttribute('aria-label'));
+		// The month is all there beside the agenda, so there is no week strip to open.
+		const expand = document.querySelector<HTMLElement>('.dp-mini-cal-expand');
+		if (expand?.offsetParent) outside.push('a Show full month button beside the whole month');
+		document.querySelector<HTMLElement>('.dp-mini-cal-today')?.click();
 		docket.close(true);
-		if (!ok) return "today's schedule is not in the Daily plank";
+		if (!away) return 'no Today button with another day chosen';
+		if (outside.length) return `outside the calendar: ${outside.join(', ')}`;
 		app.commands.executeCommandById('daily-planner:open-planner');
 		const opened = await until(() => workspace.getLeavesOfType('daily-planner-view').length > 0, 4000);
 		await shot('daily-planner');
