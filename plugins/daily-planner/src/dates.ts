@@ -226,8 +226,8 @@ export function formatWeekdayShort(iso: string): string {
 }
 
 /** Month heading: "December 2026". */
-export function formatMonthYear(year: number, month: number): string {
-	return `${MONTHS_LONG[month - 1] ?? ''} ${year}`;
+export function formatMonthYear(year: number, month: number, short = false): string {
+	return `${(short ? MONTHS_SHORT : MONTHS_LONG)[month - 1] ?? ''} ${year}`;
 }
 
 /** Human-friendly relative label compared to `today`. */

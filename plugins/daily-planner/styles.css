@@ -29,6 +29,18 @@
 	margin-bottom: var(--space-1);
 }
 
+.dp-mini-cal-head > button {
+	flex: none;
+}
+
+/* The month gives way first, so the row's buttons always stay inside the calendar. */
+.dp-mini-cal-head > .dp-mini-cal-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 .dp-mini-cal-title {
 	flex: 1;
 	height: auto;
@@ -70,7 +82,8 @@
 	color: var(--text-normal);
 }
 
-.dp-mini-cal-expand {
+/* Only narrow sidebars have the week strip it opens (as specific as .dp-icon-btn's display, which comes later). */
+.dp-mini-cal-head > .dp-mini-cal-expand {
 	display: none;
 }
 
@@ -204,7 +217,7 @@
 
 /* Narrow pinned sidebars: collapse to a 1-week strip by default with an expand toggle. */
 @container (max-width: 539px) {
-	.dp-mini-cal-expand {
+	.dp-mini-cal-head > .dp-mini-cal-expand {
 		display: inline-flex;
 	}
 	.dp-mini-cal:not(.is-expanded) .dp-mini-cal-day:not(.is-active-week) {

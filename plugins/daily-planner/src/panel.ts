@@ -242,10 +242,13 @@ function renderMiniCalendar(
 		onRefresh();
 	});
 
+	// Away from today, a Today button joins the row: the month's short name leaves it room in a narrow calendar.
+	const todayP = parseIsoDate(today)!;
+	const awayFromToday = state.selectedDate !== today || state.viewYear !== todayP.year || state.viewMonth !== todayP.month;
 	const monthBtn = head.createEl('button', {
 		cls: 'dp-mini-cal-title',
-		text: formatMonthYear(state.viewYear, state.viewMonth),
-		attr: { type: 'button', title: 'Jump to today' },
+		text: formatMonthYear(state.viewYear, state.viewMonth, awayFromToday),
+		attr: { type: 'button', title: 'Jump to today', 'aria-label': `${formatMonthYear(state.viewYear, state.viewMonth)}: jump to today` },
 	});
 	monthBtn.addEventListener('click', () => {
 		selectDate(state, today);
@@ -261,8 +264,7 @@ function renderMiniCalendar(
 		onRefresh();
 	});
 
-	const todayP = parseIsoDate(today)!;
-	if (state.selectedDate !== today || state.viewYear !== todayP.year || state.viewMonth !== todayP.month) {
+	if (awayFromToday) {
 		const todayBtn = head.createEl('button', { cls: 'dp-mini-cal-today', text: 'Today', attr: { type: 'button' } });
 		todayBtn.addEventListener('click', () => {
 			selectDate(state, today);
