@@ -2046,6 +2046,43 @@ export async function runSmoke(app: App): Promise<void> {
 		const listed = fonts.every((f) => opts.includes(f.family)) && opts[0] === '' && opts.at(-1)?.endsWith('other');
 		return (fonts.length > 0 && listed && applied) || `fonts=${fonts.length} options=${opts.length} applied=${applied}`;
 	});
+	await check('the title bar is a setting of this computer: saved in the app, not the pond; a pond\'s old choice moves across', async () => {
+		if (Platform.isMobileApp) return { skip: 'iPhone and iPad have no title bar' };
+		const problems: string[] = [];
+		const appJson = `${vault.configDir}/app.json`;
+		const pondBefore = (await vault.adapter.exists(appJson)) ? await vault.adapter.read(appJson) : null;
+		const before = (await app.host.app.getConfig()).windowFrame;
+		await app.host.app.setConfig({ windowFrame: 'hidden' });
+		app.setting.openTabById('appearance');
+		await sleep(150);
+		const select = document.querySelector<HTMLSelectElement>('.setting-item.mod-title-bar select');
+		if (!select) problems.push('no title bar choice');
+		else {
+			if (select.value !== 'hidden') problems.push(`it showed ${select.value}, not the app's setting`);
+			select.value = 'native';
+			select.dispatchEvent(new Event('change'));
+			await sleep(150);
+			if ((await app.host.app.getConfig()).windowFrame !== 'native') problems.push('choosing System did not reach the app\'s settings');
+			const pond = (await vault.adapter.exists(appJson)) ? await vault.adapter.read(appJson) : '';
+			if (pond.includes('windowFrame')) problems.push('it was saved in the pond');
+			const again = document.querySelector<HTMLSelectElement>('.setting-item.mod-title-bar select');
+			if (again?.value !== 'native') problems.push(`drawn again, it shows ${again?.value}`);
+		}
+		app.setting.close();
+		// A pond that chose System before the setting moved: its choice moves to the app once, if the app has none.
+		await app.host.app.setConfig({ windowFrame: undefined });
+		await vault.adapter.write(appJson, JSON.stringify({ ...(pondBefore ? JSON.parse(pondBefore) : {}), settingsFormat: 2, windowFrame: 'native' }));
+		await app.loadConfig();
+		if ((await app.host.app.getConfig()).windowFrame !== 'native') problems.push('a pond\'s old choice did not move to the app');
+		if ('windowFrame' in app.config) problems.push('the pond\'s old choice is still read as a pond setting');
+		await app.host.app.setConfig({ windowFrame: 'hidden' });
+		await app.loadConfig();
+		if ((await app.host.app.getConfig()).windowFrame !== 'hidden') problems.push('a pond\'s old choice replaced the app\'s own');
+		if (pondBefore === null) await vault.adapter.remove(appJson); else await vault.adapter.write(appJson, pondBefore);
+		await app.loadConfig();
+		await app.host.app.setConfig({ windowFrame: before });
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('settings search finds settings on every page', async () => {
 		app.setting.open();
 		app.setting.search('accent');

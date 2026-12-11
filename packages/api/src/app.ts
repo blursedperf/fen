@@ -576,8 +576,6 @@ export interface AppConfig {
 		left: { panels: string[]; active: string | null; collapsed: boolean; width: number };
 		right: { panels: string[]; active: string | null; collapsed: boolean; width: number };
 	};
-	/** The title bar: 'hidden' (window buttons in Fen's top bar) or 'native' (the system's). Applies on restart. */
-	windowFrame: 'hidden' | 'native';
 	/** Height as a fraction of the window (0.2–0.8). */
 	docketHeight: number;
 	/** The top tray's width: 'readable' (the editor's readable line length, centred) or 'window' (edge to edge). */
@@ -621,9 +619,17 @@ export function chosenSettings(config: AppConfig): Partial<AppConfig> & { settin
 	return out as Partial<AppConfig> & { settingsFormat: number };
 }
 
+/**
+ * Settings that once were saved in each pond but belong to the device: the title bar is the window's, made before any
+ * pond opens, so it is kept in the app's own settings (host.app.setConfig). A pond's old value is not read as a pond
+ * setting (moveDeviceSettings carries it across once).
+ */
+const DEVICE_SETTINGS = ['windowFrame'] as const;
+
 /** Read a settings file's values over the defaults, dropping retired defaults from files of the old format. */
 export function readSettings(saved: Partial<AppConfig> & { settingsFormat?: number }): AppConfig {
 	const { settingsFormat, ...values } = saved;
+	for (const k of DEVICE_SETTINGS) delete (values as Record<string, unknown>)[k];
 	if ((settingsFormat ?? 1) < SETTINGS_FORMAT) {
 		for (const [k, old] of Object.entries(RETIRED_DEFAULTS)) {
 			const v = (values as Record<string, unknown>)[k];
@@ -646,7 +652,6 @@ export const DEFAULT_CONFIG: AppConfig = {
 	spellcheckNames: true,
 	spellcheckLegal: true,
 	autoPairBrackets: false,
-	windowFrame: 'hidden',
 	newFileLocation: 'current',
 	newFileFolderPath: '',
 	attachmentFolder: 'attachments',
@@ -808,10 +813,28 @@ export class App extends Events {
 	// ---------------------------------------------------------------------------------------------
 	// Config
 
+	/**
+	 * The title bar chosen in this pond before it was a setting of the device (DEVICE_SETTINGS): taken across to the
+	 * app's settings once, when the app has none of its own yet. The pond's file loses it at its next save.
+	 */
+	private async moveDeviceSettings(saved: Record<string, unknown>): Promise<void> {
+		const getConfig = this.host?.app?.getConfig;
+		if (!getConfig || saved.windowFrame !== 'native') return;
+		try {
+			if ((await getConfig()).windowFrame === undefined) await this.host.app.setConfig({ windowFrame: 'native' });
+		} catch (e) {
+			console.error('Could not move the title bar setting', e);
+		}
+	}
+
 	async loadConfig(): Promise<void> {
 		const path = `${this.vault.configDir}/app.json`;
 		try {
-			if (await this.vault.adapter.exists(path)) this.config = readSettings(JSON.parse(await this.vault.adapter.read(path)) as Partial<AppConfig>);
+			if (await this.vault.adapter.exists(path)) {
+				const saved = JSON.parse(await this.vault.adapter.read(path)) as Partial<AppConfig>;
+				this.config = readSettings(saved);
+				await this.moveDeviceSettings(saved);
+			}
 		} catch (e) {
 			console.error('Could not read app settings', e);
 		}

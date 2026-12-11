@@ -312,17 +312,22 @@ class AppearanceTab extends SettingTab {
 			}));
 	}
 
+	/** The title bar: a setting of this computer, kept in the app's own settings (the window is made before any pond opens). */
 	private windowSettings(el: HTMLElement): void {
 		const { app } = this;
-		const c = app.config;
 		new Setting(el).setName('Window').setHeading();
 		const frame = new Setting(el).setName('Title bar')
-			.setDesc('Hidden: the window buttons sit in Fen\'s top bar, which moves the window. System: the title bar your system draws. Applies when Fen restarts.')
-			.addDropdown((d) => d.addOptions({ hidden: 'Hidden', native: 'System' }).setValue(c.windowFrame ?? 'hidden')
-				.onChange((v) => { void app.setConfig('windowFrame', v as 'hidden' | 'native').then(() => this.display()); }));
-		if ((c.windowFrame !== 'native') !== !!app.host.app.frameless && !app.host.app.isSmoke && app.host.app.relaunch) {
-			frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Fen to apply').onClick(() => { void app.host.app.relaunch?.(); }));
-		}
+			.setDesc('Hidden: the window buttons sit in Fen\'s top bar, which moves the window. System: the title bar your system draws. For every pond on this computer; applies when Fen restarts.');
+		frame.settingEl.addClass('mod-title-bar');
+		void app.host.app.getConfig().then((saved) => {
+			const chosen = saved.windowFrame === 'native' ? 'native' : 'hidden';
+			frame.addDropdown((d) => d.addOptions({ hidden: 'Hidden', native: 'System' }).setValue(chosen)
+				.onChange((v) => { void app.host.app.setConfig({ windowFrame: v }).then(() => this.display()); }));
+			// What the window has now differs from what is chosen: it applies on restart.
+			if ((chosen !== 'native') !== !!app.host.app.frameless && !app.host.app.isSmoke && app.host.app.relaunch) {
+				frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Fen to apply').onClick(() => { void app.host.app.relaunch?.(); }));
+			}
+		});
 	}
 
 	/** Top tray or collapsible sidebar, plus peek/pinned (a phone's Docket is always a sheet from the bottom). */

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The Title bar setting works again.** **Settings → Appearance → Title bar** was saved in the pond, where the app never looked, so choosing **System** had no effect after restarting. It's now a setting of the computer, kept in Fen's own settings for every pond, as the window is made before any pond opens. If you chose System in a pond before, Fen carries that choice across once, the next time that pond opens: restart Fen to see the system title bar.
+
 ## v1.5.0
 
 - **The question about a pond's own plugins can't be disguised.** While Fen asks whether to trust a pond's plugins, that pond's theme and CSS snippets are switched off, so they can't hide or relabel the buttons. Only Fen itself changes which ponds are trusted, and only for the pond that is open. **Settings → Plugins** now has **Stop trusting** for a trusted pond: its own plugins turn off until you say yes again.
