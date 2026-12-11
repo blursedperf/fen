@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Databases: the notes' names stay clear while a table scrolls sideways.** The column of names stays put as the rest of the table scrolls, but a thin strip at its left let the other cells show through as they passed, and the row under the pointer let them show through the names themselves. Now the strip is covered, and a hovered or selected name keeps its background, with the row's tint laid over it. This applies in a database's own tab and in one shown in a note.
+
 ## v1.6.1
 
 - **A test-run message that only works in test runs.** The message that ends one of Fen's own test runs (it saves a picture of the window, prints a report and quits) was taken at any time, from anything in the page, such as a plugin you have turned on. Now Fen ignores it unless it is in a test run and the message comes from its own window, so nothing can use it to quit Fen without saving or to save a picture of your notes.
