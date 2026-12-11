@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **The question about a pond's own plugins can't be disguised.** While Fen asks whether to trust a pond's plugins, that pond's theme and CSS snippets are switched off, so they can't hide or relabel the buttons. Only Fen itself changes which ponds are trusted, and only for the pond that is open. **Settings → Plugins** now has **Stop trusting** for a trusted pond: its own plugins turn off until you say yes again.
+- **Hotkeys files can't take keys away from typing.** Hotkeys saved in a pond (or for every pond) are read back only if the Hotkeys settings could have recorded them: no plain letters, no unknown keys. A command whose saved keys are all refused keeps its default, so the Jetty key can't be removed this way.
+- **Locked notes: a weakened lock file is refused.** If a pond's lock file asks for a weaker key than Fen ever makes, Fen says so and doesn't use it, rather than unlocking with it.
+- **A sturdier app.** Electron 45.7.0, with Chromium's latest security fixes. Fen's app can no longer be run as a plain Node program or with injected Node options, and it loads only its own checked app files. On macOS it asks for one fewer exception to the hardened runtime.
+- **Privacy page:** what syncing and plugins you trust can still carry away, though Fen itself never goes online.
+
 ## v1.4.1
 
 - **A pond's own plugins ask before they run.** Plugins kept inside a pond (in its `.fen/plugins` folder) no longer run just because the pond is opened. The first time a pond opens with plugins of its own turned on, Fen lists them and asks; **Keep them off** is the default and Fen asks again next time. Saying yes, or turning one on in **Settings → Plugins**, trusts that pond on this device. Fen's built-in plugins are not affected. Trust is kept in Fen's settings, never in the pond.
