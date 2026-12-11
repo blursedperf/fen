@@ -17,6 +17,7 @@ import { CONFIG_NAME, LEGACY_APP_NAMES, migrateUserData } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
 import { applyHomebaseLayout, hasHomebaseConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from './homebase-layout';
 import { fontsOnce } from './fonts';
+import { acceptsTestReport, fromMainWindow } from './senders';
 
 const APP_DIR = __dirname; // dist/
 const RENDERER_DIR = path.join(APP_DIR, 'renderer');
@@ -227,7 +228,7 @@ async function setVault(p: string | null) {
 
 function handle(channel: string, fn: (...args: any[]) => unknown) {
 	ipcMain.handle(channel, async (event, ...args) => {
-		if (!win || event.sender !== win.webContents) throw new Error('Unknown sender');
+		if (!fromMainWindow(event.sender, win)) throw new Error('Unknown sender');
 		return fn(...args);
 	});
 }
@@ -451,7 +452,11 @@ function registerIpc() {
 		}
 	});
 	handle('app:notices', () => fsp.readFile(path.join(APP_DIR, 'THIRD_PARTY_NOTICES.txt'), 'utf8').catch(() => ''));
-	ipcMain.on('smoke:report', (_e, report) => { void finishSmoke(report); });
+	// Ends a test run (and quits): only in one, and only from the main window.
+	ipcMain.on('smoke:report', (e, report) => {
+		if (!acceptsTestReport(SMOKE, e.sender, win)) return;
+		void finishSmoke(report);
+	});
 	// Screenshot mode: the renderer asks for a capture of the window as it is now.
 	ipcMain.handle('smoke:capture', async (_e, name: string) => {
 		if (!SMOKE || !win || !/^[a-z0-9-]+$/.test(name)) return null;
