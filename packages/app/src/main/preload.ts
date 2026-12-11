@@ -55,6 +55,7 @@ const bridge = {
 		setTitleBarColors: (color: string, symbol: string) => call('app:titleBarColors', { color, symbol }),
 		relaunch: () => call('app:relaunch'),
 		capture: (name: string) => call<string | null>('smoke:capture', name),
+		pointerAt: (x: number, y: number) => call<void>('smoke:pointer', x, y),
 		getConfig: () => call('app:getConfig'),
 		setConfig: (patch: Record<string, unknown>) => call('app:setConfig', patch),
 		setPondTrusted: (trusted: boolean) => call('app:setPondTrusted', trusted),

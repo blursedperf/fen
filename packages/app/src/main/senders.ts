@@ -9,10 +9,10 @@ export function fromMainWindow(sender: unknown, main: { webContents: unknown } |
 }
 
 /**
- * Whether to take a test run's report, which ends the run: it saves a screenshot of the window, prints the report and
- * quits at once. Outside a test run it is ignored, so nothing in the page can use it to quit Fen without saving or to
- * save a picture of the notes.
+ * Whether to take a request only test runs make: the report that ends one (it saves a screenshot of the window, prints
+ * the report and quits at once), or a move of the real pointer. Outside a test run they are ignored, so nothing in the
+ * page can use them to quit Fen without saving, save a picture of the notes, or move the pointer.
  */
-export function acceptsTestReport(testRun: boolean, sender: unknown, main: { webContents: unknown } | null | undefined): boolean {
+export function acceptsTestRequest(testRun: boolean, sender: unknown, main: { webContents: unknown } | null | undefined): boolean {
 	return testRun && fromMainWindow(sender, main);
 }
