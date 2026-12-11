@@ -11,6 +11,7 @@ Its dates (tasks, deadlines, reviews) were set around the day you first opened i
 - **The Jetty** is the way into everything. Press **⌘J** (Ctrl+P on Windows, Super+J on Linux) and type a note's name, a word inside a note, or a command. `?` in the Jetty lists every shortcut.
 - **Stashes** (a Jetty plank) shows the stashes and topics: here, Biology, History and Law. Stashes are the top folders, topics the folders inside them.
 - The **Fen tour** folder has a note for each part of Fen. The stashes, the reading list and the assignments are the notes a student would write.
+- The **Fen guide** folder is the whole guide from Fen's website, kept here so you can learn Fen offline: start at [[Fen guide]].
 
 ## A tour, and a checklist
 
@@ -27,6 +28,7 @@ Each row is one part of Fen: open the note and try what it says. After an update
 | Databases | [[Databases]] and [[Books.base]] | Tables of notes by their properties: filter, group, sort, edit values |
 | The Properties plank | The Jetty's **Properties** plank | Every property by kind, then its values, then the notes with each |
 | Tasks | [[Tasks]] | The Jetty's **Tasks** plank lists them overdue first; Space ticks one off |
+| Daily planner | The Jetty's **Daily** plank | Today's note, with its schedule and tasks; **Open daily planner** shows the day, week or month |
 | Flashcards | [[Flashcards]] | The Jetty's **Study** plank has decks due; Space shows the answer |
 | Outlines | [[Biology outline]] | `~membrane` in the Jetty finds a point with its branch |
 | Recordings | [[Week 3 lecture]] | The recording plays in the note; a timestamp jumps to it; ⌥T adds one |
@@ -37,12 +39,16 @@ Each row is one part of Fen: open the note and try what it says. After an update
 | Reading view | The book icon at the top of a note | The note as it reads, with the same embeds and databases |
 | Export | A note's menu | **Export to PDF** saves A4 pages beside the note |
 | Law and AGLC4 | [[About this section]] | Case briefs make flashcards; AGLC4 marks a citation's mistake |
+| Bluebook | [[Equal protection memo]] | US citations checked to the Bluebook; one mistake is marked |
+| The guide | [[Fen guide]] | How to use every part of Fen, offline |
 
 ## What is here
 
 - **Biology › Cells**: topic notes ([[Cell structure]], [[Mitochondria]], [[Photosynthesis]]), a lecture with its recording, and a revision outline.
 - **History › Industrial Revolution**: [[Steam power]], [[The factory system]], and notes on a sample PDF reading.
 - **Law › Torts**: case briefs and an essay with AGLC4 citations, for Fen's legal tools. See [[About this section]].
+- **Law › United States**: a memorandum cited to the Bluebook, for US law.
+- **Daily**: daily notes for yesterday, today and tomorrow, with a schedule, tasks and notes.
 - **Reading list**: books with their authors, genres, ratings and status, gathered in [[Books.base]].
 - **Assignments**: due dates and weights as properties, gathered in [[Assignments.base]].
 

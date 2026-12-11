@@ -5,7 +5,12 @@ import { afterAll, describe, expect, it } from 'vitest';
 // @ts-expect-error: a build script in plain JavaScript
 import { buildExample, lectureWav, readingPdf, samplePng } from '../example/build.mjs';
 import { parse as parseYaml } from 'yaml';
-import { fillExampleDates } from '../../api/src/example-dates';
+import { fillExampleDates, fillExamplePath } from '../../api/src/example-dates';
+// @ts-expect-error: a build script in plain JavaScript
+import { convertPage, guideNotes, headings, readSidebar, sitePath, slugify, unwrap, WEBSITE } from '../example/guide.mjs';
+import { analyseDocument } from '../../../plugins/bluebook/src/bluebook/document';
+import { noteEnabled as bluebookIn } from '../../../plugins/bluebook/src/scope';
+import { DEFAULT_SETTINGS as BLUEBOOK_DEFAULTS } from '../../../plugins/bluebook/src/settings';
 import { readBase, run } from '../../../plugins/database/src/base';
 import type { Row } from '../../../plugins/database/src/expr';
 import { EXAMPLE_MARKER, EXAMPLE_NAME, LEGACY_EXAMPLE_NAMES, exampleVersion, installExample } from '../src/main/example';
@@ -97,6 +102,48 @@ describe('the example pond', async () => {
 		expect(png.toString('latin1', 12, 16)).toBe('IHDR');
 	});
 
+	it('has daily notes for yesterday, today and tomorrow, named for their dates once opened', () => {
+		const daily = all.filter((f) => f.startsWith('Daily/')).sort();
+		expect(daily).toEqual(['Daily/{{example-date+0}}.md', 'Daily/{{example-date+1}}.md', 'Daily/{{example-date-1}}.md']);
+		expect(daily.map((f) => fillExamplePath(f, today)).sort()).toEqual(['Daily/2026-12-08.md', 'Daily/2026-12-09.md', 'Daily/2026-12-10.md']);
+		expect(frontmatter(filled('Daily/{{example-date+0}}.md')).date).toBe('2026-12-09');
+	});
+
+	it('has a US memo that Bluebook checks, with one mistake made on purpose, which AGLC4 and Bluebook each keep to', () => {
+		const path = 'Law/United States/Equal protection memo.md';
+		const memo = filled(path);
+		expect(frontmatter(memo).aglc).toBe(false);
+		const issues = analyseDocument(memo, { mode: 'bluepages', emphasis: 'italic', checkInline: true }).issues;
+		expect(issues.map((i) => [i.severity, memo.slice(i.from, i.to)])).toEqual([['error', 'v']]);
+		const settings = { ...BLUEBOOK_DEFAULTS, ...JSON.parse(readFileSync(join(out, '.fen/plugins/bluebook-citations/data.json'), 'utf8')) };
+		expect(bluebookIn(path, memo, settings)).toBe(true);
+		expect(bluebookIn('Law/Negligence essay.md', filled('Law/Negligence essay.md'), settings)).toBe(false);
+		const on = JSON.parse(readFileSync(join(out, '.fen/plugins.json'), 'utf8'));
+		expect(on).toEqual(expect.arrayContaining(['aglc-citations', 'bluebook-citations', 'task-docket', 'daily-planner', 'pomodoro-flashcards', 'whole-tree-search', 'database']));
+	});
+
+	it("has the website's guide, every page in the website's order, its section links pointing at headings that exist", async () => {
+		const { notes: guide, pictures } = await guideNotes();
+		expect(guide[0].name).toBe('Fen guide');
+		// Fen shows a note's name as its title: no page repeats it as a heading.
+		for (const g of guide) expect(g.text.startsWith('# '), g.name).toBe(false);
+		for (const g of guide) expect(all, g.name).toContain(`Fen guide/${g.name}.md`);
+		for (const p of pictures) expect(all, p).toContain(`Fen guide/pictures/${p}`);
+		expect(guide.map((g: { name: string }) => g.name)).toEqual(expect.arrayContaining(['02 Getting started', '12 Daily planner', '17 Bluebook citations']));
+		const byName = new Map<string, string>(guide.map((g: { name: string; text: string }) => [g.name, g.text]));
+		const broken: string[] = [];
+		for (const g of guide) {
+			const text = g.text.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+			for (const m of text.matchAll(/\[\[([^\]|#]+)#([^\]|]+)/g)) {
+				const target = byName.get(m[1]);
+				const found = target && [...headings(target).values()].some((h) => h.trim().toLowerCase() === m[2].trim().toLowerCase());
+				if (!found) broken.push(`${g.name}: ${m[0]}`);
+			}
+			for (const bad of ['{.shot}', '/screenshots/', '](./', '](/guide', '<div', ':::'].filter((b) => text.includes(b) && !(b === ':::' && /Estoppel :::/.test(text)))) broken.push(`${g.name}: ${bad}`);
+		}
+		expect(broken).toEqual([]);
+	});
+
 	it('opens on notes that exist', () => {
 		const layout = readFileSync(join(out, '.fen/workspace.json'), 'utf8');
 		for (const m of layout.matchAll(/"file": "([^"]+)"/g)) expect(all, m[1]).toContain(m[1]);
@@ -179,5 +226,73 @@ describe('installExample', () => {
 
 	it('refuses a source that is not the example', async () => {
 		await expect(installExample(join(tmp, 'nowhere'), join(tmp, 'docs3'))).rejects.toThrow(/missing/);
+	});
+});
+
+describe('the guide, from the website', () => {
+	it('reads the sidebar in order, and its anchors as VitePress makes them', () => {
+		const config = `sidebar: [ { text: 'Start', items: [ { text: 'Why Fen', link: '/why' }, ] }, { text: 'Using', items: [ { text: 'The Jetty', link: '/guide/jetty' } ] } ]`;
+		expect(readSidebar(config)).toEqual([
+			{ title: 'Start', pages: [{ title: 'Why Fen', path: '/why' }] },
+			{ title: 'Using', pages: [{ title: 'The Jetty', path: '/guide/jetty' }] },
+		]);
+		expect(slugify('Your notes on your Mac and iPhone (iCloud Drive)')).toBe('your-notes-on-your-mac-and-iphone-icloud-drive');
+		expect(slugify('The / menu')).toBe('the-menu');
+		expect(sitePath('./ponds#a', '/guide/jetty')).toEqual({ path: '/guide/ponds', hash: 'a' });
+		expect(sitePath('/why', '/guide/jetty')).toEqual({ path: '/why', hash: '' });
+		expect(sitePath('../download#checking', '/guide/jetty')).toEqual({ path: '/download', hash: 'checking' });
+		expect(sitePath('#here', '/guide/jetty')).toEqual({ path: '/guide/jetty', hash: 'here' });
+		expect(sitePath('https://example.com', '/guide/jetty')).toBeNull();
+	});
+
+	it('joins wrapped lines, but not lists, tables, headings or code', () => {
+		expect(unwrap('One\ntwo.\n\n- A\n  b\n- C\n\n| x |\n| y |\n# H\ntext\n```\na\nb\n```')).toBe('One two.\n\n- A b\n- C\n\n| x |\n| y |\n# H\ntext\n```\na\nb\n```');
+	});
+
+	it('makes links note links, pictures embeds and boxes quotes, and keeps code and pages it does not have as they are', () => {
+		const pages = new Map([
+			['/guide/ponds', { note: '06 Ponds and stashes', headings: new Map([['the-pond-plank', 'The **Pond** plank']]) }],
+		]);
+		const pictures = new Set<string>();
+		const page = [
+			'See [ponds](./ponds), [the plank](./ponds#the-pond-plank) and [downloads](/download#checking).',
+			'',
+			'Type `[x](./ponds)` to link.',
+			'',
+			'![The plank](/screenshots/32-docket-homebase.png){.shot}',
+			'',
+			'::: tip Try it',
+			'Press **⌘J**.',
+			':::',
+			'',
+			'::: v-pre',
+			'`{{date}}` is filled in.',
+			':::',
+			'',
+			'<div class="shots">',
+			'',
+			'```markdown',
+			'[x](./ponds)',
+			'```',
+		].join('\n');
+		expect(convertPage(page, '/guide/jetty', pages, pictures)).toBe([
+			`See [[06 Ponds and stashes|ponds]], [[06 Ponds and stashes#The **Pond** plank|the plank]] and [downloads](${WEBSITE}/download#checking).`,
+			'',
+			'Type `[x](./ponds)` to link.',
+			'',
+			'![[32-docket-homebase.png]]',
+			'',
+			'> **Try it**',
+			'>',
+			'> Press **⌘J**.',
+			'',
+			'`{{date}}` is filled in.',
+			'',
+			'```markdown',
+			'[x](./ponds)',
+			'```',
+		].join('\n'));
+		expect([...pictures]).toEqual(['32-docket-homebase.png']);
+		expect(() => convertPage('[x](./ponds#no-such-heading)', '/guide/jetty', pages, new Set())).toThrow(/no heading/);
 	});
 });

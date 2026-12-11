@@ -2,7 +2,7 @@
 tags: [law]
 ---
 
-Fen has tools for law students, and this section shows them: **case briefs** that make their own flashcards, a database of cases, and **AGLC4 citations** checked as you write. They are optional: the AGLC4 plugin is on in this pond, and off in a new one until you turn it on (Settings › Plugins), as is Bluebook, for US citations.
+Fen has tools for law students, and this section shows them: **case briefs** that make their own flashcards, a database of cases, and citations checked as you write, to **AGLC4** (Australia) and the **Bluebook** (United States). They are optional: both plugins are on in this pond, and off in a new one until you turn them on (Settings › Plugins). Here Bluebook is kept to the *United States* folder (Settings › Bluebook Citations › Active notes), so each checks only its own notes.
 
 - [[Donoghue v Stevenson]]: a case brief. The Jetty's **Outline** lists its Facts, Issues, Held, Ratio and Obiter, and adds a missing one. Its headings become flashcards.
 - [[Caparo Industries v Dickman]]: a brief still being written.
@@ -11,3 +11,4 @@ Fen has tools for law students, and this section shows them: **case briefs** tha
 - **Create AGLC4 example essay** (in the Jetty) makes a whole essay, with its page preview and export to Word.
 - **Cite** (in the Jetty) builds a citation from a form, puts it in as a footnote, copies it formatted for Word, and lists the source in *Authorities.md* at the top of the pond.
 - `/brief` and `/irac` insert a case brief or an IRAC answer.
+- [[Equal protection memo]]: Bluebook citations in the Bluepages style, with a mistake made on purpose. **Create example Bluebook paper** (in the Jetty) makes a whole paper, with a Table of Authorities and its US Letter page preview.

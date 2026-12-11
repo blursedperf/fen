@@ -77,16 +77,26 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return problems.length ? problems.join('; ') : true;
 	};
 
-	await check('every example date is filled in', async () => {
+	await check('every example date is filled in, in notes and their names', async () => {
 		const left: string[] = [];
 		for (const f of vault.getFiles()) {
-			if ((f.extension === 'md' || f.extension === 'base') && (await vault.read(f)).includes('{{example-date')) left.push(f.path);
+			if (f.path.includes('{{example-date')) left.push(f.path);
+			else if ((f.extension === 'md' || f.extension === 'base') && (await vault.read(f)).includes('{{example-date')) left.push(f.path);
 		}
 		return left.length ? `still to fill: ${left.join(', ')}` : true;
 	});
-	await check('every built-in plugin but Bluebook is on', async () => {
-		const off = ['aglc-citations', 'task-docket', 'pomodoro-flashcards', 'whole-tree-search', 'database'].filter((id) => !app.plugins.getPlugin(id));
+	await check('every built-in plugin is on', async () => {
+		const off = ['aglc-citations', 'bluebook-citations', 'task-docket', 'daily-planner', 'pomodoro-flashcards', 'whole-tree-search', 'database'].filter((id) => !app.plugins.getPlugin(id));
 		return off.length ? `off: ${off.join(', ')}` : true;
+	});
+	await check('The guide: its contents, and a page with its pictures', async () => {
+		const r = await note('Fen guide/Fen guide.md', 'guide');
+		if (r !== true) return r;
+		const view = await open('Fen guide/10 Appearance.md');
+		const pictures = () => [...view.containerEl.querySelectorAll<HTMLImageElement>('img')].filter((i) => i.complete && i.naturalWidth > 0).length;
+		const ok = await until(() => pictures() >= 1, 4000);
+		await shot('guide-appearance');
+		return ok ? true : 'no picture shown in the Appearance page';
 	});
 	await check('Start here: the tour and checklist', () => note('Start here.md', 'start-here'));
 	await check('Formatting: every kind of Markdown, with two words spelt wrong marked', async () => {
@@ -193,6 +203,19 @@ export async function runExampleCheck(app: App): Promise<void> {
 		docket.close(true);
 		return ok ? true : 'Biology outline not found';
 	});
+	await check("Daily planner: the Daily plank has today's note, and the planner opens", async () => {
+		docket.open({ panel: 'daily-planner:daily' });
+		const ok = await until(() => (document.querySelector('.docket-panel')?.textContent ?? '').includes('Torts tutorial'), 4000);
+		await shot('daily-plank');
+		docket.close(true);
+		if (!ok) return "today's schedule is not in the Daily plank";
+		app.commands.executeCommandById('daily-planner:open-planner');
+		const opened = await until(() => workspace.getLeavesOfType('daily-planner-view').length > 0, 4000);
+		await shot('daily-planner');
+		for (const l of workspace.getLeavesOfType('daily-planner-view')) l.detach();
+		await sleep(80);
+		return opened ? true : 'the planner did not open';
+	});
 	await check('Subjects: Biology, History and Law', async () => {
 		docket.open({ panel: 'core:subjects' });
 		const ok = await until(() => { const t = document.querySelector('.docket-panel')?.textContent ?? ''; return ['Biology', 'History', 'Law'].every((n) => t.includes(n)); }, 4000);
@@ -206,6 +229,15 @@ export async function runExampleCheck(app: App): Promise<void> {
 		const ok = await until(() => count() >= 1, 5000);
 		await shot('aglc-essay');
 		return ok ? true : 'no AGLC4 error counted in the status bar';
+	});
+	await check('Law: Bluebook finds the mistake made on purpose in the US memo, and leaves the AGLC4 essay alone', async () => {
+		await open('Law/United States/Equal protection memo.md');
+		const ok = await until(() => !!app.statusBarEl.querySelector('.bb-status-err'), 5000);
+		await shot('bluebook-memo');
+		await open('Law/Negligence essay.md');
+		const left = await until(() => !!app.statusBarEl.querySelector('.bb-status-off'), 3000);
+		if (!ok) return 'no Bluebook error counted in the status bar';
+		return left ? true : 'Bluebook checks the AGLC4 essay';
 	});
 	await check("A new pond's welcome note: properties of each kind and a database", async () => {
 		const welcome = await vault.create('Welcome (check).md', welcomeNote(todayIso()));
