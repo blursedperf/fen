@@ -117,6 +117,26 @@ describe('conflicts and remapping', () => {
 		await cmds.setHotkeys('a:new', null);
 		expect(cmds.hotkeysFor(cmds.findCommand('a:new')!)).toEqual([def]);
 	});
+	it('reads back only keys the Hotkeys settings could record: a file from elsewhere cannot take letters from typing', async () => {
+		const { cmds, files } = fakeApp();
+		const def = { modifiers: ['Mod' as const], key: 'j' };
+		cmds.addCommand({ id: 'a:jetty', name: 'J', hotkeys: [def], callback: () => 0 });
+		cmds.addCommand({ id: 'a:mixed', name: 'M', callback: () => 0 });
+		cmds.addCommand({ id: 'a:none', name: 'N', hotkeys: [def], callback: () => 0 });
+		cmds.addCommand({ id: 'a:f', name: 'F', callback: () => 0 });
+		files.set('.fen/hotkeys.json', JSON.stringify({
+			'a:jetty': [{ modifiers: [], key: 'a' }, { modifiers: ['Hyper'], key: 'b' }, { key: 'c' }, 'd'],
+			'a:mixed': [{ modifiers: [], key: 'e' }, { modifiers: ['Alt'], key: 'e' }],
+			'a:none': [],
+			'a:f': [{ modifiers: [], key: 'F5' }],
+		}));
+		await cmds.loadHotkeys();
+		expect(cmds.hotkeysFor(cmds.findCommand('a:jetty')!)).toEqual([def]);
+		expect(cmds.isCustomised('a:jetty')).toBe(false);
+		expect(cmds.hotkeysFor(cmds.findCommand('a:mixed')!)).toEqual([{ modifiers: ['Alt'], key: 'e' }]);
+		expect(cmds.hotkeysFor(cmds.findCommand('a:none')!)).toEqual([]);
+		expect(cmds.hotkeysFor(cmds.findCommand('a:f')!)).toEqual([{ modifiers: [], key: 'F5' }]);
+	});
 });
 
 describe('plugins', () => {

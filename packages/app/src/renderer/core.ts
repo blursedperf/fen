@@ -8,7 +8,7 @@ import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
 	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultDocketKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview,
-	commandLabel,
+	commandLabel, isRecordableHotkey,
 } from '@fen/api';
 import { registerDocket } from './docket';
 import { WhatsNewModal } from './whats-new';
@@ -353,9 +353,9 @@ function hotkeyFromEvent(e: KeyboardEvent): Hotkey | null {
 	if (e.shiftKey) modifiers.push('Shift');
 	const pressed = physicalKey(e);
 	const key = pressed.length === 1 ? pressed.toLowerCase() : pressed;
-	// Plain typing keys need a modifier; function keys and the like may stand alone.
-	if (modifiers.length === 0 && !/^F\d{1,2}$|^(Insert|Delete|Home|End|PageUp|PageDown)$/.test(key)) return null;
-	return { modifiers, key };
+	// Plain typing keys need a modifier; function keys and the like may stand alone (the rule hotkeys are read back by).
+	const h = { modifiers, key };
+	return isRecordableHotkey(h) ? h : null;
 }
 
 /** Turn `btn` into "Press keys…" until a hotkey is pressed (`done` gets it) or Esc or a click away cancels. */

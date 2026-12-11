@@ -6,7 +6,7 @@ import type { HostBridge, HostPluginInfo } from './host';
 import { MarkdownView } from './markdown-view';
 import { FileManager, MetadataCache } from './metadata';
 import type { Command, CommandContext, Hotkey, Plugin, PluginManifest } from './plugin';
-import { type KeyContext, eventString, formatHotkey as formatHotkeyFor, hotkeyString, reservedFor } from './keymap';
+import { type KeyContext, eventString, formatHotkey as formatHotkeyFor, hotkeyString, isRecordableHotkey, reservedFor } from './keymap';
 import { DocketRegistry } from './docket-registry';
 import { SearchService } from './search-service';
 import { LockService } from './lock/service';
@@ -73,8 +73,8 @@ export class Commands {
 	async loadHotkeys(): Promise<void> {
 		try {
 			if (await this.app.vault.adapter.exists(this.hotkeysPath)) {
-				const data = JSON.parse(await this.app.vault.adapter.read(this.hotkeysPath)) as Record<string, Hotkey[]>;
-				this.customKeys = Object.fromEntries(Object.entries(data).filter(([, v]) => Array.isArray(v)));
+				const data = JSON.parse(await this.app.vault.adapter.read(this.hotkeysPath)) as Record<string, unknown>;
+				this.customKeys = recordableKeys(data);
 			}
 		} catch {
 			console.error('Could not read the hotkeys file');
@@ -82,7 +82,7 @@ export class Commands {
 		try {
 			const getConfig = this.app.host?.app?.getConfig;
 			const app = getConfig ? (await getConfig()).hotkeys : null;
-			if (app && typeof app === 'object') this.appKeys = Object.fromEntries(Object.entries(app as Record<string, unknown>).filter((e): e is [string, Hotkey[]] => Array.isArray(e[1])));
+			if (app && typeof app === 'object') this.appKeys = recordableKeys(app as Record<string, unknown>);
 		} catch {
 			console.error('Could not read the app hotkeys');
 		}
@@ -297,6 +297,20 @@ class PondPluginsModal extends Modal {
 	override onClose(): void {
 		this.app.customCss.setPondCssSuspended(false);
 	}
+}
+
+/**
+ * Saved hotkeys, keeping only what the Hotkeys settings could have recorded (isRecordableHotkey). A list chosen
+ * empty stays empty (no keys); a list whose keys are all refused is dropped, so the command keeps its default.
+ */
+function recordableKeys(data: Record<string, unknown>): Record<string, Hotkey[]> {
+	const out: Record<string, Hotkey[]> = {};
+	for (const [id, list] of Object.entries(data)) {
+		if (!Array.isArray(list)) continue;
+		const keys = list.filter(isRecordableHotkey).map((h) => ({ modifiers: [...h.modifiers], key: h.key }));
+		if (keys.length || list.length === 0) out[id] = keys;
+	}
+	return out;
 }
 
 // -------------------------------------------------------------------------------------------------

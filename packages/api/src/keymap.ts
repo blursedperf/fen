@@ -28,6 +28,22 @@ const CODE_KEYS: Record<string, string> = {
  * another character, and Option+letter on macOS types a symbol (⌥K is ˚) or starts an accent, so those
  * are read from the physical key.
  */
+/** Keys a hotkey may use with no modifier: function keys and the like, which type nothing. */
+const STANDALONE_KEY = /^F\d{1,2}$|^(Insert|Delete|Home|End|PageUp|PageDown)$/;
+
+const MODIFIERS = new Set(['Mod', 'Ctrl', 'Meta', 'Shift', 'Alt']);
+
+/**
+ * Whether `h` is a hotkey the Hotkeys settings could have recorded: a key, with known modifiers, and a plain typing
+ * key only with one. A hotkeys file from elsewhere (a pond someone else made) cannot take letters away from typing.
+ */
+export function isRecordableHotkey(h: unknown): h is Hotkey {
+	if (!h || typeof h !== 'object') return false;
+	const { modifiers, key } = h as { modifiers?: unknown; key?: unknown };
+	if (typeof key !== 'string' || !key || !Array.isArray(modifiers) || !modifiers.every((m) => typeof m === 'string' && MODIFIERS.has(m))) return false;
+	return modifiers.length > 0 || STANDALONE_KEY.test(key);
+}
+
 export function physicalKey(e: { altKey: boolean; shiftKey: boolean; key: string; code?: string }): string {
 	if ((e.shiftKey || e.altKey) && e.code && CODE_KEYS[e.code] && !/^[a-z0-9]$/i.test(e.key)) return CODE_KEYS[e.code]!;
 	if (e.altKey && e.code && /^Key[A-Z]$/.test(e.code) && !/^[a-z]$/i.test(e.key)) return e.code.slice(3).toLowerCase();
