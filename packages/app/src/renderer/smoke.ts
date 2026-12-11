@@ -70,6 +70,61 @@ async function keyboardAway(): Promise<void> {
 	await until(() => !document.body.classList.contains('has-keyboard'), 3000);
 }
 
+/**
+ * In a database scrolled sideways, what shows beside and on its notes' names, which stay put: only their own column
+ * (or the background), in the strip to their left and on them, with the pointer over a row and with the keyboard on a
+ * name. Anything else is a cell scrolling past, showing through.
+ */
+async function namesCovered(app: App, root: HTMLElement, scroller: HTMLElement, label: string): Promise<string[]> {
+	const problems: string[] = [];
+	const cells = [...root.querySelectorAll<HTMLElement>('tbody td[data-col="file.name"]')];
+	if (!cells.length) return [`${label}: no names`];
+	const box = scroller.getBoundingClientRect();
+	// A colour's alpha, as Chromium writes it: rgb(…), rgba(…, a) or color(srgb … / a).
+	const opaque = (el: HTMLElement) => {
+		const c = getComputedStyle(el).backgroundColor;
+		const a = /\/\s*([\d.]+)\s*\)$/.exec(c)?.[1] ?? /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/.exec(c)?.[1];
+		return a === undefined ? c !== 'transparent' : Number(a) >= 0.999;
+	};
+	const strip = () => {
+		const seen = new Set<string>();
+		for (const cell of cells) {
+			const r = cell.getBoundingClientRect();
+			for (const y of [r.top + 2, r.top + r.height / 2, r.bottom - 2]) {
+				for (let x = Math.ceil(box.left); x <= r.left + 4; x++) {
+					const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('td, th');
+					if (hit && hit.dataset.col !== 'file.name') seen.add(`${Math.round(x - box.left)}px:${hit.dataset.col}`);
+				}
+			}
+		}
+		return [...seen];
+	};
+	// From a little way along to the far end: a column passes every pixel of the strip on the way.
+	const max = scroller.scrollWidth - scroller.clientWidth;
+	for (const x of [...new Set([8, 40, Math.round(max / 2), max - 20, max].filter((x) => x > 0 && x <= max))]) {
+		scroller.scrollLeft = x;
+		await sleep(20);
+		const left = strip();
+		if (left.length) { problems.push(`${label}: scrolled ${x}px, cells show left of the names at ${left.slice(0, 6).join(', ')}`); break; }
+	}
+	scroller.scrollLeft = Math.min(40, max);
+	await sleep(20);
+	if (!opaque(cells[0]!)) problems.push(`${label}: a name's background lets cells show through (${getComputedStyle(cells[0]!).backgroundColor})`);
+	const r = cells[0]!.getBoundingClientRect();
+	if (app.host.app.pointerAt) {
+		await app.host.app.pointerAt(r.left + r.width / 2, r.top + r.height / 2);
+		await sleep(60);
+		if (!cells[0]!.matches(':hover')) problems.push(`${label}: the pointer did not reach the row`);
+		else if (!opaque(cells[0]!)) problems.push(`${label}: with the pointer on its row, a name lets cells show through (${getComputedStyle(cells[0]!).backgroundColor})`);
+		await app.host.app.pointerAt(1, 1);
+	}
+	cells[0]!.focus({ preventScroll: true });
+	await sleep(30);
+	if (!opaque(cells[0]!)) problems.push(`${label}: a name with the keyboard lets cells show through (${getComputedStyle(cells[0]!).backgroundColor})`);
+	cells[0]!.blur();
+	return problems;
+}
+
 async function until(cond: () => boolean | Promise<boolean>, ms = 5000): Promise<boolean> {
 	const end = Date.now() + ms;
 	while (Date.now() < end) {
@@ -3351,6 +3406,9 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			for (const x of [4, 12, 40]) { scroller.scrollLeft = x; await sleep(20); moved.push(Math.round(cell() - start)); }
 			if (scroller.scrollLeft === 0) problems.push('the table did not scroll sideways');
 			else if (moved.some((d) => d !== 0)) problems.push(`the names moved as the table scrolled: ${moved.join(', ')}px`);
+			// Nothing scrolling past shows beside or through the names: not in the strip to their left, not on a row the
+			// pointer is over, not on a name with the keyboard.
+			problems.push(...await namesCovered(app, el, scroller, 'full'));
 			scroller.scrollLeft = 0;
 			scroller.style.width = width;
 		}
@@ -3626,6 +3684,21 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(100);
 		if (inline() !== drawn) problems.push('the block was drawn afresh after its own change');
 		if ((document.activeElement as HTMLElement | null)?.dataset.focusKey !== 'col-note.year') problems.push('the block lost the keyboard after its own change');
+		// Scrolled sideways in the note, nothing shows beside or through the names either.
+		{
+			const scroller = inline()?.querySelector<HTMLElement>('.database-scroll');
+			if (!scroller) problems.push('no scroller in the block');
+			else {
+				const width = scroller.style.width;
+				scroller.style.width = '150px';
+				scroller.scrollLeft = 60;
+				await sleep(40);
+				if (scroller.scrollLeft === 0) problems.push('the block did not scroll sideways');
+				problems.push(...await namesCovered(app, inline() as HTMLElement, scroller, 'in a note'));
+				scroller.scrollLeft = 0;
+				scroller.style.width = width;
+			}
+		}
 		const text = view.editor.getValue();
 		if (!/```base\n[\s\S]*property: note\.year[\s\S]*\n```\n\nAfter\n$/.test(text) || !text.startsWith('# Embeds\n\n![[Cases.base#Only HL]]\n')) problems.push(`block saved: ${JSON.stringify(text)}`);
 		// A value edited in the embed changes the note it belongs to.

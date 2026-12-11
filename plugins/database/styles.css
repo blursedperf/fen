@@ -119,14 +119,21 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table td.is-checkbox input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: var(--fen-blue); cursor: var(--cursor); }
 
 /* The notes' names stay in view while the table scrolls sideways. */
-/* They stick where they start, so they never move; a shadow of the background covers the strip of padding to
-   their left, so cells scrolling past do not show through it. */
+/* They stick where they start, so they never move. A block of the background covers the strip to their left (the
+   padding and the table's border), so cells scrolling past neither show nor can be clicked there. Their background
+   stays solid: the tint of the row the pointer is over, or of the cell with the keyboard, is laid over it, never in
+   place of it. */
 .database-table :is(td, th)[data-col="file.name"] {
+	--names-cover: calc(var(--space-4) + var(--border-width));
 	position: sticky; left: var(--border-width); z-index: 1; background: var(--background-primary);
-	box-shadow: calc(-1 * var(--space-4)) 0 0 var(--background-primary);
+}
+.database-table :is(td, th)[data-col="file.name"]::before {
+	content: ''; position: absolute; top: 0; bottom: calc(-1 * var(--border-width)); right: 100%;
+	width: var(--names-cover); background: var(--background-primary);
 }
 .database-table thead th[data-col="file.name"] { z-index: 2; }
-.database-table td[data-col="file.name"]:focus { background: var(--fen-selected), var(--background-primary); }
+.database-table tbody tr:hover > td[data-col="file.name"] { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--background-primary); }
+.database-table tbody tr > td[data-col="file.name"]:focus { background: linear-gradient(var(--fen-selected), var(--fen-selected)), var(--background-primary); }
 .database-group .database-group-toggle { position: sticky; left: var(--border-width); width: auto; }
 
 /* A list being edited: its chips, each with ×, and a field for the next item, wrapping within the cell. */
@@ -149,7 +156,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-view.is-embedded .database-scroll { min-height: 0; padding: var(--space-2); }
 .database-view.is-embedded .database-table { border: none; }
 .database-view.is-embedded .database-table thead th { top: calc(-1 * var(--space-2)); }
-.database-view.is-embedded .database-table :is(td, th)[data-col="file.name"] { left: 0; box-shadow: calc(-1 * var(--space-2)) 0 0 var(--background-primary); }
+.database-view.is-embedded .database-table :is(td, th)[data-col="file.name"] { left: 0; --names-cover: calc(var(--space-2) + var(--border-width)); }
 .database-view.is-embedded .database-group .database-group-toggle { left: 0; }
 /* The editor's "show the text" button sits clear of the toolbar's buttons. */
 .cm-code-block-widget.block-language-base .cm-embed-edit, .cm-media-embed:has(> .database-embed) .cm-embed-edit { top: auto; bottom: var(--space-3); }
