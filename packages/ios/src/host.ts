@@ -149,6 +149,7 @@ export function createHost(native: Native, info: HostInfo, events: NativeEvents)
 			frameless: false,
 			getConfig: () => call('app:getConfig'),
 			setConfig: (patch) => call('app:setConfig', patch),
+			setPondTrusted: (trusted) => call('app:setPondTrusted', trusted),
 			recentVaults: () => call('app:recent'),
 			forgetVault: (path) => call('app:forgetVault', path),
 			openExample: () => call('app:openExample'),

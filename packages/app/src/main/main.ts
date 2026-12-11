@@ -53,6 +53,9 @@ protocol.registerSchemesAsPrivileged([
 // -------------------------------------------------------------------------------------------------
 // App settings (outside any vault): recent vaults.
 
+/** The app-wide settings the page may change with app:setConfig. Anything else is the main process's own. */
+const PAGE_SETTINGS = new Set(['hotkeys', 'homebaseTemplates', 'windowFrame']);
+
 interface Recent { path: string; name: string; time: number; }
 interface MainConfig { recent: Recent[]; last: string | null; bookmarks?: Bookmarks; [key: string]: unknown; }
 
@@ -99,6 +102,15 @@ function inside(root: string, p: string): boolean {
 async function resolvePath(rel: unknown): Promise<string> {
 	if (!vaultRoot || !vaultReal) throw new Error('No vault is open');
 	return resolveInside(vaultRoot, vaultReal, rel);
+}
+
+/** Whether `p` is a pond the person chose before: the open one, a recent one, or one in Fen's iCloud folder. */
+function knownHomebase(p: unknown): boolean {
+	if (typeof p !== 'string' || !p || p.includes('\0')) return false;
+	const resolved = path.resolve(p);
+	return (!!vaultRoot && resolved === path.resolve(vaultRoot))
+		|| config.recent.some((r) => path.resolve(r.path) === resolved)
+		|| (!IN_SANDBOX && cloudHomebases(cloudHomebasesFolder()).some((h) => path.resolve(h.path) === resolved));
 }
 
 function toRel(abs: string): string {
@@ -308,7 +320,22 @@ function registerIpc() {
 
 	handle('app:getConfig', () => config);
 	// Test runs (smoke, screenshots, benchmark) change settings in memory only: never the user's own file.
-	handle('app:setConfig', async (patch: Record<string, unknown>) => { Object.assign(config, patch); if (!SMOKE) await saveConfig(); });
+	handle('app:setConfig', async (patch: Record<string, unknown>) => {
+		// Only the app-wide settings the page keeps here. Recent ponds, their access and which ponds are trusted are the
+		// main process's own (app:setPondTrusted), so no script in the page can rewrite them.
+		const keys = patch && typeof patch === 'object' ? Object.keys(patch) : [];
+		const refused = keys.filter((k) => !PAGE_SETTINGS.has(k));
+		if (refused.length) throw new Error(`Not a setting the page can change: ${refused.join(', ')}`);
+		for (const k of keys) config[k] = patch[k];
+		if (!SMOKE) await saveConfig();
+	});
+	// Trust the open pond's own plugins on this device, or stop: only the pond that is open, never another.
+	handle('app:setPondTrusted', async (trusted: unknown) => {
+		if (!vaultRoot) throw new Error('No pond is open');
+		const list = Array.isArray(config.trustedPonds) ? config.trustedPonds.filter((p): p is string => typeof p === 'string' && p !== vaultRoot) : [];
+		config.trustedPonds = trusted === true ? [...list, vaultRoot] : list;
+		if (!SMOKE) await saveConfig();
+	});
 	// Recent homebases, newest first; a folder that has gone is listed as missing so it can be removed.
 	// Recent homebases, then any in the iPhone app's iCloud folder that are not among them yet (made on the iPhone).
 	handle('app:recent', () => {
@@ -356,6 +383,8 @@ function registerIpc() {
 		return true;
 	});
 	handle('app:openVault', async (p: string) => {
+		// Only a pond the person chose before: one in the recent list or Fen's iCloud folder (the picker adds new ones).
+		if (!knownHomebase(p)) return false;
 		if (!regainAccess(config.bookmarks ??= {}, path.resolve(p)) || !(await statOf(p))) return false;
 		await openVaultAndReload(p);
 		return true;
@@ -367,10 +396,7 @@ function registerIpc() {
 			dir = vaultRoot;
 		} else if (typeof target === 'string' && !target.includes('\0')) {
 			const resolved = path.resolve(target);
-			const known = (vaultRoot && resolved === vaultRoot)
-				|| config.recent.some((r) => path.resolve(r.path) === resolved)
-				|| (!IN_SANDBOX && cloudHomebases(cloudHomebasesFolder()).some((h) => path.resolve(h.path) === resolved));
-			if (known && regainAccess(config.bookmarks ??= {}, resolved)) dir = resolved;
+			if (knownHomebase(resolved) && regainAccess(config.bookmarks ??= {}, resolved)) dir = resolved;
 		}
 		if (!dir) return { ok: false, nudged: false, filesChecked: 0, failed: 0 };
 		return nudgeHomebase(dir);

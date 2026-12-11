@@ -52,7 +52,9 @@ final class Channels {
 	#endif
 
 	/** Channels answered later, on the main thread (they show something first). */
-	static let later: Set<String> = ["app:chooseVault", "app:printToPdf", "app:shareFile", "smoke:capture"]
+	/** The app-wide settings the page may change with app:setConfig. */
+	static let pageSettings: Set<String> = ["hotkeys", "homebaseTemplates", "windowFrame"]
+		static let later: Set<String> = ["app:chooseVault", "app:printToPdf", "app:shareFile", "smoke:capture"]
 	/** Channels that change which homebase is open, or touch UIKit: answered on the main thread. */
 	static let mainThread: Set<String> = ["clipboard:readText", "clipboard:writeText", "app:quit-ready", "app:recent", "app:openVault", "app:forgetVault", "app:openExample", "app:showItemInFolder", "app:coverInBackground"]
 	/** The most a new homebase's panels file may hold. */
@@ -124,9 +126,21 @@ final class Channels {
 			return config()
 		case "app:setConfig":
 			let patch = try arg(args, 0, [String: Any].self)
+			// Only the app-wide settings the page keeps here: which ponds are trusted changes through app:setPondTrusted.
+			let refused = patch.keys.filter { !Self.pageSettings.contains($0) }.sorted()
+			guard refused.isEmpty else { throw BridgeError("Not a setting the page can change: \(refused.joined(separator: ", "))") }
 			var c = config()
 			c.merge(patch) { _, new in new }
 			guard JSONSerialization.isValidJSONObject(c) else { throw BridgeError("Settings must be JSON") }
+			defaults.set(try JSONSerialization.data(withJSONObject: c), forKey: Self.configKey)
+			return NSNull()
+		case "app:setPondTrusted":
+			// Trust the open pond's own plugins on this device, or stop: only the pond that is open, never another.
+			let trusted = try arg(args, 0, Bool.self)
+			guard let location = homebases.current?.location else { throw BridgeError("No pond is open") }
+			var c = config()
+			let list = (c["trustedPonds"] as? [Any] ?? []).compactMap { $0 as? String }.filter { $0 != location }
+			c["trustedPonds"] = trusted ? list + [location] : list
 			defaults.set(try JSONSerialization.data(withJSONObject: c), forKey: Self.configKey)
 			return NSNull()
 		case "spell:dictionary":

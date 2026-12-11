@@ -276,11 +276,32 @@ final class ChannelsTests: XCTestCase {
 	}
 
 	func testSettingsMergeAndPersist() throws {
-		_ = try channels().answer("app:setConfig", [["a": 1, "b": ["c": true]]])
-		_ = try channels().answer("app:setConfig", [["a": 2]])
+		_ = try channels().answer("app:setConfig", [["hotkeys": 1, "homebaseTemplates": ["c": true]]])
+		_ = try channels().answer("app:setConfig", [["hotkeys": 2]])
 		let c = try channels().answer("app:getConfig", []) as? [String: Any]
-		XCTAssertEqual(c?["a"] as? Int, 2)
-		XCTAssertEqual((c?["b"] as? [String: Bool])?["c"], true)
+		XCTAssertEqual(c?["hotkeys"] as? Int, 2)
+		XCTAssertEqual((c?["homebaseTemplates"] as? [String: Bool])?["c"], true)
+	}
+
+	func testThePageCannotChangeWhichPondsAreTrustedExceptForTheOpenOne() throws {
+		let c = channels()
+		XCTAssertThrowsError(try c.answer("app:setConfig", [["trustedPonds": ["/anywhere"]]]))
+		XCTAssertThrowsError(try c.answer("app:setConfig", [["hotkeys": 1, "somethingElse": 2]]))
+		XCTAssertNil((try c.answer("app:getConfig", []) as? [String: Any])?["somethingElse"], "a refused patch changes nothing")
+		XCTAssertThrowsError(try c.answer("app:setPondTrusted", [true]), "no pond is open")
+
+		let folder = root.appendingPathComponent("Picked/Trusted")
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		c.chooseFolder = { done in done(folder) }
+		var result: Result<Any, Error>?
+		c.answerLater("app:chooseVault", [false, "legal", NSNull()]) { result = $0 }
+		XCTAssertEqual(try result?.get() as? Bool, true)
+		let location = try XCTUnwrap(((try c.answer("host:info", []) as? [String: Any])?["vault"] as? [String: Any])?["path"] as? String)
+		_ = try c.answer("app:setPondTrusted", [true])
+		_ = try c.answer("app:setPondTrusted", [true])
+		XCTAssertEqual((try c.answer("app:getConfig", []) as? [String: Any])?["trustedPonds"] as? [String], [location])
+		_ = try c.answer("app:setPondTrusted", [false])
+		XCTAssertEqual((try c.answer("app:getConfig", []) as? [String: Any])?["trustedPonds"] as? [String], [])
 	}
 
 	func testPluginsAndExampleFiles() throws {

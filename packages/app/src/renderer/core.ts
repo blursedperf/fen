@@ -522,6 +522,13 @@ class PluginsTab extends SettingTab {
 				this.display();
 			}));
 		}
+		// A pond trusted on this device: its own plugins run. Taking it back turns them off until asked again.
+		void pm.isPondTrusted().then((trusted) => {
+			if (!trusted || !el.isConnected) return;
+			new Setting(el).setName('This pond is trusted on this device')
+				.setDesc("Its own plugins (those in its plugins folder) may run here. Stop trusting it to turn them off; Fen asks again the next time the pond opens.")
+				.addButton((b) => b.setButtonText('Stop trusting').setWarning().onClick(async () => { await pm.distrustPond(); this.display(); }));
+		});
 		new Setting(el).setName('Plugins folder').setDesc(`${this.app.vault.configDir}/plugins`)
 			.addButton((b) => b.setButtonText('Reload list').onClick(async () => { await pm.loadManifests(); this.display(); }));
 	}

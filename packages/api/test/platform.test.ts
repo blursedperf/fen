@@ -95,7 +95,11 @@ describe("a pond's own plugins", () => {
 				vault: { path: '/Users/me/Ponds/Shared', name: 'Shared' },
 				app: {
 					getConfig: async () => ({ ...config }),
-					setConfig: async (patch: Record<string, unknown>) => { Object.assign(config, patch); },
+					setConfig: async () => { throw new Error('the trusted list is not the page\'s to write'); },
+					setPondTrusted: async (on: boolean) => {
+						const list = (Array.isArray(config.trustedPonds) ? config.trustedPonds : []).filter((p) => p !== '/Users/me/Ponds/Shared');
+						config.trustedPonds = on ? [...list, '/Users/me/Ponds/Shared'] : list;
+					},
 				},
 				plugins: {
 					list: async () => [
@@ -143,6 +147,17 @@ describe("a pond's own plugins", () => {
 		const other = await makeManager(JSON.stringify(['theirs']), ['/Users/me/Ponds/Other', 7]);
 		await other.pm.initialize();
 		expect(other.enabled).toEqual([]);
+	});
+
+	it('stop running, and wait to be asked again, when the pond is no longer trusted', async () => {
+		const { pm, files, config } = await makeManager(JSON.stringify(['task-docket', 'theirs']), ['/Users/me/Ponds/Shared']);
+		await pm.initialize();
+		expect([...pm.enabledPlugins]).toEqual(['task-docket', 'theirs']);
+		await pm.distrustPond();
+		expect([...pm.enabledPlugins]).toEqual(['task-docket']);
+		expect(pm.waitingForTrust).toEqual(['theirs']);
+		expect(config.trustedPonds).toEqual([]);
+		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['task-docket', 'theirs']);
 	});
 
 	it('turning one on in Settings trusts the pond', async () => {

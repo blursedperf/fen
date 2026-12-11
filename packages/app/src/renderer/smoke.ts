@@ -841,15 +841,20 @@ export async function runSmoke(app: App): Promise<void> {
 		const pm = app.plugins;
 		await pm.loadManifests();
 		if (pm.source('trust-check') !== 'vault') problems.push(`the plugin is listed as ${pm.source('trust-check')}`);
-		const trustedBefore = (await app.host.app.getConfig()).trustedPonds;
 		if (await pm.isPondTrusted()) problems.push('the smoke pond was already trusted');
 		pm.waitingForTrust = ['trust-check'];
 		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push('the plugin ran before the pond was trusted');
 		await pm.trustAndEnableWaiting();
 		if (!(globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push(`the plugin did not run once trusted (${pm.loadError('trust-check')})`);
 		if (!(await pm.isPondTrusted())) problems.push('the pond is not trusted after saying yes');
+		let refused = false;
+		try { await app.host.app.setConfig({ trustedPonds: ['/anywhere'] }); } catch { refused = true; }
+		if (!refused) problems.push('the page could write the trusted list');
+		await pm.distrustPond();
+		if (await pm.isPondTrusted()) problems.push('the pond is still trusted after stopping');
+		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck && pm.enabledPlugins.has('trust-check')) problems.push('the plugin stayed on after trust was taken back');
+		pm.waitingForTrust = [];
 		await pm.disablePluginAndSave('trust-check');
-		await app.host.app.setConfig({ trustedPonds: trustedBefore });
 		await app.vault.adapter.rmdir(dir, true);
 		await pm.loadManifests();
 		return problems.length === 0 || problems.join('; ');
@@ -2122,6 +2127,29 @@ export async function runSmoke(app: App): Promise<void> {
 		await css.setSnippetEnabled('wide', false);
 		await css.setSnippetEnabled('remote', false);
 		return (applied && !loaded && refused.includes('url(https')) || `applied=${applied} loaded=${loaded} refused=${refused}`;
+	});
+	await check("the question whether to trust a pond's plugins is drawn without the pond's own CSS", async () => {
+		const css = app.customCss;
+		const problems: string[] = [];
+		await vault.adapter.write(`${css.snippetsFolder}/hide-buttons.css`, '.modal-button-container { display: none !important; }');
+		await css.load();
+		await css.setSnippetEnabled('hide-buttons', true);
+		const style = () => document.querySelector('style[data-snippet="hide-buttons"]');
+		if (!style()) problems.push('the snippet did not load to begin with');
+		app.plugins.waitingForTrust = ['not-a-real-plugin'];
+		const modal = app.plugins.askToTrust();
+		await sleep(30);
+		const row = modal.contentEl.querySelector<HTMLElement>('.modal-button-container');
+		if (style()) problems.push("the pond's snippet stayed on while the question was open");
+		if (!row || getComputedStyle(row).display === 'none') problems.push('the buttons were hidden');
+		if (document.activeElement?.textContent !== 'Keep them off') problems.push(`focus was on ${document.activeElement?.textContent}`);
+		modal.close();
+		app.plugins.waitingForTrust = [];
+		await sleep(30);
+		if (!style()) problems.push('the snippet did not come back after the question closed');
+		await css.setSnippetEnabled('hide-buttons', false);
+		await vault.adapter.remove(`${css.snippetsFolder}/hide-buttons.css`);
+		return problems.length === 0 || problems.join('; ');
 	});
 	await check('CSS theme from a starter template', async () => {
 		const css = app.customCss;

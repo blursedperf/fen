@@ -57,6 +57,7 @@ const bridge = {
 		capture: (name: string) => call<string | null>('smoke:capture', name),
 		getConfig: () => call('app:getConfig'),
 		setConfig: (patch: Record<string, unknown>) => call('app:setConfig', patch),
+		setPondTrusted: (trusted: boolean) => call('app:setPondTrusted', trusted),
 		recentVaults: () => call('app:recent'),
 		chooseVault: (create?: boolean, layout?: 'legal' | 'generic' | { panels: string; folders?: string[] }) => call('app:chooseVault', !!create, layout ?? 'generic'),
 		openVault: (p: string) => call('app:openVault', p),

@@ -279,6 +279,8 @@ class PondPluginsModal extends Modal {
 		this.setTitle('Turn on this pond\'s own plugins?');
 	}
 	override onOpen(): void {
+		// Drawn as Fen draws it: the pond's own CSS could otherwise hide "Keep them off" or relabel the buttons.
+		this.app.customCss.setPondCssSuspended(true);
 		const pm = this.app.plugins;
 		const names = pm.waitingForTrust.map((id) => pm.manifests[id]?.name ?? id);
 		this.contentEl.createEl('p', { text: `This pond comes with ${names.length === 1 ? 'a plugin' : `${names.length} plugins`} of its own, set to run when it opens:` });
@@ -291,6 +293,9 @@ class PondPluginsModal extends Modal {
 		const yes = row.createEl('button', { cls: 'mod-warning', text: 'Trust this pond and turn them on' });
 		yes.addEventListener('click', () => { this.close(); void pm.trustAndEnableWaiting(); });
 		window.setTimeout(() => no.focus(), 0);
+	}
+	override onClose(): void {
+		this.app.customCss.setPondCssSuspended(false);
 	}
 }
 
@@ -370,12 +375,26 @@ export class PluginManager {
 		return Array.isArray(list) && list.includes(key);
 	}
 
-	/** Let this pond's own plugins run on this device from now on. */
+	/** Let this pond's own plugins run on this device from now on (the host keeps the list, for the open pond only). */
 	async trustPond(): Promise<void> {
-		const key = this.pondKey();
-		if (!key || await this.isPondTrusted()) return;
-		const list = (await this.app.host.app.getConfig()).trustedPonds;
-		await this.app.host.app.setConfig({ trustedPonds: [...(Array.isArray(list) ? list.filter((p): p is string => typeof p === 'string') : []), key] });
+		if (!this.pondKey() || await this.isPondTrusted()) return;
+		await this.app.host.app.setPondTrusted(true);
+	}
+
+	/** Stop trusting this pond on this device: its own plugins turn off and wait to be asked about again. */
+	async distrustPond(): Promise<void> {
+		const fromPond = [...this.enabledPlugins].filter((id) => this.info[id]?.source === 'vault');
+		for (const id of fromPond) await this.disablePlugin(id);
+		this.waitingForTrust = [...new Set([...this.waitingForTrust, ...fromPond])];
+		await this.app.host.app.setPondTrusted(false);
+		await this.save();
+	}
+
+	/** Ask whether to trust this pond and turn on its plugins that are waiting (PondPluginsModal). */
+	askToTrust(): Modal {
+		const modal = new PondPluginsModal(this.app);
+		modal.open();
+		return modal;
 	}
 
 	/** Trust this pond, then turn on the plugins that were waiting for it. */
@@ -928,7 +947,7 @@ export class App extends Events {
 		await this.workspace.loadLayout(layout);
 		this.workspace.setLayoutReady();
 		// Plugins kept in a pond not trusted here wait for its owner's yes (PluginManager.waitingForTrust).
-		if (this.plugins.waitingForTrust.length) new PondPluginsModal(this).open();
+		if (this.plugins.waitingForTrust.length) this.plugins.askToTrust();
 		done('layout');
 		// The search index builds in the background (the notes' text is already in memory).
 		void this.search.build();

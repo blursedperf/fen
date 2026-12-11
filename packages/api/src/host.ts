@@ -126,7 +126,10 @@ export interface HostBridge {
 	plugins: { list(): Promise<HostPluginInfo[]> };
 	app: {
 		getConfig(): Promise<Record<string, unknown>>;
+		/** Change app-wide settings: only hotkeys, homebaseTemplates and windowFrame; the host refuses other keys. */
 		setConfig(patch: Record<string, unknown>): Promise<void>;
+		/** Trust the open pond's own plugins on this device (listed in `trustedPonds`), or stop; never another pond. */
+		setPondTrusted(trusted: boolean): Promise<void>;
 		/** Recent homebases, newest first: `missing` when the folder is gone, `current` for the open one. */
 		recentVaults(): Promise<{ path: string; name: string; time: number; missing?: boolean; current?: boolean }[]>;
 		/** Take a homebase off the recent list (the folder is not touched). */
