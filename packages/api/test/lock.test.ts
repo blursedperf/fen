@@ -1,8 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { SealError, changePassphrase, createLock, isSealed, normaliseRecoveryKey, open, recover, seal, toBase64, unlockWithPassphrase } from '../src/lock/crypto';
+import { SealError, WeakLockError, changePassphrase, createLock, isSealed, normaliseRecoveryKey, open, recover, seal, toBase64, unlockWithPassphrase } from '../src/lock/crypto';
 
 // Few iterations in tests (the real count is 600,000); the code path is the same.
 const IT = 1000;
+
+describe('a weakened lock file', () => {
+	it('is refused, not used, by unlock, recovery and a new passphrase', async () => {
+		const { lock, recoveryKey } = await createLock('p', IT);
+		const weak = { ...lock, kdf: { ...lock.kdf, iterations: 1 } };
+		await expect(unlockWithPassphrase(weak, 'p', IT)).rejects.toBeInstanceOf(WeakLockError);
+		await expect(recover(weak, recoveryKey, 'q', IT)).rejects.toBeInstanceOf(WeakLockError);
+		await expect(changePassphrase(weak, 'p', 'q', IT)).rejects.toBeInstanceOf(WeakLockError);
+		await expect(unlockWithPassphrase({ ...lock, kdf: { ...lock.kdf, iterations: '600000' as never } }, 'p', IT)).rejects.toBeInstanceOf(WeakLockError);
+		// Fen's own count is the floor outside tests.
+		await expect(unlockWithPassphrase(lock, 'p')).rejects.toThrow(/at least 600,000/);
+	});
+});
 
 describe('locking: keys', () => {
 	it('sets up with a passphrase and a recovery key, and unlocks with the right passphrase only', async () => {
@@ -10,28 +23,28 @@ describe('locking: keys', () => {
 		expect(recoveryKey).toMatch(/^([A-Z2-9]{5}-){7}[A-Z2-9]{5}$/);
 		expect(JSON.stringify(lock)).not.toContain('correct horse');
 		const sealed = await seal(key, 'secret');
-		const again = await unlockWithPassphrase(lock, 'correct horse');
+		const again = await unlockWithPassphrase(lock, 'correct horse', IT);
 		expect(again).not.toBeNull();
 		expect(await open(again!, sealed)).toBe('secret');
-		expect(await unlockWithPassphrase(lock, 'wrong')).toBeNull();
+		expect(await unlockWithPassphrase(lock, 'wrong', IT)).toBeNull();
 	});
 	it('recovers with the recovery key (typed loosely) and sets a new passphrase', async () => {
 		const { lock, key, recoveryKey } = await createLock('first', IT);
 		const sealed = await seal(key, 'kept');
 		const typed = recoveryKey.toLowerCase().replace(/-/g, ' ');
 		expect(normaliseRecoveryKey(typed)).toBe(recoveryKey);
-		const r = await recover(lock, typed, 'second');
+		const r = await recover(lock, typed, 'second', IT);
 		expect(r).not.toBeNull();
 		expect(await open(r!.key, sealed)).toBe('kept');
-		expect(await unlockWithPassphrase(r!.lock, 'second')).not.toBeNull();
-		expect(await unlockWithPassphrase(r!.lock, 'first')).toBeNull();
-		expect(await recover(lock, 'AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA', 'x')).toBeNull();
+		expect(await unlockWithPassphrase(r!.lock, 'second', IT)).not.toBeNull();
+		expect(await unlockWithPassphrase(r!.lock, 'first', IT)).toBeNull();
+		expect(await recover(lock, 'AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA', 'x', IT)).toBeNull();
 	});
 	it('changes the passphrase only with the old one', async () => {
 		const { lock } = await createLock('old', IT);
-		expect(await changePassphrase(lock, 'nope', 'new')).toBeNull();
-		const next = (await changePassphrase(lock, 'old', 'new'))!;
-		expect(await unlockWithPassphrase(next, 'new')).not.toBeNull();
+		expect(await changePassphrase(lock, 'nope', 'new', IT)).toBeNull();
+		const next = (await changePassphrase(lock, 'old', 'new', IT))!;
+		expect(await unlockWithPassphrase(next, 'new', IT)).not.toBeNull();
 	});
 });
 

@@ -95,8 +95,23 @@ async function importKey(raw: Bytes): Promise<CryptoKey> {
 	return subtle().importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
 
-/** The homebase key from the passphrase, or null when it is wrong. */
-export async function unlockWithPassphrase(lock: LockFile, passphrase: string): Promise<CryptoKey | null> {
+/** A lock file that asks for a weaker key than Fen makes: changed by something other than Fen, so it is not used. */
+export class WeakLockError extends Error {
+	constructor(iterations: unknown) {
+		super(`This pond's lock file asks for a weaker key than Fen ever makes (${String(iterations)} rounds instead of at least ${PBKDF2_ITERATIONS.toLocaleString('en-AU')}), so it may have been changed by someone else. Fen will not use it.`);
+		this.name = 'WeakLockError';
+	}
+}
+
+/** Refuse a lock file weaker than `min` rounds (or not a whole number of them). */
+function checkStrength(lock: LockFile, min: number): void {
+	const n = lock.kdf?.iterations;
+	if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < min) throw new WeakLockError(n);
+}
+
+/** The homebase key from the passphrase, or null when it is wrong. Throws WeakLockError for a weakened lock file. */
+export async function unlockWithPassphrase(lock: LockFile, passphrase: string, minIterations = PBKDF2_ITERATIONS): Promise<CryptoKey | null> {
+	checkStrength(lock, minIterations);
 	const raw = await unwrap(lock.passphrase, passphrase, lock.kdf.iterations);
 	if (!raw) return null;
 	const key = await importKey(raw);
@@ -105,7 +120,8 @@ export async function unlockWithPassphrase(lock: LockFile, passphrase: string): 
 }
 
 /** With the recovery key: the key, and a lock file re-wrapped for a new passphrase. Null when it is wrong. */
-export async function recover(lock: LockFile, recoveryKey: string, newPassphrase: string): Promise<{ lock: LockFile; key: CryptoKey } | null> {
+export async function recover(lock: LockFile, recoveryKey: string, newPassphrase: string, minIterations = PBKDF2_ITERATIONS): Promise<{ lock: LockFile; key: CryptoKey } | null> {
+	checkStrength(lock, minIterations);
 	const raw = await unwrap(lock.recovery, normaliseRecoveryKey(recoveryKey), lock.kdf.iterations);
 	if (!raw) return null;
 	const next: LockFile = { ...lock, passphrase: await wrap(raw, newPassphrase, lock.kdf.iterations) };
@@ -115,7 +131,8 @@ export async function recover(lock: LockFile, recoveryKey: string, newPassphrase
 }
 
 /** A new passphrase (the old one must be right). Null when the old one is wrong. */
-export async function changePassphrase(lock: LockFile, oldPassphrase: string, newPassphrase: string): Promise<LockFile | null> {
+export async function changePassphrase(lock: LockFile, oldPassphrase: string, newPassphrase: string, minIterations = PBKDF2_ITERATIONS): Promise<LockFile | null> {
+	checkStrength(lock, minIterations);
 	const raw = await unwrap(lock.passphrase, oldPassphrase, lock.kdf.iterations);
 	if (!raw) return null;
 	const next: LockFile = { ...lock, passphrase: await wrap(raw, newPassphrase, lock.kdf.iterations) };

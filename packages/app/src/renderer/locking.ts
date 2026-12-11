@@ -95,7 +95,9 @@ export class UnlockModal extends Modal {
 		const submit = async () => {
 			if (!this.pass) return;
 			say('Unlocking…');
-			if (await this.app.lock.unlock(this.pass)) { this.result = true; this.close(); return; }
+			try {
+				if (await this.app.lock.unlock(this.pass)) { this.result = true; this.close(); return; }
+			} catch (e) { say(e instanceof Error ? e.message : String(e)); return; }
 			say('That passphrase is not right.');
 			input.select();
 		};
@@ -137,7 +139,9 @@ class RecoverModal extends Modal {
 			if (this.a.length < MIN_PASSPHRASE) { say(`Use at least ${MIN_PASSPHRASE} characters for the new passphrase.`); return; }
 			if (this.a !== this.b) { say('The two passphrases are different.'); return; }
 			say('Checking…');
-			if (await this.app.lock.recover(this.key, this.a)) { this.result = true; this.close(); new Notice('Unlocked, with a new passphrase.'); return; }
+			try {
+				if (await this.app.lock.recover(this.key, this.a)) { this.result = true; this.close(); new Notice('Unlocked, with a new passphrase.'); return; }
+			} catch (e) { say(e instanceof Error ? e.message : String(e)); return; }
 			say('That recovery key is not right.');
 		};
 		secretField(contentEl, 'New passphrase', null, (v) => { this.a = v; }, () => undefined);
@@ -165,7 +169,9 @@ class ChangePassphraseModal extends Modal {
 			if (this.a.length < MIN_PASSPHRASE) { say(`Use at least ${MIN_PASSPHRASE} characters.`); return; }
 			if (this.a !== this.b) { say('The two new passphrases are different.'); return; }
 			say('Changing…');
-			if (await this.app.lock.changePassphrase(this.old, this.a)) { this.close(); new Notice('Passphrase changed. Your recovery key still works.'); return; }
+			try {
+				if (await this.app.lock.changePassphrase(this.old, this.a)) { this.close(); new Notice('Passphrase changed. Your recovery key still works.'); return; }
+			} catch (e) { say(e instanceof Error ? e.message : String(e)); return; }
 			say('The current passphrase is not right.');
 		};
 		const first = secretField(contentEl, 'Current passphrase', null, (v) => { this.old = v; }, () => undefined);

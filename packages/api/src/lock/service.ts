@@ -6,7 +6,7 @@
 import type { App } from '../app';
 import { Events } from '../events';
 import { TFile, TFolder, type TAbstractFile } from '../files';
-import { type LockFile, changePassphrase, createLock, isSealed, open, recover, seal, unlockWithPassphrase } from './crypto';
+import { type LockFile, PBKDF2_ITERATIONS, changePassphrase, createLock, isSealed, open, recover, seal, unlockWithPassphrase } from './crypto';
 
 /** Thrown when a locked note is read or written while the homebase is locked. Never names the note. */
 export class LockedError extends Error {
@@ -29,6 +29,8 @@ export class LockService extends Events implements VaultCrypt {
 	/** Asks the user to unlock (set by the app's interface); resolves true when unlocked. */
 	prompt: (() => Promise<boolean>) | null = null;
 	private iterations: number | undefined;
+	/** The weakest lock file used: the count Fen makes (tests make weaker ones, faster). */
+	private get minIterations(): number { return Math.min(this.iterations ?? PBKDF2_ITERATIONS, PBKDF2_ITERATIONS); }
 
 	constructor(private app: App, opts: { iterations?: number } = {}) {
 		super();
@@ -124,7 +126,7 @@ export class LockService extends Events implements VaultCrypt {
 
 	async unlock(passphrase: string): Promise<boolean> {
 		if (!this.lockFile) return false;
-		const key = await unlockWithPassphrase(this.lockFile, passphrase);
+		const key = await unlockWithPassphrase(this.lockFile, passphrase, this.minIterations);
 		if (!key) return false;
 		this.key = key;
 		this.trigger('unlocked');
@@ -133,7 +135,7 @@ export class LockService extends Events implements VaultCrypt {
 
 	async recover(recoveryKey: string, newPassphrase: string): Promise<boolean> {
 		if (!this.lockFile) return false;
-		const r = await recover(this.lockFile, recoveryKey, newPassphrase);
+		const r = await recover(this.lockFile, recoveryKey, newPassphrase, this.minIterations);
 		if (!r) return false;
 		this.lockFile = r.lock;
 		await this.save();
@@ -144,7 +146,7 @@ export class LockService extends Events implements VaultCrypt {
 
 	async changePassphrase(oldPassphrase: string, newPassphrase: string): Promise<boolean> {
 		if (!this.lockFile) return false;
-		const next = await changePassphrase(this.lockFile, oldPassphrase, newPassphrase);
+		const next = await changePassphrase(this.lockFile, oldPassphrase, newPassphrase, this.minIterations);
 		if (!next) return false;
 		this.lockFile = next;
 		await this.save();
