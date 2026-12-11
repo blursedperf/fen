@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.6.0
 
 - **Learn Fen offline.** The example pond (**Open example pond** in the Jetty) now has a **Fen guide** folder: the whole guide from Fen's website as notes, with its pictures, in the website's order, from *Getting started* to *Writing plugins*. Links between pages are note links, so it reads like the website without going online. Start at **Fen guide** in that folder.
 - **The example pond has every plugin on.** It now shows the **Daily Planner** (daily notes for yesterday, today and tomorrow, with a schedule, tasks and an unfinished task to carry over) and **Bluebook Citations** (a US memo in *Law › United States*, with a mistake made on purpose). Bluebook is kept to that folder and AGLC4 to the rest, so each checks only its own notes. An example pond you already have is kept; opening the example again makes the new one beside it.

@@ -117,7 +117,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **1.5.1**: the Title bar setting is kept in the app's own settings (where the window reads it), not the pond; a pond's old System choice moves across once. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.6.0**: the example pond has the website's guide as notes (Fen guide, built from site/ by example/guide.mjs) to learn Fen offline, and every plugin on: daily notes and a Bluebook US memo; guide pages for Daily Planner and Bluebook. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 
