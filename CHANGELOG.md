@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.6.2
 
 - **Daily Planner: the Today button stays inside the calendar.** With another day chosen, the month's name shortens ("Dec 2026") to leave room for Today, and the button that opens the week strip shows only in narrow sidebars, where there is a strip to open.
 - **The welcome note in a new pond is up to date.** It now explains templates (the Templates folder, Insert template…, New note from template…, Save as template… and `{{title}}`, `{{date}}`, `{{time}}` and `{{cursor}}`), the Jetty's `@` prefix, which plugins a Generic pond starts with (Task Docket and Daily Planner), and pond templates, and says the guide is in the example pond's Fen guide folder, which works offline.

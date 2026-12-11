@@ -117,7 +117,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **1.6.1**: the test-run report (smoke:report, which saves a screenshot and quits) is taken only in a test run and only from the main window (src/main/senders.ts). 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.6.2**: database names stay clear while a table scrolls sideways, the Daily Planner's Today button stays inside the calendar, a refreshed welcome note (with templates), and the example pond's Daily plank second. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 
