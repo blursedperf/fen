@@ -48,11 +48,17 @@ jobs:
             args: --win nsis --x64 --arm64
     runs-on: ${{ matrix.os }}
     env:
-      # Signing and notarising need all five secrets (docs/releasing-mac.md); until then the Mac build is signed ad
+      # Signing and notarising need all five secrets (docs/DEVELOPING.md, Signing); until then the Mac build is signed ad
       # hoc. Secrets cannot be read in a step's condition, so this says whether they are all there.
       MAC_SIGNING: ${{ (secrets.MAC_CERT_P12_BASE64 != '' && secrets.MAC_CERT_PASSWORD != '' && secrets.APPLE_API_KEY_P8 != '' && secrets.APPLE_API_KEY_ID != '' && secrets.APPLE_API_ISSUER != '') && 'yes' || '' }}
+      # Windows: signed with Azure Trusted Signing when all seven secrets are set (docs/DEVELOPING.md, Signing);
+      # until then unsigned, as before.
+      WIN_SIGNING: ${{ (secrets.AZURE_TENANT_ID != '' && secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_CLIENT_SECRET != '' && secrets.WIN_SIGN_ENDPOINT != '' && secrets.WIN_SIGN_ACCOUNT != '' && secrets.WIN_SIGN_PROFILE != '' && secrets.WIN_SIGN_PUBLISHER != '') && 'yes' || '' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          # The job holds the signing secrets: leave no GitHub token in the git config for anything it runs.
+          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
@@ -60,7 +66,10 @@ jobs:
       - name: Packaging tools (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libarchive-tools
-      - run: npm ci
+      # No install scripts here, where the signing secrets are: a compromised package most often runs its code at
+      # install. Nothing Fen packages needs them (esbuild's binary comes as an optional package; the others are for
+      # installers Fen does not make or for rebuilding what is prebuilt).
+      - run: npm ci --ignore-scripts
       - run: npm run build
       # macOS: signed with the Developer ID certificate and notarised by Apple when every secret is set, so Gatekeeper
       # opens it without a warning; without them, signed ad hoc as before.
@@ -82,13 +91,55 @@ jobs:
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          AZURE_TENANT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_SECRET || '' }}
+          WIN_SIGN_ENDPOINT: ${{ runner.os == 'Windows' && secrets.WIN_SIGN_ENDPOINT || '' }}
+          WIN_SIGN_ACCOUNT: ${{ runner.os == 'Windows' && secrets.WIN_SIGN_ACCOUNT || '' }}
+          WIN_SIGN_PROFILE: ${{ runner.os == 'Windows' && secrets.WIN_SIGN_PROFILE || '' }}
+          WIN_SIGN_PUBLISHER: ${{ runner.os == 'Windows' && secrets.WIN_SIGN_PUBLISHER || '' }}
         run: |
           if [ "$RUNNER_OS" = "macOS" ] && [ -z "$MAC_SIGNED" ]; then
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             npx electron-builder --config electron-builder.json --publish never ${{ matrix.args }} -c.mac.identity=- -c.mac.hardenedRuntime=false
+          elif [ "$RUNNER_OS" = "Windows" ] && [ "$WIN_SIGNING" = "yes" ]; then
+            npx electron-builder --config electron-builder.json --publish never ${{ matrix.args }} \
+              -c.win.azureSignOptions.endpoint="$WIN_SIGN_ENDPOINT" \
+              -c.win.azureSignOptions.codeSigningAccountName="$WIN_SIGN_ACCOUNT" \
+              -c.win.azureSignOptions.certificateProfileName="$WIN_SIGN_PROFILE" \
+              -c.win.azureSignOptions.publisherName="$WIN_SIGN_PUBLISHER"
           else
             npx electron-builder --config electron-builder.json --publish never ${{ matrix.args }}
           fi
+      - name: Signature (Windows)
+        if: runner.os == 'Windows' && env.WIN_SIGNING == 'yes'
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem packages/app/release/*.exe) + @(Get-ChildItem packages/app/release/win-unpacked/Fen.exe)
+          foreach ($f in $files) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            if ($s.Status -ne 'Valid') { throw "$($f.Name) is not signed: $($s.Status)" }
+            Write-Output "$($f.Name): signed by $($s.SignerCertificate.Subject)"
+          }
+      # The packaged app must start: its fuses, asar integrity check and (on macOS) hardened runtime are only in a
+      # packaged build. It runs its own checks offscreen; this needs the page to have loaded from the checked app.asar.
+      - name: Packaged app starts
+        shell: bash
+        working-directory: packages/app/release
+        run: |
+          case "$RUNNER_OS" in
+            macOS) app=mac/Fen.app/Contents/MacOS/Fen ;;
+            Windows) app=win-unpacked/Fen.exe ;;
+            Linux)
+              app=$(ls -d linux-*unpacked | head -1)/fen
+              sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+              sudo apt-get install -y xvfb > /dev/null
+              ;;
+          esac
+          if [ "$RUNNER_OS" = "Linux" ]; then run="xvfb-run -a $app"; else run="$app"; fi
+          out=$(timeout 300 $run --smoke 2>&1 || true)
+          echo "$out" | tail -n 60
+          echo "$out" | grep -q '"page loaded"' || { echo "::error::The packaged app did not start and load its page"; exit 1; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fen-${{ matrix.name }}

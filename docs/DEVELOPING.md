@@ -73,6 +73,44 @@ When the branch is ready: merge it into `master` and release, as `CLAUDE.md` (Re
 with `node scripts/set-version.mjs 0.27.0`; turn *Unreleased* in `CHANGELOG.md` into `## v0.27.0`, then tag. The tag
 publishes the installers and updates the website.
 
+## Signing
+
+The release workflow signs each platform's installers when that platform's secrets are all set in the repository
+(*Settings › Secrets and variables › Actions*). Without them it still builds, as before: the Mac app signed ad hoc,
+the Windows installers unsigned.
+
+**macOS** (Developer ID, then notarised by Apple), five secrets:
+
+| Secret | What |
+|---|---|
+| `MAC_CERT_P12_BASE64` | The *Developer ID Application* certificate and its key, exported as a `.p12`, then base64 |
+| `MAC_CERT_PASSWORD` | The `.p12`'s password |
+| `APPLE_API_KEY_P8` | An App Store Connect API key (the `.p8` file's text), for notarising |
+| `APPLE_API_KEY_ID` | That key's ID |
+| `APPLE_API_ISSUER` | Its issuer ID |
+
+**Windows** (Azure Trusted Signing, which Microsoft now calls Azure Artifact Signing), seven secrets. Set up a
+Trusted Signing account and a *public trust* certificate profile in Azure (identity validation takes a few days), and
+an app registration (service principal) with the *Trusted Signing Certificate Profile Signer* role on that account:
+
+| Secret | What |
+|---|---|
+| `AZURE_TENANT_ID` | The app registration's directory (tenant) ID |
+| `AZURE_CLIENT_ID` | Its application (client) ID |
+| `AZURE_CLIENT_SECRET` | A client secret for it |
+| `WIN_SIGN_ENDPOINT` | The account's endpoint, such as `https://eus.codesigning.azure.net/` |
+| `WIN_SIGN_ACCOUNT` | The Trusted Signing account's name |
+| `WIN_SIGN_PROFILE` | The certificate profile's name |
+| `WIN_SIGN_PUBLISHER` | The publisher name on the certificate (the validated organisation or person) |
+
+With them set, the workflow checks that every `.exe` it made has a valid signature before anything is uploaded.
+Signing reaches Microsoft's service from the build machine only; the app itself stays offline.
+
+The packaging jobs install with `npm ci --ignore-scripts` and keep no GitHub token, and every packaged app is
+started once (its own checks, offscreen) before upload, so its fuses, asar integrity check and macOS hardened
+runtime are tried on each platform. Run the workflow by hand on a branch (*Actions › Release › Run workflow*)
+to package and sign without publishing: the release step runs only for a tag.
+
 ## iPhone
 
 Builds go to TestFlight, which only the testers you add can install (the steps only the owner can do are in
