@@ -1,7 +1,7 @@
 # AGLC4 citations
 
 Fen comes with **AGLC4 Citations**, which writes and checks footnotes to the *Australian Guide to Legal
-Citation* (4th ed). It is on in every new pond (Settings → Plugins turns it off).
+Citation* (4th ed). It is off in a new pond: turn it on in **Settings → Plugins**.
 
 ::: tip Try it in two minutes
 Run **Create AGLC4 example essay** (`>example essay` in the Jetty). It adds a five-page essay on native title, correctly

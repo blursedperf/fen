@@ -1,0 +1,75 @@
+# Daily planner
+
+Fen comes with **Daily Planner**: a note for each day, with its schedule, its tasks and anything you jot down, and
+a planner that shows a day, a week or a month at a time. It is on in a new Generic pond, and in
+**Settings → Plugins** for any other.
+
+Every day is an ordinary Markdown note, `Daily/2026-12-11.md` by default, so it syncs, searches and links like any
+other. The planner only reads and writes those notes.
+
+## A day's note
+
+**Open today's daily note** makes today's note the first time (from your template, or a plain one) and opens it.
+**Open yesterday's daily note** and **Open tomorrow's daily note**, or **Open previous daily note** and
+**Open next daily note**, move between days.
+
+```markdown
+---
+date: 2026-12-11
+---
+
+# Friday, 11 December 2026
+
+## Schedule
+- [ ] 09:00–10:30 Torts tutorial #law
+- [x] 11:00–12:00 Biology lab
+
+## Tasks
+- [ ] Read Caparo Industries v Dickman
+- [ ] Email tutor about the essay
+
+## Notes
+- Lab ran late; finish the write-up tonight.
+```
+
+- **Schedule**: a time block is a line starting with its time, `09:00–10:30` or `14:00`, as a task or not.
+- **Tasks**: the day's own tasks. Space in the planner ticks one off, and can stamp the date it was done.
+- **Notes**: anything else. Quick notes from the planner go here, with the time if you like.
+
+The headings are yours to rename in **Settings → Daily Planner → Sections**, as long as the notes use the same ones.
+
+## The Daily plank
+
+The Jetty's **Daily** plank has the day at a glance: a small calendar, the day's schedule and tasks, the tasks due
+across the pond, and your recent daily notes. ↑ ↓ moves, Enter opens, Space ticks off a task, and → shows what else
+you can do. **Add task or time block** adds one to the chosen day without opening its note.
+
+## The planner
+
+**Open daily planner** opens a tab of its own:
+
+- **Day**: a timeline of the day's time blocks beside its tasks and notes.
+- **Week**: the seven days side by side, to plan ahead.
+- **Month**: a calendar, with each day's items and how many are done.
+
+The hours shown, the length of a new time block and the first day of the week are in the plugin's settings.
+
+## Tasks from the rest of the pond
+
+The plank and the planner also list tasks due on the day from anywhere in the pond, written as the
+[Tasks](./tasks) plank reads them (`📅 2026-12-11` or `[due:: 2026-12-11]`). Turn this off in the settings if you
+want only the daily note's own.
+
+## Carrying tasks over
+
+**Carry over unfinished tasks to today** copies the tasks you did not finish on the last daily note into today's,
+so nothing is left behind on an old page.
+
+## Your own template
+
+::: v-pre
+Point **Template note** at any note to use it for new days. These are filled in: `{{date}}`, `{{title}}` (the
+date in your date format), `{{day}}` (the long date), `{{yesterday}}`, `{{tomorrow}}`, and `{{date:MMMM YYYY}}` in
+any format of your own. **Date format** can put
+notes in folders by year and month, such as `YYYY/MM/YYYY-MM-DD`.
+:::

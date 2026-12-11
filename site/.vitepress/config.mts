@@ -73,10 +73,12 @@ export default defineConfig({
 				text: 'Plugins and study',
 				items: [
 					{ text: 'Tasks', link: '/guide/tasks' },
+					{ text: 'Daily planner', link: '/guide/daily-planner' },
 					{ text: 'Databases', link: '/guide/database' },
 					{ text: 'Flashcards and the timer', link: '/guide/study' },
 					{ text: 'Searching outlines', link: '/guide/outlines' },
 					{ text: 'AGLC4 citations', link: '/guide/aglc4' },
+					{ text: 'Bluebook citations', link: '/guide/bluebook' },
 				],
 			},
 			{
