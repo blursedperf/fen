@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.5.0
 
 - **The question about a pond's own plugins can't be disguised.** While Fen asks whether to trust a pond's plugins, that pond's theme and CSS snippets are switched off, so they can't hide or relabel the buttons. Only Fen itself changes which ponds are trusted, and only for the pond that is open. **Settings → Plugins** now has **Stop trusting** for a trusted pond: its own plugins turn off until you say yes again.
 - **Hotkeys files can't take keys away from typing.** Hotkeys saved in a pond (or for every pond) are read back only if the Hotkeys settings could have recorded them: no plain letters, no unknown keys. A command whose saved keys are all refused keeps its default, so the Jetty key can't be removed this way.
