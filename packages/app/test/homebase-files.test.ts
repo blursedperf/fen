@@ -109,7 +109,8 @@ describe('resolveInside', () => {
 	mkdirSync(outside);
 	writeFileSync(join(pond, 'Notes', 'Torts.md'), 'mine');
 	writeFileSync(join(outside, 'secret.txt'), 'not the pond');
-	const real = realpathSync(pond);
+	// As the app finds it (fsp.realpath): on Windows the native lookup also expands short names (RUNNER~1).
+	const real = realpathSync.native(pond);
 	const resolve = (rel: unknown) => resolveInside(pond, real, rel);
 
 	it('gives paths in the pond, existing or new', async () => {
