@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Daily Planner: the Today button stays inside the calendar.** With another day chosen, the month's name shortens ("Dec 2026") to leave room for Today, and the button that opens the week strip shows only in narrow sidebars, where there is a strip to open.
+- **The welcome note in a new pond is up to date.** It now explains templates (the Templates folder, Insert template…, New note from template…, Save as template… and `{{title}}`, `{{date}}`, `{{time}}` and `{{cursor}}`), the Jetty's `@` prefix, which plugins a Generic pond starts with (Task Docket and Daily Planner), and pond templates, and says the guide is in the example pond's Fen guide folder, which works offline.
+- **The example pond's Daily plank comes second**, after Pond and before Tasks. Example ponds you have opened before are copied again with the new arrangement.
 - **Databases: the notes' names stay clear while a table scrolls sideways.** The column of names stays put as the rest of the table scrolls, but a thin strip at its left let the other cells show through as they passed, and the row under the pointer let them show through the names themselves. Now the strip is covered, and a hovered or selected name keeps its background, with the row's tint laid over it. This applies in a database's own tab and in one shown in a note.
 
 ## v1.6.1
