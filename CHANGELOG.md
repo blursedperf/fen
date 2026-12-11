@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Learn Fen offline.** The example pond (**Open example pond** in the Jetty) now has a **Fen guide** folder: the whole guide from Fen's website as notes, with its pictures, in the website's order, from *Getting started* to *Writing plugins*. Links between pages are note links, so it reads like the website without going online. Start at **Fen guide** in that folder.
+- **The example pond has every plugin on.** It now shows the **Daily Planner** (daily notes for yesterday, today and tomorrow, with a schedule, tasks and an unfinished task to carry over) and **Bluebook Citations** (a US memo in *Law › United States*, with a mistake made on purpose). Bluebook is kept to that folder and AGLC4 to the rest, so each checks only its own notes. An example pond you already have is kept; opening the example again makes the new one beside it.
+- **The guide covers the Daily Planner and Bluebook**, which had no pages of their own, and says correctly that AGLC4 starts off in a new pond.
+
 ## v1.5.1
 
 - **The Title bar setting works again.** **Settings → Appearance → Title bar** was saved in the pond, where the app never looked, so choosing **System** had no effect after restarting. It's now a setting of the computer, kept in Fen's own settings for every pond, as the window is made before any pond opens. If you chose System in a pond before, Fen carries that choice across once, the next time that pond opens: restart Fen to see the system title bar.
