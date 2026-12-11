@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFile, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { parseRange, serveVaultFile, vaultType } from '../src/main/homebase-files';
+import { parseRange, resolveInside, serveVaultFile, vaultType } from '../src/main/homebase-files';
 
 describe('vaultType', () => {
 	it('serves pictures, PDFs, audio, video and captions', () => {
@@ -96,5 +97,44 @@ describe('serveVaultFile', () => {
 		const res = await serveVaultFile(video, req());
 		expect(res.headers.get('x-content-type-options')).toBe('nosniff');
 		expect(res.headers.get('content-security-policy')).toContain('sandbox');
+	});
+});
+
+describe('resolveInside', () => {
+	const tmp = mkdtempSync(join(tmpdir(), 'fen-resolve-'));
+	afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+	const pond = join(tmp, 'pond');
+	const outside = join(tmp, 'outside');
+	mkdirSync(join(pond, 'Notes'), { recursive: true });
+	mkdirSync(outside);
+	writeFileSync(join(pond, 'Notes', 'Torts.md'), 'mine');
+	writeFileSync(join(outside, 'secret.txt'), 'not the pond');
+	const real = realpathSync(pond);
+	const resolve = (rel: unknown) => resolveInside(pond, real, rel);
+
+	it('gives paths in the pond, existing or new', async () => {
+		expect(await resolve('Notes/Torts.md')).toBe(join(pond, 'Notes', 'Torts.md'));
+		expect(await resolve('/Notes/New folder/New.md')).toBe(join(pond, 'Notes', 'New folder', 'New.md'));
+		symlinkSync(join(pond, 'Notes', 'Torts.md'), join(pond, 'Link to Torts.md'));
+		expect(await resolve('Link to Torts.md')).toBe(join(pond, 'Link to Torts.md'));
+	});
+
+	it('refuses paths that leave the pond: .., a NUL, or a symlink to a file or folder outside', async () => {
+		await expect(resolve('../outside/secret.txt')).rejects.toThrow(/outside/);
+		await expect(resolve('Notes/\0.md')).rejects.toThrow(/Invalid/);
+		await expect(resolve(42)).rejects.toThrow(/Invalid/);
+		symlinkSync(join(outside, 'secret.txt'), join(pond, 'secret.md'));
+		await expect(resolve('secret.md')).rejects.toThrow(/outside/);
+		symlinkSync(outside, join(pond, 'Elsewhere'));
+		await expect(resolve('Elsewhere/new.md')).rejects.toThrow(/outside/);
+	});
+
+	it('refuses a symlink that leads nowhere, so appending or copying through it cannot make a file outside the pond', async () => {
+		const target = join(outside, 'LaunchAgent.plist');
+		symlinkSync(target, join(pond, 'Dangling.md'));
+		await expect(resolve('Dangling.md')).rejects.toThrow(/outside/);
+		await expect(resolve('Dangling.md').then((abs) => appendFile(abs, 'x'))).rejects.toThrow();
+		await expect(Promise.all([resolve('Notes/Torts.md'), resolve('Dangling.md')]).then(([a, b]) => copyFile(a, b))).rejects.toThrow();
+		expect(existsSync(target)).toBe(false);
 	});
 });

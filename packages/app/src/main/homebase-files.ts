@@ -6,10 +6,38 @@
  *
  * Kept free of Electron so it can be tested with plain Node.
  */
-import { createReadStream } from 'node:fs';
+import { createReadStream, lstatSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 import { Readable } from 'node:stream';
+
+/** Whether `p` is `root` or inside it. */
+function inside(root: string, p: string): boolean {
+	return p === root || p.startsWith(root + path.sep);
+}
+
+/** Whether something is at `p`, a symlink included: lstat, which does not follow it. */
+function existsNoFollow(p: string): boolean {
+	try { lstatSync(p); return true; } catch { return false; }
+}
+
+/**
+ * The absolute path of `rel` in the pond at `root` (`real`: the same folder with its links followed), refused if it
+ * leaves the pond, also through symlinks. The nearest thing on the path that exists, a symlink included (not
+ * followed), must be inside the pond once its links are followed. A symlink that leads nowhere is refused: writing
+ * through it (appending, copying) would make its target, wherever that is. The iPhone app checks the same way
+ * (HomebaseFS.resolve).
+ */
+export async function resolveInside(root: string, real: string, rel: unknown): Promise<string> {
+	if (typeof rel !== 'string' || rel.includes('\0')) throw new Error('Invalid path');
+	const abs = path.resolve(root, rel.replace(/^[/\\]+/, ''));
+	if (!inside(root, abs)) throw new Error(`Path outside the homebase: ${rel}`);
+	let probe = abs;
+	while (!existsNoFollow(probe) && probe !== root) probe = path.dirname(probe);
+	const found = await fsp.realpath(probe).catch(() => null);
+	if (found === null || !inside(real, found)) throw new Error(`Path outside the homebase: ${rel}`);
+	return abs;
+}
 
 /** File types served from the homebase, by extension. */
 export const VAULT_TYPES: Readonly<Record<string, string>> = {

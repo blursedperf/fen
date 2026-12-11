@@ -8,7 +8,7 @@ import { existsSync, watch, type FSWatcher } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { serveVaultFile, vaultType } from './homebase-files';
+import { resolveInside, serveVaultFile, vaultType } from './homebase-files';
 import { type Bookmarks, IN_SANDBOX, forgetBookmark, regainAccess, rememberBookmark } from './sandbox';
 import { installExample } from './example';
 import { cloudHomebases, cloudHomebasesFolder } from './icloud';
@@ -95,18 +95,10 @@ function inside(root: string, p: string): boolean {
 	return p === root || p.startsWith(root + path.sep);
 }
 
-/** Absolute path of a vault path, refused if it leaves the vault (also through symlinks). */
+/** Absolute path of a vault path, refused if it leaves the vault (also through symlinks): see resolveInside. */
 async function resolvePath(rel: unknown): Promise<string> {
 	if (!vaultRoot || !vaultReal) throw new Error('No vault is open');
-	if (typeof rel !== 'string' || rel.includes('\0')) throw new Error('Invalid path');
-	const abs = path.resolve(vaultRoot, rel.replace(/^[/\\]+/, ''));
-	if (!inside(vaultRoot, abs)) throw new Error(`Path outside the homebase: ${rel}`);
-	// The nearest existing ancestor must really be inside the vault.
-	let probe = abs;
-	while (!existsSync(probe) && probe !== vaultRoot) probe = path.dirname(probe);
-	const real = await fsp.realpath(probe);
-	if (!inside(vaultReal, real)) throw new Error(`Path outside the homebase: ${rel}`);
-	return abs;
+	return resolveInside(vaultRoot, vaultReal, rel);
 }
 
 function toRel(abs: string): string {
