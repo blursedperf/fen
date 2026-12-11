@@ -85,6 +85,76 @@ describe('opt-in built-in plugins', () => {
 	});
 });
 
+describe("a pond's own plugins", () => {
+	const makeManager = async (pluginsJson: string, trustedPonds?: unknown) => {
+		const { PluginManager } = await import('../src/app');
+		const files = new Map<string, string>([['.fen/plugins.json', pluginsJson]]);
+		const config: Record<string, unknown> = trustedPonds === undefined ? {} : { trustedPonds };
+		const app = {
+			host: {
+				vault: { path: '/Users/me/Ponds/Shared', name: 'Shared' },
+				app: {
+					getConfig: async () => ({ ...config }),
+					setConfig: async (patch: Record<string, unknown>) => { Object.assign(config, patch); },
+				},
+				plugins: {
+					list: async () => [
+						{ manifest: { id: 'task-docket', name: 'Task Docket', version: '1.0.0' }, source: 'builtin' as const, hasStyles: false },
+						{ manifest: { id: 'theirs', name: 'Their Plugin', version: '1.0.0' }, source: 'vault' as const, hasStyles: false },
+					],
+				},
+			},
+			vault: {
+				configDir: '.fen',
+				adapter: {
+					exists: async (p: string) => files.has(p),
+					read: async (p: string) => files.get(p) ?? '',
+					write: async (p: string, data: string) => { files.set(p, data); },
+				},
+			},
+			workspace: { updateOptions: () => {} },
+		};
+		const pm = new PluginManager(app as never);
+		const enabled: string[] = [];
+		pm.enablePlugin = async (id: string) => { enabled.push(id); pm.enabledPlugins.add(id); return true; };
+		return { pm, enabled, files, config };
+	};
+
+	it('do not run in a pond not trusted on this device; built-in plugins still do, and the plugins file keeps them', async () => {
+		const { pm, enabled, files, config } = await makeManager(JSON.stringify(['task-docket', 'theirs']));
+		await pm.initialize();
+		expect(enabled).toEqual(['task-docket']);
+		expect(pm.waitingForTrust).toEqual(['theirs']);
+		await pm.disablePluginAndSave('task-docket');
+		expect(JSON.parse(files.get('.fen/plugins.json')!)).toEqual(['theirs']);
+		expect(config.trustedPonds).toBeUndefined();
+	});
+
+	it('run once the pond is trusted, and from then on (trust is kept in the app, by the pond\'s path)', async () => {
+		const first = await makeManager(JSON.stringify(['theirs']));
+		await first.pm.initialize();
+		await first.pm.trustAndEnableWaiting();
+		expect(first.enabled).toEqual(['theirs']);
+		expect(first.pm.waitingForTrust).toEqual([]);
+		expect(first.config.trustedPonds).toEqual(['/Users/me/Ponds/Shared']);
+		const again = await makeManager(JSON.stringify(['theirs']), first.config.trustedPonds);
+		await again.pm.initialize();
+		expect(again.enabled).toEqual(['theirs']);
+		const other = await makeManager(JSON.stringify(['theirs']), ['/Users/me/Ponds/Other', 7]);
+		await other.pm.initialize();
+		expect(other.enabled).toEqual([]);
+	});
+
+	it('turning one on in Settings trusts the pond', async () => {
+		const { pm, enabled, config } = await makeManager(JSON.stringify(['theirs']));
+		await pm.initialize();
+		await pm.enablePluginAndSave('theirs');
+		expect(enabled).toEqual(['theirs']);
+		expect(pm.waitingForTrust).toEqual([]);
+		expect(config.trustedPonds).toEqual(['/Users/me/Ponds/Shared']);
+	});
+});
+
 describe('pointerMoved', () => {
 	const at = (x: number, y: number) => ({ screenX: x, screenY: y }) as MouseEvent;
 	it('is false for a mousemove at the spot the mouse already was (a list scrolling under it)', () => {

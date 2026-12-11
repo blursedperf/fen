@@ -501,7 +501,7 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: `Built-in plugins start off in new ponds so you only turn on what you use. Plugins run inside Fen with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this pond, then reopen this page.`,
+			text: `Built-in plugins start off in new ponds so you only turn on what you use. Plugins run inside Fen with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this pond, then reopen this page. A plugin kept in a pond runs only once you trust that pond on this device: turning one on here does that, and a pond from someone else asks first.`,
 		});
 		const pm = this.app.plugins;
 		const ids = Object.keys(pm.manifests).sort((a, b) => pm.manifests[a]!.name.localeCompare(pm.manifests[b]!.name));

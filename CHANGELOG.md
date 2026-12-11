@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A pond's own plugins ask before they run.** Plugins kept inside a pond (in its `.fen/plugins` folder) no longer run just because the pond is opened. The first time a pond opens with plugins of its own turned on, Fen lists them and asks; **Keep them off** is the default and Fen asks again next time. Saying yes, or turning one on in **Settings → Plugins**, trusts that pond on this device. Fen's built-in plugins are not affected. Trust is kept in Fen's settings, never in the pond.
+- **Files outside a pond can no longer be written through a link inside it.** On the desktop, a symbolic link in a pond pointing at a file that doesn't exist yet could be used to create that file outside the pond. Such links are now refused, as they already were on iPhone and iPad.
+
 ## v1.4.0
 
 - **New Generic ponds start with Tasks and Daily Planner on, and open at their Welcome note.** A pond made with **New pond… › Generic** now has the Task Docket and Daily Planner plugins turned on, so its Jetty shows the **Tasks** and **Daily** planks from the start. Every new pond that gets a Welcome note opens with it showing, rather than an empty tab. Ponds you already have are unchanged.

@@ -832,6 +832,29 @@ export async function runSmoke(app: App): Promise<void> {
 		return (scrolls && Math.abs(after - before) < 0.5) || `scrolls=${scrolls} left ${before.toFixed(1)} → ${after.toFixed(1)}`;
 	});
 
+	await check("a pond's own plugin waits until the pond is trusted, then loads", async () => {
+		const problems: string[] = [];
+		const dir = `${app.vault.configDir}/plugins/trust-check`;
+		await app.vault.adapter.mkdir(dir);
+		await app.vault.adapter.write(`${dir}/manifest.json`, JSON.stringify({ id: 'trust-check', name: 'Trust check', version: '1.0.0', minAppVersion: '0.1.0' }));
+		await app.vault.adapter.write(`${dir}/main.js`, "import { Plugin } from '@fen/api';\nexport default class extends Plugin { onload() { globalThis.__fenTrustCheck = true; } }\n");
+		const pm = app.plugins;
+		await pm.loadManifests();
+		if (pm.source('trust-check') !== 'vault') problems.push(`the plugin is listed as ${pm.source('trust-check')}`);
+		const trustedBefore = (await app.host.app.getConfig()).trustedPonds;
+		if (await pm.isPondTrusted()) problems.push('the smoke pond was already trusted');
+		pm.waitingForTrust = ['trust-check'];
+		if ((globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push('the plugin ran before the pond was trusted');
+		await pm.trustAndEnableWaiting();
+		if (!(globalThis as { __fenTrustCheck?: boolean }).__fenTrustCheck) problems.push(`the plugin did not run once trusted (${pm.loadError('trust-check')})`);
+		if (!(await pm.isPondTrusted())) problems.push('the pond is not trusted after saying yes');
+		await pm.disablePluginAndSave('trust-check');
+		await app.host.app.setConfig({ trustedPonds: trustedBefore });
+		await app.vault.adapter.rmdir(dir, true);
+		await pm.loadManifests();
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('properties: "Add property" at the top of a note, reached from the keyboard (↑ from the text or the table, ↓ from the title)', async () => {
 		const problems: string[] = [];
 		const note = await vault.create('Add property keys.md', 'First line\nSecond\n');
