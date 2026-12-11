@@ -43,6 +43,10 @@ is kept in Fen's own settings on each device, never in the pond, so a pond canno
 
 ## The rules
 
+A plugin cannot reach the network, but it can read every note in its pond and the clipboard, and write into the pond.
+If the pond is synced or shared, what a plugin writes travels with it, so a plugin must only ever write what its
+user would expect to find there.
+
 **Offline is absolute.** A plugin cannot reach the network: requests are refused by the app whatever the code tries.
 Plugins should also respect locked notes: `app.isLocked(file)` says a note is locked, and the `lock-change` event
 says when that changes, so a plugin can avoid keeping a copy of what is in one.

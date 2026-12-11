@@ -18,6 +18,18 @@ offline, or sitting in an offline exam. So it does not just avoid going online: 
   spellchecker, which downloads dictionaries, stays off.
 - **Locked notes** are encrypted on disk. See [Locking notes](./guide/locking).
 
+## What Fen cannot stop
+
+Nothing in Fen can reach the internet, but your notes can still travel the ways you set up yourself, and so can
+anything written into them:
+
+- **Sync.** If a pond is in iCloud Drive, Dropbox, OneDrive or a Syncthing folder, whatever is saved in it goes
+  wherever that service sends it, including to anyone the folder is shared with.
+- **Plugins you trust.** A plugin kept in a pond runs only once you trust that pond on your device. Once it runs, it
+  can read every note in the pond and what you copy to the clipboard, and it can write into the pond; with syncing,
+  what it writes leaves with the pond. So trust a pond's plugins only if you made the pond or trust whoever did.
+  Fen's built-in plugins are part of Fen and checked like the rest of it.
+
 ## How it is checked
 
 Every build of Fen runs an **offline audit** that fails if anything shipped, including the built-in plugins and
