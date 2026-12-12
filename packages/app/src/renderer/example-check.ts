@@ -169,11 +169,16 @@ export async function runExampleCheck(app: App): Promise<void> {
 		await app.host.app.pointerAt?.(1, 1);
 		return true;
 	});
-	await check('Assignments.base', async () => {
+	await check('Assignments.base: a table, and a kanban board by status', async () => {
 		const view = await open('Assignments/Assignments.base');
 		await until(() => !!view.containerEl.querySelector('.database-table'), 4000);
 		await shot('assignments');
-		return view.containerEl.querySelector('.database-table') ? true : 'no table';
+		if (!view.containerEl.querySelector('.database-table')) return 'no table';
+		[...view.containerEl.querySelectorAll<HTMLElement>('.database-view-tab')].find((t) => t.textContent === 'Board')?.click();
+		await until(() => !!view.containerEl.querySelector('.database-board'), 3000);
+		await shot('assignments-board');
+		const cols = [...view.containerEl.querySelectorAll('.database-board-column')].map((c) => `${c.querySelector('.database-board-title')?.textContent}:${c.querySelectorAll('.database-card').length}`).join('|');
+		return cols === 'Drafting:1|Not started:1|Researching:1' || `the board's columns: ${cols}`;
 	});
 	await check('Cell structure: a topic note with a table and cards', () => note('Biology/Cells/Cell structure.md', 'cell-structure'));
 	await check('Steam power: a timeline and a page link', () => note('History/Industrial Revolution/Steam power.md', 'steam-power'));

@@ -3844,6 +3844,86 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('Database: Kanban from the Layout button: a column for each status (and one the database\'s hidden notes have, not other databases\'); a card dragged, or moved from its menu, takes the column\'s value; undo; back to a table', async () => {
+		const problems: string[] = [];
+		const made = [
+			await vault.create('DB board/Brief Caparo.md', '---\nstatus: To do\ndue: 2026-03-01\n---\n'),
+			await vault.create('DB board/Read Donoghue.md', '---\nstatus: Doing\n---\n'),
+			await vault.create('DB board/Outline torts.md', '---\nstatus: Done\n---\n'),
+			await vault.create('DB board/Someday.md', '---\ntopic: torts\n---\n'),
+			await vault.create('DB board/Archived.md', '---\nstatus: Blocked\narchived: true\n---\n'),
+			await vault.create('DB board other/Elsewhere.md', '---\nstatus: Waiting\n---\n'),
+		];
+		await until(() => made.every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		const base = await vault.create('DB board/Board.base', 'filters:\n  and:\n    - file.inFolder("DB board")\nviews:\n  - type: table\n    name: Tasks\n    filters: note.archived != true\n    order: [file.name, note.status, note.due]\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(base);
+		await sleep(250);
+		const el = leaf.view.containerEl;
+		const text = async () => (await vault.read(base)).replace(/\s+/g, ' ');
+		const status = (f: TFile) => app.metadataCache.getFileCache(f)?.frontmatter?.status;
+		const layout = () => el.querySelector<HTMLElement>('[data-focus-key="layout"]');
+		if (!layout()) return 'no Layout button';
+		if (!layout()!.textContent?.includes('Table')) problems.push(`the Layout button says "${layout()!.textContent}"`);
+		layout()!.click();
+		await sleep(50);
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Kanban')?.click();
+		if (!(await until(async () => (await text()).includes('type: kanban') && (await text()).includes('groupBy: property: note.status'), 2000))) problems.push(`switched to Kanban: ${await text()}`);
+		await until(() => !!el.querySelector('.database-board'), 2000);
+		const columns = () => [...el.querySelectorAll<HTMLElement>('.database-board-column')].map((c) => `${c.querySelector('.database-board-title')?.textContent}:${c.querySelectorAll('.database-card').length}`).join('|');
+		if (columns() !== 'Blocked:0|Doing:1|Done:1|To do:1|No status:1') problems.push(`columns: ${columns()}`);
+		const card = (name: string) => [...el.querySelectorAll<HTMLElement>('.database-card')].find((c) => c.querySelector('.database-note')?.textContent === name);
+		const column = (title: string) => [...el.querySelectorAll<HTMLElement>('.database-board-column')].find((c) => c.querySelector('.database-board-title')?.textContent === title);
+		if (!card('Brief Caparo')?.textContent?.includes('due')) problems.push(`the card does not show its due date: ${card('Brief Caparo')?.textContent}`);
+		if (card('Brief Caparo')?.textContent?.includes('status')) problems.push('the card repeats its column\'s status');
+		// Dragged from To do to Done.
+		{
+			const dt = new DataTransfer();
+			const c = card('Brief Caparo')!;
+			const to = column('Done')!;
+			c.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+			to.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+			if (!to.classList.contains('is-drop-target')) problems.push('no mark on the column a card would go to');
+			to.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+			c.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+		}
+		if (!(await until(() => status(made[0]!) === 'Done', 2000))) problems.push(`dragged to Done, the status is ${status(made[0]!)}`);
+		await until(() => columns().startsWith('Blocked:0|Doing:1|Done:2'), 2000) || problems.push(`after the drag: ${columns()}`);
+		if (!(await vault.read(made[0]!)).includes('due: 2026-03-01')) problems.push('the drag changed more than the status');
+		// From the card's menu, to the column only another note has: Blocked.
+		card('Read Donoghue')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
+		await sleep(50);
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Move to Blocked')?.click();
+		if (!(await until(() => status(made[1]!) === 'Blocked', 2000))) problems.push(`moved to Blocked, the status is ${status(made[1]!)}`);
+		// To "No status": the property goes; Mod+Z puts it back.
+		await sleep(100);
+		card('Outline torts')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
+		await sleep(50);
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Move to no status')?.click();
+		if (!(await until(async () => !(await vault.read(made[2]!)).includes('status'), 2000))) problems.push(`moved to no status: ${await vault.read(made[2]!)}`);
+		el.querySelector<HTMLElement>('.database-board')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: !Platform.isMacOS, metaKey: Platform.isMacOS, bubbles: true, cancelable: true }));
+		if (!(await until(() => status(made[2]!) === 'Done', 2000))) problems.push(`undo: the status is ${status(made[2]!)}`);
+		// Enter on a card opens its note.
+		await sleep(100);
+		card('Someday')!.focus();
+		card('Someday')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		if (!(await until(() => workspace.getActiveFile()?.path === 'DB board/Someday.md', 2000))) problems.push(`Enter opened ${workspace.getActiveFile()?.path}`);
+		await leaf.openFile(base);
+		await sleep(200);
+		// Back to a table, still grouped by status.
+		layout()!.click();
+		await sleep(50);
+		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Table')?.click();
+		if (!(await until(async () => (await text()).includes('type: table'), 2000))) problems.push(`back to a table: ${await text()}`);
+		await until(() => !!el.querySelector('.database-table'), 2000) || problems.push('no table after switching back');
+		if (!el.querySelector('.database-group')) problems.push('the table lost the grouping');
+		leaf.detach();
+		await sleep(80);
+		for (const f of [...made, base]) await vault.delete(f);
+		for (const d of ['DB board', 'DB board other']) await vault.delete(vault.getFolderByPath(d)!, true).catch(() => undefined);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Database: values edited in the table, from the keyboard (arrows, Enter, typing, Space, Delete, Mod+Z), change only that property in the note', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;

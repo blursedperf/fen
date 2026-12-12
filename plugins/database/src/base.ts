@@ -329,3 +329,63 @@ export function describeFilter(base: Base, f: Filter): string {
 	if (m) return `${propertyName(base, m[2] ?? `${m[3]}.${m[4]}`)} is empty`;
 	return f;
 }
+
+// -------------------------------------------------------------------------------------------------
+// Kanban: the notes as cards, in a column for each value of the view's Group property
+
+/** The layouts a view can have: a table, or a kanban board of cards. */
+export const LAYOUTS = ['table', 'kanban'] as const;
+export type Layout = (typeof LAYOUTS)[number];
+
+/** How the view is drawn: as a kanban board when its type says so; anything else (cards, list) as a table. */
+export function layoutOf(view: ViewSpec): Layout {
+	return view.type === 'kanban' ? 'kanban' : 'table';
+}
+
+/**
+ * The view drawn as `layout`. A board needs a property for its columns: the view's Group property if it has one,
+ * else `pick` (chosen by the caller: a status, say); a table keeps its grouping as it was.
+ */
+export function withLayout(view: ViewSpec, layout: Layout, pick: () => string | null): ViewSpec {
+	const next: ViewSpec = { ...view, type: layout };
+	if (layout === 'kanban' && !view.groupBy?.property) {
+		const by = pick();
+		if (by) next.groupBy = { property: by, direction: 'ASC' };
+	}
+	return next;
+}
+
+/** A board's columns: the view's groups, and an empty one for each other value `known` (from other notes), in order. */
+export function boardColumns(view: ViewSpec, groups: Group[], known: unknown[]): Group[] {
+	if (!view.groupBy?.property) return groups;
+	const have = new Set(groups.map((g) => g.label.toLowerCase()));
+	const extra: Group[] = [];
+	for (const k of known) {
+		if (isEmpty(k)) continue;
+		const label = text(k);
+		if (have.has(label.toLowerCase())) continue;
+		have.add(label.toLowerCase());
+		extra.push({ key: k, label, rows: [] });
+	}
+	const dir = view.groupBy.direction === 'DESC' ? -1 : 1;
+	return [...groups, ...extra].sort((a, b) => {
+		if ((a.key === null) !== (b.key === null)) return a.key === null ? 1 : -1;
+		return dir * compare(a.key, b.key);
+	});
+}
+
+/**
+ * A note's property after its card moves from the column `from` to `to` (each a value, or null for "none"):
+ * a list loses `from` and gains `to`, keeping its other items; any other value becomes `to`. Undefined: take the
+ * property out (moved to "none").
+ */
+export function movedValue(current: unknown, from: unknown, to: unknown, list: boolean): unknown {
+	const same = (a: unknown, b: unknown) => text(a).toLowerCase() === text(b).toLowerCase();
+	if (list || Array.isArray(current)) {
+		const items = (Array.isArray(current) ? current : isEmpty(current) ? [] : [current]).filter((x) => from === null || !same(x, from));
+		if (to !== null && !items.some((x) => same(x, to))) items.push(to);
+		return items.length ? items : undefined;
+	}
+	return to === null ? undefined : to;
+}
+

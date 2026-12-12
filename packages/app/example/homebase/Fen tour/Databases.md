@@ -15,7 +15,7 @@ A database is a table of notes, a row for each note and a column for each proper
 - **Group** and **Columns** in its toolbar. Drag the edge at a heading's right to resize its column (double-click it to fit), and drag a heading onto another to move its column.
 - Edit a value in a cell: a click, **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
 
-[[Assignments.base]] gathers the assignments by due date, and [[Cases.base]] the law section's case briefs.
+[[Assignments.base]] gathers the assignments by due date, and its **Board** view shows them as cards on a kanban board, a column for each status: drag a card to another column (or right-click it, **Move to…**) and that assignment's status changes. **Layout** in the toolbar turns any view into a board, or back into a table. [[Cases.base]] gathers the law section's case briefs.
 
 ## A database in a note
 

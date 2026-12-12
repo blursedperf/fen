@@ -50,8 +50,28 @@ opens it, showing every note. Rename it as you would a note. Databases are found
   way. Right-click a heading (or press the menu key, or Shift+F10) to sort, group by it, filter by one of its values,
   or hide it.
 
+- **Layout**: **Table**, or **Kanban** (see below).
+
 Every change is saved in the database's file at once. The table follows your notes: change a note's properties and
 its row changes with them.
+
+## Kanban
+
+Choose **Kanban** from **Layout** in the toolbar to show a view's notes as cards on a board, with a column for each
+value of its **Group** property: *To do*, *Doing* and *Done*, say. A new board goes by a property named *status* if
+your notes have one, else by the first property shown; choose another with **Group**. There is a column for every
+value the database's notes have, even where this view's own filters leave it empty, and *No status* (for notes
+without one) comes last.
+
+- **A card** shows the note's name and the view's other columns that have a value (**Fields** chooses them). Choose
+  the name, or press **Enter** on a card, to open the note.
+- **Drag a card** to another column, or right-click it (the menu key, Shift+F10) and choose **Move to…**: the note's
+  property becomes that column's value. A list keeps its other items; *No …* takes the property out. **⌘Z** (Ctrl+Z)
+  undoes it.
+- **Filter** and **Sort** work as they do for a table, sorting the cards within each column.
+
+The board is saved as `type: kanban` in the file; choose **Table** to go back, still grouped. Obsidian shows a view
+type it does not know as it can.
 
 ## Editing values
 

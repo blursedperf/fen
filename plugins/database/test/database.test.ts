@@ -1,7 +1,7 @@
 import * as assert from 'node:assert';
 import { type Row, ExprError, parse, test } from '../src/expr';
 import { findBlock, replaceBlock } from '../src/blocks';
-import { type Base, addSort, columnSizes, describeFilter, moveColumn, setColumnSize, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
+import { type Base, addSort, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, setColumnSize, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
 
 let passed = 0;
 function it(name: string, fn: () => void) {
@@ -128,6 +128,30 @@ it('resizes columns (kept as columnSize) and moves them, the names staying first
 	assert.deepStrictEqual(moveColumn(v, cols, 'year', 'file.name').order, ['file.name', 'note.year', 'note.court', 'note.topics'], 'nothing goes before the names');
 	assert.strictEqual(moveColumn(v, cols, 'file.name', null), v, 'the names do not move');
 	assert.strictEqual(moveColumn(v, cols, 'note.court', 'note.court'), v);
+});
+
+it('kanban: a board by the Group property, columns for other values, and what a card moved writes', () => {
+	const base = readBase({});
+	const v = base.views[0]!;
+	assert.strictEqual(layoutOf(v), 'table');
+	assert.strictEqual(layoutOf({ ...v, type: 'cards' }), 'table', 'a layout Fen does not draw is a table');
+	const k = withLayout(v, 'kanban', () => 'note.court');
+	assert.strictEqual(layoutOf(k), 'kanban');
+	assert.deepStrictEqual(k.groupBy, { property: 'note.court', direction: 'ASC' });
+	assert.deepStrictEqual(withLayout({ ...v, groupBy: { property: 'note.year', direction: 'DESC' } }, 'kanban', () => 'note.court').groupBy, { property: 'note.year', direction: 'DESC' }, 'its own grouping kept');
+	assert.strictEqual(withLayout(k, 'table', () => null).groupBy?.property, 'note.court', 'back to a table, still grouped');
+	// Columns: the courts with notes, an empty one for a court only other notes have, "none" last.
+	const groups = run(base, k, notes).groups;
+	const cols = boardColumns(k, groups, ['PC', 'UKSC', 'HL', null]);
+	assert.deepStrictEqual(cols.map((g) => g.label), ['CA', 'HL', 'PC', 'UKSC', '']);
+	assert.strictEqual(cols.find((g) => g.label === 'UKSC')!.rows.length, 0);
+	// Moving a card: a value becomes the column's; a list swaps that item, keeping the others; "none" takes it out.
+	assert.strictEqual(movedValue('HL', 'HL', 'PC', false), 'PC');
+	assert.strictEqual(movedValue('HL', 'HL', null, false), undefined);
+	assert.deepStrictEqual(movedValue(['duty', 'neighbour'], 'duty', 'breach', true), ['neighbour', 'breach']);
+	assert.deepStrictEqual(movedValue(['duty'], 'Duty', 'duty', true), ['duty'], 'no item twice');
+	assert.strictEqual(movedValue(['duty'], 'duty', null, true), undefined);
+	assert.deepStrictEqual(movedValue(null, null, 'duty', true), ['duty']);
 });
 
 it('keeps settings it does not know, and gives a file without views a table', () => {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Kanban boards in databases.** Choose **Kanban** from the new **Layout** button in a database's toolbar to show its notes as cards, in a column for each value of a property (its *status*, if it has one; **Group** chooses another). Drag a card to another column, or right-click it and choose **Move to…**, and the note's property changes to match; ⌘Z (Ctrl+Z) undoes it. The example pond's *Assignments* database has a **Board** view.
 - **Filter and Sort open as drop-downs.** In a database's toolbar, **Filter** and **Sort** now open their rows in a drop-down under the button, over the table, rather than pushing it down; the button shows how many are set. Escape, the button again, or a click elsewhere closes it. (In a database embedded in a note, they still open under the toolbar.)
 
 ## v1.10.0

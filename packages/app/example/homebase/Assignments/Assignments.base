@@ -10,6 +10,15 @@ views:
     name: Not submitted
     filters: note.submitted == false
     order: [file.name, note.due, note.status]
+  - type: kanban
+    name: Board
+    groupBy:
+      property: note.status
+      direction: ASC
+    order: [file.name, note.subject, note.due]
+    sort:
+      - property: note.due
+        direction: ASC
   - type: table
     name: By subject
     groupBy:

@@ -8,7 +8,7 @@ import {
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@fen/api';
 import {
-	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, MIN_COLUMN_WIDTH, addSort, columnSizes, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
+	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, type Group, type Layout, MIN_COLUMN_WIDTH, addSort, boardColumns, columnSizes, layoutOf, movedValue, withLayout, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
 	propertyName, readBase, run, valueFilter, valueOf, withSorts,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
@@ -227,7 +227,8 @@ export class DatabaseBody extends Component {
 				const b = empty.createEl('button', { text: 'Clear filters', attr: { type: 'button', 'data-focus-key': 'clear-filters' } });
 				b.addEventListener('click', () => this.clearFilters());
 			}
-		} else this.table(scroll, result);
+		} else if (layoutOf(this.view) === 'kanban') this.board(scroll, result);
+		else this.table(scroll, result);
 		// A cell scrolled into view stops clear of the names, which stay put at the left.
 		const names = scroll.querySelector<HTMLElement>('th[data-col="file.name"]');
 		if (names) scroll.style.scrollPaddingLeft = `${names.getBoundingClientRect().width + (parseFloat(getComputedStyle(scroll).paddingLeft) || 0)}px`;
@@ -273,7 +274,9 @@ export class DatabaseBody extends Component {
 		s.toggleClass('is-on', sorts.length > 0);
 		s.setAttribute('aria-expanded', String(this.sortsOpen));
 		if (sorts.length > 1) s.createSpan({ cls: 'database-tool-badge', text: String(sorts.length) });
-		this.button(bar, 'Columns', 'columns-3', 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
+		const board = layoutOf(this.view) === 'kanban';
+		this.button(bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
+		this.button(bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', 'Show the notes as a table, or as cards on a kanban board', 'layout', (b) => this.layoutMenu(b, result.columns));
 		const shown = result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`;
 		bar.createDiv({ cls: 'database-count', text: shown, attr: { 'aria-live': 'polite' } });
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
@@ -1161,6 +1164,139 @@ export class DatabaseBody extends Component {
 			const before = side(e) === 'before' ? col : columns[at + 1] ?? null;
 			void this.change(moveColumn(this.view, columns, from, before));
 		});
+	}
+
+	// ---------------------------------------------------------------------------------------------
+	// Layout: a table, or a kanban board
+
+	private layoutMenu(at: HTMLElement, columns: string[]): void {
+		const menu = new Menu();
+		const now = layoutOf(this.view);
+		const set = (l: Layout) => { if (l !== now) { this.collapsed.clear(); void this.change(withLayout(this.view, l, () => this.boardProperty(columns))); } };
+		menu.addItem((i) => i.setTitle('Table').setIcon('table-2').setChecked(now === 'table').onClick(() => set('table')));
+		menu.addItem((i) => i.setTitle('Kanban').setIcon('square-kanban').setChecked(now === 'kanban').onClick(() => set('kanban')));
+		this.show(menu, at);
+	}
+
+	/** The property a new board's columns are by: a status if there is one, else the first text or list property shown, else any. */
+	private boardProperty(columns: string[]): string | null {
+		const props = this.properties();
+		const status = props.find((p) => p.key.toLowerCase() === 'status');
+		if (status) return `note.${status.key}`;
+		const shown = columns.map(propertyId).find((c) => c.startsWith('note.') && ['text', 'list', 'checkbox'].includes(this.filterKind(c)));
+		if (shown) return shown;
+		const any = props.find((p) => p.type === 'text' || p.type === 'list');
+		return any ? `note.${any.key}` : 'file.folder';
+	}
+
+	/**
+	 * The notes as cards in a column for each value of the view's Group property, and for values the database's other
+	 * notes have (so a card can go where none of this view's is yet). A card dragged to another column, or moved with its menu, takes that value.
+	 */
+	private board(parent: HTMLElement, result: Result): void {
+		const base = this.base!;
+		const by = this.view.groupBy?.property;
+		if (!by) {
+			const hint = parent.createDiv({ cls: 'database-empty' });
+			hint.createDiv({ text: 'A board has a column for each value of a property: choose one with Group.' });
+			const b = hint.createEl('button', { text: 'Choose a property', attr: { type: 'button', 'data-focus-key': 'board-group' } });
+			b.addEventListener('click', () => this.groupMenu(b));
+			return;
+		}
+		const pid = propertyId(by);
+		const key = pid.startsWith('note.') ? pid.slice(5) : null;
+		// Values this database's notes have (those this view's own filters hide too), so a card can go to any of them.
+		const own = key ? run(base, { type: 'table', name: '' }, pondRows(this.app)).groups[0]?.rows ?? [] : [];
+		const known = key ? propertyValues(own, key).map((v) => v.value) : [];
+		const columns = boardColumns(this.view, result.groups, known);
+		const fields = result.columns.filter((c) => propertyId(c) !== 'file.name' && propertyId(c) !== pid);
+		const board = parent.createDiv({ cls: 'database-board', attr: { 'aria-label': `${this.source.name}, by ${propertyName(base, by)}` } });
+		const TYPE = 'application/x-fen-database-card';
+		let drawn = 0;
+		for (const col of columns) {
+			const column = board.createDiv({ cls: 'database-board-column', attr: { role: 'group', 'data-column': col.label } });
+			const title = col.key === null ? `No ${propertyName(base, by)}` : this.groupLabel(col.key);
+			column.setAttribute('aria-label', title);
+			const head = column.createDiv({ cls: 'database-board-head' });
+			head.createSpan({ cls: 'database-board-title', text: title });
+			head.createSpan({ cls: 'database-board-count', text: String(col.rows.length) });
+			const cards = column.createDiv({ cls: 'database-board-cards' });
+			for (const r of col.rows) {
+				if (drawn++ >= MAX_ROWS) break;
+				this.card(cards, r, col, columns, fields, key, TYPE);
+			}
+			if (!key) continue;
+			// A card dropped here takes this column's value.
+			column.addEventListener('dragover', (e) => {
+				const from = board.dataset.dragFrom;
+				if (from === undefined || from === col.label || !e.dataTransfer?.types.includes(TYPE)) return;
+				e.preventDefault();
+				e.dataTransfer.dropEffect = 'move';
+				column.addClass('is-drop-target');
+			});
+			column.addEventListener('dragleave', (e) => { if (!column.contains(e.relatedTarget as Node | null)) column.removeClass('is-drop-target'); });
+			column.addEventListener('drop', (e) => {
+				column.removeClass('is-drop-target');
+				const raw = e.dataTransfer?.getData(TYPE);
+				if (!raw) return;
+				e.preventDefault();
+				const { path, from } = JSON.parse(raw) as { path: string; from: string };
+				const source = columns.find((c) => c.label === from);
+				if (source && source !== col) void this.moveCard(path, key, source, col);
+			});
+		}
+		if (drawn > MAX_ROWS) parent.createDiv({ cls: 'database-more', text: `The first ${MAX_ROWS.toLocaleString()} notes are shown: filter to see the rest.` });
+	}
+
+	/** A note's card: its name (which opens it) and the view's other columns, as the table draws them. */
+	private card(parent: HTMLElement, r: Row, col: Group, columns: Group[], fields: string[], key: string | null, TYPE: string): void {
+		const card = parent.createDiv({ cls: 'database-card', attr: { tabindex: '0', role: 'listitem', 'data-path': r.path, 'data-focus-key': `card:${col.label}:${r.path}` } });
+		this.cell(card.createDiv({ cls: 'database-card-title' }), r, 'file.name');
+		for (const c of fields) {
+			let v: unknown;
+			try { v = valueOf(this.base!, r, c); } catch { v = null; }
+			if (isEmpty(v) || v === false) continue;
+			const field = card.createDiv({ cls: 'database-card-field' });
+			field.createSpan({ cls: 'database-card-label', text: propertyName(this.base!, c) });
+			this.cell(field.createDiv({ cls: 'database-card-value', attr: { 'data-col': c } }), r, c);
+		}
+		const menu = (at: { x: number; y: number }) => {
+			const m = new Menu();
+			m.addItem((i) => i.setTitle('Open note').setIcon('file-text').onClick(() => void this.openNote(r.path, false)));
+			if (key) {
+				m.addSeparator();
+				for (const other of columns) if (other !== col) m.addItem((i) => i.setTitle(`Move to ${other.key === null ? `no ${key}` : this.groupLabel(other.key)}`).setIcon('arrow-right').onClick(() => void this.moveCard(r.path, key, col, other)));
+			}
+			m.showAtPosition(at);
+		};
+		card.addEventListener('contextmenu', (e) => { e.preventDefault(); menu(e); });
+		card.addEventListener('keydown', (e) => {
+			if (e.target !== card) return;
+			if (e.key === 'Enter') { e.preventDefault(); void this.openNote(r.path, e.metaKey || e.ctrlKey); }
+			else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const b = card.getBoundingClientRect(); menu({ x: b.left, y: b.bottom }); }
+		});
+		if (!key) return;
+		card.draggable = true;
+		card.addEventListener('dragstart', (e) => {
+			e.dataTransfer?.setData(TYPE, JSON.stringify({ path: r.path, from: col.label }));
+			if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+			const board = card.closest<HTMLElement>('.database-board');
+			if (board) board.dataset.dragFrom = col.label;
+			card.addClass('is-dragging');
+		});
+		card.addEventListener('dragend', () => {
+			const board = card.closest<HTMLElement>('.database-board');
+			if (board) delete board.dataset.dragFrom;
+			card.removeClass('is-dragging');
+			board?.querySelectorAll('.is-drop-target').forEach((x) => x.removeClass('is-drop-target'));
+		});
+	}
+
+	/** A card moved from one column to another: the note's property takes the new column's value (undo with Mod+Z). */
+	private async moveCard(path: string, key: string, from: Group, to: Group): Promise<void> {
+		const current = this.current(path, key);
+		const list = this.editKind(path, key, current) === 'list';
+		await this.write(path, key, movedValue(current, from.key, to.key, list));
 	}
 
 	private headingMenu(col: string, at: { x: number; y: number }): void {

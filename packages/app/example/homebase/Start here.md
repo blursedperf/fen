@@ -50,6 +50,6 @@ Each row is one part of Fen: open the note and try what it says. After an update
 - **Law › United States**: a memorandum cited to the Bluebook, for US law.
 - **Daily**: daily notes for yesterday, today and tomorrow, with a schedule, tasks and notes.
 - **Reading list**: books with their authors, genres, ratings and status, gathered in [[Books.base]].
-- **Assignments**: due dates and weights as properties, gathered in [[Assignments.base]].
+- **Assignments**: due dates and weights as properties, gathered in [[Assignments.base]], with a kanban board by status.
 
 The recording and the reading are samples made for this pond: the recording is quiet, with a chime at each timestamp, and the reading is a short explanation written for it.
