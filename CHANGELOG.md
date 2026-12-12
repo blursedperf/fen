@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Outline: a heading you choose is at the top of the editor**, with its section below it. Going down a note, it used to stop at the bottom.
+- **PDFs in notes: the button that shows an embed's text no longer covers the PDF's open button.** Both sit side by side in the PDF's title bar.
+
 ## v1.7.0
 
 - **PDFs in notes.** `![[Smith v Jones.pdf]]` now shows the PDF's pages in a box in your note, while you write and in Reading view, instead of a card with its size. `#page=12` starts it at that page and `|400` sets its width; you can scroll and select text in it, and drag its corner to make it taller. Click a page, or the PDF's name above it, to open the PDF beside the note at that page (⌘-click for a new tab). The example pond's *Links and embeds* note has one.
