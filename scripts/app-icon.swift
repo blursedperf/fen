@@ -1,7 +1,9 @@
 // Renders the app icons from docs/design/app-icon-source.jpeg (glowing aqua-teal reeds and cattails rising from calm
 // marsh water on a deep nocturnal teal ground):
 //   swift scripts/app-icon.swift docs/design/app-icon-source.jpeg \
-//     packages/ios/Fen/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png
+//     packages/ios/Fen/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png packages/app/packaging/icon.png 127,125,770
+// The 770 px crop zooms in on the reeds so they fill the tile about as much as Apple's own icons fill theirs; with the
+// full source they took up half of it and the icon looked smaller than its neighbours in the Dock and on the Home Screen.
 // The iOS icon is full-bleed and opaque (iOS rounds the corners; App Store icons have no alpha). The desktop icon
 // is an 896 px rounded square with a soft shadow on a 1024 px transparent canvas. An optional fourth argument
 // "x,y,size" sets the square crop of the source (top-left origin); by default the full centred square is used.
