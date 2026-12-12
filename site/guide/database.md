@@ -63,6 +63,8 @@ your notes have one, else by the first property shown; choose another with **Gro
 value the database's notes have, even where this view's own filters leave it empty, and *No status* (for notes
 without one) comes last.
 
+![The cases on a board, a column for each court](/screenshots/58-database-kanban.png){.shot}
+
 - **A card** shows the note's name and the view's other columns that have a value (**Fields** chooses them). Choose
   the name, or press **Enter** on a card, to open the note.
 - **Drag a card** to another column, or right-click it (the menu key, Shift+F10) and choose **Move to…**: the note's
