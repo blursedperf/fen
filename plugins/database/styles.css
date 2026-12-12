@@ -77,7 +77,10 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	font: inherit; font-weight: var(--font-bold); color: var(--text-normal); white-space: nowrap; cursor: var(--cursor);
 }
 .database-table .database-heading:hover { background: var(--fen-hover); }
-.database-sort { display: flex; color: var(--fen-blue-text); }
+.database-sort { display: flex; align-items: center; color: var(--fen-blue-text); }
+/* Sorted by more than one column: each sorted heading's place in the order, beside its arrow. */
+.database-sort-level { font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: 1; }
+.database-sort-row button:disabled { opacity: 0.35; cursor: default; }
 .database-table td.is-number { text-align: right; }
 .database-table td.is-error { color: var(--text-error); }
 .database-check { display: flex; color: var(--fen-blue-text); }

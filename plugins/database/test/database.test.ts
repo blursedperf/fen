@@ -1,7 +1,7 @@
 import * as assert from 'node:assert';
 import { type Row, ExprError, parse, test } from '../src/expr';
 import { findBlock, replaceBlock } from '../src/blocks';
-import { type Base, describeFilter, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter } from '../src/base';
+import { type Base, addSort, describeFilter, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
 
 let passed = 0;
 function it(name: string, fn: () => void) {
@@ -91,6 +91,26 @@ it('builds filters from choices, reads them back, and changes sorting', () => {
 	assert.deepStrictEqual(nextSort(v, 'year').sort, [{ property: 'year', direction: 'ASC' }]);
 	assert.deepStrictEqual(nextSort(nextSort(v, 'year'), 'note.year').sort, [{ property: 'note.year', direction: 'DESC' }]);
 	assert.strictEqual(nextSort(nextSort(nextSort(v, 'year'), 'year'), 'year').sort, undefined);
+});
+
+it('sorts by one property, then another; Shift-click adds a sort, reverses it, then takes it out', () => {
+	const base = readBase({});
+	const v = base.views[0]!;
+	const names = (view: typeof v) => run(base, view, notes).groups[0]!.rows.map((r) => r.name);
+	// Court A to Z, and within a court, newest first: the two HL cases are in year order, reversed.
+	const both = withSorts(v, [{ property: 'court', direction: 'ASC' }, { property: 'year', direction: 'DESC' }]);
+	assert.deepStrictEqual(names(both).slice(0, 4), ['Carlill', 'Caparo', 'Donoghue v Stevenson', 'Wagon Mound']);
+	assert.strictEqual(withSorts(both, []).sort, undefined);
+	let s = addSort(v, 'court');
+	assert.deepStrictEqual(s.sort, [{ property: 'court', direction: 'ASC' }]);
+	s = addSort(s, 'year');
+	assert.deepStrictEqual(s.sort, [{ property: 'court', direction: 'ASC' }, { property: 'year', direction: 'ASC' }]);
+	s = addSort(s, 'note.court');
+	assert.deepStrictEqual(s.sort, [{ property: 'court', direction: 'DESC' }, { property: 'year', direction: 'ASC' }], 'reversed where it stands');
+	s = addSort(s, 'court');
+	assert.deepStrictEqual(s.sort, [{ property: 'year', direction: 'ASC' }], 'taken out, the other kept');
+	// A plain click still sorts by that column alone.
+	assert.deepStrictEqual(nextSort(both, 'year').sort, [{ property: 'year', direction: 'ASC' }]);
 });
 
 it('keeps settings it does not know, and gives a file without views a table', () => {

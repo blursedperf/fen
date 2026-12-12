@@ -3601,6 +3601,72 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('Database: the Sort button sorts by one property, then another; levels reorder, reverse and go; Shift-click on a heading adds one', async () => {
+		const problems: string[] = [];
+		const made = [
+			await vault.create('DB sort/Donoghue.md', '---\ncourt: HL\nyear: 1932\n---\n'),
+			await vault.create('DB sort/Caparo.md', '---\ncourt: HL\nyear: 1990\n---\n'),
+			await vault.create('DB sort/Wagon Mound.md', '---\ncourt: PC\nyear: 1961\n---\n'),
+			await vault.create('DB sort/Carlill.md', '---\ncourt: CA\nyear: 1893\n---\n'),
+		];
+		await until(() => made.every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		const base = await vault.create('DB sort/Sorting.base', 'filters:\n  and:\n    - file.inFolder("DB sort")\nviews:\n  - type: table\n    name: Cases\n    order: [file.name, note.court, note.year]\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(base);
+		await sleep(250);
+		const el = leaf.view.containerEl;
+		const q = <T extends HTMLElement>(key: string) => el.querySelector<T>(`[data-focus-key="${key}"]`);
+		const names = () => [...el.querySelectorAll('.database-note')].map((b) => b.textContent).join('|');
+		const saved = async (want: string) => until(async () => (await vault.read(base)).replace(/\s+/g, ' ').includes(want), 2000);
+		const choose = (key: string, value: string) => { const s = q<HTMLSelectElement>(key)!; s.value = value; s.dispatchEvent(new Event('change', { bubbles: true })); };
+		const label = () => q('sort')?.textContent ?? '';
+		if (!q('sort')) return 'no Sort button';
+		if (label() !== 'Sort' || q('sort')!.classList.contains('is-on')) problems.push(`before sorting the button says "${label()}"`);
+		// Sort: a first sort, by the first column that is a property (court), A to Z.
+		q('sort')!.click();
+		if (!(await saved('sort: - property: note.court direction: ASC'))) problems.push(`the first sort: ${await vault.read(base)}`);
+		await sleep(50);
+		if (q<HTMLSelectElement>('sort-0-prop')?.value !== 'note.court') problems.push(`the first sort is by ${q<HTMLSelectElement>('sort-0-prop')?.value}`);
+		if (!label().startsWith('Sort · court')) problems.push(`sorted, the button says "${label()}"`);
+		// Then by year, newest first: the two HL cases in year order, reversed.
+		q('sort-add')!.click();
+		await saved('property: note.year direction: ASC');
+		await sleep(50);
+		const years = [...(q<HTMLSelectElement>('sort-1-dir')?.options ?? [])].map((o) => o.text).join('|');
+		if (years !== 'Smallest first|Largest first') problems.push(`year's directions: ${years}`);
+		choose('sort-1-dir', 'DESC');
+		await saved('property: note.year direction: DESC');
+		await sleep(50);
+		if (names() !== 'Carlill|Caparo|Donoghue|Wagon Mound') problems.push(`court, then year: ${names()}`);
+		const level = (col: string) => el.querySelector(`th[data-col="${col}"] .database-sort-level`)?.textContent ?? '';
+		if (level('note.court') !== '1' || level('note.year') !== '2') problems.push(`the headings' places: court ${level('note.court')}, year ${level('note.year')}`);
+		if (el.querySelector('[data-focus-key="sort"] .database-tool-badge')?.textContent !== '2') problems.push('no 2 on the Sort button');
+		// Year first: up moves it before court.
+		q('sort-1-up')!.click();
+		await saved('- property: note.year direction: DESC - property: note.court');
+		await sleep(50);
+		if (names() !== 'Caparo|Wagon Mound|Donoghue|Carlill') problems.push(`year, then court: ${names()}`);
+		// Shift-click on court's heading reverses it where it stands, second.
+		el.querySelector<HTMLElement>('[data-focus-key="col-note.court"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+		if (!(await saved('- property: note.year direction: DESC - property: note.court direction: DESC'))) problems.push(`Shift-click: ${await vault.read(base)}`);
+		await sleep(50);
+		// Both removed: no sort in the file, the rows closed, the button as it was.
+		q('sort-1-remove')!.click();
+		await until(async () => !(await vault.read(base)).includes('note.court direction'), 2000);
+		await sleep(50);
+		q('sort-0-remove')!.click();
+		await until(async () => !(await vault.read(base)).includes('sort:'), 2000);
+		await sleep(50);
+		if ((await vault.read(base)).includes('sort:')) problems.push(`removed, the file still sorts: ${await vault.read(base)}`);
+		if (el.querySelector('.database-sorts')) problems.push('the sorts stayed open with none');
+		if (label() !== 'Sort') problems.push(`unsorted, the button says "${label()}"`);
+		leaf.detach();
+		await sleep(80);
+		for (const f of [...made, base]) await vault.delete(f);
+		await vault.delete(vault.getFolderByPath('DB sort')!, true).catch(() => undefined);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Database: values edited in the table, from the keyboard (arrows, Enter, typing, Space, Delete, Mod+Z), change only that property in the note', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;

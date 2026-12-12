@@ -234,6 +234,29 @@ export function nextSort(view: ViewSpec, id: string): ViewSpec {
 	return next;
 }
 
+/** A sort: a property and which way. */
+export type Sort = { property: string; direction: Direction };
+
+/** The view sorted by `sorts`, in order (the first decides, the next breaks ties); none, and it has no `sort`. */
+export function withSorts(view: ViewSpec, sorts: Sort[]): ViewSpec {
+	const next: ViewSpec = { ...view, sort: sorts.map((s) => ({ property: s.property, direction: s.direction })) };
+	if (!sorts.length) delete next.sort;
+	return next;
+}
+
+/**
+ * Sort by `id` as well (a Shift-click on its heading): added after the sorts there are, ascending; again, it is
+ * reversed where it stands; a third time, it is taken out. The other sorts stay as they are.
+ */
+export function addSort(view: ViewSpec, id: string): ViewSpec {
+	const sorts = [...(view.sort ?? [])];
+	const at = sorts.findIndex((s) => propertyId(s.property) === propertyId(id));
+	if (at === -1) sorts.push({ property: id, direction: 'ASC' });
+	else if (sorts[at]!.direction === 'ASC') sorts[at] = { ...sorts[at]!, direction: 'DESC' };
+	else sorts.splice(at, 1);
+	return withSorts(view, sorts);
+}
+
 /** The view's filters as a list (an `and`), with `filter` added or, when it is there, removed. */
 export function toggleFilter(view: ViewSpec, filter: string): ViewSpec {
 	const list = viewFilterList(view);

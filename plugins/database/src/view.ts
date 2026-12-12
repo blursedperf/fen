@@ -8,8 +8,8 @@ import {
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@fen/api';
 import {
-	type Base, type Filter, type Result, type ViewSpec, FILE_PROPERTIES, describeFilter, nextSort, propertyId,
-	propertyName, readBase, run, valueFilter, valueOf,
+	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, addSort, describeFilter, nextSort, propertyId,
+	propertyName, readBase, run, valueFilter, valueOf, withSorts,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
 import { type Condition, type FilterKind, OPS, compile, defaultOp, fileKind, filterList, filterMode, opFor, parseCondition, withFilters } from './filters';
@@ -114,6 +114,8 @@ export class DatabaseBody extends Component {
 	private filterRows: FilterRow[] | null = null;
 	/** The filters' row shown with none in it yet (the Filter button pressed). */
 	private filtersOpen = false;
+	/** The sorts' rows shown (the Sort button pressed). */
+	private sortsOpen = false;
 	private readonly saveFiltersSoon = debounce(() => void this.saveFilters(), 350, true);
 
 	constructor(readonly app: App, private readonly contentEl: HTMLElement, private readonly source: BaseSource, private readonly opts: BodyOptions = {}) {
@@ -254,11 +256,113 @@ export class DatabaseBody extends Component {
 		const by = this.view.groupBy?.property;
 		const g = this.button(bar, by ? `Group · ${propertyName(this.base!, by)}` : 'Group', 'rows-3', by ? `Grouped by ${propertyName(this.base!, by)}: change or stop grouping` : 'Group the notes by a property’s value, or by folder', 'group', (b) => this.groupMenu(b));
 		g.toggleClass('is-on', !!by);
+		const sorts = this.view.sort ?? [];
+		const first = sorts[0];
+		const s = this.button(bar, first ? `Sort · ${propertyName(this.base!, first.property)}` : 'Sort', 'arrow-up-down',
+			sorts.length ? `Sorted by ${sorts.map((x) => propertyName(this.base!, x.property)).join(', then ')}: change the order` : 'Sort the notes by a property, then by others', 'sort', () => this.toggleSorts());
+		s.toggleClass('is-on', sorts.length > 0);
+		s.setAttribute('aria-expanded', String(this.sortsOpen));
+		if (sorts.length > 1) s.createSpan({ cls: 'database-tool-badge', text: String(sorts.length) });
 		this.button(bar, 'Columns', 'columns-3', 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
 		const shown = result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`;
 		bar.createDiv({ cls: 'database-count', text: shown, attr: { 'aria-live': 'polite' } });
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
 		this.filterEditor(el);
+		this.sortEditor(el);
+	}
+
+	/** The Sort button: the sorts' rows, shown or hidden; shown with none yet, with a first one to choose. */
+	private toggleSorts(): void {
+		this.sortsOpen = !this.sortsOpen;
+		if (this.sortsOpen && !this.view.sort?.length) { this.addSortRow(); return; }
+		this.render();
+		this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${this.sortsOpen ? 'sort-0-prop' : 'sort'}"]`)?.focus();
+	}
+
+	/** A sort after the others: the first column shown that is not sorted yet (the names last), ascending. */
+	private addSortRow(): void {
+		const sorts = this.view.sort ?? [];
+		const used = new Set(sorts.map((x) => propertyId(x.property)));
+		const shown = (this.view.order ?? ['file.name']).map((c) => String(c));
+		const cols = [...shown.filter((c) => c !== 'file.name'), 'file.name'];
+		const next = cols.find((c) => !used.has(propertyId(c))) ?? FILE_PROPERTIES.find((c) => !used.has(c)) ?? 'file.name';
+		this.sortsOpen = true;
+		void this.change(withSorts(this.view, [...sorts, { property: next, direction: 'ASC' }])).then(() => {
+			this.contentEl.querySelector<HTMLElement>(`[data-focus-key="sort-${sorts.length}-prop"]`)?.focus();
+		});
+	}
+
+	/** Which way a sort goes, in words that suit its kind: oldest first, smallest first, A to Z. */
+	private directions(prop: string): [string, string] {
+		const kind = this.filterKind(propertyId(prop));
+		if (kind === 'date') return ['Oldest first', 'Newest first'];
+		if (kind === 'number') return ['Smallest first', 'Largest first'];
+		if (kind === 'checkbox') return ['Unticked first', 'Ticked first'];
+		return ['A to Z', 'Z to A'];
+	}
+
+	/** The sorts, a row each: by what, which way, moved up or down (the first decides, the next breaks ties), removed. */
+	private sortEditor(el: HTMLElement): void {
+		if (!this.sortsOpen) return;
+		const sorts: Sort[] = [...(this.view.sort ?? [])];
+		const box = el.createDiv({ cls: 'database-filters database-sorts', attr: { role: 'group', 'aria-label': 'Sorts' } });
+		const save = (next: Sort[], focus?: string) => {
+			if (!next.length) this.sortsOpen = false;
+			void this.change(withSorts(this.view, next)).then(() => { if (focus) this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${next.length ? focus : 'sort'}"]`)?.focus(); });
+		};
+		sorts.forEach((sort, i) => {
+			const line = box.createDiv({ cls: 'database-filter database-sort-row', attr: { 'data-index': String(i) } });
+			line.createSpan({ cls: 'database-filter-lead', text: i === 0 ? 'Sort by' : 'then by' });
+			const sel = line.createEl('select', { cls: 'database-filter-prop', attr: { 'aria-label': i === 0 ? 'Sort by' : 'Then by', 'data-focus-key': `sort-${i}-prop` } });
+			this.sortOptions(sel, sort.property, sorts.filter((_, j) => j !== i).map((x) => propertyId(x.property)));
+			sel.addEventListener('change', () => { sorts[i] = { ...sort, property: sel.value }; save(sorts, `sort-${i}-prop`); });
+			const dir = line.createEl('select', { cls: 'database-filter-op', attr: { 'aria-label': 'Which way', 'data-focus-key': `sort-${i}-dir` } });
+			const [asc, desc] = this.directions(sort.property);
+			dir.createEl('option', { text: asc, value: 'ASC' }).selected = sort.direction === 'ASC';
+			dir.createEl('option', { text: desc, value: 'DESC' }).selected = sort.direction === 'DESC';
+			dir.addEventListener('change', () => { sorts[i] = { ...sort, direction: dir.value === 'DESC' ? 'DESC' : 'ASC' }; save(sorts, `sort-${i}-dir`); });
+			const tool = (icon: string, label: string, key: string, off: boolean, run: () => void) => {
+				const b = line.createEl('button', { cls: 'database-filter-remove clickable-icon', attr: { type: 'button', 'aria-label': label, title: label, 'data-focus-key': `sort-${i}-${key}` } });
+				setIcon(b, icon);
+				if (off) b.disabled = true;
+				b.addEventListener('click', run);
+			};
+			if (sorts.length > 1) {
+				tool('chevron-up', 'Sort by this before the one above', 'up', i === 0, () => { sorts.splice(i - 1, 0, sorts.splice(i, 1)[0]!); save(sorts, `sort-${i - 1}-up`); });
+				tool('chevron-down', 'Sort by this after the one below', 'down', i === sorts.length - 1, () => { sorts.splice(i + 1, 0, sorts.splice(i, 1)[0]!); save(sorts, `sort-${i + 1}-down`); });
+			}
+			tool('x', 'Remove this sort', 'remove', false, () => { sorts.splice(i, 1); save(sorts, `sort-${Math.min(i, sorts.length - 1)}-remove`); });
+		});
+		const foot = box.createDiv({ cls: 'database-filter-foot' });
+		const add = foot.createEl('button', { cls: 'database-filter-add', attr: { type: 'button', 'data-focus-key': 'sort-add' } });
+		setIcon(add.createSpan({ cls: 'database-tool-icon' }), 'plus');
+		add.createSpan({ text: sorts.length ? 'Then by…' : 'Add sort' });
+		add.addEventListener('click', () => this.addSortRow());
+	}
+
+	/** What a sort can be by: the notes' properties by kind, the file's own, and the view's formulas; `current` always. */
+	private sortOptions(sel: HTMLSelectElement, current: string, taken: string[]): void {
+		const want = propertyId(current);
+		const seen = new Set<string>();
+		const option = (parent: HTMLElement, id: string, text: string) => {
+			if (taken.includes(id) && id !== want) return;
+			parent.createEl('option', { text, value: id });
+			seen.add(id);
+		};
+		const props = this.properties();
+		for (const kind of PROPERTY_TYPES) {
+			const of = props.filter((p) => p.type === kind.type);
+			if (!of.length) continue;
+			const g = sel.createEl('optgroup', { attr: { label: kind.name } });
+			for (const p of of) option(g, `note.${p.key}`, p.key);
+		}
+		const file = sel.createEl('optgroup', { attr: { label: 'File' } });
+		for (const id of FILE_PROPERTIES) option(file, id, propertyName(this.base!, id));
+		const formulas = (this.view.order ?? []).map((c) => String(c)).filter((c) => c.startsWith('formula.'));
+		if (formulas.length) { const g = sel.createEl('optgroup', { attr: { label: 'Formulas' } }); for (const f of formulas) option(g, f, propertyName(this.base!, f)); }
+		// A property no note has any more (a sort written earlier) is still offered, as it is chosen.
+		if (!seen.has(want)) sel.createEl('option', { text: propertyName(this.base!, want), value: want });
+		sel.value = want;
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -428,15 +532,21 @@ export class DatabaseBody extends Component {
 		const base = this.base!;
 		const table = parent.createEl('table', { cls: 'database-table', attr: { role: 'grid', 'aria-label': this.source.name, 'aria-rowcount': String(result.total + 1) } });
 		const head = table.createEl('thead').createEl('tr');
-		const sort = this.view.sort?.[0];
+		const sorts = this.view.sort ?? [];
 		for (const col of result.columns) {
 			const th = head.createEl('th', { attr: { scope: 'col', 'data-col': col } });
-			const sorted = sort && propertyId(sort.property) === propertyId(col) ? sort.direction : null;
-			if (sorted) th.setAttribute('aria-sort', sorted === 'ASC' ? 'ascending' : 'descending');
-			const b = th.createEl('button', { cls: 'database-heading', attr: { type: 'button', title: 'Sort by this column (again to reverse, a third time to stop); right-click for more', 'data-focus-key': `col-${col}` } });
+			const level = sorts.findIndex((x) => propertyId(x.property) === propertyId(col));
+			const sorted = level === -1 ? null : sorts[level]!.direction;
+			// aria-sort is for the column the table is sorted by first; the others show their place in the order.
+			if (sorted && level === 0) th.setAttribute('aria-sort', sorted === 'ASC' ? 'ascending' : 'descending');
+			const b = th.createEl('button', { cls: 'database-heading', attr: { type: 'button', title: 'Sort by this column (again to reverse, a third time to stop); Shift-click to sort by it as well; right-click for more', 'data-focus-key': `col-${col}` } });
 			b.createSpan({ text: propertyName(base, col) });
-			if (sorted) setIcon(b.createSpan({ cls: 'database-sort' }), sorted === 'ASC' ? 'arrow-up' : 'arrow-down');
-			b.addEventListener('click', () => void this.change(nextSort(this.view, col)));
+			if (sorted) {
+				const mark = b.createSpan({ cls: 'database-sort', attr: { 'aria-label': `${level === 0 ? 'Sorted' : `Then sorted (${level + 1})`} ${sorted === 'ASC' ? 'ascending' : 'descending'}` } });
+				setIcon(mark, sorted === 'ASC' ? 'arrow-up' : 'arrow-down');
+				if (sorts.length > 1) mark.createSpan({ cls: 'database-sort-level', text: String(level + 1) });
+			}
+			b.addEventListener('click', (e) => void this.change(e.shiftKey ? addSort(this.view, col) : nextSort(this.view, col)));
 			b.addEventListener('contextmenu', (e) => { e.preventDefault(); this.headingMenu(col, e); });
 			b.addEventListener('keydown', (e) => {
 				if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
