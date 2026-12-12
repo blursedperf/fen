@@ -101,43 +101,6 @@
 	background-clip: text;
 	-webkit-text-fill-color: var(--vp-home-hero-name-color);
 }
-.fen-def {
-	margin: 14px auto 20px;
-	max-width: 500px;
-	padding: 2px 0 2px 14px;
-	border-left: 2px solid var(--vp-c-brand-1);
-	text-align: left;
-}
-.fen-def-head {
-	display: flex;
-	align-items: baseline;
-	gap: 7px;
-	margin-bottom: 4px;
-}
-.fen-def-phonetic {
-	font-family: var(--vp-font-family-mono);
-	font-size: 14px;
-	font-weight: 500;
-	color: var(--vp-c-brand-1);
-	letter-spacing: 0.01em;
-}
-.fen-def-dot {
-	color: var(--vp-c-text-3);
-	font-size: 14px;
-}
-.fen-def-pos {
-	font-family: Georgia, "Times New Roman", serif;
-	font-style: italic;
-	font-size: 15px;
-	color: var(--vp-c-text-2);
-}
-.fen-def-body {
-	margin: 0;
-	font-family: Georgia, "Times New Roman", serif;
-	font-size: 15.5px;
-	line-height: 1.55;
-	color: var(--vp-c-text-2);
-}
 .fen-hero-text {
 	width: fit-content;
 	max-width: 392px;
@@ -180,9 +143,6 @@
 		margin: 0;
 		line-height: 66px;
 		font-size: 60px;
-	}
-	.fen-def {
-		margin: 14px 0 22px;
 	}
 	.fen-hero-text {
 		margin: 0;
