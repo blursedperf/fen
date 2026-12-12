@@ -1,7 +1,7 @@
-# AGENTS.md — Fen
+# AGENTS.md — Reedlight (Fen in code)
 
 ## 1. Project Overview
-Fen is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*ponds*, called homebases until 0.32.6), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray (the Docket until 0.32.7; the code still says `docket`) with its **planks** (`panel` in code) and **stashes** (subjects, `subject` in code), tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and four bundled plugins.
+Reedlight (called Fen until 1.11.0, and still Fen in code: see CLAUDE.md) is a local-first, strictly offline Markdown notes app for law students built around plain `.md` folders (*ponds*, called homebases until 0.32.6), a CodeMirror 6 live-preview editor, the keyboard-first **Jetty** tray (the Docket until 0.32.7; the code still says `docket`) with its **planks** (`panel` in code) and **stashes** (subjects, `subject` in code), tiling panes, and an Obsidian-shaped plugin API. It runs as a desktop Electron app for macOS, Windows and Linux (`packages/app`) alongside an in-progress native Swift `WKWebView` iOS shell (`packages/ios`) and four bundled plugins.
 
 ## 2. Tech Stack & Key Commands
 - **Monorepo & Language**: npm workspaces (`type: "module"`), TypeScript `^7.0.2` (`ESNext`/`ES2022`, `moduleResolution: "bundler"`, `strict`, `noUncheckedIndexedAccess`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `isolatedModules`).

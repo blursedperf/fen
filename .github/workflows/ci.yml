@@ -63,7 +63,7 @@ jobs:
       - name: Start-up of the packaged app (app.asar, as installed)
         continue-on-error: true
         env:
-          FEN_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Fen.exe
+          FEN_APP: ${{ github.workspace }}\packages\app\release\win-unpacked\Reedlight.exe
         run: node scripts/bench.mjs 1000
 
   screenshots:

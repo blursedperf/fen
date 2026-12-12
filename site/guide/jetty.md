@@ -1,6 +1,6 @@
 # The Jetty
 
-The Jetty is the way out to everything in Fen: one tray of search, commands and planks that comes down from the top
+The Jetty is the way out to everything in Reedlight: one tray of search, commands and planks that comes down from the top
 of the window, as wide as a line of your note (or docks as a collapsible, resizable left or right sidebar). Press
 **⌘J**, do what you came for, press **Esc**, and you are back in your note with the cursor where you left it.
 

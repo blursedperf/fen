@@ -27,9 +27,10 @@ final class Homebases {
 	static let cloudContainer = "iCloud.io.github.blursedperf.fen"
 	/** Its folder name in a path, as the system writes it. */
 	static let cloudFolderName = "iCloud~io~github~blursedperf~fen"
+	/** Saved pond places name the app's folders "Fen", as they did before the app became Reedlight: they stay, so saved ponds still match (the page shows them as Reedlight). */
 	static let cloudLocation = "iCloud Drive/Fen"
 
-	static let exampleName = "Fen example"
+	static let exampleName = "Reedlight example"
 	static let exampleMarker = ".fen/example.json"
 	static let legacyExampleMarkers = [".obiterism/example.json", ".quire/example.json"]
 	static let maxRecent = 12
@@ -109,7 +110,7 @@ final class Homebases {
 		let location = Self.location(of: url, documents: documents, deviceStorage: deviceStorage)
 		let entry = Entry(location: location, name: url.lastPathComponent, time: Date().timeIntervalSince1970 * 1000, bookmark: bookmark)
 		save([entry] + entries().filter { $0.location != location })
-		guard open(location: location) else { throw HomebaseError("Fen could not open “\(url.lastPathComponent)”.") }
+		guard open(location: location) else { throw HomebaseError("Reedlight could not open “\(url.lastPathComponent)”.") }
 		return location
 	}
 
@@ -151,7 +152,7 @@ final class Homebases {
 		let location = "\(deviceStorage)/Fen/\(folder)"
 		let entry = Entry(location: location, name: folder, time: Date().timeIntervalSince1970 * 1000, bookmark: nil, example: true, folder: folder)
 		save([entry] + entries().filter { $0.location != location })
-		guard open(location: location) else { throw HomebaseError("Fen could not open the example pond") }
+		guard open(location: location) else { throw HomebaseError("Reedlight could not open the example pond") }
 		return location
 	}
 
@@ -219,7 +220,7 @@ final class Homebases {
 		let location = "\(Self.cloudLocation)/\(folder)"
 		let entry = Entry(location: location, name: folder, time: Date().timeIntervalSince1970 * 1000, bookmark: nil, folder: folder, cloud: true)
 		save([entry] + entries().filter { $0.location != location })
-		guard open(location: location) else { throw HomebaseError("Fen could not open “\(folder)”.") }
+		guard open(location: location) else { throw HomebaseError("Reedlight could not open “\(folder)”.") }
 		return location
 	}
 

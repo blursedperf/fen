@@ -13,7 +13,7 @@ import { type Bookmarks, IN_SANDBOX, forgetBookmark, regainAccess, rememberBookm
 import { installExample } from './example';
 import { cloudHomebases, cloudHomebasesFolder } from './icloud';
 import { nudgeHomebase } from './sync-nudge';
-import { CONFIG_NAME, LEGACY_APP_NAMES, migrateUserData } from './user-data';
+import { CONFIG_NAME, LEGACY_APP_NAMES, USER_DATA_NAME, migrateUserData } from './user-data';
 import { checkLaunch, type LaunchCheck } from './upgrade';
 import { applyHomebaseLayout, hasHomebaseConfigDir, openWelcomeAtStart, writeGenericPlugins, writeWelcomeNote } from './homebase-layout';
 import { fontsOnce } from './fonts';
@@ -26,12 +26,12 @@ const SHOTS = process.argv.includes('--shots');
 const BENCH = process.argv.includes('--bench');
 const SMOKE = process.argv.includes('--smoke') || SHOTS || BENCH;
 /**
- * Run from source (npm start, the smoke runs), Fen keeps its settings in a folder of its own ("Fen Dev"),
- * so trying a change never touches the installed app's: its recent homebases, hotkeys, and the version What's new
- * counts from. Installed copies use the usual folder.
+ * Installed copies keep their settings in the folder named before the app became Reedlight ("Fen"), so nothing moves.
+ * Run from source (npm start, the smoke runs), the app keeps them in a folder of its own ("Fen Dev"), so trying a
+ * change never touches the installed app's: its recent homebases, hotkeys, and the version What's new counts from.
  */
 const FROM_SOURCE = !app.isPackaged;
-if (FROM_SOURCE) app.setPath('userData', path.join(app.getPath('appData'), `${app.getName()} Dev`));
+app.setPath('userData', path.join(app.getPath('appData'), FROM_SOURCE ? `${USER_DATA_NAME} Dev` : USER_DATA_NAME));
 const ALLOWED_SCHEMES = ['fen:', 'devtools:', 'data:', 'blob:', 'chrome-extension:'];
 
 // -------------------------------------------------------------------------------------------------
@@ -621,7 +621,7 @@ function createWindow() {
 		minWidth: 640,
 		minHeight: 400,
 		show: false,
-		title: 'Fen',
+		title: 'Reedlight',
 		backgroundColor: '#1e1e1e',
 		autoHideMenuBar: true,
 		paintWhenInitiallyHidden: true,
@@ -745,7 +745,7 @@ async function captureFrame(): Promise<Electron.NativeImage> {
 
 async function smokeVault(): Promise<string> {
 	// A fixed homebase name, so screenshots are the same from run to run.
-	const dir = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'fen-smoke-')), 'Fen demo');
+	const dir = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'fen-smoke-')), 'Reedlight demo');
 	await fsp.mkdir(dir);
 	await fsp.writeFile(path.join(dir, 'Welcome.md'), '# Welcome\n\nA note with a [[Second note]] link.[^1]\n\n[^1]: A footnote.\n');
 	await fsp.writeFile(path.join(dir, 'Second note.md'), '---\ntags: [test]\n---\n\n# Second\n\nBack to [[Welcome]].\n');

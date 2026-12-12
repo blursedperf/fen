@@ -1,6 +1,6 @@
-# Support Fen
+# Support Reedlight
 
-Fen is free and open source, on every platform, with no account, no adverts and nothing that phones home. It is
+Reedlight is free and open source, on every platform, with no account, no adverts and nothing that phones home. It is
 made independently, by one person, for anyone who wants quiet, offline notes.
 
 If it saves you time and you would like to say thanks, you can support it:
@@ -13,7 +13,7 @@ If it saves you time and you would like to say thanks, you can support it:
 </div>
 
 Support helps cover the Apple developer membership, which lets the Mac app open without warnings, and the time that
-goes into new features and fixes. It is entirely optional: Fen stays free and complete either way.
+goes into new features and fixes. It is entirely optional: Reedlight stays free and complete either way.
 
 ## Other ways to help
 
@@ -22,5 +22,5 @@ goes into new features and fixes. It is entirely optional: Fen stays free and co
   something that went wrong is worth a lot.
 - **Star the project** on [GitHub](https://github.com/blursedperf/fen).
 
-The support pages are run by Buy Me a Coffee and Patreon, not by Fen: they have their own privacy policies.
-Fen itself never connects to them, or to anything else.
+The support pages are run by Buy Me a Coffee and Patreon, not by Reedlight: they have their own privacy policies.
+Reedlight itself never connects to them, or to anything else.

@@ -323,7 +323,7 @@ final class ChannelsTests: XCTestCase {
 		_ = try c.answer("app:showItemInFolder", ["Welcome.md"])
 		_ = try c.answer("app:showItemInFolder", [""])
 		XCTAssertEqual(opened.map(\.scheme), ["shareddocuments", "shareddocuments"])
-		XCTAssertTrue(opened[0].path.hasSuffix("/Documents/Fen example"), opened[0].path)
+		XCTAssertTrue(opened[0].path.hasSuffix("/Documents/Reedlight example"), opened[0].path)
 		XCTAssertEqual(opened[0].path, opened[1].path, "a note's folder")
 		XCTAssertThrowsError(try c.answer("app:showItemInFolder", ["../../.."]))
 		XCTAssertEqual(Channels.filesURL(for: URL(fileURLWithPath: "/var/mobile/My Notes"))?.absoluteString, "shareddocuments:///var/mobile/My%20Notes")
@@ -343,13 +343,13 @@ final class ChannelsTests: XCTestCase {
 		var reloaded = 0
 		c.reload = { reloaded += 1 }
 		XCTAssertThrowsError(try c.answer("fs:read", ["Welcome.md"]), "no homebase open")
-		XCTAssertEqual(try c.answer("app:openExample", []) as? String, "On My iPad/Fen/Fen example")
+		XCTAssertEqual(try c.answer("app:openExample", []) as? String, "On My iPad/Fen/Reedlight example")
 		let exp = expectation(description: "reload")
 		DispatchQueue.main.async { exp.fulfill() }
 		wait(for: [exp], timeout: 1)
 		XCTAssertEqual(reloaded, 1)
 		let info = try c.answer("host:info", []) as? [String: Any]
-		XCTAssertEqual((info?["vault"] as? [String: String])?["name"], "Fen example")
+		XCTAssertEqual((info?["vault"] as? [String: String])?["name"], "Reedlight example")
 
 		XCTAssertEqual(try c.answer("fs:read", ["Welcome.md"]) as? String, "# Hi")
 		let st = try c.answer("fs:write", ["Notes/New.md", "new"]) as? [String: Any]
@@ -556,25 +556,25 @@ final class HomebasesTests: XCTestCase {
 
 	func testTheExampleIsCopiedOnceAndAnUnrelatedFolderIsLeftAlone() throws {
 		let hb = make()
-		try FileManager.default.createDirectory(at: root.appendingPathComponent("Documents/Fen example"), withIntermediateDirectories: true)
+		try FileManager.default.createDirectory(at: root.appendingPathComponent("Documents/Reedlight example"), withIntermediateDirectories: true)
 		let location = try hb.openExample()
-		XCTAssertEqual(location, "On My iPhone/Fen/Fen example 2", "a folder of that name that is not the example is not used")
+		XCTAssertEqual(location, "On My iPhone/Fen/Reedlight example 2", "a folder of that name that is not the example is not used")
 		try hb.fs?.write("Mine.md", Data("mine".utf8))
 		XCTAssertEqual(try make().openExample(), location)
-		XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("Documents/Fen example 2/Mine.md").path))
+		XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("Documents/Reedlight example 2/Mine.md").path))
 	}
 
 	func testAnOlderExampleIsLeftAloneAndTheNewOneCopiedBesideIt() throws {
 		try #"{"version": 3}"#.write(to: root.appendingPathComponent("example/.fen/example.json"), atomically: true, encoding: .utf8)
-		let old = root.appendingPathComponent("Documents/Fen example")
+		let old = root.appendingPathComponent("Documents/Reedlight example")
 		try FileManager.default.createDirectory(at: old.appendingPathComponent(".fen"), withIntermediateDirectories: true)
 		try "{}".write(to: old.appendingPathComponent(".fen/example.json"), atomically: true, encoding: .utf8)
 		try "old".write(to: old.appendingPathComponent("Start here.md"), atomically: true, encoding: .utf8)
 		let hb = make()
 		let location = try hb.openExample()
-		XCTAssertEqual(location, "On My iPhone/Fen/Fen example 2", "the older copy is not reused")
+		XCTAssertEqual(location, "On My iPhone/Fen/Reedlight example 2", "the older copy is not reused")
 		XCTAssertEqual(try String(contentsOf: old.appendingPathComponent("Start here.md"), encoding: .utf8), "old")
-		XCTAssertEqual(Homebases.exampleVersion(root.appendingPathComponent("Documents/Fen example 2")), 3)
+		XCTAssertEqual(Homebases.exampleVersion(root.appendingPathComponent("Documents/Reedlight example 2")), 3)
 		XCTAssertEqual(try make().openExample(), location, "the new copy is opened again")
 	}
 

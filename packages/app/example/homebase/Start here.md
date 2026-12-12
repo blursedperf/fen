@@ -2,7 +2,7 @@
 tags: [tour]
 ---
 
-This is Fen's example pond: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own ponds are not touched, and **Switch pond** (⇧⌘O) goes back to them.
+This is Reedlight's example pond: a term of study notes, with a working example of every part of the app. It is an ordinary folder of Markdown files, so change anything, or delete it when you are done. Your own ponds are not touched, and **Switch pond** (⇧⌘O) goes back to them.
 
 Its dates (tasks, deadlines, reviews) were set around the day you first opened it.
 
@@ -10,12 +10,12 @@ Its dates (tasks, deadlines, reviews) were set around the day you first opened i
 
 - **The Jetty** is the way into everything. Press **⌘J** (Ctrl+P on Windows, Super+J on Linux) and type a note's name, a word inside a note, or a command. `?` in the Jetty lists every shortcut.
 - **Stashes** (a Jetty plank) shows the stashes and topics: here, Biology, History and Law. Stashes are the top folders, topics the folders inside them.
-- The **Fen tour** folder has a note for each part of Fen. The stashes, the reading list and the assignments are the notes a student would write.
-- The **Fen guide** folder is the whole guide from Fen's website, kept here so you can learn Fen offline: start at [[Fen guide]].
+- The **Reedlight tour** folder has a note for each part of Reedlight. The stashes, the reading list and the assignments are the notes a student would write.
+- The **Reedlight guide** folder is the whole guide from Reedlight's website, kept here so you can learn Reedlight offline: start at [[Reedlight guide]].
 
 ## A tour, and a checklist
 
-Each row is one part of Fen: open the note and try what it says. After an update, the same rows check that each part still works.
+Each row is one part of Reedlight: open the note and try what it says. After an update, the same rows check that each part still works.
 
 | Part | Open | What should happen |
 |---|---|---|
@@ -40,13 +40,13 @@ Each row is one part of Fen: open the note and try what it says. After an update
 | Export | A note's menu | **Export to PDF** saves A4 pages beside the note |
 | Law and AGLC4 | [[About this section]] | Case briefs make flashcards; AGLC4 marks a citation's mistake |
 | Bluebook | [[Equal protection memo]] | US citations checked to the Bluebook; one mistake is marked |
-| The guide | [[Fen guide]] | How to use every part of Fen, offline |
+| The guide | [[Reedlight guide]] | How to use every part of Reedlight, offline |
 
 ## What is here
 
 - **Biology › Cells**: topic notes ([[Cell structure]], [[Mitochondria]], [[Photosynthesis]]), a lecture with its recording, and a revision outline.
 - **History › Industrial Revolution**: [[Steam power]], [[The factory system]], and notes on a sample PDF reading.
-- **Law › Torts**: case briefs and an essay with AGLC4 citations, for Fen's legal tools. See [[About this section]].
+- **Law › Torts**: case briefs and an essay with AGLC4 citations, for Reedlight's legal tools. See [[About this section]].
 - **Law › United States**: a memorandum cited to the Bluebook, for US law.
 - **Daily**: daily notes for yesterday, today and tomorrow, with a schedule, tasks and notes.
 - **Reading list**: books with their authors, genres, ratings and status, gathered in [[Books.base]].

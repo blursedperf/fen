@@ -37,7 +37,7 @@ func render(width: Int, height: Int, big: Bool = false) -> Data {
 		.draw(fromCenter: iconC, radius: 0, toCenter: iconC, radius: iconSize * 1.05, options: [])
 	icon.draw(in: NSRect(x: cx - iconSize / 2, y: top - iconSize, width: iconSize, height: iconSize))
 	let centred = NSMutableParagraphStyle(); centred.alignment = .center
-	let name = NSAttributedString(string: "Fen", attributes: [.font: NSFont.systemFont(ofSize: 118 * u * k, weight: .bold), .foregroundColor: accent, .paragraphStyle: centred])
+	let name = NSAttributedString(string: "Reedlight", attributes: [.font: NSFont.systemFont(ofSize: 118 * u * k, weight: .bold), .foregroundColor: accent, .paragraphStyle: centred])
 	name.draw(in: NSRect(x: cx - W * 0.25, y: top - iconSize - gap - nameH, width: W * 0.5, height: nameH))
 	let line = NSAttributedString(string: "Law notes that stay on your device", attributes: [.font: NSFont.systemFont(ofSize: 52 * u, weight: .medium), .foregroundColor: ink, .paragraphStyle: centred])
 	line.draw(in: NSRect(x: cx - W * 0.27, y: top - iconSize - gap - nameH - lineH, width: W * 0.54, height: lineH))

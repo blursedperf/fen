@@ -7,7 +7,7 @@ same API as any other, so they are complete examples of what a plugin can do.
 
 A plugin is a folder in `<pond>/.fen/plugins/<id>/` with:
 
-- `manifest.json`: its id, name, version and the oldest Fen it needs (`minAppVersion`);
+- `manifest.json`: its id, name, version and the oldest Reedlight it needs (`minAppVersion`);
 - `main.js`: an **ES module** whose default export extends `Plugin`;
 - `styles.css` (optional).
 
@@ -21,13 +21,13 @@ export default class Hello extends Plugin {
 }
 ```
 
-Bundle it with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` as external: Fen
+Bundle it with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` as external: Reedlight
 supplies its own copies when the plugin runs. Turn it on under **Settings → Plugins**.
 
 A plugin kept in a pond runs only once that pond is trusted on the device. Turning one on in Settings trusts the
 pond. When a pond that isn't trusted yet (one copied from someone else, say) opens with plugins of its own turned on,
-Fen lists them and asks before running any; until you say yes, they stay off and Fen asks again the next time. Trust
-is kept in Fen's own settings on each device, never in the pond, so a pond cannot trust itself.
+Reedlight lists them and asks before running any; until you say yes, they stay off and Reedlight asks again the next time. Trust
+is kept in Reedlight's own settings on each device, never in the pond, so a pond cannot trust itself.
 
 ## What a plugin can do
 

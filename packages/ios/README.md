@@ -1,4 +1,4 @@
-# Fen for iPhone and iPad
+# Reedlight for iPhone and iPad
 
 The iOS app is a thin native shell (Swift, one `WKWebView`) around the same renderer the desktop app uses. The
 plan and its progress are in [docs/mobile/PLAN.md](../../docs/mobile/PLAN.md); decisions are in

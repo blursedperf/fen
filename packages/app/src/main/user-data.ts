@@ -10,6 +10,11 @@ import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 
+/**
+ * The user-data folder's name. The app is called Reedlight, but its folder keeps the name it had as Fen, so the
+ * settings and the page's stored data stay where they are (and a renamed app does not start afresh).
+ */
+export const USER_DATA_NAME = 'Fen';
 /** The user-data folder's earlier names, newest first. */
 export const LEGACY_APP_NAMES = ['Obiterism', 'Caselore', 'Docketeer', 'Quire'];
 /** The app-wide settings file in the user-data folder. */

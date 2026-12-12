@@ -37,7 +37,7 @@ export function lectureWav(seconds = 80, chimes = [20, 45, 65]) {
 /** Text for the sample reading, page by page: an explanation written for the example, not a published work. */
 export const READING = [
 	[
-		'Sample reading for the Fen example pond',
+		'Sample reading for the Reedlight example pond',
 		'Steam and the factory',
 		'',
 		'[1] Steam power did not sweep the country at once. For decades after Watt',

@@ -2200,7 +2200,7 @@ export async function runSmoke(app: App): Promise<void> {
 		app.setting.close();
 		return (widths.length > 5 && widths.every((w) => w === widths[0])) || widths.join(',');
 	});
-	await check('the fonts shipped with Fen load, and are the defaults', async () => {
+	await check('the fonts shipped with Reedlight load, and are the defaults', async () => {
 		const families = ['Inter', 'JetBrains Mono', 'Source Serif 4'];
 		for (const f of families) { await document.fonts.load(`16px "${f}"`, 'Mabo ā'); await document.fonts.load(`italic 16px "${f}"`, 'Mabo'); }
 		const loaded = families.map((f) => [...document.fonts].filter((x) => x.family.replace(/"/g, '') === f && x.status === 'loaded').length);
@@ -2209,7 +2209,7 @@ export async function runSmoke(app: App): Promise<void> {
 		return (loaded.every((n) => n >= 3) && /^\s*"Inter"/.test(ui) && /^\s*"JetBrains Mono"/.test(mono)) || `loaded=${loaded.join(',')} ui=${ui} mono=${mono}`;
 	});
 	await check('fonts are chosen from the installed fonts, with a sample', async () => {
-		if (Platform.isMobileApp) return { skip: 'iPhone and iPad offer only the fonts Fen ships' };
+		if (Platform.isMobileApp) return { skip: 'iPhone and iPad offer only the fonts Reedlight ships' };
 		const fonts = ((await app.host.app.fonts?.()) ?? []).filter((f) => !['Inter', 'JetBrains Mono', 'Source Serif 4'].includes(f.family));
 		app.setting.openTabById('appearance');
 		await sleep(100);
@@ -3859,7 +3859,7 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		const leaf = workspace.getLeaf('tab');
 		await leaf.openFile(base);
 		await sleep(250);
-		const el = leaf.view.containerEl;
+		let el = leaf.view.containerEl;
 		const text = async () => (await vault.read(base)).replace(/\s+/g, ' ');
 		const status = (f: TFile) => app.metadataCache.getFileCache(f)?.frontmatter?.status;
 		const layout = () => el.querySelector<HTMLElement>('[data-focus-key="layout"]');
@@ -3891,26 +3891,29 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		await until(() => columns().startsWith('Blocked:0|Doing:1|Done:2'), 2000) || problems.push(`after the drag: ${columns()}`);
 		if (!(await vault.read(made[0]!)).includes('due: 2026-03-01')) problems.push('the drag changed more than the status');
 		// From the card's menu, to the column only another note has: Blocked.
-		card('Read Donoghue')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
+		await until(() => !!card('Read Donoghue'), 2000);
+		card('Read Donoghue')?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
 		await sleep(50);
 		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Move to Blocked')?.click();
 		if (!(await until(() => status(made[1]!) === 'Blocked', 2000))) problems.push(`moved to Blocked, the status is ${status(made[1]!)}`);
 		// To "No status": the property goes; Mod+Z puts it back.
-		await sleep(100);
-		card('Outline torts')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
+		await until(() => !!card('Outline torts') && columns().includes('Blocked:1'), 2000);
+		card('Outline torts')?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
 		await sleep(50);
 		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Move to no status')?.click();
 		if (!(await until(async () => !(await vault.read(made[2]!)).includes('status'), 2000))) problems.push(`moved to no status: ${await vault.read(made[2]!)}`);
 		el.querySelector<HTMLElement>('.database-board')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: !Platform.isMacOS, metaKey: Platform.isMacOS, bubbles: true, cancelable: true }));
 		if (!(await until(() => status(made[2]!) === 'Done', 2000))) problems.push(`undo: the status is ${status(made[2]!)}`);
 		// Enter on a card opens its note.
-		await sleep(100);
-		card('Someday')!.focus();
-		card('Someday')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await until(() => !!card('Someday'), 2000);
+		card('Someday')?.focus();
+		card('Someday')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 		if (!(await until(() => workspace.getActiveFile()?.path === 'DB board/Someday.md', 2000))) problems.push(`Enter opened ${workspace.getActiveFile()?.path}`);
 		await leaf.openFile(base);
-		await sleep(200);
+		// Opening the note replaced the database's view in this tab: the board is a new view now.
+		await until(() => { el = leaf.view.containerEl; return !!layout() && !!el.querySelector('.database-board'); }, 3000);
 		// Back to a table, still grouped by status.
+		if (!layout()) return [...problems, 'no Layout button after reopening the board'].join('; ');
 		layout()!.click();
 		await sleep(50);
 		[...document.querySelectorAll<HTMLElement>('.menu .menu-item')].find((i) => i.textContent?.trim() === 'Table')?.click();
@@ -6682,7 +6685,7 @@ async function lockingChecks(app: App, check: CheckFn): Promise<void> {
 		await sleep(300);
 		const plugin = app.plugins.getPlugin('aglc-citations') as unknown as { history?: { versions(p: string): Promise<unknown[]> } } | null;
 		const versions = plugin?.history ? (await plugin.history.versions(note.path)).length : -1;
-		return (disk.includes('This note is encrypted by Fen') && !disk.includes(SECRET) && readable && after.includes('fen-encrypted') && !after.includes('Added while unlocked') && versions === 0)
+		return (disk.includes('This note is encrypted by Reedlight') && !disk.includes(SECRET) && readable && after.includes('fen-encrypted') && !after.includes('Added while unlocked') && versions === 0)
 			|| `sealed=${disk.includes('fen-encrypted')} plainOnDisk=${disk.includes(SECRET)} readable=${readable} afterSealed=${after.includes('fen-encrypted')} historyVersions=${versions}`;
 	});
 

@@ -2,7 +2,7 @@
 tags: [tour]
 ---
 
-Every kind of Markdown Fen shows. Put the cursor on a line to see its marks; switch to reading view (the book icon) to see it as it reads.
+Every kind of Markdown Reedlight shows. Put the cursor on a line to see its marks; switch to reading view (the book icon) to see it as it reads.
 
 ## Headings
 

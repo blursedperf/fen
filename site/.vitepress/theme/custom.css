@@ -1,4 +1,4 @@
-/* The site in Fen's look: Crisp Light (pure white pages, deep slate-teal sidebar, vivid ocean-teal accent) and
+/* The site in Reedlight's look: Crisp Light (pure white pages, deep slate-teal sidebar, vivid ocean-teal accent) and
    Crisp Dark (cool slate-charcoal surfaces, luminous aqua-teal accent), echoing the glowing reeds mark. Darker
    shades for text on light backgrounds (at least 5:1), luminous aqua for dark mode. */
 :root {
@@ -15,7 +15,7 @@
 	--vp-home-hero-name-background: linear-gradient(120deg, #00747b 14%, #0097a0 56%, #14b8a6);
 	--vp-home-hero-image-background-image: radial-gradient(circle, rgba(45, 212, 191, 0.34) 24%, rgba(0, 151, 160, 0.16) 58%, transparent 72%);
 	--vp-home-hero-image-filter: blur(48px);
-	/* Fen's Crisp Light heading colours. */
+	/* Reedlight's Crisp Light heading colours. */
 	--site-h1: #00747b;
 	--site-h2: #2a6584;
 	--site-h3: #6d28d9;
@@ -33,7 +33,7 @@
 	--vp-c-gutter: #0a0f13;
 	--vp-home-hero-name-background: linear-gradient(120deg, #eef7f8 10%, #5eead4 54%, #2dd4bf);
 	--vp-home-hero-image-background-image: radial-gradient(circle, rgba(45, 212, 191, 0.28) 24%, rgba(0, 151, 160, 0.14) 58%, transparent 72%);
-	/* Fen's Crisp Dark heading colours. */
+	/* Reedlight's Crisp Dark heading colours. */
 	--site-h1: #2dd4bf;
 	--site-h2: #7fb8d4;
 	--site-h3: #c084fc;
@@ -81,7 +81,7 @@
 	}
 }
 
-/* Dictionary-style definition tucked directly beneath the Fen hero wordmark. */
+/* Dictionary-style definition tucked directly beneath the Reedlight hero wordmark. */
 .fen-hero-heading {
 	display: flex;
 	flex-direction: column;
@@ -196,7 +196,7 @@
 	}
 }
 
-/* Headings in the guide, coloured by level as Fen colours a note's. */
+/* Headings in the guide, coloured by level as Reedlight colours a note's. */
 .vp-doc h1 { color: var(--site-h1); }
 .vp-doc h2 { color: var(--site-h2); }
 .vp-doc h3 { color: var(--site-h3); }
@@ -253,7 +253,7 @@
 .vp-doc .shots img.shot { margin: 0; }
 @media (max-width: 640px) { .vp-doc .shots { grid-template-columns: 1fr; } }
 
-/* The home page's opening words: the idea behind Fen, in a calm, readable column. */
+/* The home page's opening words: the idea behind Reedlight, in a calm, readable column. */
 .fen-intro { max-width: 720px; margin: 8px auto 32px; text-align: center; }
 .fen-intro p { font-size: 18px; line-height: 1.75; color: var(--vp-c-text-2); }
 .fen-intro a { font-weight: 600; white-space: nowrap; }

@@ -183,7 +183,7 @@ final class HomebaseFS {
 		let last = known[rel]
 		knownLock.unlock()
 		guard let last, let now = statOf(url), now.mtime != last else { return }
-		throw HomebaseError("“\(rel)” changed on disk since Fen read it", code: "conflict")
+		throw HomebaseError("“\(rel)” changed on disk since Reedlight read it", code: "conflict")
 	}
 
 	// MARK: Coordination
@@ -537,7 +537,7 @@ final class HomebaseFS {
 	/** An iCloud version's bytes; a clear error when iCloud has not brought them to this device. */
 	private static func contents(of version: NSFileVersion) throws -> Data {
 		do { return try Data(contentsOf: version.url) } catch {
-			if !version.hasLocalContents { throw HomebaseError("That version has not downloaded to this device yet. Keep Fen open on Wi-Fi for a minute and try again") }
+			if !version.hasLocalContents { throw HomebaseError("That version has not downloaded to this device yet. Keep Reedlight open on Wi-Fi for a minute and try again") }
 			throw error
 		}
 	}

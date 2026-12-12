@@ -19,7 +19,7 @@ export function welcomeNote(today: string): string {
 		`started: ${today}`,
 		"---",
 		"",
-		"This pond is a folder of plain Markdown notes on your device. Nothing leaves it: Fen never goes online. This note shows how to use it, with working examples you can edit. Change it, or delete it when you no longer need it.",
+		"This pond is a folder of plain Markdown notes on your device. Nothing leaves it: Reedlight never goes online. This note shows how to use it, with working examples you can edit. Change it, or delete it when you no longer need it.",
 		"",
 		"## The Jetty",
 		"",
@@ -39,7 +39,7 @@ export function welcomeNote(today: string): string {
 		"",
 		"## Writing",
 		"",
-		"Fen shows a note as you write it: the marks (`**`, `#`, `[[`) come back only on the line the cursor is on.",
+		"Reedlight shows a note as you write it: the marks (`**`, `#`, `[[`) come back only on the line the cursor is on.",
 		"",
 		"### Headings",
 		"",
@@ -120,7 +120,7 @@ export function welcomeNote(today: string): string {
 		"",
 		"## More, in Settings › Plugins",
 		"",
-		"Fen's other parts are built in, and turned on or off in **Settings › Plugins**. A Generic pond starts with Task Docket and Daily Planner on; the rest wait until you want them:",
+		"Reedlight's other parts are built in, and turned on or off in **Settings › Plugins**. A Generic pond starts with Task Docket and Daily Planner on; the rest wait until you want them:",
 		"",
 		"- **Task Docket**: every task in every note in one Tasks plank, most urgent first.",
 		"- **Daily Planner**: a note for each day, with its schedule and tasks, in the Jetty's Daily plank and a day, week or month planner.",
@@ -135,9 +135,9 @@ export function welcomeNote(today: string): string {
 		"- **Settings › Appearance** has palettes, fonts and density.",
 		"- **Lock** a note to encrypt it with a password (Settings › Security).",
 		"- **Save planks as pond template…** (in the Jetty) keeps this pond's planks, to start your next pond with.",
-		"- **Open example pond** (in the Jetty) opens a term of sample study notes with every part of Fen working, and the whole guide.",
+		"- **Open example pond** (in the Jetty) opens a term of sample study notes with every part of Reedlight working, and the whole guide.",
 		"",
-		"The full guide is on Fen's website (blursedperf.github.io/fen), and in the example pond's **Fen guide** folder, which works offline."
+		"The full guide is on Reedlight's website (blursedperf.github.io/fen), and in the example pond's **Reedlight guide** folder, which works offline."
 	].join('\n') + '\n';
 }
 

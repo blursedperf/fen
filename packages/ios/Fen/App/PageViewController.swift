@@ -48,7 +48,7 @@ final class PageViewController: UIViewController {
 			DispatchQueue.main.async {
 				switch result {
 				case .success(let rules): self?.load(root: root, rules: rules)
-				case .failure(let error): self?.showFailure("Fen could not turn on its offline rules, so it did not start.\n\n\(error.localizedDescription)")
+				case .failure(let error): self?.showFailure("Reedlight could not turn on its offline rules, so it did not start.\n\n\(error.localizedDescription)")
 				}
 			}
 		}
@@ -181,7 +181,7 @@ final class PageViewController: UIViewController {
 		c.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 		c.backgroundColor = .systemBackground
 		let label = UILabel()
-		label.text = "Fen"
+		label.text = "Reedlight"
 		label.font = .preferredFont(forTextStyle: .title2)
 		label.textColor = .secondaryLabel
 		label.translatesAutoresizingMaskIntoConstraints = false
@@ -207,7 +207,7 @@ final class PageViewController: UIViewController {
 
 	/** A new homebase: its name, for the iCloud folder, or another folder instead. */
 	private func askNewHomebase(_ done: @escaping (Channels.NewHomebase) -> Void) {
-		let alert = UIAlertController(title: "New pond", message: "It goes in the Fen folder in iCloud Drive, so it is on your Mac, iPhone and iPad.", preferredStyle: .alert)
+		let alert = UIAlertController(title: "New pond", message: "It goes in the Reedlight folder in iCloud Drive, so it is on your Mac, iPhone and iPad.", preferredStyle: .alert)
 		alert.addTextField { field in
 			field.placeholder = "Name, e.g. Law"
 			field.autocapitalizationType = .words

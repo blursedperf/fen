@@ -1,6 +1,6 @@
 {
   "appId": "io.github.blursedperf.fen",
-  "productName": "Fen",
+  "productName": "Reedlight",
   "electronVersion": "45.7.0",
   "directories": {
     "output": "release",
@@ -35,7 +35,7 @@
     "maintainer": "blursedperf",
     "desktop": {
       "entry": {
-        "StartupWMClass": "Fen",
+        "StartupWMClass": "Reedlight",
         "Keywords": "notes;markdown;writing;offline;"
       }
     }
@@ -75,7 +75,7 @@
       }
     ],
     "icon": "packaging/icon-win.png",
-    "executableName": "Fen"
+    "executableName": "Reedlight"
   },
   "nsis": {
     "oneClick": true,
@@ -83,7 +83,7 @@
     "perMachine": false,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "Fen",
+    "shortcutName": "Reedlight",
     "deleteAppDataOnUninstall": false
   },
   "mas": {
@@ -98,7 +98,7 @@
     "hardenedRuntime": false
   },
   "dmg": {
-    "title": "Fen ${version}"
+    "title": "Reedlight ${version}"
   },
   "publish": null,
   "pacman": {

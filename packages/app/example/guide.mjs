@@ -14,7 +14,7 @@ const ROOT = join(here, '..', '..', '..');
 export const SITE = join(ROOT, 'site');
 export const SCREENSHOTS = join(ROOT, 'test', 'visual', 'linux');
 export const WEBSITE = 'https://blursedperf.github.io/fen';
-export const GUIDE_FOLDER = 'Fen guide';
+export const GUIDE_FOLDER = 'Reedlight guide';
 export const PICTURES = 'pictures';
 
 /** Pages that are about getting Fen or giving to it, not using it: they stay on the website. */
@@ -167,13 +167,13 @@ export async function guideNotes(site = SITE) {
 		notes.push({ name: pages.get(p.path).note, text: `${body}\n\n---\n\n${nav}\n` });
 	}
 	const contents = [
-		`How to use Fen: the guide from Fen's website (${WEBSITE}), kept here so it is with you offline. It is the guide for the version of Fen that made this pond. These are ordinary notes: search them from the Jetty, link to them, or delete the folder when you no longer need them.`,
+		`How to use Reedlight: the guide from Reedlight's website (${WEBSITE}), kept here so it is with you offline. It is the guide for the version of Reedlight that made this pond. These are ordinary notes: search them from the Jetty, link to them, or delete the folder when you no longer need them.`,
 		'',
 		...groups.flatMap((g) => {
 			const own = g.pages.filter((p) => pages.has(p.path));
 			return own.length ? [`## ${g.title}`, '', ...own.map((p) => `- [[${pages.get(p.path).note}|${p.title}]]`), ''] : [];
 		}),
-		`Downloads and ways to support Fen are on the website: ${WEBSITE}.`,
+		`Downloads and ways to support Reedlight are on the website: ${WEBSITE}.`,
 		'',
 	].join('\n');
 	notes.unshift({ name: GUIDE_FOLDER, text: contents });

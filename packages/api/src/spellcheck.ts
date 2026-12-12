@@ -14,7 +14,7 @@ import { LEGAL_WORDS } from './legal-words';
 import { findAuthorities } from './authorities';
 
 /** Fen's own words and the names of keys, which notes about Fen use: never marked as misspelt. */
-export const APP_WORDS = ['Fen', 'homebase', 'homebases', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
+export const APP_WORDS = ['Reedlight', 'homebase', 'homebases', 'Ctrl', 'Cmd', 'Esc', 'Alt'];
 
 export const SPELL_LANGUAGES: Record<string, string> = {
 	'en-AU': 'English (Australia)',

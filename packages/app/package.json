@@ -12,7 +12,7 @@
     "dist": "electron-builder --config electron-builder.json --publish never",
     "shots": "electron . --shots"
   },
-  "productName": "Fen",
+  "productName": "Reedlight",
   "description": "Quiet, offline Markdown notes, extensible with plugins.",
   "author": "blursedperf",
   "license": "MIT",

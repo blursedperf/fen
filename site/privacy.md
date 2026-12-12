@@ -1,16 +1,16 @@
 # Privacy: offline, absolutely
 
-Fen was built so you can be certain nothing ever leaves your computer — whether you are taking private notes, writing
+Reedlight was built so you can be certain nothing ever leaves your computer — whether you are taking private notes, writing
 offline, or sitting in an offline exam. So it does not just avoid going online: it **cannot**.
 
 ## What that means
 
 - **No network access at all.** Every request the app could make is refused by the app itself, whether it comes from
-  Fen, a plugin, a theme or a note: web pages, pictures with web addresses, fonts, update checks. This is
+  Reedlight, a plugin, a theme or a note: web pages, pictures with web addresses, fonts, update checks. This is
   enforced in two places (the page and the app's main process), so one mistake cannot open a hole.
 - **No account, no cloud, no sync service of our own.** Your notes are files in a folder you choose. Sync them with
-  iCloud, Syncthing or a USB stick if you want to; Fen never sees how.
-- **No analytics, tracking or crash reports.** Nothing about how you use Fen is recorded anywhere but your
+  iCloud, Syncthing or a USB stick if you want to; Reedlight never sees how.
+- **No analytics, tracking or crash reports.** Nothing about how you use Reedlight is recorded anywhere but your
   computer.
 - **No AI.** Everything runs locally with plain rules. Nothing you write is sent anywhere to be analysed.
 - **Logs never contain your notes**: no note text, note names or searches.
@@ -18,9 +18,9 @@ offline, or sitting in an offline exam. So it does not just avoid going online: 
   spellchecker, which downloads dictionaries, stays off.
 - **Locked notes** are encrypted on disk. See [Locking notes](./guide/locking).
 
-## What Fen cannot stop
+## What Reedlight cannot stop
 
-Nothing in Fen can reach the internet, but your notes can still travel the ways you set up yourself, and so can
+Nothing in Reedlight can reach the internet, but your notes can still travel the ways you set up yourself, and so can
 anything written into them:
 
 - **Sync.** If a pond is in iCloud Drive, Dropbox, OneDrive or a Syncthing folder, whatever is saved in it goes
@@ -28,11 +28,11 @@ anything written into them:
 - **Plugins you trust.** A plugin kept in a pond runs only once you trust that pond on your device. Once it runs, it
   can read every note in the pond and what you copy to the clipboard, and it can write into the pond; with syncing,
   what it writes leaves with the pond. So trust a pond's plugins only if you made the pond or trust whoever did.
-  Fen's built-in plugins are part of Fen and checked like the rest of it.
+  Reedlight's built-in plugins are part of Reedlight and checked like the rest of it.
 
 ## How it is checked
 
-Every build of Fen runs an **offline audit** that fails if anything shipped, including the built-in plugins and
+Every build of Reedlight runs an **offline audit** that fails if anything shipped, including the built-in plugins and
 every library they use, could reach the network or run code it generates. The end-to-end tests then try to reach the
 internet from inside the running app and check that it is refused.
 
@@ -41,5 +41,5 @@ you can check that what you downloaded is what the source says. See [Checking a 
 
 ## This website
 
-This site is the only part of Fen on the internet. It is a set of static pages hosted by GitHub Pages: it has
+This site is the only part of Reedlight on the internet. It is a set of static pages hosted by GitHub Pages: it has
 no analytics, no cookies, no forms and no accounts. Downloads come straight from GitHub's release page.

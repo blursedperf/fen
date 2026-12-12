@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Daily Planner for Fen: the Daily plank in the Jetty and the workspace tab.
-   All spacing and font sizes use Fen's design tokens (--space-*, --text-*,
+   Daily Planner for Reedlight: the Daily plank in the Jetty and the workspace tab.
+   All spacing and font sizes use Reedlight's design tokens (--space-*, --text-*,
    --setting-pad, --control-h, --row-h, --tree-pad-x) so the plugin follows
    Density, themes, dark/light Jetty chrome, and touch layouts.
    ========================================================================== */
@@ -287,7 +287,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   3. Daily Planner workspace tab & quiet Fen toolbar
+   3. Daily Planner workspace tab & quiet Reedlight toolbar
    -------------------------------------------------------------------------- */
 
 .dp-view {

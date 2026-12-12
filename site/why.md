@@ -1,12 +1,13 @@
-# Why Fen
+# Why Reedlight
 
-A fen is a quiet marshland of still water and reeds. For thousands of years people hid what they valued in them,
-and the fens kept those things safe and whole for a very long time. Fen the app tries to be that kind of place for
-your notes.
+In the still water of marshes and bogs, among the reeds, people hid what they valued for thousands of years: tools,
+jewellery, offerings, whole hoards. The water kept those things safe and whole for a very long time, until a glint
+in the reeds gave them back. Reedlight tries to be that kind of place for your notes: quiet and sheltered, keeping
+what matters to you safe until you want it again.
 
 ## Quiet
 
-Writing needs a still surface. Fen shows your note and very little else: one accent colour, one way of marking
+Writing needs a still surface. Reedlight shows your note and very little else: one accent colour, one way of marking
 where you are, and no badges, banners or counters asking for attention. Commands are named so that their names are
 enough ("New note", "Zoom PDF in"); when a row needs explaining, the explanation waits in its tooltip. Planks,
 search and settings come when you call them and go when you are done.
@@ -16,7 +17,7 @@ search and settings come when you call them and go when you are done.
 Everything lives on **the Jetty**, a tray that comes down over your note, as wide as a line of writing, when you
 press **⌘J** (**Super+J** on Linux, **Ctrl+P** on Windows). A jetty is the way out over the water and back: you
 step out, find a note, run a command or open a plank, then **Esc** brings you back to your note with the cursor
-where you left it. Fen was made on a laptop, where permanent sidebars cost too much of the screen, so nothing needs
+where you left it. Reedlight was made on a laptop, where permanent sidebars cost too much of the screen, so nothing needs
 to stay open for you to reach it. A mouse works everywhere too; it is just never required.
 
 ## Your pond, in plain files
@@ -28,7 +29,7 @@ one for each subject.
 
 ## Kept safe
 
-Fen cannot reach the internet. The app refuses every network request itself, whatever a plugin tries, and the build
+Reedlight cannot reach the internet. The app refuses every network request itself, whatever a plugin tries, and the build
 fails if any code that could reach the network slips in. There is no account, no analytics and no crash reporting.
 The notes that matter most can be locked with a passphrase that only you know: they are encrypted on disk, and stay
 out of search and out of sight until you unlock them.
@@ -38,15 +39,16 @@ out of search and out of sight until you unlock them.
 A new pond starts with just its files, the pond and a layout chooser. Tasks, flashcards with a focus timer, outline
 search, and AGLC4 and Bluebook citations for law students are built in but switched off until you want them. When
 they are off you will never see them. Plugins use the same Jetty, planks and commands as everything else, so
-turning one on adds to Fen without changing how it feels.
+turning one on adds to Reedlight without changing how it feels.
 
 ## The names
 
-- **Fen**: the still, sheltered water where your notes are kept.
+- **Reedlight**: the light among the reeds of still, sheltered water, where your notes are kept safe.
 - **Pond**: one body of that water, a folder of your notes.
-- **Jetty**: the way out over the water to everything Fen can do, and back again.
+- **Jetty**: the way out over the water to everything Reedlight can do, and back again.
 
-Fen has had other names on the way here (Caselore, Docketeer, Quire, Obiterism), and the Jetty was once the Docket.
+Reedlight has had other names on the way here (Caselore, Docketeer, Quire, Obiterism, Fen), and the Jetty was once
+the Docket.
 The ideas have stayed the same.
 
-[Download Fen](/download) · [Get started](/guide/getting-started) · [Privacy](/privacy)
+[Download Reedlight](/download) · [Get started](/guide/getting-started) · [Privacy](/privacy)

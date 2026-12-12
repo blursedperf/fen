@@ -1,6 +1,6 @@
 # Daily planner
 
-Fen comes with **Daily Planner**: a note for each day, with its schedule, its tasks and anything you jot down, and
+Reedlight comes with **Daily Planner**: a note for each day, with its schedule, its tasks and anything you jot down, and
 a planner that shows a day, a week or a month at a time. It is on in a new Generic pond, and in
 **Settings → Plugins** for any other.
 

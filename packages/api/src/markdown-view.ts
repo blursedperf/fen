@@ -350,7 +350,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 	private followLink(link: { type: 'wiki' | 'url'; target: string }, newLeaf: boolean): void {
 		if (link.type === 'url') {
 			this.app.host.clipboard.writeText(link.target);
-			new Notice('Fen is offline and does not open web links. The link was copied to the clipboard.');
+			new Notice('Reedlight is offline and does not open web links. The link was copied to the clipboard.');
 			return;
 		}
 		void this.app.workspace.openLinkText(link.target, this.file?.path ?? '', newLeaf ? 'tab' : false);
@@ -647,7 +647,7 @@ export class MarkdownView extends FileView implements MarkdownFileInfo {
 			return;
 		}
 		this.app.host.clipboard.writeText(href);
-		new Notice('Fen is offline and does not open web links. The link was copied to the clipboard.');
+		new Notice('Reedlight is offline and does not open web links. The link was copied to the clipboard.');
 	}
 
 	/**

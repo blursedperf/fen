@@ -8,7 +8,7 @@ import Foundation
  * console errors and the navigations it refused.
  */
 final class SmokeRun {
-	/** The homebase: "Fen demo", as on desktop (main.ts → smokeVault). */
+	/** The homebase: "Reedlight demo", as on desktop (main.ts → smokeVault). */
 	let homebase: URL
 	/** Where the run's files live; removed by cleanUp. */
 	let folder: URL
@@ -35,7 +35,7 @@ final class SmokeRun {
 	init(formFactor: String = "tablet") throws {
 		self.formFactor = formFactor
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("fen-smoke-\(UUID().uuidString)", isDirectory: true)
-		homebase = folder.appendingPathComponent("Fen demo", isDirectory: true)
+		homebase = folder.appendingPathComponent("Reedlight demo", isDirectory: true)
 		suite = "fen-smoke-\(UUID().uuidString)"
 		guard let d = UserDefaults(suiteName: suite) else { throw HomebaseError("No settings for the smoke run") }
 		defaults = d

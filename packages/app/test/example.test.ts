@@ -71,7 +71,7 @@ describe('the example pond', async () => {
 			else expect(() => frontmatter(text), f).not.toThrow();
 		}
 		expect(frontmatter(filled('Law/Torts/Caparo Industries v Dickman.md')).review).toBe('2026-12-09');
-		expect(frontmatter(filled('Fen tour/Properties.md')).due).toBe('2026-12-16');
+		expect(frontmatter(filled('Reedlight tour/Properties.md')).due).toBe('2026-12-16');
 	});
 
 	it('has databases whose views show the notes they say they do', () => {
@@ -124,11 +124,11 @@ describe('the example pond', async () => {
 
 	it("has the website's guide, every page in the website's order, its section links pointing at headings that exist", async () => {
 		const { notes: guide, pictures } = await guideNotes();
-		expect(guide[0].name).toBe('Fen guide');
+		expect(guide[0].name).toBe('Reedlight guide');
 		// Fen shows a note's name as its title: no page repeats it as a heading.
 		for (const g of guide) expect(g.text.startsWith('# '), g.name).toBe(false);
-		for (const g of guide) expect(all, g.name).toContain(`Fen guide/${g.name}.md`);
-		for (const p of pictures) expect(all, p).toContain(`Fen guide/pictures/${p}`);
+		for (const g of guide) expect(all, g.name).toContain(`Reedlight guide/${g.name}.md`);
+		for (const p of pictures) expect(all, p).toContain(`Reedlight guide/pictures/${p}`);
 		expect(guide.map((g: { name: string }) => g.name)).toEqual(expect.arrayContaining(['02 Getting started', '12 Daily planner', '17 Bluebook citations']));
 		const byName = new Map<string, string>(guide.map((g: { name: string; text: string }) => [g.name, g.text]));
 		const broken: string[] = [];

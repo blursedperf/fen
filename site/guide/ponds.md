@@ -3,7 +3,7 @@
 ## Ponds
 
 A **pond** is a folder of notes: ordinary `.md` files and their attachments, which any other app can open. Keep
-one for everything, or one per year or subject. Fen keeps its own settings for a pond in a hidden `.fen`
+one for everything, or one per year or subject. Reedlight keeps its own settings for a pond in a hidden `.fen`
 folder inside it, so a pond can be copied, backed up or synced (iCloud, Syncthing, a USB stick) as one folder.
 
 A folder of Markdown notes you already have opens as a pond as it is.
@@ -22,21 +22,21 @@ A folder of Markdown notes you already have opens as a pond as it is.
 - **Your own templates**: set up a pond's planks the way you like them, then run **Save this pond's planks as
   a template…**. Every new pond can then start the same way, with the folders its planks show already made.
 
-Every new pond starts with a **Welcome** note: how to use Fen, with working examples of headings, text, lists, tasks,
+Every new pond starts with a **Welcome** note: how to use Reedlight, with working examples of headings, text, lists, tasks,
 tables, links, properties and a database to edit and try. It is an ordinary note, so change it or delete it. A
 folder that already has notes in it is left as it is.
 
 ### The example pond
 
-**Open example pond** copies a term of sample study notes into *Fen example* in your Documents, with a working
-example of every part of Fen: Biology and History stashes with topic notes, a lecture recording with timestamps, a
+**Open example pond** copies a term of sample study notes into *Reedlight example* in your Documents, with a working
+example of every part of Reedlight: Biology and History stashes with topic notes, a lecture recording with timestamps, a
 PDF reading with page links and quotes, and a revision outline; a reading list and assignments, each gathered in a
 database; tasks, flashcards and templates. A **Law** section has case briefs, a database of cases and an essay with
-AGLC4 citations, for Fen's legal tools. Its **Start here** note is a tour, and a checklist: a row for each part of
-Fen, saying what to open and what should happen. Its tasks and deadlines are dated from the day you first open it.
+AGLC4 citations, for Reedlight's legal tools. Its **Start here** note is a tour, and a checklist: a row for each part of
+Reedlight, saying what to open and what should happen. Its tasks and deadlines are dated from the day you first open it.
 
 Change anything; opening it again opens your copy. When an update brings a new version of the example, your copy is
-left as it is and the new one is copied beside it. To start again from a fresh copy, rename or delete your *Fen
+left as it is and the new one is copied beside it. To start again from a fresh copy, rename or delete your *Reedlight
 example* folder, then open the example pond again.
 
 ## Your notes on your Mac and iPhone (iCloud Drive)
@@ -52,12 +52,12 @@ Otherwise, macOS and iOS may offload files to the cloud to save space, which can
 indexing, or unavailable notes when you are offline (such as on a plane or without signal).
 :::
 
-To have the same notes on your Mac, iPhone and iPad, keep the pond in Fen's own folder in **iCloud Drive**
-(*iCloud Drive › Fen*, with the app's icon in Files and Finder). Apple's iCloud does the syncing, as it does for
-any file there; Fen itself never goes online.
+To have the same notes on your Mac, iPhone and iPad, keep the pond in Reedlight's own folder in **iCloud Drive**
+(*iCloud Drive › Reedlight*, with the app's icon in Files and Finder). Apple's iCloud does the syncing, as it does for
+any file there; Reedlight itself never goes online.
 
 1. **On your iPhone or iPad:** *Create a new pond*, give it a name, and choose **Create**. It is made in
-   *iCloud Drive › Fen*. (*Choose Another Folder…* puts it anywhere else instead.)
+   *iCloud Drive › Reedlight*. (*Choose Another Folder…* puts it anywhere else instead.)
 2. **On your Mac:** it appears in the list on the welcome screen, and in *Switch pond* (⇧⌘O), by itself:
    open it. A pond made on the Mac goes in the same folder: *Create a new pond* opens it first.
 3. **Another iPhone or iPad** signed in to the same iCloud lists it in the same way.
@@ -70,13 +70,13 @@ already keep elsewhere in iCloud Drive work too: *Open a folder as a pond* and c
 What to expect:
 
 - **Changes arrive by themselves.** A note changed on one device appears on the other once iCloud has carried it
-  across, usually within seconds when both are online. Fen notices while it is open, and when you come back
+  across, usually within seconds when both are online. Reedlight notices while it is open, and when you come back
   to it.
 - **Keep files downloaded locally.** iCloud may otherwise keep some files only in the cloud to save space. Setting the
   pond folder to **Keep Downloaded** on each device ensures every note, attachment and setting stays ready offline;
-  if any file was still offloaded, Fen asks iCloud for it when it sees it and indexes it once it arrives.
+  if any file was still offloaded, Reedlight asks iCloud for it when it sees it and indexes it once it arrives.
 - **Nothing is lost when a note changes in two places at once.** On iPhone and iPad, if a note changed on another
-  device while you were editing it, Fen saves yours beside it as *Note (conflict date)*; when iCloud has kept
+  device while you were editing it, Reedlight saves yours beside it as *Note (conflict date)*; when iCloud has kept
   two versions of a note, it shows you both and lets you choose which to keep. On the Mac, iCloud itself keeps the
   other version as a separate file beside the note.
 - **Locked notes stay locked.** They are encrypted before they are saved, so iCloud only ever stores the encrypted

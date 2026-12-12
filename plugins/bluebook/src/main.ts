@@ -59,9 +59,9 @@ class OverwriteModal extends Modal {
 	}
 
 	override onOpen(): void {
-		this.setTitle('Word file was edited outside Fen');
+		this.setTitle('Word file was edited outside Reedlight');
 		this.contentEl.createEl('p', {
-			text: `“${this.fileName}” has changed since Fen last exported it. Save as a new file to keep those edits, or replace it?`,
+			text: `“${this.fileName}” has changed since Reedlight last exported it. Save as a new file to keep those edits, or replace it?`,
 		});
 		const row = this.contentEl.createDiv({ cls: 'modal-button-container' });
 		const saveNew = row.createEl('button', { cls: 'mod-cta', text: 'Save as new file' });

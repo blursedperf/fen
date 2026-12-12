@@ -8,16 +8,16 @@ const repoSlug = process.env.GITHUB_REPOSITORY || 'blursedperf/fen';
 const [owner, repoName] = repoSlug.split('/');
 const repo = `https://github.com/${repoSlug}`;
 const base = `/${repoName}/`;
-/** The name the installers of that version carry: releases up to 0.25.4 came out as Docketeer. */
+/** The name the installers of that version carry: releases up to 0.25.4 came out as Docketeer, and up to 1.10.0 as Fen. */
 const older = (a: string, b: string) => {
 	const [x, y] = [a, b].map((v) => v.split('.').map(Number));
 	for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i];
 	return false;
 };
-const assetName = older('0.25.4', version) ? 'Fen' : 'Docketeer';
+const assetName = older('1.10.0', version) ? 'Reedlight' : older('0.25.4', version) ? 'Fen' : 'Docketeer';
 
 export default defineConfig({
-	title: 'Fen',
+	title: 'Reedlight',
 	description: 'A quiet, offline place to keep your notes: plain Markdown in a folder of your own, the Jetty one key away, tiling panes, encryption, and optional plugins for tasks, flashcards, outlines and citations. Free for macOS, Windows and Linux.',
 	lang: 'en-AU',
 	base,
@@ -27,7 +27,7 @@ export default defineConfig({
 		['link', { rel: 'icon', type: 'image/png', href: `${base}favicon.png` }],
 		// On an iPhone's home screen: the app's own full-bleed icon (iOS rounds it).
 		['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
-		['meta', { property: 'og:title', content: 'Fen — a quiet, offline place to keep your notes' }],
+		['meta', { property: 'og:title', content: 'Reedlight — a quiet, offline place to keep your notes' }],
 		['meta', { property: 'og:description', content: 'Plain Markdown in a folder of your own, the Jetty one key away, tiling panes, local encryption and optional plugins for tasks, flashcards, outlines and citations. Nothing goes online.' }],
 		['meta', { property: 'og:image', content: `https://${owner}.github.io${base}screenshots/01-main-crisp-light.png` }],
 	],
@@ -37,7 +37,7 @@ export default defineConfig({
 	themeConfig: {
 		logo: '/logo.png',
 		nav: [
-			{ text: 'Why Fen', link: '/why' },
+			{ text: 'Why Reedlight', link: '/why' },
 			{ text: 'Guide', link: '/guide/getting-started' },
 			{ text: 'Privacy', link: '/privacy' },
 			{ text: 'Support', link: '/support' },
@@ -51,14 +51,14 @@ export default defineConfig({
 			{
 				text: 'Start here',
 				items: [
-					{ text: 'Why Fen', link: '/why' },
+					{ text: 'Why Reedlight', link: '/why' },
 					{ text: 'Download and install', link: '/download' },
 					{ text: 'Getting started', link: '/guide/getting-started' },
 					{ text: 'Keyboard shortcuts', link: '/guide/shortcuts' },
 				],
 			},
 			{
-				text: 'Using Fen',
+				text: 'Using Reedlight',
 				items: [
 					{ text: 'The Jetty', link: '/guide/jetty' },
 					{ text: 'Writing notes', link: '/guide/writing' },
@@ -86,7 +86,7 @@ export default defineConfig({
 				items: [
 					{ text: 'Privacy', link: '/privacy' },
 					{ text: 'Writing plugins', link: '/plugins' },
-					{ text: 'Support Fen', link: '/support' },
+					{ text: 'Support Reedlight', link: '/support' },
 				],
 			},
 		],
@@ -94,7 +94,7 @@ export default defineConfig({
 		search: { provider: 'local' },
 		editLink: { pattern: `${repo}/edit/master/site/:path`, text: 'Suggest a change to this page' },
 		footer: {
-			message: 'Fen runs entirely offline. This website is the only part of it on the internet.',
+			message: 'Reedlight runs entirely offline. This website is the only part of it on the internet.',
 			copyright: 'Free and open source, under the MIT licence.',
 		},
 	},

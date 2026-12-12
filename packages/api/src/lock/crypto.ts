@@ -98,7 +98,7 @@ async function importKey(raw: Bytes): Promise<CryptoKey> {
 /** A lock file that asks for a weaker key than Fen makes: changed by something other than Fen, so it is not used. */
 export class WeakLockError extends Error {
 	constructor(iterations: unknown) {
-		super(`This pond's lock file asks for a weaker key than Fen ever makes (${String(iterations)} rounds instead of at least ${PBKDF2_ITERATIONS.toLocaleString('en-AU')}), so it may have been changed by someone else. Fen will not use it.`);
+		super(`This pond's lock file asks for a weaker key than Reedlight ever makes (${String(iterations)} rounds instead of at least ${PBKDF2_ITERATIONS.toLocaleString('en-AU')}), so it may have been changed by someone else. Reedlight will not use it.`);
 		this.name = 'WeakLockError';
 	}
 }
@@ -147,7 +147,7 @@ const ENVELOPE_START_V3 = '<!-- fen-encrypted v3\n';
 const ENVELOPE_START_V2 = '<!-- obiterism-encrypted v2\n';
 const ENVELOPE_START_V1 = '<!-- quire-encrypted v1\n';
 const ENVELOPE_END = '\n-->';
-const HEADER_V3 = '---\nfen-locked: 1\n---\nThis note is encrypted by Fen. Open it in Fen to read it.\n\n';
+const HEADER_V3 = '---\nfen-locked: 1\n---\nThis note is encrypted by Reedlight. Open it in Reedlight to read it.\n\n';
 const HEADER_V2_PREFIX = '---\nobiterism-locked: 1\n---\n';
 const HEADER_V1_PREFIX = '---\nquire-locked: 1\n---\n';
 const AAD_V3 = enc.encode('fen-note-v3');
@@ -196,6 +196,6 @@ export async function open(key: CryptoKey, sealed: string): Promise<string> {
 		const plain = await subtle().decrypt({ name: 'AES-GCM', iv: both.slice(0, 12), additionalData: aad }, key, both.slice(12));
 		return dec.decode(plain);
 	} catch {
-		throw new SealError('This locked note cannot be opened with this pond\'s key, or it was changed outside Fen.');
+		throw new SealError('This locked note cannot be opened with this pond\'s key, or it was changed outside Reedlight.');
 	}
 }

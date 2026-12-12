@@ -76,7 +76,7 @@ class EditorTab extends SettingTab {
 		new Setting(el).setName('Auto-pair brackets').setDesc('Type the closing bracket or quote with the opening one.')
 			.addToggle((t) => t.setValue(c.autoPairBrackets).onChange((v) => { void this.app.setConfig('autoPairBrackets', v); }));
 		new Setting(el).setName('Spelling').setHeading();
-		new Setting(el).setName('Check spelling').setDesc('Mark misspelled words as you write; right-click one for suggestions, to add it to your dictionary, or to ignore it. The dictionaries ship with Fen and checking happens on this computer.')
+		new Setting(el).setName('Check spelling').setDesc('Mark misspelled words as you write; right-click one for suggestions, to add it to your dictionary, or to ignore it. The dictionaries ship with Reedlight and checking happens on this computer.')
 			.addToggle((t) => t.setValue(c.spellcheck).onChange((v) => { void this.app.setConfig('spellcheck', v); }));
 		new Setting(el).setName('Language')
 			.addDropdown((d) => d.addOptions(SPELL_LANGUAGES).setValue(c.spellcheckLanguage).onChange((v) => { void this.app.setConfig('spellcheckLanguage', v); }));
@@ -208,7 +208,7 @@ class AppearanceTab extends SettingTab {
 					const current = String(c[key] ?? '');
 					sel.empty();
 					sel.createEl('option', { value: '', text: empty });
-					const shipped = sel.createEl('optgroup', { attr: { label: 'Built into Fen' } });
+					const shipped = sel.createEl('optgroup', { attr: { label: 'Built into Reedlight' } });
 					for (const [value, label] of builtIn) shipped.createEl('option', { value, text: label });
 					const group = (label: string, list: { family: string }[]) => {
 						if (!list.length) return;
@@ -325,7 +325,7 @@ class AppearanceTab extends SettingTab {
 		const { app } = this;
 		new Setting(el).setName('Window').setHeading();
 		const frame = new Setting(el).setName('Title bar')
-			.setDesc('Hidden: the window buttons sit in Fen\'s top bar, which moves the window. System: the title bar your system draws. For every pond on this computer; applies when Fen restarts.');
+			.setDesc('Hidden: the window buttons sit in Reedlight\'s top bar, which moves the window. System: the title bar your system draws. For every pond on this computer; applies when Reedlight restarts.');
 		frame.settingEl.addClass('mod-title-bar');
 		void app.host.app.getConfig().then((saved) => {
 			const chosen = saved.windowFrame === 'native' ? 'native' : 'hidden';
@@ -333,7 +333,7 @@ class AppearanceTab extends SettingTab {
 				.onChange((v) => { void app.host.app.setConfig({ windowFrame: v }).then(() => this.display()); }));
 			// What the window has now differs from what is chosen: it applies on restart.
 			if ((chosen !== 'native') !== !!app.host.app.frameless && !app.host.app.isSmoke && app.host.app.relaunch) {
-				frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Fen to apply').onClick(() => { void app.host.app.relaunch?.(); }));
+				frame.addButton((b) => b.setButtonText('Restart').setTooltip('Restart Reedlight to apply').onClick(() => { void app.host.app.relaunch?.(); }));
 			}
 		});
 	}
@@ -514,7 +514,7 @@ class PluginsTab extends SettingTab {
 		new Setting(el).setName('Plugins').setHeading();
 		el.createEl('p', {
 			cls: 'setting-item-description',
-			text: `Built-in plugins start off in new ponds so you only turn on what you use. Plugins run inside Fen with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this pond, then reopen this page. A plugin kept in a pond runs only once you trust that pond on this device: turning one on here does that, and a pond from someone else asks first.`,
+			text: `Built-in plugins start off in new ponds so you only turn on what you use. Plugins run inside Reedlight with the same offline protections as the app: they cannot reach the network. To add a plugin, put its folder (manifest.json, main.js, styles.css) in ${this.app.vault.configDir}/plugins/ in this pond, then reopen this page. A plugin kept in a pond runs only once you trust that pond on this device: turning one on here does that, and a pond from someone else asks first.`,
 		});
 		const pm = this.app.plugins;
 		const ids = Object.keys(pm.manifests).sort((a, b) => pm.manifests[a]!.name.localeCompare(pm.manifests[b]!.name));
@@ -539,7 +539,7 @@ class PluginsTab extends SettingTab {
 		void pm.isPondTrusted().then((trusted) => {
 			if (!trusted || !el.isConnected) return;
 			new Setting(el).setName('This pond is trusted on this device')
-				.setDesc("Its own plugins (those in its plugins folder) may run here. Stop trusting it to turn them off; Fen asks again the next time the pond opens.")
+				.setDesc("Its own plugins (those in its plugins folder) may run here. Stop trusting it to turn them off; Reedlight asks again the next time the pond opens.")
 				.addButton((b) => b.setButtonText('Stop trusting').setWarning().onClick(async () => { await pm.distrustPond(); this.display(); }));
 		});
 		new Setting(el).setName('Plugins folder').setDesc(`${this.app.vault.configDir}/plugins`)
@@ -552,14 +552,14 @@ class AboutTab extends SettingTab {
 	override name = 'About';
 	display(): void {
 		const el = this.containerEl;
-		new Setting(el).setName('Fen').setHeading();
+		new Setting(el).setName('Reedlight').setHeading();
 		new Setting(el).setName('Version').setDesc(this.app.host.appVersion)
 			.addButton((b) => b.setButtonText("What's new").onClick(() => new WhatsNewModal(this.app).open()));
 		new Setting(el).setName('Pond').setDesc(this.app.host.vault?.path ?? '');
-		new Setting(el).setName('Offline').setDesc('Fen makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
+		new Setting(el).setName('Offline').setDesc('Reedlight makes no network requests. Every request from the app or a plugin is blocked by the app itself, and there are no updates, accounts, telemetry or crash reports.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Upgrading').setDesc('To upgrade, download the new version and replace this one (on a Mac, drag it into Applications and choose Replace). Your notes stay in your ponds and your settings are kept. The first time the new version opens, it keeps a copy of your settings from before and shows what changed.');
 		if (!Platform.isMobileApp) new Setting(el).setName('Developer tools').setDesc('F12 or Ctrl+Shift+I opens the developer tools, for plugin authors.');
-		new Setting(el).setName('Licences').setDesc('Fen is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
+		new Setting(el).setName('Licences').setDesc('Reedlight is MIT-licensed. It includes libraries, icons and spelling dictionaries under their own licences.')
 			.addButton((b) => b.setButtonText('Show licences').onClick(() => { void showNotices(this.app); }));
 	}
 }

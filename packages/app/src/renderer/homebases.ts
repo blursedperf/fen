@@ -17,7 +17,15 @@ const docketOf = (app: App) => (app as unknown as { docketUI?: Docket }).docketU
 
 /** "~/Documents/Torts" for a path in the home folder, as written otherwise. */
 export function shortPath(p: string, home: string | null): string {
-	return home && (p === home || p.startsWith(`${home}/`) || p.startsWith(`${home}\\`)) ? `~${p.slice(home.length)}` : p;
+	return home && (p === home || p.startsWith(`${home}/`) || p.startsWith(`${home}\\`)) ? `~${p.slice(home.length)}` : displayLocation(p);
+}
+
+/**
+ * A pond's place as shown. On iPhone and iPad a pond is known by where Files shows it ("iCloud Drive/Fen/Torts"),
+ * written down before the app became Reedlight; the app's folder is shown by its name now, and the saved place kept.
+ */
+export function displayLocation(p: string): string {
+	return p.replace(/^(iCloud Drive|On My iPhone|On My iPad)\/Fen(?=\/|$)/, '$1/Reedlight');
 }
 
 function homeOf(recents: Recent[], current: string | null): string | null {
@@ -133,7 +141,7 @@ export async function switcherItems(app: App): Promise<SearchResult[]> {
 	const action = (id: string, title: string, icon: string, tip: string, run: () => unknown): SearchResult => ({ id, type: 'Open', icon, title, tip, open: () => { void run(); } });
 	items.push(action('homebase:open-folder', 'Open folder as pond…', 'folder-open', 'Any folder; its Markdown files become notes', () => app.host.app.chooseVault(false)));
 	items.push(action('homebase:create', 'New pond…', 'folder-plus', 'Generic or legal planks, then a folder', () => createHomebase(app)));
-	if (app.host.app.openExample) items.push(action('homebase:example', 'Open example pond', 'graduation-cap', 'Sample notes in “Fen example” in your Documents', () => openExample(app)));
+	if (app.host.app.openExample) items.push(action('homebase:example', 'Open example pond', 'graduation-cap', 'Sample notes in “Reedlight example” in your Documents', () => openExample(app)));
 	if (app.host.app.refreshVault && current) {
 		items.push(action(
 			'homebase:refresh', 'Refresh pond', 'refresh-cw',

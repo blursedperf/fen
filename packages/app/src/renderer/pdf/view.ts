@@ -155,7 +155,7 @@ export class PdfView extends FileView {
 			if (token !== this.loadToken) return;
 			this.bodyEl.replaceChildren();
 			const password = (e as { name?: unknown } | null)?.name === 'PdfPasswordError';
-			this.bodyEl.createDiv({ cls: 'pdf-message', text: password ? 'This PDF is protected by a password. Fen cannot open protected PDFs yet.' : 'Fen could not read this PDF.' });
+			this.bodyEl.createDiv({ cls: 'pdf-message', text: password ? 'This PDF is protected by a password. Reedlight cannot open protected PDFs yet.' : 'Reedlight could not read this PDF.' });
 		}
 	}
 

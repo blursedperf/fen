@@ -12,9 +12,9 @@ import { existsSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 
-export const EXAMPLE_NAME = 'Fen example';
+export const EXAMPLE_NAME = 'Reedlight example';
 /** The example's folder under the app's earlier names, newest first. */
-export const LEGACY_EXAMPLE_NAMES = ['Obiterism example', 'Caselore example', 'Docketeer example', 'Quire example'];
+export const LEGACY_EXAMPLE_NAMES = ['Fen example', 'Obiterism example', 'Caselore example', 'Docketeer example', 'Quire example'];
 /** The file that marks a folder as Fen's example homebase. */
 export const EXAMPLE_MARKER = path.join('.fen', 'example.json');
 /** Earlier marker paths, kept so existing example copies are recognised. */

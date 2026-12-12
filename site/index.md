@@ -1,21 +1,21 @@
 ---
 layout: home
-title: Fen
+title: Reedlight
 titleTemplate: A quiet, offline place for your notes
 
 hero:
-  name: Fen
+  name: Reedlight
   text: A quiet place to keep your notes
   tagline: Plain Markdown in a folder of your own, your pond. Press ⌘J and the Jetty reaches out to everything; press Esc and you are back in the still water of your note. Nothing goes online, nothing gets in the way, and nothing is ever locked in. Free for macOS, Windows and Linux. In beta.
   image:
     src: /logo.png
-    alt: The Fen icon, glowing reeds
+    alt: The Reedlight icon, glowing reeds
   actions:
     - theme: brand
       text: Download
       link: /download
     - theme: alt
-      text: Why Fen
+      text: Why Reedlight
       link: /why
     - theme: alt
       text: Get started
@@ -33,7 +33,7 @@ features:
     details: "⌘J (Super+J on Linux, Ctrl+P on Windows) and the Jetty comes down over your note, as wide as a line of it: find a note, run a command, open a panel. Your hands never leave the keys."
   - icon: 🔒
     title: Kept safe, kept offline
-    details: Fen cannot reach the internet; the app itself refuses every request, whatever a plugin tries. No account, no tracking, no cloud. Lock the notes that matter with a passphrase only you know.
+    details: Reedlight cannot reach the internet; the app itself refuses every request, whatever a plugin tries. No account, no tracking, no cloud. Lock the notes that matter with a passphrase only you know.
 ---
 
 <script setup>
@@ -45,10 +45,10 @@ const shot = (name) => withBase(`/screenshots/${name}.png`);
 
 <div class="fen-intro">
 
-People once hid what they valued in the fens: still, quiet places where things were kept safe for a very long time.
-Fen is built on the same idea. Your notes stay in your own folder, in plain text that will outlast the app. The app
+People once hid what they valued among the reeds of marshes and bogs: still, quiet water where things were kept safe
+for a very long time. Reedlight is built on the same idea. Your notes stay in your own folder, in plain text that will outlast the app. The app
 stays still and out of your way while you write. When you need something, one key brings it to you.
-[The ideas behind Fen →](/why)
+[The ideas behind Reedlight →](/why)
 
 </div>
 
@@ -78,7 +78,7 @@ links to it. Pin it above your note, dock it at either side, or stretch it to th
 
 ## Ponds, not databases
 
-A pond is just a folder. Fen reads the Markdown files in it, and that is all it needs: no import, no export, no
+A pond is just a folder. Reedlight reads the Markdown files in it, and that is all it needs: no import, no export, no
 hidden store. The **Pond** plank shows its files and folders, keeps encrypted notes locked until you unlock them,
 and sorts out versions that arrive from your other devices. Switch between ponds with **⇧⌘O**.
 
@@ -96,7 +96,7 @@ densities and two icon sets. Tile notes into panes from the keyboard, save layou
 from commands, file trees and note lists. However you set it, it stays calm.
 
 </div>
-<img :src="shot('02-palette-tokyo-night')" alt="Fen in the Tokyo Night palette">
+<img :src="shot('02-palette-tokyo-night')" alt="Reedlight in the Tokyo Night palette">
 </div>
 
 <div class="showcase-row">
@@ -142,7 +142,7 @@ and you will never see them.
 
 <DownloadButtons />
 
-Fen is free and open source. If it helps you, you can [support it](/support).
+Reedlight is free and open source. If it helps you, you can [support it](/support).
 
 </div>
 

@@ -2,7 +2,7 @@
 tags: [law]
 ---
 
-Fen has tools for law students, and this section shows them: **case briefs** that make their own flashcards, a database of cases, and citations checked as you write, to **AGLC4** (Australia) and the **Bluebook** (United States). They are optional: both plugins are on in this pond, and off in a new one until you turn them on (Settings › Plugins). Here Bluebook is kept to the *United States* folder (Settings › Bluebook Citations › Active notes), so each checks only its own notes.
+Reedlight has tools for law students, and this section shows them: **case briefs** that make their own flashcards, a database of cases, and citations checked as you write, to **AGLC4** (Australia) and the **Bluebook** (United States). They are optional: both plugins are on in this pond, and off in a new one until you turn them on (Settings › Plugins). Here Bluebook is kept to the *United States* folder (Settings › Bluebook Citations › Active notes), so each checks only its own notes.
 
 - [[Donoghue v Stevenson]]: a case brief. The Jetty's **Outline** lists its Facts, Issues, Held, Ratio and Obiter, and adds a missing one. Its headings become flashcards.
 - [[Caparo Industries v Dickman]]: a brief still being written.

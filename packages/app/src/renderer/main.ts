@@ -19,7 +19,7 @@ import { watchLayout } from './layout-mode';
 import { registerCore } from './core';
 import { showLaunchNotes } from './whats-new';
 import { registerBundledIconPacks } from './icon-packs';
-import { LAYOUTS, createFromTemplate, loadTemplates } from './homebases';
+import { LAYOUTS, createFromTemplate, displayLocation, loadTemplates } from './homebases';
 import { describeTemplate } from './docket/panels-model';
 
 const sharedModules = {
@@ -46,14 +46,14 @@ setIconPack('phosphor');
 
 async function welcome() {
 	const host = getHost();
-	document.title = 'Fen';
+	document.title = 'Reedlight';
 	const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 	document.body.addClass(dark ? 'theme-dark' : 'theme-light');
 	const root = document.body.createDiv({ cls: 'welcome' });
 	const box = root.createDiv({ cls: 'welcome-box' });
 	const logo = box.createDiv({ cls: 'welcome-logo' });
 	setIcon(logo, 'notebook-pen');
-	box.createEl('h1', { text: 'Fen' });
+	box.createEl('h1', { text: 'Reedlight' });
 	box.createEl('p', { cls: 'welcome-tagline', text: 'Notes in plain Markdown files, kept on your device. Nothing goes online.' });
 	const actions = box.createDiv({ cls: 'welcome-actions' });
 	const b1 = actions.createEl('button', { cls: 'mod-cta', text: 'Open a folder as a pond' });
@@ -61,9 +61,9 @@ async function welcome() {
 	const b2 = actions.createEl('button', { text: 'Create a new pond' });
 	// Where to keep notes to have them on both the Mac and the iPhone: iCloud Drive, synced by the system.
 	const sync = host.platform === 'ios'
-		? 'A new pond goes in iCloud Drive › Fen, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Fen itself never goes online.'
+		? 'A new pond goes in iCloud Drive › Reedlight, so it is on your Mac, iPhone and iPad too. iOS keeps it in sync; Reedlight itself never goes online.'
 		: host.platform === 'darwin'
-			? 'Ponds made on your iPhone or iPad appear here by themselves, from iCloud Drive › Fen; make one there to have it on them too. macOS keeps it in sync; Fen itself never goes online.'
+			? 'Ponds made on your iPhone or iPad appear here by themselves, from iCloud Drive › Reedlight; make one there to have it on them too. macOS keeps it in sync; Reedlight itself never goes online.'
 			: null;
 	if (sync) box.createEl('p', { cls: 'welcome-note', text: sync });
 	// Creating: first which panels it starts with, Generic (the default) or Legal.
@@ -88,7 +88,7 @@ async function welcome() {
 	});
 	if (host.app.openExample) {
 		const b3 = actions.createEl('button', { text: 'Try the example pond' });
-		b3.setAttr('title', 'Sample notes, copied into “Fen example” in your Documents');
+		b3.setAttr('title', 'Sample notes, copied into “Reedlight example” in your Documents');
 		b3.addEventListener('click', () => { void host.app.openExample!().catch((e: unknown) => { status.setText(`Could not open the example homebase: ${e instanceof Error ? e.message : String(e)}`); }); });
 	}
 	const status = box.createEl('p', { cls: 'welcome-status', attr: { role: 'status' } });
@@ -103,7 +103,7 @@ async function welcome() {
 			const item = list.createDiv({ cls: `welcome-recent-item${r.missing ? ' is-missing' : ''}` });
 			const text = item.createDiv({ cls: 'welcome-recent-text', attr: { role: 'button', tabindex: '0' } });
 			text.createDiv({ cls: 'welcome-recent-name', text: r.name });
-			text.createDiv({ cls: 'welcome-recent-path', text: r.missing ? `Not found · ${r.path}` : r.path });
+			text.createDiv({ cls: 'welcome-recent-path', text: r.missing ? `Not found · ${displayLocation(r.path)}` : displayLocation(r.path) });
 			const open = async () => {
 				if (await host.app.openVault(r.path)) return;
 				status.setText(`The folder for “${r.name}” is not there any more. Remove it from the list with ×.`);
@@ -149,7 +149,7 @@ async function start() {
 		await welcome();
 		return;
 	}
-	document.title = `${host.vault.name} - Fen`;
+	document.title = `${host.vault.name} - Reedlight`;
 	const app = new App(host, document.body);
 	(globalThis as Record<string, unknown>).app = app;
 	const core = registerCore(app);
@@ -174,9 +174,9 @@ async function start() {
 }
 
 start().catch((e: unknown) => {
-	console.error('Fen failed to start', e);
+	console.error('Reedlight failed to start', e);
 	const el = document.body.createDiv({ cls: 'fatal-error' });
-	el.createEl('h2', { text: 'Fen failed to start' });
+	el.createEl('h2', { text: 'Reedlight failed to start' });
 	el.createEl('pre', { text: e instanceof Error ? `${e.message}\n\n${e.stack ?? ''}` : String(e) });
 	if (getHost().app.isSmoke) getHost().app.smokeReport?.({ ok: false, error: String(e) });
 });

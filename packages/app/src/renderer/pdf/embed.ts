@@ -66,7 +66,7 @@ export function pdfEmbed(app: App, file: TFile, subpath: string, width: number |
 			if (gone) return;
 			body.replaceChildren();
 			const password = (e as { name?: unknown } | null)?.name === 'PdfPasswordError';
-			body.createDiv({ cls: 'pdf-message', text: password ? 'This PDF is protected by a password. Click to open it.' : 'Fen could not show this PDF here. Click to open it.' });
+			body.createDiv({ cls: 'pdf-message', text: password ? 'This PDF is protected by a password. Click to open it.' : 'Reedlight could not show this PDF here. Click to open it.' });
 		}
 	})();
 

@@ -1058,7 +1058,7 @@ export default class Aglc4Plugin extends Plugin {
 				// A PDF: the same page, printed by Fen (on white A4 pages; nothing is fetched).
 				if (format === 'pdf') {
 					const print = (this.app as unknown as { host?: { app?: { printToPdf?: (html: string) => Promise<ArrayBuffer> } } }).host?.app?.printToPdf;
-					if (!print) throw new Error('this version of Fen cannot print to PDF');
+					if (!print) throw new Error('this version of Reedlight cannot print to PDF');
 					data = await print(r.html);
 				}
 			}

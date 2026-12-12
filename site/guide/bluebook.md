@@ -1,6 +1,6 @@
 # Bluebook citations
 
-Fen comes with **Bluebook Citations**, which writes and checks footnotes to *The Bluebook: A Uniform System of
+Reedlight comes with **Bluebook Citations**, which writes and checks footnotes to *The Bluebook: A Uniform System of
 Citation* (21st ed). It is off in a new pond: turn it on in **Settings → Plugins**. If you also use
 [AGLC4](./aglc4), keep each to its own notes (see [Which notes it checks](#which-notes-it-checks)).
 

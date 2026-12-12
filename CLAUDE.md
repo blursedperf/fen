@@ -1,4 +1,15 @@
-# Fen (formerly Obiterism, Caselore, Docketeer and Quire): notes for coding agents
+# Reedlight (formerly Fen, Obiterism, Caselore, Docketeer and Quire): notes for coding agents
+
+**The app is called Reedlight** in everything a person reads (since 1.11.0): window title, product name, installers
+(`Reedlight-*`), the website and guide, the example pond (*Reedlight example*, *Reedlight tour*, *Reedlight guide*),
+the iOS display name and the iCloud folder's name. The rename was shallow, on purpose: the code, the repo
+(blursedperf/fen), the bundle id, `@fen/*`, `window.fen`, `fen://`, `.fen/`, `fen.json`, `FEN_SMOKE_OUT`,
+`fen-locked`, the Xcode project (`packages/ios/Fen`) and the Linux package and command (`fen`) keep the name Fen.
+Two things keep "Fen" because they are stored: the user-data folder (`USER_DATA_NAME` in `user-data.ts`: settings
+in `…/Fen`, `Fen Dev` from source) and the iOS pond places (`iCloud Drive/Fen/…`, `On My iPhone/Fen/…`, keys of the
+saved list and the page's pond path), which the page shows as Reedlight (`displayLocation` in `homebases.ts`).
+Write *Reedlight* in new UI text and docs; keep Fen in code names.
+
 
 A local-first, offline Markdown notes app for law students: a folder of plain `.md` files (a *pond*), a
 CodeMirror 6 editor with live preview, the **Jetty** (a keyboard-first tray of search and panels; called the Docket until 0.32.7), tiling panes,

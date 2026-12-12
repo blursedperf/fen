@@ -12,13 +12,13 @@ type `?` in it.
 ## 1. Choose a pond
 
 A **pond** is the folder your notes live in: plain Markdown (`.md`) files you can open in any other app, back up
-or sync however you like. The first time Fen opens, it asks for one:
+or sync however you like. The first time Reedlight opens, it asks for one:
 
 - **Open a folder as a pond**: use a folder of Markdown notes you already have (brand-new folders start with Generic planks).
-- **Create a new pond**: make an empty folder, starting with the planks you choose, and a *Welcome* note on how to use Fen, open and ready to read:
+- **Create a new pond**: make an empty folder, starting with the planks you choose, and a *Welcome* note on how to use Reedlight, open and ready to read:
   - **Generic** *(default)*: Pond, Files and Folders, Tasks, Daily and Layout; any other plank can be shown or built later.
   - **Legal**: Pond, Authorities, Outline, Stashes, Cite and Layout, an optional preset for law notes and legal citations.
-- **Try the example pond**: a term of study notes with a working example of every part of Fen (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Fen example* in your Documents. Its *Start here* note is a tour.
+- **Try the example pond**: a term of study notes with a working example of every part of Reedlight (a recording, a reading, tasks, flashcards, databases, and a law section with AGLC4 citations), copied into *Reedlight example* in your Documents. Its *Start here* note is a tour.
 
 You can have as many ponds as you like, one per subject or one for everything. **⇧⌘O** switches between
 them, as does the pond's name at the bottom left.
@@ -33,7 +33,7 @@ your notes and settings to the cloud so everything stays fast, indexed, and avai
 ## 2. Open the Jetty
 
 Press **⌘J**. The **Jetty** comes down from the top of the window, as wide as a line of your note, with the cursor
-in its search box. Press **Esc** and it goes, leaving your cursor where it was. Almost everything in Fen is in here.
+in its search box. Press **Esc** and it goes, leaving your cursor where it was. Almost everything in Reedlight is in here.
 
 ![The Jetty open over a note, searching for Mabo](/screenshots/23-docket-search.png){.shot}
 

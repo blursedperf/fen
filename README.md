@@ -1,4 +1,4 @@
-# Fen
+# Reedlight
 
 **[Website and guide](https://blursedperf.github.io/fen/)** ·
 **[Download](https://blursedperf.github.io/fen/download)** ·
@@ -6,7 +6,7 @@
 [Privacy](https://blursedperf.github.io/fen/privacy) ·
 [Support](https://blursedperf.github.io/fen/support)
 
-> **Beta**: Fen is in active development, with new features and fixes arriving often. Keep a backup of your notes, as
+> **Beta**: Reedlight is in active development, with new features and fixes arriving often. Keep a backup of your notes, as
 > with any app, and please [report problems](../../issues).
 
 > [!IMPORTANT]
@@ -17,14 +17,14 @@
 >
 > See the [iCloud Drive guide](https://blursedperf.github.io/fen/guide/ponds#your-notes-on-your-mac-and-iphone-icloud-drive) for details.
 
-Fen is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/lawfair) or
+Reedlight is free and open source. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/lawfair) or
 support it on [Patreon](https://patreon.com/Blursedperf).
 
 A quiet, keyboard-first Markdown notes app that runs **entirely offline**: notes are plain
 `.md` files in a folder of your own (a **pond**), and the app cannot reach the network. Every request is blocked
 by the app itself, whatever a plugin tries. Free for macOS, Windows and Linux.
 
-![Fen: Markdown notes in live preview with tiling panes](test/visual/linux/01-main-crisp-light.png)
+![Reedlight: Markdown notes in live preview with tiling panes](test/visual/linux/01-main-crisp-light.png)
 
 I'm always on my laptop, where sidebars take up too much room, and I wanted a keyboard-first notes app
 that lets me barely take my hands off the keyboard while creating and placing notes, editing and searching.
@@ -58,10 +58,10 @@ Seven optional plugins ship built in (turn on only what you want in Settings →
 | **Bluebook Citations** (`plugins/bluebook`) | Optional US *Bluebook* (21st ed.) citations (Whitepages and Bluepages): checks and fixes as you write, a Table of Authorities, a paginated US Letter preview, and Word, HTML and PDF export |
 
 To look around first, choose *Try the example pond* on the welcome screen (or *Switch pond* → *Open the
-example pond*): a term of study notes with a working example of every part of Fen (and a law section for AGLC4), copied into "Fen example" in your
+example pond*): a term of study notes with a working example of every part of Reedlight (and a law section for AGLC4), copied into "Reedlight example" in your
 Documents, whose *Start here* note is a tour and a checklist. Its source is in
 [packages/app/example](packages/app/example); `npm run check:example` opens a fresh copy in the app and checks each
-part. Every new pond starts with a *Welcome* note on how to use Fen.
+part. Every new pond starts with a *Welcome* note on how to use Reedlight.
 
 The [website](https://blursedperf.github.io/fen/) has the full user guide. For the design: [PLAN.md](PLAN.md)
 (the architecture, the plugin API and the roadmap) and [docs/docket](docs/docket) (the Jetty's design, its panels
@@ -81,9 +81,9 @@ The iPhone app is in testing on **TestFlight**, which only invited testers can i
 Store. It needs iOS 17 or later. The iPhone and iPad run the same app as the Mac, so a pond opens the same way on
 each.
 
-- **Your pond:** *Create a new pond* on the welcome screen makes it in **iCloud Drive › Fen**. Every
+- **Your pond:** *Create a new pond* on the welcome screen makes it in **iCloud Drive › Reedlight**. Every
   iPhone, iPad and Mac signed in to the same iCloud lists it there. *Choose Another Folder…* opens any folder in
-  Files instead. iCloud does the syncing; Fen itself still never goes online. Set the pond folder to
+  Files instead. iCloud does the syncing; Reedlight itself still never goes online. Set the pond folder to
   **Keep Downloaded** (above) on every device.
 - **Made for touch:** the Jetty rises from the bottom of the screen; a row of buttons sits above the keyboard; touch
   and hold opens the menus a right-click opens on a computer; exports (Word, HTML, PDF, Markdown) can be passed on
@@ -102,7 +102,7 @@ in [docs/mobile/PLAN.md](docs/mobile/PLAN.md).
 
 ```bash
 npm install
-npm start            # build and open Fen (choose a folder as a pond)
+npm start            # build and open Reedlight (choose a folder as a pond)
 ```
 
 Pass `--pond=/path/to/folder` after `npm start --` to open a folder directly.
@@ -172,6 +172,6 @@ export default class Hello extends Plugin {
 Bundle with esbuild (`format: 'esm'`), marking `@fen/api`, `@codemirror/*` and `@lezer/*` external
 (plugins built against the old name, `@quire/api`, still load):
 the app supplies its own instances at run time through an import map. `plugins/aglc4/esbuild.config.mjs`
-is a working example. Fen calls the folder of notes a *pond*; in the API it is `app.vault`, with
+is a working example. Reedlight calls the folder of notes a *pond*; in the API it is `app.vault`, with
 `app.pond` as an alias (and `app.homebase`, its earlier name). More on the
 website: [Writing plugins](https://blursedperf.github.io/fen/plugins).

@@ -286,7 +286,7 @@ class PondPluginsModal extends Modal {
 		this.contentEl.createEl('p', { text: `This pond comes with ${names.length === 1 ? 'a plugin' : `${names.length} plugins`} of its own, set to run when it opens:` });
 		const list = this.contentEl.createEl('ul');
 		for (const n of names) list.createEl('li', { text: n });
-		this.contentEl.createEl('p', { text: 'A plugin is a program: it can read and change every note in this pond. Turn them on only if you made this pond or trust whoever gave it to you. Fen\'s own plugins are not affected.' });
+		this.contentEl.createEl('p', { text: 'A plugin is a program: it can read and change every note in this pond. Turn them on only if you made this pond or trust whoever gave it to you. Reedlight\'s own plugins are not affected.' });
 		const row = this.contentEl.createDiv({ cls: 'modal-button-container' });
 		const no = row.createEl('button', { text: 'Keep them off' });
 		no.addEventListener('click', () => this.close());

@@ -3,7 +3,7 @@
 	"version": "1.0.0",
 	"private": true,
 	"type": "module",
-	"description": "US Bluebook (21st ed.) Whitepages and Bluepages citation checking, Table of Authorities, US Letter page preview, and Word / HTML / PDF export for Fen.",
+	"description": "US Bluebook (21st ed.) Whitepages and Bluepages citation checking, Table of Authorities, US Letter page preview, and Word / HTML / PDF export for Reedlight.",
 	"scripts": {
 		"build": "node esbuild.config.mjs production",
 		"dev": "node esbuild.config.mjs",

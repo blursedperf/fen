@@ -253,7 +253,7 @@ export class CustomCss extends Events {
 		this.refused.delete(`${kind}:${name}`);
 		if (problems.length) {
 			this.refused.set(`${kind}:${name}`, problems);
-			new Notice(`The ${kind} "${name}" was not loaded: it refers to something outside the app (${problems.join(', ')}), which Fen does not allow.`, 10000);
+			new Notice(`The ${kind} "${name}" was not loaded: it refers to something outside the app (${problems.join(', ')}), which Reedlight does not allow.`, 10000);
 			return null;
 		}
 		return css;

@@ -115,7 +115,7 @@ jobs:
         if: runner.os == 'Windows' && env.WIN_SIGNING == 'yes'
         shell: pwsh
         run: |
-          $files = @(Get-ChildItem packages/app/release/*.exe) + @(Get-ChildItem packages/app/release/win-unpacked/Fen.exe)
+          $files = @(Get-ChildItem packages/app/release/*.exe) + @(Get-ChildItem packages/app/release/win-unpacked/Reedlight.exe)
           foreach ($f in $files) {
             $s = Get-AuthenticodeSignature $f.FullName
             if ($s.Status -ne 'Valid') { throw "$($f.Name) is not signed: $($s.Status)" }
@@ -128,8 +128,8 @@ jobs:
         working-directory: packages/app/release
         run: |
           case "$RUNNER_OS" in
-            macOS) app=mac/Fen.app/Contents/MacOS/Fen ;;
-            Windows) app=win-unpacked/Fen.exe ;;
+            macOS) app=mac/Reedlight.app/Contents/MacOS/Reedlight ;;
+            Windows) app=win-unpacked/Reedlight.exe ;;
             Linux)
               app=$(ls -d linux-*unpacked | head -1)/fen
               sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
@@ -186,30 +186,30 @@ jobs:
           fi
           cat >> notes.md <<'NOTES'
 
-          **Fen is in beta**, with new features and fixes arriving often. Keep a
+          **Reedlight is in beta**, with new features and fixes arriving often. Keep a
           backup of your notes, as with any app, and please report problems in Issues.
 
           ## Downloads
 
           | System | File |
           |---|---|
-          | macOS (Apple Silicon) | `Fen-*-mac-arm64.dmg` |
-          | macOS (Intel) | `Fen-*-mac-x64.dmg` |
-          | Windows 10 and 11 (most PCs) | `Fen-*-win-x64.exe` |
-          | Windows on ARM | `Fen-*-win-arm64.exe` |
-          | Linux, any distribution | `Fen-*-linux-x86_64.AppImage` / `…-arm64.AppImage` (make it executable, then run it) |
-          | Arch / Omarchy | `Fen-*-linux-x64.pacman` / `…-aarch64.pacman`: `sudo pacman -U <file>` |
-          | Debian / Ubuntu | `Fen-*-linux-amd64.deb` / `…-arm64.deb`: `sudo apt install ./<file>` |
+          | macOS (Apple Silicon) | `Reedlight-*-mac-arm64.dmg` |
+          | macOS (Intel) | `Reedlight-*-mac-x64.dmg` |
+          | Windows 10 and 11 (most PCs) | `Reedlight-*-win-x64.exe` |
+          | Windows on ARM | `Reedlight-*-win-arm64.exe` |
+          | Linux, any distribution | `Reedlight-*-linux-x86_64.AppImage` / `…-arm64.AppImage` (make it executable, then run it) |
+          | Arch / Omarchy | `Reedlight-*-linux-x64.pacman` / `…-aarch64.pacman`: `sudo pacman -U <file>` |
+          | Debian / Ubuntu | `Reedlight-*-linux-amd64.deb` / `…-arm64.deb`: `sudo apt install ./<file>` |
 
           **macOS:** signed with a Developer ID and notarised by Apple, so it opens without a warning.
 
           **Windows:** not code-signed yet, so Windows may say it protected your PC the first time: choose
-          **More info**, then **Run anyway**. The installer puts Fen in your user account (no administrator
+          **More info**, then **Run anyway**. The installer puts Reedlight in your user account (no administrator
           needed) and adds it to the Start menu.
 
           **Upgrading:** download the new version and replace the old one (on a Mac, drag it into Applications and
           choose **Replace**; on Windows, run the new installer). Your notes stay in your homebases and your settings are kept. The first time the new
-          version opens, it keeps a copy of your settings from before and shows what changed. Fen never
+          version opens, it keeps a copy of your settings from before and shows what changed. Reedlight never
           connects to the internet, so it won't tell you about new versions: check this page when you like.
 
           Verify a download with `SHA256SUMS.txt`.
@@ -224,4 +224,4 @@ jobs:
         # offering the last real one.
         run: |
           pre=""; [[ "$GITHUB_REF_NAME" == *-* ]] && pre="--prerelease --latest=false"
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Fen ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $pre
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Reedlight ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $pre
