@@ -150,7 +150,16 @@ export async function runExampleCheck(app: App): Promise<void> {
 		const rows = el.querySelectorAll('.database-table tbody tr td[data-col="file.name"]').length;
 		await shot('books');
 		if (el.querySelector('.database-error')) return `error: ${el.querySelector('.database-error')!.textContent}`;
-		return rows === 6 ? true : `${rows} books listed, not 6`;
+		if (rows !== 6) return `${rows} books listed, not 6`;
+		// Sorted by rating, best first, then by year: the two five-star books first among the finished ones.
+		const finished = [...el.querySelectorAll('.database-table tbody tr td[data-col="file.name"]')].slice(0, 3).map((c) => c.textContent).join('|');
+		if (finished !== 'Pride and Prejudice|The Left Hand of Darkness|Frankenstein') return `finished books in the order ${finished}`;
+		// The Sort button shows the two sorts as rows (closed again after, so the file is not changed).
+		el.querySelector<HTMLElement>('[data-focus-key="sort"]')?.click();
+		const shown = await until(() => el.querySelectorAll('.database-sort-row').length === 2, 2000);
+		await shot('books-sorts');
+		el.querySelector<HTMLElement>('[data-focus-key="sort"]')?.click();
+		return shown || 'the Sort button did not show two sorts';
 	});
 	await check('Assignments.base', async () => {
 		const view = await open('Assignments/Assignments.base');

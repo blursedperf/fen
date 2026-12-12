@@ -36,9 +36,14 @@ opens it, showing every note. Rename it as you would a note. Databases are found
   heading to fold it away.
 - **Columns**: tick the properties to show, listed by their kind (text, list, number, checkbox, date), and the
   note's own details (folder, modified, created, tags …).
-- **Sort**: choose a column's heading to sort by it, again to reverse, a third time to stop. Notes without a value
-  stay at the end either way. Right-click a heading (or press the menu key, or Shift+F10) to sort, group by it,
-  filter by one of its values, or hide it.
+- **Sort**: a row for each sort, *Sort by* a property and which way (A to Z, smallest or oldest first, or the
+  reverse), *then by* another, which puts in order the notes the first leaves equal. The arrows move a sort up or
+  down, × removes it, and **Then by…** adds one. With more than one sort, the button shows how many.
+- **A column's heading** sorts by that column alone: choose it again to reverse, a third time to stop. **Shift**-click
+  a heading to sort by it as well, after the sorts there are (again to reverse it, a third time to take it out). With
+  more than one sort, each sorted heading shows its place in the order. Notes without a value stay at the end either
+  way. Right-click a heading (or press the menu key, or Shift+F10) to sort, group by it, filter by one of its values,
+  or hide it.
 
 Every change is saved in the database's file at once. The table follows your notes: change a note's properties and
 its row changes with them.

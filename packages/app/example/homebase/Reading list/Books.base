@@ -7,6 +7,8 @@ views:
       direction: ASC
     order: [file.name, note.author, note.year, note.rating, note.genres]
     sort:
+      - property: note.rating
+        direction: DESC
       - property: note.year
         direction: ASC
   - type: table

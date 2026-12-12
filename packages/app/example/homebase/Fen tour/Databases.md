@@ -8,9 +8,11 @@ A database is a table of notes, a row for each note and a column for each proper
 
 [[Books.base]] gathers the reading list. Open it, then try:
 
-- Its views: **By status** (grouped), **To read** (filtered), **By genre** (a book with two genres is under both) and **Five stars** (by rating, newest first).
+- Its views: **By status** (grouped, and sorted by rating, best first, then by year), **To read** (filtered), **By genre** (a book with two genres is under both) and **Five stars** (by rating, newest first).
 - **Filter** in its toolbar: *Where rating ≥ 4*, *author contains Austen*, *genres has classic*. **Add filter** adds another, and the second row's **and** switches to **or**.
-- **Group** and **Columns** in its toolbar; click a column's heading to sort by it.
+- **Sort** in its toolbar: a row for each sort, the first deciding the order and the next breaking ties (*Sort by rating, Largest first, then by year*). The arrows move a sort up or down, and **Then by…** adds another.
+- Click a column's heading to sort by it alone (again to reverse, a third time to stop), or **Shift**-click to sort by it as well. With more than one sort, each sorted heading shows its place.
+- **Group** and **Columns** in its toolbar.
 - Edit a value in a cell: a click, **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
 
 [[Assignments.base]] gathers the assignments by due date, and [[Cases.base]] the law section's case briefs.
