@@ -17,6 +17,7 @@ import { registerKeyboardToolbar } from './keyboard-toolbar';
 import { registerLongPress } from './long-press';
 import { registerTiling } from './tiling';
 import { registerMedia } from './media';
+import { registerPdfEmbeds } from './pdf/embed';
 import { registerPdf } from './pdf/view';
 import { registerHomebases } from './homebases';
 import { SLASH_ITEMS, SlashSuggest } from './slash';
@@ -893,6 +894,7 @@ export function registerCore(app: App): { reveal(): void } {
 	const tiling = registerTiling(app);
 	registerMedia(app);
 	registerPdf(app);
+	registerPdfEmbeds(app);
 	registerHomebases(app);
 	subjectsStore(app);
 	(app as unknown as { tiling: typeof tiling }).tiling = tiling;

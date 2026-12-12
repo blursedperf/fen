@@ -13,7 +13,7 @@ type EngineModule = typeof Engine;
 let engine: Promise<EngineModule> | null = null;
 
 /** The engine module, loaded once (retried on failure). Served from fen://app, like the renderer. */
-function loadEngine(): Promise<EngineModule> {
+export function loadEngine(): Promise<EngineModule> {
 	const url = '/pdf/engine.js';
 	engine ??= (import(url) as Promise<EngineModule>).catch((err) => { engine = null; throw err; });
 	return engine;

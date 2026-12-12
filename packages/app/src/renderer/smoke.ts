@@ -564,6 +564,58 @@ export async function runSmoke(app: App): Promise<void> {
 		await vault.delete(pdf);
 		return problems.length === 0 || problems.join('; ');
 	});
+	await check('PDFs in a note: ![[x.pdf#page=2]] shows its pages from page 2, in live preview and reading view; a click on a page opens it there beside the note', async () => {
+		const problems: string[] = [];
+		const pdf = await vault.createBinary('Embedded v Case.pdf', tinyPdf(['Page one of the judgment', 'The duty of care is owed to the neighbour', 'Page three'], 11));
+		const note = await vault.create('PDF embed smoke.md', 'The judgment:\n\n![[Embedded v Case.pdf#page=2|360]]\n\nAfter it.\n');
+		const noteLeaf = workspace.getLeaf(false);
+		await noteLeaf.openFile(note);
+		const view = noteLeaf.view as MarkdownView;
+		view.editor.setCursor({ line: 4, ch: 0 });
+		const box = () => view.contentEl.querySelector<HTMLElement>(view.getMode() === 'preview' ? '.markdown-reading-view .pdf-embed' : '.cm-media-embed .pdf-embed');
+		const shown = async (where: string) => {
+			if (!(await until(() => !!box(), 4000))) { problems.push(`${where}: no PDF in the note`); return false; }
+			const text = () => box()!.querySelector('.pdf-page[data-page="2"] .textLayer')?.textContent ?? '';
+			if (!(await until(() => text().includes('duty of care'), 8000))) { problems.push(`${where}: page 2 has no text (${box()!.textContent})`); return false; }
+			const title = box()!.querySelector('.pdf-embed-title')?.textContent ?? '';
+			if (!title.includes('Embedded v Case') || !title.includes('p. 12 of 3')) problems.push(`${where}: title "${title}"`);
+			if (Math.abs(box()!.getBoundingClientRect().width - 360) > 2) problems.push(`${where}: ${box()!.getBoundingClientRect().width}px wide, not 360`);
+			const body = box()!.querySelector<HTMLElement>('.pdf-embed-body')!;
+			const page2 = body.querySelector<HTMLElement>('.pdf-page[data-page="2"]')!;
+			if (Math.abs(page2.getBoundingClientRect().top - body.getBoundingClientRect().top) > 20) problems.push(`${where}: page 2 is not at the top`);
+			return true;
+		};
+		if (await shown('live preview')) {
+			// A drag across the page (selecting text) does not open it.
+			const page2 = () => box()!.querySelector<HTMLElement>('.pdf-page[data-page="2"]')!;
+			const at = (type: string, dx: number) => { const r = page2().getBoundingClientRect(); page2().dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: r.left + 20 + dx, clientY: r.top + 20 })); };
+			const pointer = (type: string, dx: number) => { const r = page2().getBoundingClientRect(); page2().dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: r.left + 20 + dx, clientY: r.top + 20 })); };
+			pointer('pointerdown', 0); at('click', 60);
+			await sleep(150);
+			if (workspace.getLeavesOfType('pdf').length) problems.push('a drag opened the PDF');
+			pointer('pointerdown', 0); at('click', 0);
+			type PdfLike = { pdf: { page: number } | null };
+			if (!(await until(() => workspace.getLeavesOfType('pdf').length === 1, 3000))) problems.push('a click on the page did not open the PDF');
+			else {
+				const leaf = workspace.getLeavesOfType('pdf')[0]!;
+				if (!(await until(() => (leaf.view as unknown as PdfLike).pdf?.page === 2, 8000))) problems.push(`opened at page ${(leaf.view as unknown as PdfLike).pdf?.page}, not 2`);
+				if (leaf === noteLeaf || (noteLeaf.view as MarkdownView).file !== note) problems.push('the PDF did not open beside the note');
+				leaf.detach();
+				await sleep(80);
+			}
+			// The title opens it too.
+			box()!.querySelector<HTMLElement>('.pdf-embed-title')!.click();
+			if (!(await until(() => workspace.getLeavesOfType('pdf').length === 1, 3000))) problems.push('the title did not open the PDF');
+			for (const l of workspace.getLeavesOfType('pdf')) l.detach();
+			await sleep(80);
+		}
+		await view.setMode('preview');
+		await shown('reading view');
+		await view.setMode('source');
+		await vault.delete(note);
+		await vault.delete(pdf);
+		return problems.length === 0 || problems.join('; ');
+	});
 	await check('the Jetty key can be changed for every homebase; the handle tooltip says the new one', async () => {
 		const problems: string[] = [];
 		const ui = (app as unknown as { docketUI?: { close(hide?: boolean): void } }).docketUI;
