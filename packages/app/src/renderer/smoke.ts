@@ -1383,8 +1383,9 @@ export async function runSmoke(app: App): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
-	await check('hover preview: a linked section in a popup, at once with Ctrl, after a pause without', async () => {
+	await check('hover preview: a linked section in a popup, at once with Ctrl or ⌘; by default only so; after a pause of the chosen length when set to', async () => {
 		const problems: string[] = [];
+		if (app.config.hoverPreview !== 'mod') problems.push(`the default is "${app.config.hoverPreview}", not only with the key held`);
 		const target = await vault.create('Hover target.md', '# First\n\nAlpha text.\n\n# Second\n\nBeta text.\n');
 		const note = await vault.create('Hover smoke.md', 'See [[Hover target#Second]] here.\n\nEnd\n');
 		const leaf = workspace.getLeaf(false);
@@ -1406,15 +1407,31 @@ export async function runSmoke(app: App): Promise<void> {
 		await view.setMode('preview');
 		await sleep(100);
 		const a = view.contentEl.querySelector<HTMLElement>('.markdown-rendered a.internal-link');
+		const away = () => { a?.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body })); document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); };
 		if (!a) problems.push('no reading-view link');
 		else {
+			// The default: no popup however long the mouse rests, without the key; ⌘ (meta) held shows it.
 			a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-			await sleep(150);
-			if (pop()) problems.push('shown before the pause');
+			await sleep(700);
+			if (pop()) problems.push('shown without the key held, by default');
+			away();
+			await sleep(30);
+			a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, metaKey: true }));
+			if (!(await until(() => !!pop(), 1500))) problems.push('not shown with ⌘ held');
+			away();
+			await sleep(30);
+			// When the mouse rests on a link: after the pause chosen (here a second), not before.
+			await app.setConfig('hoverPreview', 'hover');
+			await app.setConfig('hoverDelay', 1000);
+			a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+			await sleep(650);
+			if (pop()) problems.push('shown before the chosen pause of a second');
 			if (!(await until(() => !!pop(), 1500))) problems.push('not shown after the pause');
 			document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 			await sleep(30);
 			if (pop()) problems.push('a click elsewhere left it');
+			await app.setConfig('hoverDelay', 450);
+			await app.setConfig('hoverPreview', 'mod');
 		}
 		await view.setMode('source');
 		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);

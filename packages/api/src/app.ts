@@ -539,8 +539,10 @@ export interface AppConfig {
 	livePreview: boolean;
 	/** The note's name as an editable title above its text (editing it renames the file). */
 	inlineTitle: boolean;
-	/** Preview a linked note in a popup: on resting the mouse on its link, only with Ctrl/Cmd, or never. */
+	/** Preview a linked note in a popup: only with ⌘ (Super, Ctrl) held (the default), on resting the mouse on its link, or never. */
 	hoverPreview: 'hover' | 'mod' | 'off';
+	/** With hoverPreview 'hover': how long the mouse rests on a link before its popup shows, in milliseconds. */
+	hoverDelay: number;
 	/** The folder whose notes are templates. */
 	templatesFolder: string;
 	textFont: string;
@@ -660,7 +662,8 @@ export const DEFAULT_CONFIG: AppConfig = {
 	vimMode: false,
 	livePreview: true,
 	inlineTitle: true,
-	hoverPreview: 'hover',
+	hoverPreview: 'mod',
+	hoverDelay: 450,
 	templatesFolder: 'Templates',
 	textFont: '',
 	interfaceFont: '',

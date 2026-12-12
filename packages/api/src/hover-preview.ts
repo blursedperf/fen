@@ -1,7 +1,8 @@
 /**
  * Hover preview: resting the mouse on a link to a note (in the editor or in reading view) shows the note, or the
- * section or block the link points to, in a popup beside it. With Ctrl/Cmd held it shows at once; otherwise
- * after a short pause, or only with Ctrl/Cmd, or never (the "Hover preview" setting). The popup stays while the
+ * section or block the link points to, in a popup beside it. By default only with ⌘ held (Super on Linux, Ctrl on
+ * Windows; either key works on all three), when it shows at once; or also without, after a pause you choose (the
+ * "Hover preview" and "Hover preview delay" settings); or never. The popup stays while the
  * mouse is over it, so it can be scrolled and its links followed; it goes when the mouse leaves both, on Escape,
  * or on a click elsewhere.
  *
@@ -22,7 +23,10 @@ import type { WorkspaceLeaf } from './workspace';
 
 /** Links that can be previewed: live preview's links, source mode's [[links]], reading view's internal links. */
 const LINKS = '.cm-lp-wikilink, .cm-lp-link[data-kind="wiki"], .cm-wikilink, .markdown-rendered a.internal-link, [data-hover-link]';
-const DELAY = 450;
+/** The pause before a popup shows without a key held, unless the setting says otherwise (milliseconds). */
+export const HOVER_DELAY = 450;
+/** The shortest and longest pauses the setting allows. */
+export const HOVER_DELAY_RANGE = [100, 2000] as const;
 const GRACE = 300;
 /** Popups and dialogs a note's pane opens outside itself (menus, suggestions, the passphrase): a click there is not elsewhere. */
 const OWN_LAYERS = '.menu, .suggestion-container, .modal-container, .modal-bg, .notice-container, .docket-hint';
@@ -48,7 +52,13 @@ export class HoverPreview {
 	private editing: WorkspaceLeaf | null = null;
 	private stopWatching: (() => void) | null = null;
 
-	constructor(private app: App, private mode: () => HoverMode) {}
+	constructor(private app: App, private mode: () => HoverMode, private delay: () => number = () => HOVER_DELAY) {}
+
+	/** The pause before a popup shows without a key held: the setting, kept within its range. */
+	private pause(): number {
+		const d = Number(this.delay());
+		return Number.isFinite(d) ? Math.min(HOVER_DELAY_RANGE[1], Math.max(HOVER_DELAY_RANGE[0], d)) : HOVER_DELAY;
+	}
 
 	/** Listen on the whole window; returns the function that stops. */
 	install(): () => void {
@@ -96,7 +106,7 @@ export class HoverPreview {
 		if (mode === 'off') return;
 		window.clearTimeout(this.showTimer);
 		if (e.ctrlKey || e.metaKey) void this.show(el, linktext, e);
-		else if (mode === 'hover') this.showTimer = window.setTimeout(() => { if (this.over?.el === el) void this.show(el, linktext, e); }, DELAY);
+		else if (mode === 'hover') this.showTimer = window.setTimeout(() => { if (this.over?.el === el) void this.show(el, linktext, e); }, this.pause());
 	}
 
 	private onOut(e: MouseEvent) {

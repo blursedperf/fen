@@ -57,7 +57,7 @@ export { getHost, isConflict, type FormFactor, type HostBridge, type HostFs, typ
 export { baseExtensions, fenHighlight, obiterismHighlight, quireHighlight, linkAt } from './cm-setup';
 export { addProperty, editFrontmatter, PROPERTY_TYPES } from './properties-editor';
 export { InputSuggest } from './input-suggest';
-export { HoverPreview, type HoverMode } from './hover-preview';
+export { HOVER_DELAY, HOVER_DELAY_RANGE, HoverPreview, type HoverMode } from './hover-preview';
 export { Spellchecker, SPELL_LANGUAGES, spellRefresh } from './spellcheck';
 export { LEGAL_WORDS } from './legal-words';
 export { VIDEO_EXTENSIONS, AUDIO_EXTENSIONS, mediaKind, isMedia, parseTimestamp, formatTimestamp, timeFromSubpath, timestampLink, SPEEDS, nextSpeed, captionsFor, createPlayer, MediaPlayers, MediaView } from './media';

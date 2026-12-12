@@ -7,7 +7,7 @@ import type { EditorView } from '@codemirror/view';
 import { Vim } from '@replit/codemirror-vim';
 import {
 	type App, type AppConfig, type Command, type CommandContext, fontStack, TAbstractFile, WorkspaceLeaf, FuzzySuggestModal, type FuzzyMatch, MarkdownView, Notice, type Palette, Setting, SettingTab,
-	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultDocketKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview,
+	TFile, TFolder, canShare, shareFile, formatHotkey, getIconPacks, defaultDocketKey, physicalKey, setIcon, type Hotkey, type Modifier, Platform, Modal, SPELL_LANGUAGES, type Menu, type TableOp, tableHere, tableOp, wrapActiveTableCell, addProperty, HoverPreview, HOVER_DELAY, HOVER_DELAY_RANGE,
 	commandLabel, isRecordableHotkey,
 } from '@fen/api';
 import { registerDocket } from './docket';
@@ -57,9 +57,16 @@ class EditorTab extends SettingTab {
 			.addToggle((t) => t.setValue(c.readableLineLength).onChange((v) => { void this.app.setConfig('readableLineLength', v); }));
 		new Setting(el).setName('Live preview').setDesc('Show Markdown formatted as you write: headings without #, bold without **, links as their text, bullets and task boxes. What the cursor is in (a bold word, a link, a list marker) shows its Markdown as written. Off: the Markdown is always shown as written (source mode).')
 			.addToggle((t) => t.setValue(c.livePreview).onChange((v) => { void this.app.setConfig('livePreview', v); }));
-		if (!(isCompact() && document.body.classList.contains('is-touch'))) new Setting(el).setName('Hover preview').setDesc('Show a linked note (or the section a link points to) in a popup when the mouse rests on its link. Holding Ctrl (⌘ on a Mac) shows it at once.')
-			.addDropdown((d) => d.addOptions({ hover: 'When the mouse rests on a link', mod: 'Only with Ctrl/⌘ held', off: 'Off' }).setValue(c.hoverPreview ?? 'hover')
-				.onChange((v) => { void this.app.setConfig('hoverPreview', v as 'hover' | 'mod' | 'off'); }));
+		if (!(isCompact() && document.body.classList.contains('is-touch'))) {
+			// The key that shows a popup at once: ⌘ on a Mac, Super on Linux, Ctrl on Windows (either works on each).
+			const key = Platform.isMacOS ? '⌘' : Platform.isLinux ? 'Super' : 'Ctrl';
+			const mode = c.hoverPreview ?? 'mod';
+			new Setting(el).setName('Hover preview').setDesc(`Show a linked note (or the section a link points to) in a popup when the mouse is on its link: only while ${key} is held, or also when the mouse rests there a moment. With ${key} held it shows at once.`)
+				.addDropdown((d) => d.addOptions({ mod: `Only with ${key} held`, hover: 'When the mouse rests on a link', off: 'Off' }).setValue(mode)
+					.onChange((v) => { void this.app.setConfig('hoverPreview', v as 'hover' | 'mod' | 'off').then(() => this.display()); }));
+			if (mode === 'hover') new Setting(el).setName('Hover preview delay').setDesc(`How long the mouse rests on a link before its popup shows, in milliseconds (1000 is a second). With ${key} held it shows at once.`)
+				.addSlider((s) => s.setLimits(HOVER_DELAY_RANGE[0], HOVER_DELAY_RANGE[1], 50).setValue(Number(c.hoverDelay ?? HOVER_DELAY)).onChange((v) => { void this.app.setConfig('hoverDelay', v); }));
+		}
 		new Setting(el).setName('Templates folder').setDesc('Notes in this folder are templates: offered in the / menu, by "Insert template…" and by "New note from template…". In a template, {{title}}, {{date}}, {{time}} (or {{date:D MMMM YYYY}}) are filled in, and {{cursor}} is where the cursor goes.')
 			.addText((t) => t.setPlaceholder('Templates').setValue(String(c.templatesFolder ?? '')).onChange((v) => { void this.app.setConfig('templatesFolder', v.trim()); }));
 		new Setting(el).setName('Note name as title').setDesc('Show each note\'s name as a title above its text. Editing it (then Enter, or moving away) renames the note; links to it follow. It is not part of the note\'s text.')
@@ -890,7 +897,7 @@ export function registerCore(app: App): { reveal(): void } {
 	docketBtn.addEventListener('click', () => app.commands.executeCommandById('app:docket'));
 
 	registerLocking(app);
-	new HoverPreview(app, () => app.config.hoverPreview ?? 'hover').install();
+	new HoverPreview(app, () => app.config.hoverPreview ?? 'mod', () => app.config.hoverDelay ?? HOVER_DELAY).install();
 	const tiling = registerTiling(app);
 	registerMedia(app);
 	registerPdf(app);
