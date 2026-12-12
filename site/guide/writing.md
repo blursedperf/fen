@@ -33,7 +33,9 @@ run as code.
 
 - Type `[[` and a note's name; add `#` for one of its headings. Enter finishes the link.
 - Renaming or moving any file updates every link to it.
-- Rest the mouse on a link for a **hover preview** of the note (hold ⌘ to see it at once). Click in its text, or
+- Hold **⌘** (Super on Linux, Ctrl on Windows) with the mouse on a link for a **hover preview** of the note. To have
+  it show when the mouse just rests on a link, choose *When the mouse rests on a link* for **Hover preview** in
+  Settings › Editor, and set how long it waits with **Hover preview delay**. Click in its text, or
   its pencil, to **edit the note right there**: it saves as you type, stays open until you press Esc or click
   elsewhere, and moves when you drag its header. Its other button opens the note in a pane.
 - In the Jetty, → on a note lists the notes linking to it, and mentions of its name that are not links yet.
