@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.7.1
 
 - **Outline: a heading you choose is at the top of the editor**, with its section below it. Going down a note, it used to stop at the bottom.
 - **PDFs in notes: the button that shows an embed's text no longer covers the PDF's open button.** Both sit side by side in the PDF's title bar.

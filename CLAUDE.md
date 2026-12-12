@@ -117,7 +117,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **1.7.0**: PDFs in notes: `![[x.pdf]]` shows its pages (pdf/embed.ts, through addEmbedCreator), and a click on a page opens the PDF beside the note there. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.7.1**: a PDF embed's open button is clear of the </> button, and the Outline plank puts a heading at the top of the editor (jumpTo's `top` option). 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 
