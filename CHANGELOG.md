@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.11.1
 
 - **Databases: the table's left edge shows again.** The names column, which stays put as a table scrolls sideways, covered the table's left border; the border is drawn again over it.
 - **Databases in narrow panes: a view menu instead of squeezed tabs.** When a pane is too narrow for a base's view tabs, one button shows the view's name and lists the others, so no tab is cut to a sliver. The note count there shows just the number (the tooltip says "notes").
