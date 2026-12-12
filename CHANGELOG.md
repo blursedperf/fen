@@ -9,6 +9,7 @@
 - **Pages: code blocks look as they will in Word**, in Courier New with their indentation, and a table's last line is no longer cut off at the bottom.
 - **Tasks keep their boxes in Pages, Word and HTML.** A task shows ☐, or ☒ once done, where a bullet would be, rather than as a plain bullet point.
 - **Settings' switches follow your accent in light mode.** The dark Jetty, sidebars and dialogs had a teal accent of their own; they now take your accent colour (or the light palette's), lightened only as far as it needs to be read on the dark background.
+- **Checkboxes stay in the accent colour.** Ticking or unticking a box no longer flashes the system's blue: boxes are drawn in the accent, with a tick in the colour that reads on it.
 
 ## v1.11.0
 

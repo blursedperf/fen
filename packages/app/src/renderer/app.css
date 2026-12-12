@@ -296,8 +296,27 @@ input[type="text"], input[type="search"], input[type="number"], input[type="pass
 }
 input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus, select:focus { border-color: var(--fen-blue); box-shadow: 0 0 0 2px rgba(var(--fen-blue-rgb), 0.3); outline: none; }
 textarea { height: auto; padding: var(--space-2); resize: vertical; min-height: 60px; font-family: var(--font-monospace); line-height: 1.5; }
-/* Checkboxes and radio buttons in the accent colour (the system's blue otherwise), whatever the palette. */
-input[type="checkbox"], input[type="radio"] { accent-color: var(--fen-blue); }
+/* Radio buttons in the accent colour (the system's blue otherwise), whatever the palette. */
+input[type="radio"] { accent-color: var(--fen-blue); }
+/* Checkboxes drawn here, from the accent: the system's own takes the accent only once ticked, and flashes its own
+   blue while being pressed or unticked. Sizes set elsewhere (13px in tables, larger for touch) still apply. */
+:where(input[type="checkbox"]) { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; }
+input[type="checkbox"] {
+	appearance: none; -webkit-appearance: none;
+	flex-shrink: 0;
+	border: var(--border-width) solid var(--fen-border-strong); border-radius: 3px;
+	background: var(--background-primary); color: var(--fen-on-accent);
+	cursor: var(--cursor); vertical-align: middle;
+}
+input[type="checkbox"]:hover { border-color: var(--fen-blue-fill, var(--fen-blue)); }
+input[type="checkbox"]:checked { border-color: var(--fen-blue-fill, var(--fen-blue)); background: var(--fen-blue-fill, var(--fen-blue)); }
+input[type="checkbox"]:checked::before {
+	/* The tick: two sides of a small box, turned. */
+	content: ''; box-sizing: border-box; width: 34%; height: 62%; margin-top: -12%;
+	border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+input[type="checkbox"]:focus-visible { outline: 2px solid rgba(var(--fen-blue-rgb), 0.55); outline-offset: 1px; }
+input[type="checkbox"]:disabled { opacity: 0.5; cursor: default; }
 /* Dropdowns draw their own arrow, in the theme's colour, with room from the right edge (the system's sat against it). */
 select {
 	appearance: none;
