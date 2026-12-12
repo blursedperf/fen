@@ -9,7 +9,7 @@ import {
 import { BIBLIOGRAPHY_HEADING, type HeadingScheme, type TopLevel, applyHeadingScheme } from '../layout/headings';
 import { buildBibliography } from '../aglc/bibliography';
 import { NUMBER_SPACE, PAGE, type ParaStyle, type Styles, keepFootnoteTogether, styles, twips } from '../layout/metrics';
-import { type Block, type Inline, type MdDocument, footnoteParagraphs, parseInline, parseMarkdown, plainText, smartenQuotes, superscriptOrdinals, walkBlocks } from './markdown';
+import { type Block, type Inline, type MdDocument, footnoteParagraphs, parseInline, parseMarkdown, plainText, smartenQuotes, superscriptOrdinals, taskBox, walkBlocks } from './markdown';
 
 export interface ExportOptions {
 	font: string;
@@ -293,9 +293,16 @@ class DocxBuilder {
 				case 'list': {
 					const instance = ++this.listInstance;
 					const level = Math.min(8, Math.round(indent / 720));
-					b.items.forEach((item) => {
+					b.items.forEach((item, n) => {
+						const task = b.tasks?.[n];
 						item.forEach((blk, k) => {
-							if (k === 0 && blk.t === 'para') {
+							if (k === 0 && blk.t === 'para' && task != null) {
+								// A task: its box hangs where a bullet would, then a tab to the text.
+								out.push(this.para({
+									indent: { left: (level + 1) * 720, hanging: 360 },
+									children: [new TextRun({ text: `${taskBox(task)}\t` }), ...this.runs(blk.c, {}, inFootnote)],
+								}));
+							} else if (k === 0 && blk.t === 'para') {
 								out.push(this.para({
 									children: this.runs(blk.c, {}, inFootnote),
 									...(b.ordered ? { numbering: { reference: 'aglc-ordered', level, instance } } : { bullet: { level } }),

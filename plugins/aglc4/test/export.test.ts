@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import JSZip from 'jszip';
 import { DEFAULT_EXPORT, exportDocx } from '../src/export/docx';
 import { exportHtml } from '../src/export/html';
-import { parseInline, parseMarkdown, plainText, smartenQuotes } from '../src/export/markdown';
+import { parseInline, parseMarkdown, plainText, smartenQuotes, taskBox } from '../src/export/markdown';
 
 const NOTE = `---
 title: Test
@@ -138,3 +138,18 @@ describe('keeping footnotes on one page', () => {
 	});
 });
 
+describe('tasks in lists', () => {
+	it('keeps whether each item is a task, and ticked, without the box in its text', () => {
+		const list = parseMarkdown('- [ ] To do\n- [x] Done\n- Plain\n').blocks[0]!;
+		expect(list.t === 'list' && list.tasks).toEqual([false, true, null]);
+		expect(list.t === 'list' && list.items.map((it) => it[0]!.t === 'para' && plainText(it[0]!.c))).toEqual(['To do', 'Done', 'Plain']);
+		const plain = parseMarkdown('- One\n- Two\n').blocks[0]!;
+		expect(plain.t === 'list' && plain.tasks).toBeUndefined();
+	});
+	it('shows boxes as Word does, in HTML too', () => {
+		expect([taskBox(false), taskBox(true)]).toEqual(['\u2610', '\u2612']);
+		const { html } = exportHtml('- [ ] To do\n- [x] Done\n', { ...DEFAULT_EXPORT, title: 'Tasks' });
+		expect(html).toContain('\u2610 ');
+		expect(html).toContain('\u2612 ');
+	});
+});

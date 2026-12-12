@@ -6,7 +6,7 @@
  * a window onto the full paragraph, so the browser wraps lines exactly as it did when measuring.
  */
 import { type ExportOptions, prepare } from '../export/docx';
-import { type Block, type Inline, type MdDocument, footnoteParagraphs, parseMarkdown } from '../export/markdown';
+import { type Block, type Inline, type MdDocument, footnoteParagraphs, parseMarkdown, taskBox } from '../export/markdown';
 import { CONTENT_HEIGHT, CONTENT_WIDTH, PAGE, type ParaStyle, type Styles, NUMBER_SPACE, cssFontFamily, keepFootnoteTogether, lineHeight, styles } from './metrics';
 import { type PBlock, type PNote, type Page, paginate } from './paginate';
 
@@ -178,7 +178,8 @@ class Builder {
 								// The marker hangs in the indent, as with Word's hanging indent.
 								const el = this.para(this.st.body, left);
 								const marker = el.createSpan({ cls: 'aglc-pv-marker' });
-								marker.setText(b.ordered ? listMarker(level, b.start + k) : ['•', '◦', '▪'][level % 3]!);
+								const task = b.tasks?.[k];
+								marker.setText(task != null ? taskBox(task) : b.ordered ? listMarker(level, b.start + k) : ['•', '◦', '▪'][level % 3]!);
 								marker.setCssStyles({ width: `${this.st.hanging}pt`, marginLeft: `-${this.st.hanging}pt` });
 								this.inline(blk.c, el, { italic: false, bold: false }, false);
 								this.add(el, this.st.body);

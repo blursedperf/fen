@@ -4,7 +4,7 @@
  * for footnotes at the bottom of each page use the Word export.
  */
 import { prepare, type ExportOptions } from './docx';
-import { type Block, type Inline, type MdDocument, parseMarkdown } from './markdown';
+import { type Block, type Inline, type MdDocument, parseMarkdown, taskBox } from './markdown';
 
 function esc(s: string): string {
 	return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -64,7 +64,10 @@ class HtmlBuilder {
 				case 'list': {
 					const tag = b.ordered ? 'ol' : 'ul';
 					const start = b.ordered && b.start !== 1 ? ` start="${b.start}"` : '';
-					return `<${tag}${start}>${b.items.map((it) => `<li>${this.blocks(it, inFootnote)}</li>`).join('')}</${tag}>`;
+					return `<${tag}${start}>${b.items.map((it, n) => {
+						const task = b.tasks?.[n];
+						return task == null ? `<li>${this.blocks(it, inFootnote)}</li>` : `<li class="task" style="list-style: none" data-done="${task}">${taskBox(task)} ${this.blocks(it, inFootnote)}</li>`;
+					}).join('')}</${tag}>`;
 				}
 				case 'table':
 					return `<table><thead><tr>${b.header.map((c) => `<th>${this.inline(c, inFootnote)}</th>`).join('')}</tr></thead><tbody>${
