@@ -359,6 +359,8 @@
 
 .aglc-pv-table {
 	overflow: visible;
+	/* Collapsed borders lie half outside the table: room for the last row's, which the page would clip. */
+	padding-bottom: 1px;
 }
 .aglc-pv-table table {
 	border-collapse: collapse;

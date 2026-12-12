@@ -156,6 +156,8 @@ class Builder {
 				case 'code': {
 					const el = this.para(this.st.body, indent + this.st.hanging);
 					el.addClass('aglc-pv-codeblock');
+					// As Word gets it: Courier New, its indentation kept (the paragraph's own font is set inline).
+					el.setCssStyles({ fontFamily: '"Courier New", "Liberation Mono", Cousine, monospace', whiteSpace: 'pre-wrap' });
 					b.v.split('\n').forEach((l, i) => { if (i > 0) el.createEl('br'); el.appendText(l); });
 					this.add(el, this.st.body);
 					break;

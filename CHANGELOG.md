@@ -6,6 +6,7 @@
 - **Databases in narrow panes: a view menu instead of squeezed tabs.** When a pane is too narrow for a base's view tabs, one button shows the view's name and lists the others, so no tab is cut to a sliver. The note count there shows just the number (the tooltip says "notes").
 - **The Properties heading lines up with its rows**, at the left, rather than in the middle of the box.
 - **Notices have a neater accent**: a short rounded bar inside the left edge, rather than a thick border bent round the corner.
+- **Pages: code blocks look as they will in Word**, in Courier New with their indentation, and a table's last line is no longer cut off at the bottom.
 
 ## v1.11.0
 
