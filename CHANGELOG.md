@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Databases: resize and move columns.** Drag the edge at the right of a column's heading to make it wider or narrower (a value too long for it ends in …); double-click the edge to fit the column to its values again. Drag a heading onto another to move its column, or choose **Move left** or **Move right** from the heading's menu. The names stay first. Widths are kept in the database's file as `columnSize`, as Obsidian Bases keeps them, and the order as before.
+
 ## v1.8.0
 
 - **Databases: sort by more than one property.** A **Sort** button in a database's toolbar shows a row for each sort: *Sort by* a property and which way (A to Z, smallest or oldest first, or the reverse), *then by* another for the notes the first leaves equal. Move a sort up or down, remove it, or add another with **Then by…**. **Shift**-click a column's heading to sort by it as well; a plain click still sorts by that column alone. With more than one sort, each sorted heading shows its place. The example pond's **Books** sorts by rating, then year.
