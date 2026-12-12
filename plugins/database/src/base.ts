@@ -234,6 +234,47 @@ export function nextSort(view: ViewSpec, id: string): ViewSpec {
 	return next;
 }
 
+/** The narrowest a column can be made, in pixels. */
+export const MIN_COLUMN_WIDTH = 48;
+
+/** The columns' widths set by hand, in pixels, by column id (`columnSize`, as Obsidian Bases keeps them). */
+export function columnSizes(view: ViewSpec): Record<string, number> {
+	const raw = view.columnSize;
+	const out: Record<string, number> = {};
+	if (!raw || typeof raw !== 'object') return out;
+	for (const [k, v] of Object.entries(raw as Record<string, unknown>)) if (typeof v === 'number' && v > 0) out[propertyId(k)] = Math.max(MIN_COLUMN_WIDTH, Math.round(v));
+	return out;
+}
+
+/** The view with `col` this many pixels wide, or (null) as wide as its values. */
+export function setColumnSize(view: ViewSpec, col: string, width: number | null): ViewSpec {
+	const id = propertyId(col);
+	const raw = view.columnSize && typeof view.columnSize === 'object' ? (view.columnSize as Record<string, unknown>) : {};
+	const sizes: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(raw)) if (propertyId(k) !== id) sizes[k] = v;
+	if (width !== null) sizes[id] = Math.max(MIN_COLUMN_WIDTH, Math.round(width));
+	const next: ViewSpec = { ...view, columnSize: sizes };
+	if (!Object.keys(sizes).length) delete next.columnSize;
+	return next;
+}
+
+/**
+ * The view with `col` moved before the column `before` (null: to the end) among `columns`, the columns shown. The
+ * names stay first, where they stay put as the table scrolls sideways: nothing moves before them, and they do not move.
+ */
+export function moveColumn(view: ViewSpec, columns: string[], col: string, before: string | null): ViewSpec {
+	const id = propertyId(col);
+	if (id === 'file.name' || (before !== null && propertyId(before) === id)) return view;
+	const rest = columns.filter((c) => propertyId(c) !== id);
+	const moving = columns.find((c) => propertyId(c) === id);
+	if (!moving) return view;
+	let at = before === null ? rest.length : rest.findIndex((c) => propertyId(c) === propertyId(before));
+	if (at === -1) return view;
+	if (at === 0 && rest[0] && propertyId(rest[0]) === 'file.name') at = 1;
+	rest.splice(at, 0, moving);
+	return { ...view, order: rest };
+}
+
 /** A sort: a property and which way. */
 export type Sort = { property: string; direction: Direction };
 

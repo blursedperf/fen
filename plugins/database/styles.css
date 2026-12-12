@@ -77,6 +77,18 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 	font: inherit; font-weight: var(--font-bold); color: var(--text-normal); white-space: nowrap; cursor: var(--cursor);
 }
 .database-table .database-heading:hover { background: var(--fen-hover); }
+/* A column given a width by hand: its values cut short with … (a list's chips wrap within it). */
+.database-table .is-sized { overflow: hidden; text-overflow: ellipsis; }
+.database-table th.is-sized .database-heading > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The edge at a heading's right, to drag wider or narrower; a line shows where it is. */
+.database-resize { position: absolute; top: 0; bottom: 0; right: calc(-1 * var(--space-1)); z-index: 3; width: var(--space-2); cursor: col-resize; touch-action: none; }
+.database-resize::after { content: ''; position: absolute; top: 20%; bottom: 20%; left: 50%; width: 2px; transform: translateX(-50%); border-radius: 1px; background: transparent; }
+.database-resize:hover::after, .database-table.is-resizing .database-resize:active::after { background: var(--interactive-accent); }
+.database-table.is-resizing { cursor: col-resize; user-select: none; }
+/* A heading dragged to move its column, and where it would go. */
+.database-table th.is-dragging { opacity: 0.5; }
+.database-table th.is-drop-before { box-shadow: inset 2px 0 0 var(--interactive-accent); }
+.database-table th.is-drop-after { box-shadow: inset -2px 0 0 var(--interactive-accent); }
 .database-sort { display: flex; align-items: center; color: var(--fen-blue-text); }
 /* Sorted by more than one column: each sorted heading's place in the order, beside its arrow. */
 .database-sort-level { font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: 1; }

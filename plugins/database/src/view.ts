@@ -8,7 +8,7 @@ import {
 	debounce, formatPropertyDate, getAllTags, parseYaml, propertyType, setIcon, stringifyYaml,
 } from '@fen/api';
 import {
-	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, addSort, describeFilter, nextSort, propertyId,
+	type Base, type Filter, type Result, type Sort, type ViewSpec, FILE_PROPERTIES, MIN_COLUMN_WIDTH, addSort, columnSizes, describeFilter, moveColumn, nextSort, propertyId, setColumnSize,
 	propertyName, readBase, run, valueFilter, valueOf, withSorts,
 } from './base';
 import { type Row, isEmpty, text } from './expr';
@@ -533,8 +533,10 @@ export class DatabaseBody extends Component {
 		const table = parent.createEl('table', { cls: 'database-table', attr: { role: 'grid', 'aria-label': this.source.name, 'aria-rowcount': String(result.total + 1) } });
 		const head = table.createEl('thead').createEl('tr');
 		const sorts = this.view.sort ?? [];
+		const sizes = columnSizes(this.view);
 		for (const col of result.columns) {
 			const th = head.createEl('th', { attr: { scope: 'col', 'data-col': col } });
+			if (sizes[propertyId(col)]) sizeCell(th, sizes[propertyId(col)]!);
 			const level = sorts.findIndex((x) => propertyId(x.property) === propertyId(col));
 			const sorted = level === -1 ? null : sorts[level]!.direction;
 			// aria-sort is for the column the table is sorted by first; the others show their place in the order.
@@ -548,6 +550,8 @@ export class DatabaseBody extends Component {
 			}
 			b.addEventListener('click', (e) => void this.change(e.shiftKey ? addSort(this.view, col) : nextSort(this.view, col)));
 			b.addEventListener('contextmenu', (e) => { e.preventDefault(); this.headingMenu(col, e); });
+			this.columnDrag(table, th, b, col, result.columns);
+			this.resizeHandle(table, th, col);
 			b.addEventListener('keydown', (e) => {
 				if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
 					e.preventDefault();
@@ -588,6 +592,7 @@ export class DatabaseBody extends Component {
 				const tr = body.createEl('tr', { attr: { 'data-path': r.path } });
 				for (const col of result.columns) {
 					const td = tr.createEl('td', { attr: { 'data-col': col, tabindex: '-1', 'data-focus-key': `cell:${g.label}:${r.path}:${col}` } });
+					if (sizes[propertyId(col)]) sizeCell(td, sizes[propertyId(col)]!);
 					this.cell(td, r, col);
 				}
 			}
@@ -1007,6 +1012,99 @@ export class DatabaseBody extends Component {
 		this.show(menu, at);
 	}
 
+	/** Give the keyboard to a column's heading (after it moved, so a second Move left goes on from there). */
+	private focusHeading(col: string): void {
+		this.contentEl.querySelector<HTMLElement>(`[data-focus-key="col-${CSS.escape(col)}"]`)?.focus();
+	}
+
+	/** The column's cells, heading and all, in this table. */
+	private columnCells(table: HTMLElement, col: string): HTMLElement[] {
+		return [...table.querySelectorAll<HTMLElement>(`:is(th, td)[data-col="${CSS.escape(col)}"]`)];
+	}
+
+	/**
+	 * The edge at a heading's right: drag it to make the column wider or narrower (saved as the view's columnSize
+	 * when let go), double-click it to fit the column to its values again.
+	 */
+	private resizeHandle(table: HTMLElement, th: HTMLElement, col: string): void {
+		const grip = th.createSpan({ cls: 'database-resize', attr: { 'aria-hidden': 'true', title: 'Drag to resize; double-click to fit the values' } });
+		grip.addEventListener('pointerdown', (e) => {
+			if (e.button !== 0) return;
+			e.preventDefault();
+			e.stopPropagation();
+			// Moves keep coming to the edge while the button is held, wherever the pointer goes.
+			try { grip.setPointerCapture(e.pointerId); } catch { /* a pointer the page does not know (made by a script) */ }
+			const startX = e.clientX;
+			const startW = th.getBoundingClientRect().width;
+			const cells = this.columnCells(table, col);
+			let width = startW;
+			table.addClass('is-resizing');
+			const move = (ev: PointerEvent) => {
+				width = Math.max(MIN_COLUMN_WIDTH, Math.round(startW + ev.clientX - startX));
+				for (const c of cells) sizeCell(c, width);
+			};
+			const up = () => {
+				grip.removeEventListener('pointermove', move);
+				grip.removeEventListener('pointerup', up);
+				grip.removeEventListener('pointercancel', up);
+				table.removeClass('is-resizing');
+				if (Math.abs(width - startW) >= 1) void this.change(setColumnSize(this.view, col, width));
+			};
+			grip.addEventListener('pointermove', move);
+			grip.addEventListener('pointerup', up);
+			grip.addEventListener('pointercancel', up);
+		});
+		grip.addEventListener('click', (e) => e.stopPropagation());
+		grip.addEventListener('dblclick', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			if (columnSizes(this.view)[propertyId(col)]) void this.change(setColumnSize(this.view, col, null));
+		});
+	}
+
+	/** A heading dragged onto another moves its column there (before or after it, by which half it is over). */
+	private columnDrag(table: HTMLElement, th: HTMLElement, b: HTMLElement, col: string, columns: string[]): void {
+		const TYPE = 'application/x-fen-database-column';
+		const names = propertyId(col) === 'file.name';
+		if (!names) {
+			b.draggable = true;
+			b.addEventListener('dragstart', (e) => {
+				e.dataTransfer?.setData(TYPE, col);
+				if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+				table.dataset.dragging = col;
+				th.addClass('is-dragging');
+			});
+			b.addEventListener('dragend', () => {
+				delete table.dataset.dragging;
+				th.removeClass('is-dragging');
+				table.querySelectorAll('.is-drop-before, .is-drop-after').forEach((x) => x.removeClass('is-drop-before', 'is-drop-after'));
+			});
+		}
+		const side = (e: DragEvent): 'before' | 'after' => {
+			const r = th.getBoundingClientRect();
+			return names || e.clientX > r.left + r.width / 2 ? 'after' : 'before';
+		};
+		th.addEventListener('dragover', (e) => {
+			const from = table.dataset.dragging;
+			if (!from || from === col || !e.dataTransfer?.types.includes(TYPE)) return;
+			e.preventDefault();
+			e.dataTransfer.dropEffect = 'move';
+			const s = side(e);
+			th.toggleClass('is-drop-before', s === 'before');
+			th.toggleClass('is-drop-after', s === 'after');
+		});
+		th.addEventListener('dragleave', () => th.removeClass('is-drop-before', 'is-drop-after'));
+		th.addEventListener('drop', (e) => {
+			const from = e.dataTransfer?.getData(TYPE);
+			th.removeClass('is-drop-before', 'is-drop-after');
+			if (!from || from === col) return;
+			e.preventDefault();
+			const at = columns.indexOf(col);
+			const before = side(e) === 'before' ? col : columns[at + 1] ?? null;
+			void this.change(moveColumn(this.view, columns, from, before));
+		});
+	}
+
 	private headingMenu(col: string, at: { x: number; y: number }): void {
 		const menu = new Menu();
 		const sortBy = (direction: 'ASC' | 'DESC') => void this.change({ ...this.view, sort: [{ property: col, direction }] });
@@ -1019,6 +1117,15 @@ export class DatabaseBody extends Component {
 			menu.addItem((i) => i.setTitle('Filter by a value…').setIcon('filter').onClick(() => this.chooseValue(key, type)));
 		}
 		const order = this.contentEl.querySelectorAll('.database-table thead th').length;
+		// Move left or right, past one column (the names stay first); fit the width again if it was set by hand.
+		const columns = [...this.contentEl.querySelectorAll<HTMLElement>('.database-table thead th')].map((th) => th.dataset.col!);
+		const at2 = columns.indexOf(col);
+		const movable = propertyId(col) !== 'file.name';
+		const first = columns[0] && propertyId(columns[0]) === 'file.name' ? 1 : 0;
+		if (movable && (at2 > first || at2 < columns.length - 1)) menu.addSeparator();
+		if (movable && at2 > first) menu.addItem((i) => i.setTitle('Move left').setIcon('arrow-left').onClick(() => void this.change(moveColumn(this.view, columns, col, columns[at2 - 1]!)).then(() => this.focusHeading(col))));
+		if (movable && at2 !== -1 && at2 < columns.length - 1) menu.addItem((i) => i.setTitle('Move right').setIcon('arrow-right').onClick(() => void this.change(moveColumn(this.view, columns, col, columns[at2 + 2] ?? null)).then(() => this.focusHeading(col))));
+		if (columnSizes(this.view)[propertyId(col)]) menu.addItem((i) => i.setTitle('Fit the width to the values').setIcon('move-horizontal').onClick(() => void this.change(setColumnSize(this.view, col, null))));
 		if (order > 1) {
 			menu.addSeparator();
 			menu.addItem((i) => i.setTitle('Hide column').setIcon('eye-off').onClick(() => {
@@ -1028,6 +1135,12 @@ export class DatabaseBody extends Component {
 		}
 		menu.showAtPosition(at);
 	}
+}
+
+/** A heading or cell of a column given a width by hand: that wide, its values cut short with … when they are longer. */
+function sizeCell(el: HTMLElement, width: number): void {
+	el.addClass('is-sized');
+	el.style.width = el.style.minWidth = el.style.maxWidth = `${width}px`;
 }
 
 /** A `.base` file open in a pane. */

@@ -3668,6 +3668,90 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('Database: a heading\'s edge drags a column wider or narrower (saved as columnSize), double-click fits it; a heading dragged onto another, or Move left, moves its column; the names stay first', async () => {
+		const problems: string[] = [];
+		const made = [
+			await vault.create('DB columns/Donoghue v Stevenson.md', '---\ncourt: House of Lords\nyear: 1932\n---\n'),
+			await vault.create('DB columns/Caparo.md', '---\ncourt: House of Lords\nyear: 1990\n---\n'),
+		];
+		await until(() => made.every((f) => app.metadataCache.getFileCache(f)?.frontmatter), 3000);
+		const base = await vault.create('DB columns/Columns.base', 'filters:\n  and:\n    - file.inFolder("DB columns")\nviews:\n  - type: table\n    name: Cases\n    order: [file.name, note.court, note.year]\n');
+		const leaf = workspace.getLeaf('tab');
+		await leaf.openFile(base);
+		await sleep(250);
+		const el = leaf.view.containerEl;
+		const th = (col: string) => el.querySelector<HTMLElement>(`thead th[data-col="${col}"]`)!;
+		const heads = () => [...el.querySelectorAll<HTMLElement>('thead th')].map((t) => t.dataset.col).join('|');
+		const text = async () => (await vault.read(base)).replace(/\s+/g, ' ');
+		if (!th('note.court')) return 'no court column';
+		// Drag court's edge 60px narrower: the heading and every cell under it that wide, saved when let go.
+		const before = Math.round(th('note.court').getBoundingClientRect().width);
+		const grip = th('note.court').querySelector<HTMLElement>('.database-resize');
+		if (!grip) return 'no edge to drag on the court heading';
+		const r = grip.getBoundingClientRect();
+		const at = (type: string, x: number) => grip.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, button: 0, clientX: x, clientY: r.top + 5 }));
+		at('pointerdown', r.left + 2);
+		at('pointermove', r.left + 2 - 60);
+		const live = th('note.court').getBoundingClientRect().width;
+		if (Math.abs(live - (before - 60)) > 2) problems.push(`while dragging, court is ${Math.round(live)}px, not ${before - 60}`);
+		at('pointerup', r.left + 2 - 60);
+		if (!(await until(async () => (await text()).includes(`columnSize: note.court: ${before - 60}`), 2000))) problems.push(`not saved: ${await text()}`);
+		await sleep(80);
+		const cell = el.querySelector<HTMLElement>('tbody td[data-col="note.court"]')!;
+		if (Math.abs(th('note.court').getBoundingClientRect().width - (before - 60)) > 2 || Math.abs(cell.getBoundingClientRect().width - (before - 60)) > 2) problems.push(`drawn again, court is ${Math.round(th('note.court').getBoundingClientRect().width)}px and its cells ${Math.round(cell.getBoundingClientRect().width)}px, not ${before - 60}`);
+		if (getComputedStyle(cell).textOverflow !== 'ellipsis') problems.push('a narrowed cell does not end its value with …');
+		// No narrower than the least width.
+		{
+			const g = th('note.court').querySelector<HTMLElement>('.database-resize')!;
+			const r2 = g.getBoundingClientRect();
+			const at2 = (type: string, x: number) => g.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 8, button: 0, clientX: x, clientY: r2.top + 5 }));
+			at2('pointerdown', r2.left); at2('pointermove', r2.left - 500); at2('pointerup', r2.left - 500);
+			await until(async () => (await text()).includes('note.court: 48'), 2000) || problems.push(`not stopped at 48px: ${await text()}`);
+			await sleep(80);
+		}
+		// The drag did not sort by court (the edge is not the heading).
+		if ((await text()).includes('sort:')) problems.push('dragging the edge sorted the column');
+		// Double-click fits it to its values again.
+		th('note.court').querySelector<HTMLElement>('.database-resize')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+		if (!(await until(async () => !(await text()).includes('columnSize'), 2000))) problems.push(`double-click kept the width: ${await text()}`);
+		await sleep(80);
+		// Year's heading dragged onto the left half of court's: year moves before court.
+		const drag = (from: string, onto: string, half: 'left' | 'right') => {
+			const dt = new DataTransfer();
+			const src = th(from).querySelector<HTMLElement>('.database-heading')!;
+			const dst = th(onto);
+			const box = dst.getBoundingClientRect();
+			const x = half === 'left' ? box.left + 4 : box.right - 4;
+			src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+			dst.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: box.top + 5 }));
+			const shown = dst.classList.contains(half === 'left' ? 'is-drop-before' : 'is-drop-after');
+			dst.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: box.top + 5 }));
+			src.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+			return shown;
+		};
+		if (!drag('note.year', 'note.court', 'left')) problems.push('no mark where the column would go');
+		if (!(await until(() => heads() === 'file.name|note.year|note.court', 2000))) problems.push(`year dragged before court: ${heads()}`);
+		if (!(await until(async () => (await text()).includes('order: - file.name - note.year - note.court'), 2000))) problems.push(`order not saved: ${await text()}`);
+		// Dropped on the names: after them, never before.
+		drag('note.court', 'file.name', 'left');
+		if (!(await until(() => heads() === 'file.name|note.court|note.year', 2000))) problems.push(`court dropped on the names: ${heads()}`);
+		if (th('file.name').querySelector('.database-heading')?.getAttribute('draggable') === 'true') problems.push('the names can be dragged');
+		// Move right, from the heading's menu, moves court past year.
+		th('note.court').querySelector<HTMLElement>('.database-heading')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
+		await sleep(50);
+		const items = [...document.querySelectorAll<HTMLElement>('.menu .menu-item')];
+		const titles = items.map((i) => i.textContent?.trim()).join('|');
+		if (titles.includes('Move left')) problems.push('Move left offered for the column after the names');
+		items.find((i) => i.textContent?.trim() === 'Move right')?.click();
+		if (!(await until(() => heads() === 'file.name|note.year|note.court', 2000))) problems.push(`Move right: ${heads()} (menu: ${titles})`);
+		document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		leaf.detach();
+		await sleep(80);
+		for (const f of [...made, base]) await vault.delete(f);
+		await vault.delete(vault.getFolderByPath('DB columns')!, true).catch(() => undefined);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('Database: values edited in the table, from the keyboard (arrows, Enter, typing, Space, Delete, Mod+Z), change only that property in the note', async () => {
 		const problems: string[] = [];
 		if (!app.plugins.getPlugin('database')) return `not loaded: ${app.plugins.loadError('database')}`;

@@ -1,7 +1,7 @@
 import * as assert from 'node:assert';
 import { type Row, ExprError, parse, test } from '../src/expr';
 import { findBlock, replaceBlock } from '../src/blocks';
-import { type Base, addSort, describeFilter, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
+import { type Base, addSort, columnSizes, describeFilter, moveColumn, setColumnSize, folderFilter, nextSort, readBase, run, toggleFilter, valueFilter, withSorts } from '../src/base';
 
 let passed = 0;
 function it(name: string, fn: () => void) {
@@ -111,6 +111,23 @@ it('sorts by one property, then another; Shift-click adds a sort, reverses it, t
 	assert.deepStrictEqual(s.sort, [{ property: 'year', direction: 'ASC' }], 'taken out, the other kept');
 	// A plain click still sorts by that column alone.
 	assert.deepStrictEqual(nextSort(both, 'year').sort, [{ property: 'year', direction: 'ASC' }]);
+});
+
+it('resizes columns (kept as columnSize) and moves them, the names staying first', () => {
+	const v = readBase({}).views[0]!;
+	let w = setColumnSize(v, 'year', 120);
+	assert.deepStrictEqual(w.columnSize, { 'note.year': 120 });
+	w = setColumnSize(w, 'note.court', 20);
+	assert.deepStrictEqual(columnSizes(w), { 'note.year': 120, 'note.court': 48 }, 'no narrower than the least width');
+	assert.deepStrictEqual(columnSizes({ ...v, columnSize: { year: 99.6, court: 'wide' } }), { 'note.year': 100 }, 'as Obsidian writes it, and nothing that is not a width');
+	w = setColumnSize(setColumnSize(w, 'note.year', null), 'court', null);
+	assert.strictEqual(w.columnSize, undefined);
+	const cols = ['file.name', 'note.court', 'note.year', 'note.topics'];
+	assert.deepStrictEqual(moveColumn(v, cols, 'note.topics', 'note.court').order, ['file.name', 'note.topics', 'note.court', 'note.year']);
+	assert.deepStrictEqual(moveColumn(v, cols, 'note.court', null).order, ['file.name', 'note.year', 'note.topics', 'note.court']);
+	assert.deepStrictEqual(moveColumn(v, cols, 'year', 'file.name').order, ['file.name', 'note.year', 'note.court', 'note.topics'], 'nothing goes before the names');
+	assert.strictEqual(moveColumn(v, cols, 'file.name', null), v, 'the names do not move');
+	assert.strictEqual(moveColumn(v, cols, 'note.court', 'note.court'), v);
 });
 
 it('keeps settings it does not know, and gives a file without views a table', () => {
