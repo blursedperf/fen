@@ -1,6 +1,6 @@
 /* Database in Fen: a .base file open in a pane. The table is drawn as notes' tables are: square, hairlines,
    the heading row told apart by bold alone; the toolbar's buttons take the app's quiet look. */
-.database-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; container-type: inline-size; }
+.database-view { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; container-type: inline-size; }
 
 .database-toolbar {
 	display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap;
@@ -193,3 +193,18 @@ body.is-touch .database-toolbar button,
 body.is-touch .database-filters button,
 body.is-touch .database-filter :is(select, input) { min-height: 36px; }
 body.is-touch .database-table td.is-checkbox input[type="checkbox"] { width: 18px; height: 18px; }
+
+/* The Filter and Sort drop-downs: under their buttons, over the table, until closed (Escape, the button, a click elsewhere). */
+.database-filters.database-popover {
+	position: absolute; z-index: 20; width: max-content; min-width: 280px; max-width: calc(100% - var(--space-4));
+	max-height: min(420px, 70vh); overflow: auto; padding: var(--space-2) var(--space-3);
+	border: var(--border-width) solid var(--fen-border-subtle); border-radius: var(--radius-m);
+	background: var(--background-primary); box-shadow: var(--fen-shadow);
+}
+.database-view.is-embedded .database-filters.database-popover { padding: var(--space-2) var(--space-3); }
+
+/* In a note, a database is clipped at its own edges: its drop-downs open in place, under the toolbar. */
+.database-view.is-embedded .database-filters.database-popover {
+	position: static; width: auto; max-width: none; min-width: 0; max-height: none; overflow: visible;
+	border: none; border-bottom: var(--border-width) solid var(--fen-border-subtle); border-radius: 0; box-shadow: none;
+}

@@ -126,6 +126,15 @@ export class DatabaseBody extends Component {
 
 	override onload(): void {
 		const cache = this.app.metadataCache;
+		// A press outside an open Filter or Sort drop-down (and outside the menus and lists it opens) closes it.
+		this.registerDomEvent(document, 'mousedown', (e) => {
+			if (!this.filtersOpen && !this.sortsOpen) return;
+			const t = e.target as HTMLElement | null;
+			if (!t?.closest) return;
+			const own = t.closest('.database-popover, [data-focus-key="filter"], [data-focus-key="sort"]');
+			if ((own && this.contentEl.contains(own)) || t.closest('.menu, .suggestion-container, .modal-container, .modal-bg')) return;
+			this.closePopovers(false);
+		}, true);
 		this.registerEvent(cache.on('changed', () => this.redraw()));
 		this.registerEvent(cache.on('deleted', () => this.redraw()));
 		this.registerEvent(this.app.vault.on('rename', () => this.redraw()));
@@ -250,7 +259,8 @@ export class DatabaseBody extends Component {
 			});
 		}
 		const filters = filterList(this.view);
-		const f = this.button(bar, 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => this.addFilterRow());
+		const f = this.button(bar, 'Filter', 'filter', 'Show only some notes: by a property, a folder, a tag or a link', 'filter', () => this.toggleFilters());
+		f.setAttribute('aria-expanded', String(this.filtersOpen));
 		// How many filters: a badge, which stays when a narrow pane shows the buttons as icons.
 		if (filters.length) { f.addClass('is-on'); f.createSpan({ cls: 'database-tool-badge', text: String(filters.length) }); }
 		const by = this.view.groupBy?.property;
@@ -269,11 +279,58 @@ export class DatabaseBody extends Component {
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
 		this.filterEditor(el);
 		this.sortEditor(el);
+		this.placePopovers();
+	}
+
+	/** The Filter button: its drop-down shown or hidden; shown with no filter yet, with a first one to fill in. */
+	private toggleFilters(): void {
+		if (this.filtersOpen) { this.closePopovers(); return; }
+		this.sortsOpen = false;
+		if (!this.rowsOfFilters().length) { this.addFilterRow(); return; }
+		this.filtersOpen = true;
+		this.render();
+		this.contentEl.querySelector<HTMLElement>('.database-popover :is(select, input, button)')?.focus();
+	}
+
+	/** Close the Filter or Sort drop-down, and give the keyboard back to its button. */
+	private closePopovers(focus = true): void {
+		const was = this.filtersOpen ? 'filter' : this.sortsOpen ? 'sort' : null;
+		if (!was) return;
+		this.filtersOpen = false;
+		this.sortsOpen = false;
+		this.render();
+		if (focus) this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${was}"]`)?.focus();
+	}
+
+	/** A drop-down under the button `key` (filter, sort): Escape closes it. */
+	private popover(el: HTMLElement, key: string, cls: string, label: string): HTMLElement {
+		const pop = el.createDiv({ cls: `database-filters database-popover ${cls}`, attr: { role: 'dialog', 'aria-label': label, 'data-for': key } });
+		pop.addEventListener('keydown', (e) => {
+			if (e.key !== 'Escape' || e.defaultPrevented) return;
+			e.preventDefault();
+			e.stopPropagation();
+			this.closePopovers();
+		});
+		return pop;
+	}
+
+	/** Each drop-down just under its button, inside the database's width. */
+	private placePopovers(): void {
+		const host = this.contentEl.getBoundingClientRect();
+		for (const pop of this.contentEl.querySelectorAll<HTMLElement>(':scope > .database-popover')) {
+			const b = this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${pop.dataset.for}"]`);
+			if (!b) continue;
+			const r = b.getBoundingClientRect();
+			pop.style.top = `${r.bottom - host.top + this.contentEl.scrollTop + 4}px`;
+			pop.style.left = `${Math.max(8, Math.min(r.left - host.left, host.width - pop.offsetWidth - 8))}px`;
+		}
 	}
 
 	/** The Sort button: the sorts' rows, shown or hidden; shown with none yet, with a first one to choose. */
 	private toggleSorts(): void {
-		this.sortsOpen = !this.sortsOpen;
+		if (this.sortsOpen) { this.closePopovers(); return; }
+		this.filtersOpen = false;
+		this.sortsOpen = true;
 		if (this.sortsOpen && !this.view.sort?.length) { this.addSortRow(); return; }
 		this.render();
 		this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${this.sortsOpen ? 'sort-0-prop' : 'sort'}"]`)?.focus();
@@ -305,7 +362,7 @@ export class DatabaseBody extends Component {
 	private sortEditor(el: HTMLElement): void {
 		if (!this.sortsOpen) return;
 		const sorts: Sort[] = [...(this.view.sort ?? [])];
-		const box = el.createDiv({ cls: 'database-filters database-sorts', attr: { role: 'group', 'aria-label': 'Sorts' } });
+		const box = this.popover(el, 'sort', 'database-sorts', 'Sorts');
 		const save = (next: Sort[], focus?: string) => {
 			if (!next.length) this.sortsOpen = false;
 			void this.change(withSorts(this.view, next)).then(() => { if (focus) this.contentEl.querySelector<HTMLElement>(`[data-focus-key="${next.length ? focus : 'sort'}"]`)?.focus(); });
@@ -411,14 +468,15 @@ export class DatabaseBody extends Component {
 		const prop = shown ?? (first ? `note.${first}` : 'file.folder');
 		rows.push({ c: { prop, op: defaultOp(this.filterKind(prop)).id, value: '' } });
 		this.filtersOpen = true;
+		this.sortsOpen = false;
 		this.render();
 		this.contentEl.querySelector<HTMLElement>(`[data-focus-key="filter-${rows.length - 1}-prop"]`)?.focus();
 	}
 
 	private filterEditor(el: HTMLElement): void {
 		const rows = this.rowsOfFilters();
-		if (!rows.length && !this.filtersOpen) return;
-		const box = el.createDiv({ cls: 'database-filters', attr: { role: 'group', 'aria-label': 'Filters' } });
+		if (!this.filtersOpen) return;
+		const box = this.popover(el, 'filter', 'database-filter-box', 'Filters');
 		const mode = filterMode(this.view);
 		rows.forEach((r, i) => {
 			const line = box.createDiv({ cls: 'database-filter', attr: { 'data-index': String(i) } });

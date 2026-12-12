@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Filter and Sort open as drop-downs.** In a database's toolbar, **Filter** and **Sort** now open their rows in a drop-down under the button, over the table, rather than pushing it down; the button shows how many are set. Escape, the button again, or a click elsewhere closes it. (In a database embedded in a note, they still open under the toolbar.)
+
 ## v1.10.0
 
 - **Hover previews show while ⌘ is held, by default** (Super on Linux, Ctrl on Windows). To have them show when the mouse just rests on a link, choose *When the mouse rests on a link* for **Hover preview** in Settings › Editor; the new **Hover preview delay** sets how long it waits, from a tenth of a second to two seconds (0.45 s as before).

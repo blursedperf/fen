@@ -14,7 +14,7 @@ opens it, showing every note. Rename it as you would a note. Databases are found
 
 ## Choosing what it shows
 
-- **Filter**: show only some notes. **Filter** adds a row under the toolbar that reads as a sentence: *Where*
+- **Filter**: show only some notes. **Filter** opens a drop-down under the button, with a row for each filter that reads as a sentence: *Where*
   [property] [test] [value]. The tests depend on what the property holds:
 
   | Property | Tests |
@@ -30,7 +30,8 @@ opens it, showing every note. Rename it as you would a note. Databases are found
   has in your notes, and the table follows as you type. **Add filter** adds another row: the second row's **and**
   can be switched to **or**, to show the notes that match any one of the filters rather than all of them. **×**
   removes a row; **Clear all** removes them all. Choose **Expression…** as the property to write a filter by hand
-  (see below).
+  (see below). With filters set, the button shows how many. Escape, the button again, or a click elsewhere closes the
+  drop-down.
 - **Group**: by **folder**, or by any property. A list puts its note under each of its items, so a case with the
   topics *duty* and *breach* is listed under both. Notes without a value come last, under *No value*. Choose a group's
   heading to fold it away.
@@ -40,7 +41,7 @@ opens it, showing every note. Rename it as you would a note. Databases are found
   the edge, or choose *Fit the width to the values* from the heading's menu, to let it fit its values again.
 - **Move a column** by dragging its heading onto another (a line shows which side it goes), or choose *Move left* or
   *Move right* from the heading's menu. The names stay first, where they stay in view as the table scrolls sideways.
-- **Sort**: a row for each sort, *Sort by* a property and which way (A to Z, smallest or oldest first, or the
+- **Sort**: a drop-down under the button, with a row for each sort, *Sort by* a property and which way (A to Z, smallest or oldest first, or the
   reverse), *then by* another, which puts in order the notes the first leaves equal. The arrows move a sort up or
   down, × removes it, and **Then by…** adds one. With more than one sort, the button shows how many.
 - **A column's heading** sorts by that column alone: choose it again to reverse, a third time to stop. **Shift**-click

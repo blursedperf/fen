@@ -3562,8 +3562,33 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 			const r = el.querySelectorAll('.database-filter')[i];
 			return r ? [r.querySelector<HTMLSelectElement>('.database-filter-prop')?.value, r.querySelector<HTMLSelectElement>('.database-filter-op')?.value, r.querySelector<HTMLInputElement>('.database-filter-value')?.value].join(' ') : '';
 		};
+		// Saved, it shows as a count on the Filter button; its row is in the button's drop-down.
+		await until(async () => (await vault.read(base)).includes('note["court"] == "HL"'), 3000);
+		await until(() => el.querySelector('[data-focus-key="filter"] .database-tool-badge')?.textContent === '1', 3000);
+		if (el.querySelector('[data-focus-key="filter"] .database-tool-badge')?.textContent !== '1') problems.push('no 1 on the Filter button');
+		if (el.querySelector('.database-filter')) problems.push('the filters showed without the Filter button pressed');
+		const filterButton = () => el.querySelector<HTMLElement>('[data-focus-key="filter"]')!;
+		filterButton().click();
 		await until(() => filterRow(0) === 'note.court is HL', 3000);
 		if (filterRow(0) !== 'note.court is HL') problems.push(`filter row: ${filterRow(0)}`);
+		// A drop-down under its button, over the table; Escape closes it (the keyboard back on the button), as does a click elsewhere.
+		{
+			const pop = el.querySelector<HTMLElement>('.database-popover');
+			const b = filterButton().getBoundingClientRect();
+			const p = pop?.getBoundingClientRect();
+			if (!pop || getComputedStyle(pop).position !== 'absolute' || !p || p.top < b.bottom - 1 || p.top > b.bottom + 12) problems.push(`the filters are not in a drop-down under the button (${p ? Math.round(p.top) : 'none'} below ${Math.round(b.bottom)})`);
+			pop?.querySelector<HTMLElement>('select')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+			await sleep(50);
+			if (el.querySelector('.database-popover')) problems.push('Escape left the filters open');
+			if (document.activeElement !== filterButton()) problems.push('Escape did not give the keyboard back to the Filter button');
+			filterButton().click();
+			await sleep(50);
+			el.querySelector<HTMLElement>('.database-table')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+			await sleep(50);
+			if (el.querySelector('.database-popover')) problems.push('a click on the table left the filters open');
+			filterButton().click();
+			await sleep(50);
+		}
 		if (!(await vault.read(base)).includes('note["court"] == "HL"')) problems.push('the filter is not saved');
 		if (el.querySelector('.database-count')?.textContent !== '2 notes') problems.push(`count: ${el.querySelector('.database-count')?.textContent}`);
 		// The table follows a note's properties as they change.
