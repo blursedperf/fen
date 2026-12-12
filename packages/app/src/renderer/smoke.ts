@@ -5,7 +5,7 @@
  */
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { Vim, getCM } from '@replit/codemirror-vim';
-import { type App, type HostBridge, type HostConflict, type HostFs, MarkdownView, Menu, Platform, canShare, defaultDocketKey, formatHotkey, paneRects, type TFile, type WorkspaceLeaf, saveAttachment, topModal } from '@fen/api';
+import { type App, type HostBridge, type HostConflict, type HostFs, MarkdownView, Menu, Platform, canShare, defaultDocketKey, formatHotkey, paneRects, type TFile, type WorkspaceLeaf, WorkspaceTabs, saveAttachment, topModal } from '@fen/api';
 import { isExamplePond, runExampleCheck } from './example-check';
 import { docketKeyProblem, setDocketKey } from './core';
 import { subjectsStore } from './subjects-store';
@@ -3309,6 +3309,14 @@ export async function runShots(app: App): Promise<void> {
 		await until(() => !!pageLeaf.view.containerEl.querySelector('.cm-code-block-widget .database-table'), 3000);
 		await shot('56-database-in-note');
 		pageLeaf.detach();
+		// The same cases on a kanban board, a column for each court, in a tab of the wide pane on the right.
+		const board = await app.vault.create('Torts cases/Board.base', 'filters:\n  and:\n    - file.inFolder("Torts cases")\nviews:\n  - type: kanban\n    name: By court\n    order: [file.name, note.year, note.topics]\n    groupBy:\n      property: note.court\n      direction: ASC\n');
+		const wide = app.workspace.getLeavesOfType('aglc4-page-preview')[0];
+		const boardLeaf = wide?.parent instanceof WorkspaceTabs ? app.workspace.createLeafInTabs(wide.parent) : app.workspace.getLeaf('tab');
+		await boardLeaf.openFile(board);
+		await until(() => boardLeaf.view.containerEl.querySelectorAll('.database-card').length === cases.length, 3000);
+		await shot('58-database-kanban');
+		boardLeaf.detach();
 		leaf.detach();
 		const folder = app.vault.getAbstractFileByPath('Torts cases');
 		if (folder) await app.vault.delete(folder, true);
