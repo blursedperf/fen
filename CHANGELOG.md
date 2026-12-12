@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Databases: the table's left edge shows again.** The names column, which stays put as a table scrolls sideways, covered the table's left border; the border is drawn again over it.
+- **Databases in narrow panes: a view menu instead of squeezed tabs.** When a pane is too narrow for a base's view tabs, one button shows the view's name and lists the others, so no tab is cut to a sliver. The note count there shows just the number (the tooltip says "notes").
+
 ## v1.11.0
 
 - **Fen is now Reedlight.** Another Markdown app for Apple devices is already called Fen, so the app has a new name: the light among the reeds of still water, where people once hid what they valued and the water kept it safe. Your notes, ponds, settings, locked notes and recovery key are untouched: settings stay in the same folder, and ponds in iCloud Drive stay where they are (the folder now shows as *iCloud Drive › Reedlight*). On a Mac, the new version installs as **Reedlight** in Applications: once it opens, you can delete the old **Fen** app. On Windows and Linux it replaces Fen. The installers are now named `Reedlight-…`, and the example pond is copied afresh as *Reedlight example*.

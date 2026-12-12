@@ -17,6 +17,8 @@
 .database-toolbar button:hover, .database-filters button:hover { background: var(--fen-hover); color: var(--text-normal); }
 .database-view-tab[aria-selected="true"] { color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.1); }
 .database-tool-icon { display: flex; }
+.database-toolbar .database-view-picker { display: none; flex-shrink: 0; max-width: 12em; margin-right: var(--space-1); color: var(--fen-blue-text); background: rgba(var(--fen-blue-rgb), 0.1); }
+.database-view-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .database-tool.is-on .database-tool-icon { color: var(--fen-blue-text); }
 .database-tool-badge {
 	min-width: 16px; padding: 0 var(--space-1); border-radius: 8px; font-size: var(--text-xs); line-height: 16px; text-align: center;
@@ -145,6 +147,8 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-table :is(td, th)[data-col="file.name"]::before {
 	content: ''; position: absolute; top: 0; bottom: calc(-1 * var(--border-width)); right: 100%;
 	width: var(--names-cover); background: var(--background-primary);
+	/* The cover lies over the table's left edge, so it draws that edge again. */
+	box-sizing: border-box; border-right: var(--border-width) solid var(--fen-border-subtle);
 }
 .database-table thead th[data-col="file.name"] { z-index: 2; }
 .database-table tbody tr:hover > td[data-col="file.name"] { background: linear-gradient(var(--table-hover), var(--table-hover)), var(--background-primary); }
@@ -172,6 +176,7 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 .database-view.is-embedded .database-table { border: none; }
 .database-view.is-embedded .database-table thead th { top: calc(-1 * var(--space-2)); }
 .database-view.is-embedded .database-table :is(td, th)[data-col="file.name"] { left: 0; --names-cover: calc(var(--space-2) + var(--border-width)); }
+.database-view.is-embedded .database-table :is(td, th)[data-col="file.name"]::before { border-right: 0; }
 .database-view.is-embedded .database-group .database-group-toggle { left: 0; }
 /* The editor's "show the text" button sits clear of the toolbar's buttons. */
 .cm-code-block-widget.block-language-base .cm-embed-edit, .cm-media-embed:has(> .database-embed) .cm-embed-edit { top: auto; bottom: var(--space-3); }
@@ -181,9 +186,9 @@ select.database-filter-lead { width: 4.5em; color: var(--text-muted); }
 @container (max-width: 420px) {
 	.database-toolbar { flex-wrap: nowrap; padding-inline: var(--space-2); }
 	.database-toolbar .database-tool-label { display: none; }
-	.database-views { min-width: 0; overflow-x: auto; scrollbar-width: none; margin-right: var(--space-1); }
-	.database-views::-webkit-scrollbar { display: none; }
-	.database-view-tab { white-space: nowrap; }
+	.database-views { display: none; }
+	.database-toolbar .database-view-picker { display: inline-flex; }
+	.database-count-word { display: none; }
 	.database-scroll { padding-inline: var(--space-2); }
 	.database-table td[data-col="file.name"] { max-width: 11em; }
 	.database-table td[data-col="file.name"] .database-note { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

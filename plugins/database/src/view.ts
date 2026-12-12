@@ -256,7 +256,16 @@ export class DatabaseBody extends Component {
 			const tabs = bar.createDiv({ cls: 'database-views', attr: { role: 'tablist' } });
 			views.forEach((v, i) => {
 				const t = tabs.createEl('button', { cls: 'database-view-tab', text: v.name, attr: { type: 'button', role: 'tab', 'aria-selected': String(i === this.viewIndex), 'data-focus-key': `view-${i}` } });
-				t.addEventListener('click', () => { this.viewIndex = i; this.collapsed.clear(); this.render(); });
+				t.addEventListener('click', () => this.showView(i));
+			});
+			// In a narrow pane the tabs give way to one button with the view's name, which lists the views.
+			const pick = bar.createEl('button', { cls: 'database-view-picker', attr: { type: 'button', 'aria-label': `View: ${views[this.viewIndex]?.name ?? ''}`, 'aria-haspopup': 'menu', 'data-focus-key': 'view-picker' } });
+			pick.createSpan({ cls: 'database-view-picker-name', text: views[this.viewIndex]?.name ?? '' });
+			setIcon(pick.createSpan({ cls: 'database-tool-icon' }), 'chevron-down');
+			pick.addEventListener('click', () => {
+				const menu = new Menu();
+				views.forEach((v, i) => menu.addItem((it) => it.setTitle(v.name).setChecked(i === this.viewIndex).onClick(() => this.showView(i))));
+				this.show(menu, pick);
 			});
 		}
 		const filters = filterList(this.view);
@@ -278,11 +287,21 @@ export class DatabaseBody extends Component {
 		this.button(bar, board ? 'Fields' : 'Columns', 'columns-3', board ? 'Choose the properties shown on the cards' : 'Choose the properties shown as columns', 'columns', (b) => this.columnMenu(b, result.columns));
 		this.button(bar, board ? 'Kanban' : 'Table', board ? 'square-kanban' : 'table-2', 'Show the notes as a table, or as cards on a kanban board', 'layout', (b) => this.layoutMenu(b, result.columns));
 		const shown = result.total === 1 ? '1 note' : `${result.total.toLocaleString()} notes`;
-		bar.createDiv({ cls: 'database-count', text: shown, attr: { 'aria-live': 'polite' } });
+		// The number, then its word, which a narrow pane leaves out (the tooltip still says it).
+		const count = bar.createDiv({ cls: 'database-count', attr: { 'aria-live': 'polite', title: shown } });
+		count.createSpan({ text: result.total.toLocaleString() });
+		count.createSpan({ cls: 'database-count-word', text: result.total === 1 ? ' note' : ' notes' });
 		if (this.opts.open) this.button(bar, '', 'external-link', `Open ${this.source.name} in a pane`, 'open', () => this.opts.open!());
 		this.filterEditor(el);
 		this.sortEditor(el);
 		this.placePopovers();
+	}
+
+	/** Show the base's view `i`, with all its groups open. */
+	private showView(i: number): void {
+		this.viewIndex = i;
+		this.collapsed.clear();
+		this.render();
 	}
 
 	/** The Filter button: its drop-down shown or hidden; shown with no filter yet, with a first one to fill in. */
