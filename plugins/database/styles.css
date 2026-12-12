@@ -7,7 +7,7 @@
 	padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--fen-border-subtle);
 	font-family: var(--font-interface); font-size: var(--text-sm);
 }
-.database-count { margin-left: auto; padding: 0 var(--space-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.database-count { flex-shrink: 0; margin-left: auto; padding: 0 var(--space-1); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .database-views { display: flex; gap: 2px; margin-right: var(--space-2); }
 .database-toolbar button, .database-filters button {
 	display: inline-flex; align-items: center; gap: var(--space-1); height: auto; min-height: 0;
