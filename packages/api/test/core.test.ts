@@ -110,7 +110,7 @@ describe('helpers', () => {
 	});
 });
 
-import { accentVars, cssProblems } from '../src/themes/manager';
+import { accentVars, cssProblems, darkChromeAccentVars } from '../src/themes/manager';
 import { BUILTIN_PALETTES } from '../src/themes/palettes';
 
 describe('themes', () => {
@@ -128,6 +128,17 @@ describe('themes', () => {
 		expect(accentVars('#1b55d6')?.['fen-on-accent']).toBe('#ffffff');
 		expect(accentVars('#f80')?.['fen-blue-rgb']).toBe('255, 136, 0');
 		expect(accentVars('not a colour')).toBeNull();
+	});
+	it('gives light mode\'s dark Jetty and dialogs the same accent, made readable there', () => {
+		const surface = parseHex('#13252c')!;
+		// Already clear on the dark chrome: kept exactly.
+		expect(darkChromeAccentVars('#2dd4bf')?.['fen-blue-fill']).toBe('#2dd4bf');
+		// A dark accent (good on white) is lightened until it stands out: 3:1 for fills, 4.5:1 for text.
+		const navy = darkChromeAccentVars('#1b2a6b')!;
+		expect(contrastRatio(parseHex(navy['fen-blue-fill']!)!, surface)).toBeGreaterThanOrEqual(3);
+		expect(contrastRatio(parseHex(navy['fen-blue-text']!)!, surface)).toBeGreaterThanOrEqual(4.5);
+		expect(navy['interactive-accent']).toBe(navy['fen-blue-fill']);
+		expect(darkChromeAccentVars('nope')).toBeNull();
 	});
 	it('has complete palettes', () => {
 		expect(BUILTIN_PALETTES).toHaveLength(18);

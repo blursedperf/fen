@@ -4,7 +4,7 @@ import { Events, type EventRef } from '../events';
 import { getActiveIconPack, setIconPack } from '../icons';
 import { Notice } from '../ui';
 import { BUILTIN_PALETTES, type Palette } from './palettes';
-import { contrastFixes } from './contrast';
+import { contrastFixes, meetContrast, parseHex, resolveToken, toHex } from './contrast';
 
 export type { Palette };
 
@@ -60,6 +60,27 @@ export function accentVars(hex: string): Record<string, string> | null {
 		'fen-accent-h': h.toFixed(1), 'fen-accent-s': `${s.toFixed(1)}%`, 'fen-accent-l': `${l.toFixed(1)}%`,
 		'fen-on-accent': onAccent, 'fen-modeline-bar': c, 'fen-modeline-badge-bg': c, 'fen-modeline-badge-fg': onAccent,
 		'fen-table-header-text': c,
+	};
+}
+
+/** Light mode's dark Jetty, sidebars and dialogs (app.css gives them their own dark tokens), unless they take the theme's colours. */
+const DARK_CHROME = 'body.theme-light:not(.light-chrome) :is(.docket, .docket-sidebar-rail, .docket-pinned-sidebar, .modal)';
+/** The lightest of those surfaces, which the accent must stand out on. */
+const DARK_CHROME_SURFACE: [number, number, number] = [0x13, 0x25, 0x2c];
+
+/** The accent for the dark chrome in light mode: the same colour, lightened only as far as reading it there needs. */
+export function darkChromeAccentVars(hex: string): Record<string, string> | null {
+	const rgb = parseHex(hex);
+	if (!rgb) return null;
+	const fill = meetContrast(rgb, DARK_CHROME_SURFACE, 3);
+	const text = meetContrast(rgb, DARK_CHROME_SURFACE, 4.5);
+	const hover = meetContrast(text, DARK_CHROME_SURFACE, 7);
+	const on = luminance(fill) > 0.45 ? '#061b1e' : '#ffffff';
+	const [f, t, h] = [toHex(fill), toHex(text), toHex(hover)];
+	return {
+		'fen-blue': f, 'fen-blue-rgb': fill.map(Math.round).join(', '), 'fen-blue-fill': f, 'fen-blue-text': t,
+		'fen-on-accent': on, 'text-on-accent': on, 'text-accent': t, 'text-accent-hover': h,
+		'interactive-accent': f, 'interactive-accent-hover': h,
 	};
 }
 
@@ -164,7 +185,10 @@ export class CustomCss extends Events {
 		const accent = c.accentColor ? accentVars(String(c.accentColor)) : null;
 		// Each mode's tokens, with the accent, then nudged where a pairing would fall short of WCAG AA.
 		const finish = (vars: Record<string, string>) => { const v = { ...normalisePaletteVars(vars), ...(accent ?? {}) }; return { ...v, ...contrastFixes(v) }; };
-		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', finish(lightP.vars));
+		const light = finish(lightP.vars);
+		// The dark chrome in light mode takes the light mode's accent too (yours, or the palette's).
+		const chrome = darkChromeAccentVars(String(c.accentColor || resolveToken(light, 'fen-blue') || ''));
+		const css = block('body.theme-dark', finish(darkP.vars)) + block('body.theme-light', light) + (chrome ? block(DARK_CHROME, chrome) : '');
 		if (!this.paletteEl) this.paletteEl = document.head.createEl('style', { attr: { id: 'fen-palette' } });
 		this.paletteEl.textContent = css;
 		body.dataset.paletteDark = darkP.id;

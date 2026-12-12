@@ -46,7 +46,7 @@ export function parseHex(hex: string): RGB | null {
 	return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 }
 
-function toHex(c: RGB): string {
+export function toHex(c: RGB): string {
 	return `#${c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
 }
 
