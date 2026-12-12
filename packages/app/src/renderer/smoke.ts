@@ -567,7 +567,7 @@ export async function runSmoke(app: App): Promise<void> {
 	await check('PDFs in a note: ![[x.pdf#page=2]] shows its pages from page 2, in live preview and reading view; a click on a page opens it there beside the note', async () => {
 		const problems: string[] = [];
 		const pdf = await vault.createBinary('Embedded v Case.pdf', tinyPdf(['Page one of the judgment', 'The duty of care is owed to the neighbour', 'Page three'], 11));
-		const note = await vault.create('PDF embed smoke.md', 'The judgment:\n\n![[Embedded v Case.pdf#page=2|360]]\n\nAfter it.\n');
+		const note = await vault.create('PDF embed smoke.md', 'The judgment:\n\n![[Embedded v Case.pdf#page=2|360]]\n\nAfter it.\n\nThe whole width:\n\n![[Embedded v Case.pdf#page=3]]\n');
 		const noteLeaf = workspace.getLeaf(false);
 		await noteLeaf.openFile(note);
 		const view = noteLeaf.view as MarkdownView;
@@ -586,6 +586,15 @@ export async function runSmoke(app: App): Promise<void> {
 			return true;
 		};
 		if (await shown('live preview')) {
+			// The embed's </> button and the PDF's open button are both there, side by side, neither over the other
+			// (in a PDF as wide as the note, where the button's corner is the PDF's).
+			const wide = [...view.contentEl.querySelectorAll<HTMLElement>('.cm-media-embed > .pdf-embed')][1];
+			if (!wide || Math.abs(wide.getBoundingClientRect().right - wide.parentElement!.getBoundingClientRect().right) > 2) problems.push('no PDF as wide as the note');
+			const editBtn = wide?.parentElement?.querySelector<HTMLElement>(':scope > .cm-embed-edit')?.getBoundingClientRect();
+			const openBtn = wide?.querySelector<HTMLElement>('.pdf-embed-open')?.getBoundingClientRect();
+			if (!editBtn || !openBtn) problems.push('no </> or open button');
+			else if (editBtn.left < openBtn.right && openBtn.left < editBtn.right && editBtn.top < openBtn.bottom && openBtn.top < editBtn.bottom) problems.push(`the </> button covers the open button (${Math.round(editBtn.left)}–${Math.round(editBtn.right)} over ${Math.round(openBtn.left)}–${Math.round(openBtn.right)})`);
+			else if (editBtn.top > openBtn.bottom || editBtn.bottom < openBtn.top) problems.push('the </> button is not beside the title');
 			// A drag across the page (selecting text) does not open it.
 			const page2 = () => box()!.querySelector<HTMLElement>('.pdf-page[data-page="2"]')!;
 			const at = (type: string, dx: number) => { const r = page2().getBoundingClientRect(); page2().dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: r.left + 20 + dx, clientY: r.top + 20 })); };

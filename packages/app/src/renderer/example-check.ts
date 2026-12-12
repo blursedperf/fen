@@ -135,7 +135,11 @@ export async function runExampleCheck(app: App): Promise<void> {
 		const pdf = () => el.querySelector<HTMLElement>('.pdf-embed');
 		if (!(await until(() => !!pdf()?.querySelector('.pdf-page[data-page="2"] .textLayer span'), 8000))) return `the PDF was not shown: ${pdf()?.textContent ?? 'no box'}`;
 		pdf()!.scrollIntoView({ block: 'center' });
+		// The pointer on its title, so the embed's </> button shows beside the PDF's open button.
+		const title = pdf()!.querySelector('.pdf-embed-title')!.getBoundingClientRect();
+		await app.host.app.pointerAt?.(title.left + title.width / 2, title.top + title.height / 2);
 		await shot('pdf-embed');
+		await app.host.app.pointerAt?.(1, 1);
 		return (pdf()!.querySelector('.pdf-embed-title')?.textContent ?? '').includes('p. 102') || `the PDF's title: ${pdf()!.querySelector('.pdf-embed-title')?.textContent}`;
 	});
 	await check('Databases: an embed and a block', () => note('Fen tour/Databases.md', 'databases', { databases: 2, reading: true }));
