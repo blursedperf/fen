@@ -125,12 +125,18 @@ export async function runExampleCheck(app: App): Promise<void> {
 		return missing.length ? `no ${missing.join(', ')} field (saw ${[...kinds].join(', ')})` : true;
 	});
 	await check('Tables', () => note('Fen tour/Tables.md', 'tables'));
-	await check('Links and embeds: a note, a section, a picture, a recording, a database', async () => {
+	await check('Links and embeds: a note, a section, a picture, a recording, a PDF, a database', async () => {
 		const r = await note('Fen tour/Links and embeds.md', 'links-and-embeds', { databases: 1, reading: true });
 		const el = leaf.view.containerEl;
 		if (r !== true) return r;
 		await until(() => !!el.querySelector('img'), 3000);
-		return el.querySelector('img') ? true : 'the picture was not shown';
+		if (!el.querySelector('img')) return 'the picture was not shown';
+		// The sample reading, from its second page (printed 102).
+		const pdf = () => el.querySelector<HTMLElement>('.pdf-embed');
+		if (!(await until(() => !!pdf()?.querySelector('.pdf-page[data-page="2"] .textLayer span'), 8000))) return `the PDF was not shown: ${pdf()?.textContent ?? 'no box'}`;
+		pdf()!.scrollIntoView({ block: 'center' });
+		await shot('pdf-embed');
+		return (pdf()!.querySelector('.pdf-embed-title')?.textContent ?? '').includes('p. 102') || `the PDF's title: ${pdf()!.querySelector('.pdf-embed-title')?.textContent}`;
 	});
 	await check('Databases: an embed and a block', () => note('Fen tour/Databases.md', 'databases', { databases: 2, reading: true }));
 	await check('Books.base: four views, books grouped by status', async () => {

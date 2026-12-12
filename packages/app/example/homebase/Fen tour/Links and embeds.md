@@ -31,6 +31,12 @@ Type `[[` for names as you type. Renaming or moving a note updates every link to
 
 ![[Week 3 lecture.wav]]
 
+## A PDF
+
+![[Steam and the factory (sample reading).pdf#page=2]]
+
+`#page=2` starts it at the second page. Scroll and select text in it here; click a page to open the PDF beside this note at that page.
+
 ## A database
 
 ![[Books.base#To read]]

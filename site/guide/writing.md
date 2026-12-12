@@ -64,7 +64,8 @@ Paste a screenshot or drop a file into a note: it is saved in the attachments fo
 sets a width. `![[Another note]]` or `![[Another note#Heading]]` shows that note, or one section of it, inside this one,
 while you write as well as in Reading view, with the footnotes it refers to; it follows that note as it changes, and a
 link in it opens its note. Hover the embed and click **</>** to edit the line it is written on.
-Recordings and PDFs have [a page of their own](./sources).
+`![[Smith v Jones.pdf]]` shows a PDF's pages, and `![[Week 3.mp4]]` a player. Recordings and PDFs have
+[a page of their own](./sources).
 
 ## Templates
 

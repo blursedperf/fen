@@ -11,6 +11,10 @@ A PDF opens in a tab: pages appear as you scroll, with text you can select and c
 box that takes the **printed** page number (`iv`, `112`) as well as the PDF's own.
 
 - **Link to a page**: `[[Smith v Jones.pdf#page=12]]` opens the PDF beside your note at that page.
+- **Show it in a note**: `![[Smith v Jones.pdf]]` shows the PDF's pages in a box in your note, while you write as
+  well as in Reading view; `![[Smith v Jones.pdf#page=12]]` starts at page 12, and `|400` sets the box's width. Scroll
+  and select text in it there; click a page, or the PDF's name above it, to open the PDF beside the note at that page
+  (⌘-click for a new tab). Drag the box's bottom corner to make it taller.
 - **Quote with the page**: select text in the PDF and click **Quote into note**, which appears just above it (or
   press **⌥Q**, or right-click → *Quote in note*). It goes into
   your note as a quotation with a link back to its page, named by the printed page:
@@ -19,8 +23,11 @@ box that takes the **printed** page number (`iv`, `112`) as well as the PDF's ow
   > The duty of care is owed … ([[Smith v Jones.pdf#page=12|p 112]])
   ```
 
+**Find in PDF** (the magnifier in its toolbar) searches its text, and the contrast button darkens its pages for
+reading at night.
+
 PDFs never run scripts or forms and their links are not followed, so a PDF cannot reach the internet either.
-Password-protected PDFs and searching inside a PDF are not supported yet.
+Password-protected PDFs are not supported yet.
 
 ## Lecture recordings
 
