@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.10.0
 
 - **Hover previews show while ⌘ is held, by default** (Super on Linux, Ctrl on Windows). To have them show when the mouse just rests on a link, choose *When the mouse rests on a link* for **Hover preview** in Settings › Editor; the new **Hover preview delay** sets how long it waits, from a tenth of a second to two seconds (0.45 s as before).
 - **No stray preview after clicking a link to a note not made yet.** Clicking such a link while resting on it could leave a popup in the window's top-left corner saying the note "cannot embed itself". A click now cancels a preview that has not shown yet, and none shows for a link that is no longer there.

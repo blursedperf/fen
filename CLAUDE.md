@@ -117,7 +117,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **1.9.0**: database columns resize by a heading's edge (saved as `columnSize`, as Obsidian Bases keeps it) and move by dragging a heading (moveColumn, the names staying first); with the Dependabot updates of 12 December. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.10.0**: hover previews show only with ⌘ (Super, Ctrl) held by default, with a Hover preview delay setting for resting; no stray preview after clicking a link to a note not made yet (hover-preview.ts). 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 
