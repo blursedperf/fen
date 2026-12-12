@@ -2930,7 +2930,8 @@ export async function runShots(app: App): Promise<void> {
 	scm.dispatch({ selection: { anchor: scm.state.doc.length } });
 	await sleep(300);
 	const mark = [...document.querySelectorAll('.cm-misspelled')].find((e) => e.textContent === 'recieved');
-	if (mark) { const r = mark.getBoundingClientRect(); mark.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 4, clientY: r.bottom })); }
+	// Right-clicked in the middle of the word, as a person would (its bottom edge can be the line below).
+	if (mark) { const r = mark.getBoundingClientRect(); mark.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 4, clientY: r.top + r.height / 2 })); }
 	await shot('22-spelling');
 	document.querySelector('.menu')?.detach();
 	// The Docket (preview).
