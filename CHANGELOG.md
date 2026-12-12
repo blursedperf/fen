@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.11.0
 
 - **Fen is now Reedlight.** Another Markdown app for Apple devices is already called Fen, so the app has a new name: the light among the reeds of still water, where people once hid what they valued and the water kept it safe. Your notes, ponds, settings, locked notes and recovery key are untouched: settings stay in the same folder, and ponds in iCloud Drive stay where they are (the folder now shows as *iCloud Drive › Reedlight*). On a Mac, the new version installs as **Reedlight** in Applications: once it opens, you can delete the old **Fen** app. On Windows and Linux it replaces Fen. The installers are now named `Reedlight-…`, and the example pond is copied afresh as *Reedlight example*.
 - **A larger app icon on macOS and iOS.** The reeds now fill the icon about as much as other apps' artwork fills theirs, so it no longer looks smaller than its neighbours in the Dock and on the Home Screen.

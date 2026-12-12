@@ -92,7 +92,7 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
   *Start here* note is a checklist of them. Keep it up to date when you add or change a feature, and its check in
   `packages/app/src/renderer/example-check.ts` with it. Its dates are written `{{example-date:+3}}` and filled in
   when it is first opened (`packages/api/src/example-dates.ts`); a file's name can hold one as `{{example-date+0}}`
-  (no colon, which Windows refuses), as the daily notes in `Daily/` do. Its **Fen guide** folder is built from the
+  (no colon, which Windows refuses), as the daily notes in `Daily/` do. Its **Reedlight guide** folder is built from the
   website (`site/`, in its sidebar's order) by `packages/app/example/guide.mjs`, so a change to the website is a change
   to the guide in the app; a link to a heading that does not exist fails the build. New ponds get `Welcome.md`
   (`packages/app/src/renderer/welcome-note.ts`), written by the main process on desktop and by native on iOS.
@@ -124,11 +124,11 @@ npm run check:example   # a fresh copy of the example pond, opened in the app: c
    `vX.Y.Z-beta.N`) becomes a GitHub pre-release and leaves the website alone; its notes are *Unreleased*.
 4. Fast-forward `master` to the branch. If `master` moved (the owner sometimes edits files on GitHub), rebase the
    branch onto it and `git push --force-with-lease` first.
-5. Tag `vX.Y.Z` (annotated, "Fen X.Y.Z: <summary>") and push `master` and the tag. The tag runs
+5. Tag `vX.Y.Z` (annotated, "Reedlight X.Y.Z: <summary>") and push `master` and the tag. The tag runs
    `.github/workflows/release.yml`: tests, installers for Linux (x64, arm64), macOS and Windows (x64, arm64), and the
    GitHub release.
 
-Latest release: **1.10.0**: hover previews show only with ⌘ (Super, Ctrl) held by default, with a Hover preview delay setting for resting; no stray preview after clicking a link to a note not made yet (hover-preview.ts). 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
+Latest release: **1.11.0**: the app is called Reedlight (a shallow rename; see the top of this file); database Kanban layout (`boardColumns`, `movedValue`) and Filter/Sort drop-downs; a larger app icon. 0.33.2 was tagged but its release run failed, so it has no installers. Ask the owner before pushing tags or releasing.
 
 ## Mobile port (iPhone and iPad)
 
