@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.9.0
 
 - **Databases: resize and move columns.** Drag the edge at the right of a column's heading to make it wider or narrower (a value too long for it ends in …); double-click the edge to fit the column to its values again. Drag a heading onto another to move its column, or choose **Move left** or **Move right** from the heading's menu. The names stay first. Widths are kept in the database's file as `columnSize`, as Obsidian Bases keeps them, and the order as before.
 
