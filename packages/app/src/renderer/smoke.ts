@@ -4520,6 +4520,41 @@ async function docketChecks(app: App, check: CheckFn): Promise<void> {
 		return (fields === 'Facts|Issues|Held|Ratio|Obiter' && moved && demoted && added) || `fields=${fields} moved=${moved} demoted=${demoted} added=${added}`;
 	});
 
+	await check('outline: a heading clicked in the Outline plank is at the top of the editor, going down the note and back up', async () => {
+		const problems: string[] = [];
+		const body = Array.from({ length: 10 }, (_, i) => `## Section ${i + 1}\n\n${Array.from({ length: 30 }, (_, j) => `Line ${j + 1} of section ${i + 1}.`).join('\n\n')}\n`).join('\n');
+		const long = await vault.create('Outline jump test.md', `# Long note\n\n${body}`);
+		const leaf = workspace.getLeaf(false);
+		await leaf.openFile(long);
+		await sleep(150);
+		const ed = (leaf.view as MarkdownView).editor.cm;
+		ed.dispatch({ selection: { anchor: 0 } });
+		ed.scrollDOM.scrollTop = 0;
+		for (const name of ['Section 7', 'Section 9', 'Section 3']) {
+			ed.focus();
+			pressDocketKey();
+			press('3', { mod: true });
+			await sleep(100);
+			const item = [...document.querySelectorAll<HTMLElement>('.docket-panel .docket-outline-item')].find((x) => x.textContent?.trim() === name);
+			if (!item) { problems.push(`no ${name} in the Outline plank`); ui()?.close(true); continue; }
+			item.click();
+			await sleep(120);
+			if (app.docketOpen) ui()?.close(true);
+			await sleep(60);
+			const line = ed.state.doc.lineAt(ed.state.selection.main.head);
+			if (!line.text.includes(name)) { problems.push(`${name}: the cursor is on "${line.text}"`); continue; }
+			const top = ed.coordsAtPos(line.from)?.top ?? NaN;
+			const from = top - ed.scrollDOM.getBoundingClientRect().top;
+			if (!(from >= 0 && from < 60)) problems.push(`${name} is ${Math.round(from)}px from the editor's top (of ${ed.scrollDOM.clientHeight})`);
+		}
+		// The next checks write in the case brief: it is the open note again before this one goes.
+		const brief = vault.getFileByPath('Brief test.md');
+		if (brief) await leaf.openFile(brief);
+		await sleep(80);
+		await vault.delete(long);
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('cite: build a case citation, insert it as a footnote, then Ibid', async () => {
 		const ed = workspace.getActiveViewOfType(MarkdownView)!.editor.cm;
 		const end = ed.state.doc.toString().indexOf('F.') + 2;

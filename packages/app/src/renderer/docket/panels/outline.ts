@@ -34,7 +34,7 @@ export function outlinePanel(app: App, docket: Docket): DocketPanel {
 					row(sec, docket, field, () => {
 						if (!cm) return;
 						docket.close();
-						if (h) jumpTo(cm, lineStart(h.line));
+						if (h) jumpTo(cm, lineStart(h.line), undefined, { top: true });
 						else { const r = addBriefField(cm.state.doc.toString(), field); apply(cm, r.text, r.line + 2); cm.focus(); }
 					}, { icon: h ? 'circle-check' : 'circle-dashed', detail: h ? null : 'Missing: Enter adds it', cls: h ? '' : 'is-missing' });
 				}
@@ -52,7 +52,7 @@ export function outlinePanel(app: App, docket: Docket): DocketPanel {
 						return;
 					}
 					docket.close();
-					if (where === 'current' && cm) jumpTo(cm, lineStart(h.line));
+					if (where === 'current' && cm) jumpTo(cm, lineStart(h.line), undefined, { top: true });
 					else void openFileIn(app, file, where, `#${h.text}`);
 				}, { level: h.level - min, cls: 'docket-outline-item' });
 				r.setAttribute('aria-level', String(h.level));

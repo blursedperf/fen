@@ -1,6 +1,6 @@
 /** Pieces the Docket panels share: keyboard-reachable rows, section titles, and the note being worked on. */
 import { type App, MarkdownView, type OpenWhere, Platform, type TFile, setIcon } from '@fen/api';
-import type { EditorView } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import type { ActionItem, Docket } from '../docket';
 
 export type Where = OpenWhere | 'insert';
@@ -88,8 +88,14 @@ export async function currentNote(app: App, docket: Docket): Promise<{ file: TFi
 	return { file, text, cm };
 }
 
-/** Put the cursor on a range in the editor and give it the keyboard. */
-export function jumpTo(cm: EditorView, from: number, to = from): void {
-	cm.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true });
+/** How far below the editor's top a line jumped to `{ top: true }` sits, so it does not touch the edge. */
+const TOP_MARGIN = 16;
+
+/**
+ * Put the cursor on a range in the editor and give it the keyboard. The editor scrolls only as far as it needs to
+ * show the range, or with `top`, puts its line at the top (a heading, with its section below it).
+ */
+export function jumpTo(cm: EditorView, from: number, to = from, opts: { top?: boolean } = {}): void {
+	cm.dispatch({ selection: { anchor: from, head: to }, effects: EditorView.scrollIntoView(from, { y: opts.top ? 'start' : 'nearest', yMargin: opts.top ? TOP_MARGIN : 5 }) });
 	cm.focus();
 }
