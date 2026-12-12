@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.8.0
 
 - **Databases: sort by more than one property.** A **Sort** button in a database's toolbar shows a row for each sort: *Sort by* a property and which way (A to Z, smallest or oldest first, or the reverse), *then by* another for the notes the first leaves equal. Move a sort up or down, remove it, or add another with **Then by…**. **Shift**-click a column's heading to sort by it as well; a plain click still sorts by that column alone. With more than one sort, each sorted heading shows its place. The example pond's **Books** sorts by rating, then year.
 
