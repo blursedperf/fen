@@ -36,6 +36,10 @@ opens it, showing every note. Rename it as you would a note. Databases are found
   heading to fold it away.
 - **Columns**: tick the properties to show, listed by their kind (text, list, number, checkbox, date), and the
   note's own details (folder, modified, created, tags …).
+- **Resize a column** by dragging the edge at the right of its heading; a value too long for it ends in …. Double-click
+  the edge, or choose *Fit the width to the values* from the heading's menu, to let it fit its values again.
+- **Move a column** by dragging its heading onto another (a line shows which side it goes), or choose *Move left* or
+  *Move right* from the heading's menu. The names stay first, where they stay in view as the table scrolls sideways.
 - **Sort**: a row for each sort, *Sort by* a property and which way (A to Z, smallest or oldest first, or the
   reverse), *then by* another, which puts in order the notes the first leaves equal. The arrows move a sort up or
   down, × removes it, and **Then by…** adds one. With more than one sort, the button shows how many.

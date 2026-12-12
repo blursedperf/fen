@@ -159,7 +159,15 @@ export async function runExampleCheck(app: App): Promise<void> {
 		const shown = await until(() => el.querySelectorAll('.database-sort-row').length === 2, 2000);
 		await shot('books-sorts');
 		el.querySelector<HTMLElement>('[data-focus-key="sort"]')?.click();
-		return shown || 'the Sort button did not show two sorts';
+		if (!shown) return 'the Sort button did not show two sorts';
+		// The pointer on the edge at the author heading's right: the line that drags the column wider or narrower.
+		await sleep(100);
+		const grip = el.querySelector<HTMLElement>('thead th[data-col="note.author"] .database-resize')?.getBoundingClientRect();
+		if (!grip) return 'no edge to resize the author column';
+		await app.host.app.pointerAt?.(grip.left + grip.width / 2, grip.top + grip.height / 2);
+		await shot('books-resize');
+		await app.host.app.pointerAt?.(1, 1);
+		return true;
 	});
 	await check('Assignments.base', async () => {
 		const view = await open('Assignments/Assignments.base');

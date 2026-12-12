@@ -12,7 +12,7 @@ A database is a table of notes, a row for each note and a column for each proper
 - **Filter** in its toolbar: *Where rating ≥ 4*, *author contains Austen*, *genres has classic*. **Add filter** adds another, and the second row's **and** switches to **or**.
 - **Sort** in its toolbar: a row for each sort, the first deciding the order and the next breaking ties (*Sort by rating, Largest first, then by year*). The arrows move a sort up or down, and **Then by…** adds another.
 - Click a column's heading to sort by it alone (again to reverse, a third time to stop), or **Shift**-click to sort by it as well. With more than one sort, each sorted heading shows its place.
-- **Group** and **Columns** in its toolbar.
+- **Group** and **Columns** in its toolbar. Drag the edge at a heading's right to resize its column (double-click it to fit), and drag a heading onto another to move its column.
 - Edit a value in a cell: a click, **Enter** or typing starts, **Enter** keeps it, **Esc** puts it back, **Space** ticks a checkbox, and **⌘Z** undoes it. The change is written into that note's properties.
 
 [[Assignments.base]] gathers the assignments by due date, and [[Cases.base]] the law section's case briefs.
