@@ -57,6 +57,8 @@ export class HoverPreview {
 		const key = (e: KeyboardEvent) => this.onKey(e);
 		const down = (e: MouseEvent) => {
 			const target = e.target as HTMLElement;
+			// A press (following a link, say) cancels a popup still waiting to show: the link may be gone by then.
+			if (!this.popover?.contains(target)) { window.clearTimeout(this.showTimer); this.over = null; }
 			if (!this.popover || this.popover.contains(target)) return;
 			if (this.editing && target.closest?.(OWN_LAYERS)) return;
 			this.hide();
@@ -135,6 +137,9 @@ export class HoverPreview {
 
 	async show(el: HTMLElement, linktext: string, event: MouseEvent | null): Promise<void> {
 		this.hide();
+		// A link no longer on the page (its note was redrawn, or a click opened another) has no note to resolve it
+		// from and no place to show beside: the active note would stand in, and could be the very note it links to.
+		if (!el.isConnected) return;
 		const sourcePath = this.sourcePathOf(el);
 		const bare = linktext.replace(/[#^].*$/, '');
 		const dest = bare ? this.app.metadataCache.getFirstLinkpathDest(bare, sourcePath) : this.app.vault.getFileByPath(sourcePath);
@@ -155,6 +160,7 @@ export class HoverPreview {
 			const target = `${this.app.metadataCache.fileToLinktext(dest, sourcePath, true)}${subpath}`;
 			await MarkdownRenderer.render(this.app, `![[${target}]]`, inner, sourcePath, this.component);
 			if (this.popover !== pop) return;
+			if (!el.isConnected) { this.hide(); return; }
 		}
 		this.position(pop, el);
 		pop.addEventListener('mouseleave', (e) => {

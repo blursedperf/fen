@@ -1423,6 +1423,56 @@ export async function runSmoke(app: App): Promise<void> {
 		return problems.length === 0 || problems.join('; ');
 	});
 
+	await check('hover preview: none after a link to a note not made yet is clicked, or once the link has gone (no "cannot embed itself" in the corner)', async () => {
+		const problems: string[] = [];
+		// The popup that waits for the mouse to rest (the key held shows one at once, with nothing to wait for).
+		await app.setConfig('hoverPreview', 'hover');
+		const note = await vault.create('Hover new smoke.md', 'Write [[Not yet written smoke]] next.\n\nEnd\n');
+		const leaf = workspace.getLeaf(false);
+		await leaf.openFile(note);
+		const view = leaf.view as MarkdownView;
+		view.editor.setCursor({ line: 2, ch: 0 });
+		await sleep(80);
+		const pops = () => [...document.querySelectorAll<HTMLElement>('.hover-popover')];
+		const embedsItself = () => document.body.textContent?.includes('cannot embed itself') ?? false;
+		const link = () => view.contentEl.querySelector<HTMLElement>('.cm-lp-wikilink');
+		// Rested on, then clicked before the popup shows: the note is made and opened, and no popup follows.
+		if (!link()) problems.push('no link');
+		else {
+			link()!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+			await sleep(100);
+			link()!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+			if (!(await until(() => !!vault.getFileByPath('Not yet written smoke.md') && workspace.getActiveFile()?.path === 'Not yet written smoke.md', 3000))) problems.push(`the click did not make and open the note (open: ${workspace.getActiveFile()?.path})`);
+			await sleep(700);
+			if (pops().length) problems.push(`a popup showed after the click: "${pops()[0]!.textContent}" at ${Math.round(pops()[0]!.getBoundingClientRect().left)},${Math.round(pops()[0]!.getBoundingClientRect().top)}`);
+			if (embedsItself()) problems.push('"cannot embed itself" is shown');
+		}
+		// Rested on, then the note is redrawn without the link before the popup shows: no popup.
+		await leaf.openFile(note);
+		await sleep(80);
+		view.editor.setCursor({ line: 2, ch: 0 });
+		await sleep(50);
+		const again = (leaf.view as MarkdownView).contentEl.querySelector<HTMLElement>('.cm-lp-wikilink');
+		if (!again) problems.push('no link the second time');
+		else {
+			again.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+			await sleep(100);
+			(leaf.view as MarkdownView).editor.setValue('No link now.\n');
+			await sleep(700);
+			if (pops().length) problems.push(`a popup showed for a link no longer there: "${pops()[0]!.textContent}"`);
+			if (embedsItself()) problems.push('"cannot embed itself" is shown for a link no longer there');
+		}
+		for (const p of pops()) p.remove();
+		await (leaf.view as MarkdownView).save();
+		await workspace.getLeaf(false).openFile(vault.getFileByPath('Welcome.md')!);
+		await sleep(80);
+		await vault.delete(note);
+		const made = vault.getFileByPath('Not yet written smoke.md');
+		if (made) await vault.delete(made);
+		await app.setConfig('hoverPreview', 'mod');
+		return problems.length === 0 || problems.join('; ');
+	});
+
 	await check('hover preview: edited in place, in step with the note\'s pane, saved on Escape or a click elsewhere', async () => {
 		const problems: string[] = [];
 		const target = await vault.create('Hover edit target.md', '# First\n\nAlpha text.\n\n# Second\n\nBeta text.\n');
